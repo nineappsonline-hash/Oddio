@@ -35,8 +35,12 @@ export function parseStorySrt(value: string): StoryLyricCue[] {
 }
 
 /** No closest-cue fallback: empty gaps must not show words before they're sung. */
-export function storyLyricAt(cues: StoryLyricCue[], absoluteAudioSeconds: number): string | undefined {
+export function storyLyricAt(
+  cues: StoryLyricCue[],
+  absoluteAudioSeconds: number,
+): string | undefined {
   if (!Number.isFinite(absoluteAudioSeconds)) return undefined;
-  return cues.find((cue) => cue.start <= absoluteAudioSeconds && absoluteAudioSeconds < cue.end)
-    ?.text;
+  return cues.find(
+    (cue) => cue.start <= absoluteAudioSeconds && absoluteAudioSeconds < cue.end,
+  )?.text;
 }
