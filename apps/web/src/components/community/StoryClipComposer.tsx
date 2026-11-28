@@ -266,7 +266,7 @@ async function seekStoryAudio(audio: HTMLAudioElement, seconds: number): Promise
       if (
         !audio.seeking &&
         Math.abs(audio.currentTime - seconds) < 0.15 &&
-        audio.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA
+        audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA
       )
         finish(true);
     };
@@ -530,6 +530,7 @@ export function StoryClipComposer({
       const source = context.createMediaElementSource(audio);
       const destination = context.createMediaStreamDestination();
       source.connect(destination);
+      await context.resume();
       // Warm the real browser audio decoder and the WebAudio→MediaRecorder
       // connection BEFORE the recorder's first timestamp. Without this, some
       // browsers output several seconds of silent encoded audio at the start.
