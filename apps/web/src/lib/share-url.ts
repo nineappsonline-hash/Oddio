@@ -36,6 +36,22 @@ export function canonicalOddioShareUrl(
   for (const key of Array.from(destination.searchParams.keys())) {
     if (sensitiveParams.has(key.toLowerCase())) destination.searchParams.delete(key);
   }
+  // Production preview aliases are convenient for testing, but sharing them
+  // exposes users to an unstable host and inconsistent social previews.
+  // Only rewrite known Oddio Vercel hosts; never upgrade arbitrary origins.
+  const host = current.hostname.toLowerCase();
+  if (
+    host === 'oddio.online' ||
+    host === 'www.oddio.online' ||
+    host === 'oddio.vercel.app' ||
+    host === 'oddio-9apps.vercel.app' ||
+    host === 'oddio-git-main-9apps.vercel.app' ||
+    (/^oddio-[a-z0-9-]+-9apps\.vercel\.app$/.test(host) &&
+      current.protocol === 'https:')
+  ) {
+    destination.protocol = 'https:';
+    destination.host = 'oddio.online';
+  }
   if (/\/(?:tracks\/|podcasts\/(?:episodes|shows)\/)/.test(destination.pathname)) {
     // Track and show cards use a fixed share preview version; remove
     // arbitrary query parameters from the canonical content address.
