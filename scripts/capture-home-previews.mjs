@@ -14,6 +14,7 @@ const browseVariants = [
   { locale: 'ar', route: 'discover', label: 'desktop', width: 1440, height: 960 },
   { locale: 'ar', route: 'podcasts', label: 'mobile', width: 390, height: 844 },
   { locale: 'en', route: 'search', label: 'desktop', width: 1440, height: 960 },
+  { locale: 'ar', route: 'search', label: 'mobile', width: 390, height: 844 },
   { locale: 'en', route: 'artists', label: 'desktop', width: 1440, height: 960 },
   { locale: 'ar', route: 'artists', label: 'mobile', width: 390, height: 844 },
   { locale: 'en', route: 'podcasts', label: 'desktop', width: 1440, height: 960 },
@@ -194,6 +195,54 @@ try {
         throw new Error(
           `Layout regression on ${locale}/${route}: ${JSON.stringify(geometry)}`,
         );
+      }
+      if (route === 'search' && width <= 640) {
+        const input = page.locator('.oddio-search-input');
+        const popup = page.locator('#oddio-search-suggestions');
+        const filters = page.locator('.oddio-search-page > form');
+        await input.waitFor({ state: 'visible', timeout: 30000 });
+        const before = await filters.evaluate(
+          (element) => element.getBoundingClientRect().top + window.scrollY,
+        );
+        await input.fill('حواديت');
+        await popup.waitFor({ state: 'visible', timeout: 10000 });
+        const measured = await popup.evaluate((element) => {
+          const bounds = element.getBoundingClientRect();
+          const form = document.querySelector('.oddio-search-form');
+          const afterForm = form?.getBoundingClientRect();
+          return {
+            position: getComputedStyle(element).position,
+            left: bounds.left,
+            right: bounds.right,
+            top: bounds.top,
+            formBottom: afterForm?.bottom ?? 0,
+            height: bounds.height,
+            maxHeight: Number.parseFloat(getComputedStyle(element).maxHeight),
+            viewport: window.innerWidth,
+          };
+        });
+        const after = await filters.evaluate(
+          (element) => element.getBoundingClientRect().top + window.scrollY,
+        );
+        if (
+          measured.position !== 'absolute' ||
+          Math.abs(after - before) > 2 ||
+          measured.left < -1 ||
+          measured.right > width + 1 ||
+          Math.abs(measured.top - measured.formBottom - 12) > 3 ||
+          measured.maxHeight > 400 ||
+          measured.maxHeight < 95
+        ) {
+          throw new Error(
+            `Mobile search suggestions must overlay results: ${JSON.stringify({
+              before,
+              after,
+              ...measured,
+            })}`,
+          );
+        }
+        await input.press('Escape');
+        await popup.waitFor({ state: 'hidden', timeout: 5000 });
       }
       if (route === 'podcasts' && width <= 640) {
         const actions = await page
