@@ -83,12 +83,13 @@ export default async function AdminAnalyticsPage({
     },
   ];
   return (
-    <div className="space-y-6">
-      <header className="rounded-2xl border border-white/10 bg-white/[0.035] p-5">
+    <div className="admin-workspace space-y-6">
+      <header className="rounded-[20px] border border-[#305361] bg-[linear-gradient(135deg,#1b3540,#12232a)] p-5 sm:p-6">
+        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.19em] text-[#87c4d5]">INSIGHTS</p>
         <Link href={`/${locale}/admin`} className="text-xs font-semibold text-primary">
           {ar ? '← مركز التحكم' : '← Command Center'}
         </Link>
-        <h1 className="mt-3 text-2xl font-black text-ink">
+        <h1 className="mt-3 text-[26px] font-black tracking-tight text-white">
           {ar ? 'تحليلات المنصة' : 'Platform analytics'}
         </h1>
         <p className="mt-2 text-sm text-muted">
@@ -110,7 +111,7 @@ export default async function AdminAnalyticsPage({
         {metrics.map((metric) => (
           <div
             key={metric.label}
-            className="rounded-2xl border border-white/10 bg-white/[0.045] p-5"
+            className="rounded-[18px] border border-[#31525f] bg-[linear-gradient(145deg,#1b303a,#14252d)] p-5"
           >
             <p className="text-xs text-muted">{metric.label}</p>
             <p className="mt-3 text-3xl font-black tabular-nums text-ink">
@@ -121,7 +122,7 @@ export default async function AdminAnalyticsPage({
         ))}
       </section>
       <div className="grid gap-5 xl:grid-cols-2">
-        <section className="rounded-2xl border border-white/10 bg-white/[0.035] p-5">
+        <section className="rounded-[20px] border border-[#305361] bg-[linear-gradient(135deg,#1b3540,#12232a)] p-5 sm:p-6">
           <h2 className="mb-2 text-lg font-bold text-ink">
             {ar ? 'أكثر الأغاني استماعًا' : 'Top tracks by qualified plays'}
           </h2>
@@ -154,7 +155,7 @@ export default async function AdminAnalyticsPage({
             ))
           )}
         </section>
-        <section className="rounded-2xl border border-white/10 bg-white/[0.035] p-5">
+        <section className="rounded-[20px] border border-[#305361] bg-[linear-gradient(135deg,#1b3540,#12232a)] p-5 sm:p-6">
           <h2 className="mb-2 text-lg font-bold text-ink">
             {ar ? 'أكثر الفنانين استماعًا' : 'Top artists by qualified plays'}
           </h2>
@@ -188,7 +189,7 @@ export default async function AdminAnalyticsPage({
           )}
         </section>
       </div>
-      <aside className="rounded-2xl border border-amber-400/20 bg-amber-400/[0.045] p-5 text-sm text-muted">
+      <aside className="rounded-[18px] border border-amber-400/20 bg-[#272a24] p-5 text-sm text-[#c6c7ba]">
         <h2 className="mb-2 font-bold text-ink">
           {ar ? 'حدود البيانات' : 'Data coverage and limitations'}
         </h2>
