@@ -20,7 +20,25 @@ import {
 
 type SuggestionTrack = { id: string; title: string; slug: string; artistName: string };
 type SuggestionArtist = { id: string; name: string; slug: string };
-type Suggestions = { tracks: SuggestionTrack[]; artists: SuggestionArtist[] };
+type SuggestionShow = { id: string; slug: string; title: string; author: string };
+type SuggestionEpisode = {
+  id: string;
+  title: string;
+  showTitle: string;
+  showSlug: string;
+};
+type Suggestions = {
+  tracks: SuggestionTrack[];
+  artists: SuggestionArtist[];
+  shows: SuggestionShow[];
+  episodes: SuggestionEpisode[];
+};
+const EMPTY_SUGGESTIONS: Suggestions = {
+  tracks: [],
+  artists: [],
+  shows: [],
+  episodes: [],
+};
 
 export function SearchExperience({
   locale,
@@ -44,10 +62,7 @@ export function SearchExperience({
   const [recent, setRecent] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
   const [focused, setFocused] = useState(false);
-  const [suggestions, setSuggestions] = useState<Suggestions>({
-    tracks: [],
-    artists: [],
-  });
+  const [suggestions, setSuggestions] = useState<Suggestions>(EMPTY_SUGGESTIONS);
   const [suggestionLoading, setSuggestionLoading] = useState(false);
   const [suggestionError, setSuggestionError] = useState(false);
 
@@ -96,7 +111,7 @@ export function SearchExperience({
 
   useEffect(() => {
     if (!focused || query.trim().length < 2) {
-      setSuggestions({ tracks: [], artists: [] });
+      setSuggestions(EMPTY_SUGGESTIONS);
       setSuggestionLoading(false);
       setSuggestionError(false);
       return;
@@ -114,7 +129,7 @@ export function SearchExperience({
         })
         .catch(() => {
           if (!controller.signal.aborted) {
-            setSuggestions({ tracks: [], artists: [] });
+            setSuggestions(EMPTY_SUGGESTIONS);
             setSuggestionError(true);
           }
         })
@@ -284,7 +299,10 @@ export function SearchExperience({
                 ? 'الاقتراحات مش متاحة حاليًا. تقدر تبحث بالطريقة العادية.'
                 : 'Suggestions unavailable. You can still search normally.'}
             </p>
-          ) : suggestions.tracks.length === 0 && suggestions.artists.length === 0 ? (
+          ) : suggestions.tracks.length === 0 &&
+            suggestions.artists.length === 0 &&
+            suggestions.shows.length === 0 &&
+            suggestions.episodes.length === 0 ? (
             <p role="status" className="px-2 py-3 text-xs text-muted">
               {ar ? 'مفيش اقتراحات مطابقة.' : 'No matching suggestions.'}
             </p>
@@ -315,6 +333,64 @@ export function SearchExperience({
                             className="max-w-[35%] shrink-0 truncate text-xs text-muted"
                           >
                             {track.artistName}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              {suggestions.shows.length > 0 ? (
+                <div>
+                  <h2 className="mb-1 px-2 text-xs font-semibold text-muted">
+                    {ar ? 'سلاسل البودكاست' : 'Podcast shows'}
+                  </h2>
+                  <ul>
+                    {suggestions.shows.map((show) => (
+                      <li key={show.id}>
+                        <Link
+                          href={`/${locale}/podcasts/shows/${show.slug}`}
+                          data-suggestion-link
+                          onClick={() => {
+                            saveRecent(query);
+                            setFocused(false);
+                          }}
+                          className="flex min-h-11 min-w-0 items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm text-ink hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                        >
+                          <span dir="auto" className="min-w-0 truncate font-semibold">
+                            {show.title}
+                          </span>
+                          <span dir="auto" className="max-w-[35%] shrink-0 truncate text-xs text-muted">
+                            {show.author}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              {suggestions.episodes.length > 0 ? (
+                <div>
+                  <h2 className="mb-1 px-2 text-xs font-semibold text-muted">
+                    {ar ? 'حلقات البودكاست' : 'Podcast episodes'}
+                  </h2>
+                  <ul>
+                    {suggestions.episodes.map((episode) => (
+                      <li key={episode.id}>
+                        <Link
+                          href={`/${locale}/podcasts/episodes/${episode.id}`}
+                          data-suggestion-link
+                          onClick={() => {
+                            saveRecent(query);
+                            setFocused(false);
+                          }}
+                          className="flex min-h-11 min-w-0 items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm text-ink hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                        >
+                          <span dir="auto" className="min-w-0 truncate font-semibold">
+                            {episode.title}
+                          </span>
+                          <span dir="auto" className="max-w-[35%] shrink-0 truncate text-xs text-muted">
+                            {episode.showTitle}
                           </span>
                         </Link>
                       </li>
