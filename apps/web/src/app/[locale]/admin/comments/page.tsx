@@ -47,6 +47,7 @@ export default async function AdminCommentsPage({
   if (user.roles.length === 0) redirect(`/${locale}`);
   const db = demoMode ? readDb() : await loadDbFromSupabase();
   const data = getAdminData(db, user.roles[0]!);
+  const canModerateComments = user.roles.includes('admin') || user.roles.includes('super_admin');
   const trackTitle = new Map(db.tracks.map((track) => [track.id, track.title]));
   const q = (filters.q ?? '').trim().toLocaleLowerCase();
   const status = filters.status ?? 'pending';
@@ -61,7 +62,7 @@ export default async function AdminCommentsPage({
 
   return (
     <div className="admin-workspace space-y-5">
-      <header className="rounded-[20px] border border-[#315461] bg-[linear-gradient(135deg,#1b3540,#12232a)] p-5 sm:p-6"><p className="mb-2 text-[10px] font-black tracking-[.19em] text-[#87c4d5]">TRUST &amp; SAFETY</p><h2 className="text-[26px] font-black tracking-tight text-white">${locale === 'ar' ? 'مراجعة التعليقات' : 'Comment moderation'}</h2><p className="mt-2 text-xs text-[#9bb5bf]">${locale === 'ar' ? 'فرز التعليقات المعلقة والمخفية ومراجعة القرارات.' : 'Filter pending, visible and hidden comments before moderating.'}</p></header>
+      <header className="rounded-[20px] border border-[#315461] bg-[linear-gradient(135deg,#1b3540,#12232a)] p-5 sm:p-6"><p className="mb-2 text-[10px] font-black tracking-[.19em] text-[#87c4d5]">TRUST &amp; SAFETY</p><h2 className="text-[26px] font-black tracking-tight text-white">{locale === 'ar' ? 'مراجعة التعليقات' : 'Comment moderation'}</h2><p className="mt-2 text-xs text-[#9bb5bf]">{locale === 'ar' ? 'فرز التعليقات المعلقة والمخفية ومراجعة القرارات.' : 'Filter pending, visible and hidden comments before moderating.'}</p></header>
       <form method="get" className="card flex flex-wrap items-end gap-3 rounded-[18px] border border-[#355563] bg-[linear-gradient(145deg,#193540,#13252e)] p-5">
         <label className="min-w-48 flex-1 text-xs text-muted">
           {locale === 'ar' ? 'بحث في التعليقات' : 'Search comments'}
@@ -111,7 +112,13 @@ export default async function AdminCommentsPage({
                 {trackTitle.get(comment.trackId) ?? comment.trackId}
               </p>
             </div>
-            <AdminCommentToggle commentId={comment.id} status={comment.status} />
+            {canModerateComments ? (
+              <AdminCommentToggle commentId={comment.id} status={comment.status} />
+            ) : (
+              <p className="rounded-lg border border-[#3b5662] bg-[#152c35] px-3 py-2 text-xs text-[#a9c5ce]">
+                {locale === 'ar' ? 'عرض فقط — القرارات تتطلب صلاحية أدمن.' : 'Read only — decisions require admin access.'}
+              </p>
+            )}
           </article>
         ))
       )}
