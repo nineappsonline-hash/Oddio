@@ -1,6 +1,6 @@
 /* Oddio podcast discovery — graphite/petrol styling without replacing catalog data. */
 .oddio-v2-podcasts {
-  --podcast-accent: #397987;
+  --podcast-accent: #084c61;
   --podcast-highlight: #9cc5cb;
   --podcast-border: rgba(96, 149, 159, 0.32);
   color: #f5f8f9;
@@ -10,7 +10,7 @@
 .oddio-v2-podcasts .oddio-v2-podcast-hero {
   border-color: var(--podcast-border);
   background:
-    radial-gradient(ellipse at 95% 2%, rgba(54, 120, 135, 0.23), transparent 46%),
+    radial-gradient(ellipse at 95% 2%, rgba(8, 76, 97, 0.23), transparent 46%),
     linear-gradient(125deg, #192c31, #15191b 72%, #111416);
   box-shadow:
     0 18px 55px rgba(0, 0, 0, 0.3),
@@ -26,22 +26,22 @@
 }
 .oddio-v2-podcasts .oddio-v2-podcast-primary {
   color: #fff;
-  border: 1px solid #4c8691;
-  background: linear-gradient(125deg, #347784, #1a4a55);
+  border: 1px solid #37758a;
+  background: linear-gradient(125deg, #084c61, #063747);
   transition:
     background 0.16s ease,
     border-color 0.16s ease;
 }
 .oddio-v2-podcasts .oddio-v2-podcast-primary:hover {
-  background: #3c8190;
+  background: #0b6078;
   border-color: #8bb4bd;
 }
 .oddio-v2-podcasts .oddio-v2-podcast-secondary {
   border-color: rgba(115, 166, 176, 0.45);
-  background: rgba(39, 87, 98, 0.24);
+  background: rgba(8, 76, 97, 0.24);
 }
 .oddio-v2-podcasts .oddio-v2-podcast-secondary:hover {
-  background: rgba(46, 103, 116, 0.42);
+  background: rgba(8, 76, 97, 0.42);
 }
 .oddio-v2-podcasts .oddio-v2-podcast-unread {
   background: #99bdc5;
@@ -54,14 +54,14 @@
 }
 .oddio-v2-podcasts .oddio-v2-podcast-search:focus-within {
   border-color: #83b4bf;
-  box-shadow: 0 0 0 3px rgba(57, 121, 135, 0.18);
+  box-shadow: 0 0 0 3px rgba(8, 76, 97, 0.18);
 }
 .oddio-v2-podcasts .oddio-v2-podcast-search button {
-  background: #2a5660;
-  border: 1px solid #467884;
+  background: #084c61;
+  border: 1px solid #37758a;
 }
 .oddio-v2-podcasts .oddio-v2-podcast-search button:hover {
-  background: #346d79;
+  background: #0b6078;
 }
 .oddio-v2-podcasts [data-podcast-series-card] {
   min-width: 0;
