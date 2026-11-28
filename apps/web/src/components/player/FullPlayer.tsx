@@ -375,7 +375,7 @@ export function FullPlayer() {
     <div
       ref={dialogRef}
       tabIndex={-1}
-      className="oddio-full-player fixed inset-0 z-[60] h-[100dvh] w-full max-w-full overflow-x-hidden overflow-y-auto overscroll-contain bg-[#090a0c] text-white scroll-thin"
+      className="oddio-full-player fixed inset-0 z-[60] h-[100dvh] w-full max-w-full overflow-hidden overscroll-none bg-[#090e12] text-white"
       role="dialog"
       aria-modal="true"
       aria-label={t('player.fullPlayer')}
@@ -397,7 +397,7 @@ export function FullPlayer() {
           {controlNotice}
         </div>
       ) : null}
-      <div className="relative mx-auto flex min-h-[100dvh] w-full min-w-0 max-w-[1380px] flex-col px-2 py-2 pb-[max(8px,env(safe-area-inset-bottom))] sm:px-8 sm:py-8 lg:block lg:min-h-0 lg:px-8 lg:py-5">
+      <div className="relative mx-auto flex h-full min-h-0 w-full min-w-0 max-w-[1380px] flex-col overflow-hidden px-2 py-2 pb-[max(8px,env(safe-area-inset-bottom))] sm:px-8 sm:py-6 lg:px-8 lg:py-5">
         <div className="mb-6 hidden items-center justify-between rounded-2xl lg:flex border border-white/[0.13] bg-white/[0.055] backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] px-4 py-3 lg:mb-5 lg:px-5 lg:py-2">
           <div className="flex items-center gap-2 text-sm text-muted">
             <OddioPlayIcon size={36} />
@@ -464,10 +464,10 @@ export function FullPlayer() {
               : 'Immersive audio. Seamless control.'}
           </p>
         </div>
-        <div className="grid w-full min-w-0 flex-1 grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,1.9fr)_minmax(290px,0.9fr)] lg:items-start">
+        <div className="grid h-full w-full min-h-0 min-w-0 flex-1 grid-cols-1 items-stretch gap-3 overflow-hidden lg:grid-cols-[minmax(0,1.9fr)_minmax(290px,0.9fr)] lg:gap-4">
           <div
             className={cn(
-              'oddio-mobile-player-card min-h-0 min-w-0 flex-col justify-between rounded-[24px] border border-white/[0.13] bg-white/[0.055] p-3 shadow-[0_24px_70px_rgba(0,0,0,0.20),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-[28px] sm:rounded-[28px] sm:p-6 lg:block lg:p-5',
+              'oddio-mobile-player-card min-h-0 min-w-0 flex-col justify-between overflow-hidden rounded-[24px] border border-white/[0.13] bg-white/[0.055] p-3 shadow-[0_24px_70px_rgba(0,0,0,0.20),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-[28px] sm:rounded-[28px] sm:p-6 lg:block lg:p-5',
               sideTab === 'queue' ? 'hidden lg:block' : 'flex',
             )}
           >
@@ -829,7 +829,7 @@ export function FullPlayer() {
                 aria-label={t('player.seek')}
                 title={t('player.seek')}
                 style={{
-                  background: `linear-gradient(to ${rtl ? 'left' : 'right'}, #dedede ${progress}%, rgba(216,194,231,0.28) ${progress}%)`,
+                  background: `linear-gradient(to ${rtl ? 'left' : 'right'}, #9cd8e6 ${progress}%, rgba(132,173,185,0.28) ${progress}%)`,
                 }}
               />
               <div className="mt-0.5 flex justify-between text-[10px] tabular-nums text-muted sm:mt-1.5 sm:text-[11px]">
@@ -1120,10 +1120,10 @@ export function FullPlayer() {
             </div>
             {!podcast && (
               <>
-                <p className="mt-4 text-center text-[11px] text-muted">
+                <p className="mt-4 hidden text-center text-[11px] text-muted lg:block">
                   {t('player.qualifiedHint')}
                 </p>
-                <div className="mt-5">
+                <div className="mt-5 hidden lg:block">
                   <TimedComments key={track.id} trackId={track.id} />
                 </div>
               </>
@@ -1132,7 +1132,7 @@ export function FullPlayer() {
 
           <aside
             className={cn(
-              'min-h-[55dvh] max-h-[calc(100dvh-100px)] flex-col overflow-hidden rounded-[28px] border border-white/[0.13] bg-white/[0.055] p-4 shadow-[0_24px_70px_rgba(0,0,0,.2)] backdrop-blur-[28px] lg:flex lg:min-h-[470px] lg:max-h-[calc(100vh-175px)]',
+              'min-h-0 max-h-full flex-col overflow-hidden rounded-[28px] border border-white/[0.13] bg-white/[0.055] p-4 shadow-[0_24px_70px_rgba(0,0,0,.2)] backdrop-blur-[28px] lg:flex lg:min-h-0 lg:max-h-full',
               sideTab === 'queue' || sideTab === 'lyrics' ? 'flex' : 'hidden lg:flex',
             )}
             aria-label={
