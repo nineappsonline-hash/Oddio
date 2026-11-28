@@ -147,6 +147,33 @@ try {
           `Layout regression on ${locale}/${route}: ${JSON.stringify(geometry)}`,
         );
       }
+      if (route === 'podcasts' && width <= 640) {
+        const actions = await page.locator(
+          '.oddio-v2-podcast-hero .flex.flex-wrap.items-center.gap-3',
+        ).evaluate((element) => {
+          const links = Array.from(element.querySelectorAll(':scope > a'));
+          const first = links[0]?.getBoundingClientRect();
+          const second = links[1]?.getBoundingClientRect();
+          return {
+            display: getComputedStyle(element).display,
+            count: links.length,
+            first: first && { x: first.x, y: first.y, width: first.width },
+            second: second && { x: second.x, y: second.y, width: second.width },
+          };
+        });
+        if (
+          actions.display !== 'grid' ||
+          actions.count < 4 ||
+          !actions.first ||
+          !actions.second ||
+          Math.abs(actions.first.y - actions.second.y) > 3 ||
+          actions.first.x === actions.second.x
+        ) {
+          throw new Error(
+            `Podcast mobile actions must form two readable columns: ${JSON.stringify(actions)}`,
+          );
+        }
+      }
       measurements.push({ locale, route, label, ...geometry });
       process.stdout.write(`Captured ${locale}/${route}/${label}\n`);
     } finally {
