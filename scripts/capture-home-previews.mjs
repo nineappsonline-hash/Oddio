@@ -14,6 +14,10 @@ const browseVariants = [
   { locale: 'ar', route: 'discover', label: 'desktop', width: 1440, height: 960 },
   { locale: 'ar', route: 'podcasts', label: 'mobile', width: 390, height: 844 },
   { locale: 'en', route: 'search', label: 'desktop', width: 1440, height: 960 },
+  { locale: 'en', route: 'artists', label: 'desktop', width: 1440, height: 960 },
+  { locale: 'ar', route: 'artists', label: 'mobile', width: 390, height: 844 },
+  { locale: 'en', route: 'podcasts', label: 'desktop', width: 1440, height: 960 },
+  { locale: 'ar', route: 'discover', label: 'mobile', width: 390, height: 844 },
   { locale: 'en', route: 'genres', label: 'mobile', width: 390, height: 844 },
 ];
 
@@ -72,7 +76,7 @@ try {
           const style = getComputedStyle(button);
           const rect = button.getBoundingClientRect();
           return {
-            background: style.backgroundColor,
+            background: style.backgroundImage,
             color: style.color,
             width: rect.width,
             height: rect.height,
@@ -80,8 +84,8 @@ try {
         });
       const size = width <= 640 ? 44 : 46;
       if (
-        playerButton.background !== 'rgb(239, 246, 245)' ||
-        playerButton.color !== 'rgb(23, 63, 70)' ||
+        !playerButton.background.includes('rgb(52, 119, 132)') ||
+        playerButton.color !== 'rgb(255, 255, 255)' ||
         playerButton.width !== size ||
         playerButton.height !== size
       ) {
@@ -117,6 +121,20 @@ try {
       }
       await page.locator('.mp2-header').waitFor({ state: 'visible' });
       await page.locator('.mp2-player').waitFor({ state: 'visible' });
+      // Next.js streams a route fallback at domcontentloaded. Capture the
+      // actual discovery UI instead of treating its skeleton as the design.
+      if (route === 'discover') {
+        await page.locator('.oddio-v2-discover .oddio-explore-heading h1').waitFor({
+          state: 'visible',
+          timeout: 30000,
+        });
+      }
+      if (route === 'podcasts') {
+        await page.locator('.oddio-v2-podcast-hero h1').waitFor({
+          state: 'visible',
+          timeout: 30000,
+        });
+      }
       await page.screenshot({
         path: `${output}/${locale}-${route}-${label}.png`,
         fullPage: true,
@@ -134,6 +152,33 @@ try {
         throw new Error(
           `Layout regression on ${locale}/${route}: ${JSON.stringify(geometry)}`,
         );
+      }
+      if (route === 'podcasts' && width <= 640) {
+        const actions = await page
+          .locator('.oddio-v2-podcast-hero .flex.flex-wrap.items-center.gap-3')
+          .evaluate((element) => {
+            const links = Array.from(element.querySelectorAll(':scope > a'));
+            const first = links[0]?.getBoundingClientRect();
+            const second = links[1]?.getBoundingClientRect();
+            return {
+              display: getComputedStyle(element).display,
+              count: links.length,
+              first: first && { x: first.x, y: first.y, width: first.width },
+              second: second && { x: second.x, y: second.y, width: second.width },
+            };
+          });
+        if (
+          actions.display !== 'grid' ||
+          actions.count < 4 ||
+          !actions.first ||
+          !actions.second ||
+          Math.abs(actions.first.y - actions.second.y) > 3 ||
+          actions.first.x === actions.second.x
+        ) {
+          throw new Error(
+            `Podcast mobile actions must form two readable columns: ${JSON.stringify(actions)}`,
+          );
+        }
       }
       measurements.push({ locale, route, label, ...geometry });
       process.stdout.write(`Captured ${locale}/${route}/${label}\n`);
