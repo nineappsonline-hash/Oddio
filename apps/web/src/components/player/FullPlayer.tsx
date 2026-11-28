@@ -122,11 +122,15 @@ export function FullPlayer() {
     return () => media.removeEventListener('change', update);
   }, []);
   useEffect(() => {
-    const showQueue = () => setSideTab('queue');
+    const showQueue = () => {
+      setSideTab('queue');
+      setDesktopPanelOpen(true);
+    };
     try {
       if (window.sessionStorage.getItem('oddio:pending-player-tab') === 'queue') {
         window.sessionStorage.removeItem('oddio:pending-player-tab');
         setSideTab('queue');
+        setDesktopPanelOpen(true);
       }
     } catch {
       // Private browsing can disable optional session storage.
@@ -782,7 +786,10 @@ export function FullPlayer() {
                     <div className="flex shrink-0 items-center gap-1.5">
                       <button
                         type="button"
-                        onClick={() => setSideTab('queue')}
+                        onClick={() => {
+                  setSideTab('queue');
+                  setDesktopPanelOpen(true);
+                }}
                         aria-label={t('player.queue')}
                         title={t('player.queue')}
                         className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white transition hover:bg-white/10"
@@ -1247,7 +1254,10 @@ export function FullPlayer() {
                 id="oddio-tab-queue"
                 aria-controls="oddio-player-panel"
                 tabIndex={sideTab === 'queue' ? 0 : -1}
-                onClick={() => setSideTab('queue')}
+                onClick={() => {
+                  setSideTab('queue');
+                  setDesktopPanelOpen(true);
+                }}
                 className={cn(
                   'flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg px-2 py-2.5 text-xs font-bold transition sm:gap-2 sm:px-3 sm:text-sm',
                   sideTab === 'queue'
