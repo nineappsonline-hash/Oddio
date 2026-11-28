@@ -8,46 +8,13 @@ import { isPodcastPlayback } from '@/lib/podcast-playback';
 import { canonicalOddioShareUrl } from '@/lib/share-url';
 import { describeStoryVideo, selectStoryVideoType } from '@/lib/story-video-format';
 import { clampStoryStart, shouldPaintStoryFrame } from '@/lib/story-clip-timing';
+import { parseStorySrt, storyLyricAt, type StoryLyricCue } from '@/lib/story-lyrics';
 import { useLocale } from '@/i18n/use-translator';
 import { usePlayer } from '@/lib/player-store';
 
 const STORY_WIDTH = 720;
 const STORY_HEIGHT = 1280;
 const MAX_CLIP_SECONDS = 30;
-
-type LyricCue = { start: number; end: number; text: string };
-
-function parseStorySrt(value: string): LyricCue[] {
-  return value
-    .replace(/\r/g, '')
-    .trim()
-    .split(/\n\s*\n/)
-    .flatMap((block) => {
-      const lines = block.split('\n');
-      const index = lines.findIndex((line) => line.includes('-->'));
-      if (index < 0) return [];
-      const parseTime = (input: string) => {
-        const match = input.trim().match(/(?:(\d+):)?(\d+):(\d+)[,.](\d+)/);
-        return match
-          ? Number(match[1] || 0) * 3600 +
-              Number(match[2]) * 60 +
-              Number(match[3]) +
-              Number((match[4] ?? '0').padEnd(3, '0').slice(0, 3)) / 1000
-          : NaN;
-      };
-      const [from, to] = (lines[index] ?? '').split('-->');
-      const start = parseTime(from || '');
-      const end = parseTime(to || '');
-      const text = lines
-        .slice(index + 1)
-        .join(' ')
-        .replace(/<[^>]*>/g, '')
-        .trim();
-      return Number.isFinite(start) && Number.isFinite(end) && end > start && text
-        ? [{ start, end, text }]
-        : [];
-    });
-}
 
 function formatTime(value: number): string {
   const total = Math.max(0, Math.floor(value));
@@ -309,7 +276,7 @@ export function StoryClipComposer({
   );
   const [measuredDuration, setMeasuredDuration] = useState(0);
   const [loadingAudio, setLoadingAudio] = useState(true);
-  const lyricsRef = useRef<Promise<LyricCue[]> | null>(null);
+  const lyricsRef = useRef<Promise<StoryLyricCue[]> | null>(null);
   const duration = measuredDuration || Math.max(0, (track.durationMs || 0) / 1000);
   const [start, setStart] = useState(() =>
     Math.min(Math.floor(currentSeconds), Math.max(0, duration - MAX_CLIP_SECONDS)),
@@ -529,9 +496,10 @@ export function StoryClipComposer({
           recordingAudio.addEventListener('seeked', onSeek, { once: true });
         });
       }
-      const lyricCues = await lyricsRef.current;
-      const lyricAt = (position: number) =>
-        lyricCues?.find((cue) => cue.start <= position && position < cue.end)?.text;
+      const lyricCues = (await lyricsRef.current) ?? [];
+      // Keep lyrics on the same absolute media clock used by exported audio.
+      // A clip beginning at 1:20 must show the 1:20 cue, not the 0:00 cue.
+      const lyricAt = (position: number) => storyLyricAt(lyricCues, position);
       const source = context.createMediaElementSource(audio);
       const destination = context.createMediaStreamDestination();
       source.connect(destination);
