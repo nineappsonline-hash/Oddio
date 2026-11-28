@@ -737,7 +737,9 @@ export function StoryClipComposer({
                   disabled={working || duration <= 0 || start <= 0}
                   onClick={() => changeClipStart(start - 5)}
                   className="min-h-10 rounded-lg border border-white/20 px-3 text-xs font-semibold hover:bg-white/10 disabled:opacity-40"
-                  aria-label={ar ? 'رجّع بداية المقطع 5 ثواني' : 'Move clip start back five seconds'}
+                  aria-label={
+                    ar ? 'رجّع بداية المقطع 5 ثواني' : 'Move clip start back five seconds'
+                  }
                 >
                   −5s
                 </button>
@@ -764,7 +766,11 @@ export function StoryClipComposer({
                   disabled={working || duration <= 0 || start >= maxStart}
                   onClick={() => changeClipStart(start + 5)}
                   className="min-h-10 rounded-lg border border-white/20 px-3 text-xs font-semibold hover:bg-white/10 disabled:opacity-40"
-                  aria-label={ar ? 'قدّم بداية المقطع 5 ثواني' : 'Move clip start forward five seconds'}
+                  aria-label={
+                    ar
+                      ? 'قدّم بداية المقطع 5 ثواني'
+                      : 'Move clip start forward five seconds'
+                  }
                 >
                   +5s
                 </button>
