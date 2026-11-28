@@ -64,9 +64,10 @@ export default async function AdminReviewPage({
     .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
 
   return (
-    <div className="space-y-5">
-      <header className="rounded-2xl border border-white/10 bg-white/[0.035] p-5">
-        <h2 className="text-xl font-bold text-ink">
+    <div className="admin-workspace space-y-5">
+      <header className="rounded-[20px] border border-[#30505d] bg-[linear-gradient(135deg,#1c3642,#12232b_65%)] p-5 shadow-[0_16px_35px_rgba(0,0,0,.10)] sm:p-6">
+        <p className="mb-2 text-[10px] font-black tracking-[0.18em] text-[#84c4d4]">TRACK REVIEW</p>
+        <h2 className="text-2xl font-extrabold tracking-tight text-white sm:text-[27px]">
           {locale === 'ar' ? 'قائمة مراجعة الأغاني' : 'Track review queue'}
         </h2>
         <p className="mt-1 text-sm text-muted">
@@ -74,7 +75,7 @@ export default async function AdminReviewPage({
             ? 'الأقدم أولًا. راجع الملف والبيانات قبل اتخاذ القرار.'
             : 'Oldest first. Check the audio and metadata before making a decision.'}
         </p>
-        <form method="get" className="mt-4 flex flex-wrap items-end gap-3">
+        <form method="get" className="mt-5 flex flex-wrap items-end gap-3 rounded-xl border border-[#36505c] bg-[#101f27]/70 p-3 sm:p-4">
           <label className="min-w-48 flex-1 text-xs text-muted">
             {locale === 'ar'
               ? 'بحث بالعنوان أو الفنان أو المعرّف'
@@ -82,12 +83,12 @@ export default async function AdminReviewPage({
             <input
               name="q"
               defaultValue={filters.q ?? ''}
-              className="input mt-1 w-full"
+              className="input mt-2 min-h-11 w-full rounded-xl border border-[#3a5c69] bg-[#10232c] px-3 text-white outline-none focus:border-[#84bfd0]"
             />
           </label>
           <label className="text-xs text-muted">
             {locale === 'ar' ? 'الحالة' : 'Status'}
-            <select name="status" defaultValue={status} className="input mt-1 min-w-40">
+            <select name="status" defaultValue={status} className="input mt-2 min-h-11 min-w-40 rounded-xl border border-[#3a5c69] bg-[#10232c] px-3 text-white outline-none focus:border-[#84bfd0]">
               <option value="all">
                 {locale === 'ar' ? 'كل الحالات' : 'All statuses'}
               </option>
@@ -98,7 +99,7 @@ export default async function AdminReviewPage({
           </label>
           <button
             type="submit"
-            className="rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white"
+            className="min-h-11 rounded-xl border border-[#397b90] bg-[#165569] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#20718b]"
           >
             {locale === 'ar' ? 'تطبيق' : 'Apply'}
           </button>
@@ -124,7 +125,7 @@ export default async function AdminReviewPage({
         <EmptyState title={t('admin.noTracks')} />
       ) : (
         tracks.map((track) => (
-          <article key={track.id} className="card p-4">
+          <article key={track.id} className="card rounded-[18px] border border-[#345461] bg-[#162831] p-5 transition-colors hover:border-[#4a7e8f]">
             <div className="flex flex-wrap items-start gap-4">
               <Artwork
                 title={track.title}
