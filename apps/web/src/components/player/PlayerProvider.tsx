@@ -8,6 +8,7 @@ import {
   canPrepareNextTrack,
   crossfadeGains,
   isActiveAudioTransition,
+  releaseAudioSource,
 } from '@/lib/audio-transitions';
 import { readDiscoveryExclusions } from '@/lib/discovery-preferences';
 import {
@@ -243,11 +244,7 @@ export function PlayerProvider({
       // Ignore asynchronous play() rejections from the previous selection.
       playbackEpochRef.current += 1;
       const outgoing = audioRef.current;
-      if (outgoing) {
-        outgoing.pause();
-        outgoing.removeAttribute('src');
-        outgoing.load(); // Abort any pending play/buffered frames from the old source.
-      }
+      if (outgoing) releaseAudioSource(outgoing);
 
       // During an intentional crossfade the standby element already contains
       // the incoming track. Let it finish its handoff to the primary player.
@@ -617,7 +614,9 @@ export function PlayerProvider({
     const audio = audioRef.current;
     if (!audio) return;
     if (!stream) {
-      audio.removeAttribute('src');
+      // Also abort a same-track Retry; unlike a track switch, it does not
+      // trigger the synchronous track-ID subscription above.
+      if (audio.getAttribute('src')) releaseAudioSource(audio);
       return;
     }
     audio.src = stream;
