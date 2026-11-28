@@ -893,10 +893,12 @@
   );
 }
 .mp2-player-track-name strong {
-  color: #f6f9fa;
+  color: #f8fbfd;
+  font-weight: 850;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
 }
 .mp2-player-track-name small {
-  color: #a6bcc1;
+  color: #b7c6cf;
 }
 .mp2-player-controls > button.mp2-active {
   color: #95c1c9;
