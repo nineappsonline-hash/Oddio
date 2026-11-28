@@ -939,3 +939,30 @@
     transition: none;
   }
 }
+
+/* Mini player: match the Oddio matte/petrol MagicPath design. */
+@media (max-width: 640px) {
+  .mp2-player {
+    inset-inline: 10px;
+    bottom: max(8px, env(safe-area-inset-bottom, 0px));
+    height: 76px;
+    padding: 8px 10px;
+    border: 1px solid rgba(89, 143, 157, 0.52);
+    border-radius: 18px;
+    background: linear-gradient(110deg, #19252b, #1b2428 55%, #141d22);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+  }
+  .mp2-player-art {
+    border: 1px solid rgba(90, 141, 155, 0.4);
+    border-radius: 11px;
+  }
+  .mp2-player-track-name strong {
+    color: #f8fbfd;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .mp2-player-track-name small {
+    color: #b7c6cf;
+    font-size: 11px;
+  }
+}
