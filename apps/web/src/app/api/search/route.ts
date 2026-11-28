@@ -1,4 +1,5 @@
 import { searchQuery } from '@ai-music/contracts';
+import { filterMusicDb, getContentLanguagePreference } from '@/lib/content-language';
 import { getViewer } from '@/lib/auth/session';
 import { readDb } from '@/lib/data/db';
 import { loadDbFromSupabase } from '@/lib/data/supabase-store';
@@ -22,7 +23,10 @@ export async function GET(request: Request) {
       cursor: url.searchParams.get('cursor') ?? undefined,
     });
     const viewer = await getViewer();
-    const db = demoMode ? readDb() : await loadDbFromSupabase();
+    const db = filterMusicDb(
+      demoMode ? readDb() : await loadDbFromSupabase(),
+      await getContentLanguagePreference(),
+    );
     const results = searchCatalog(db, viewer, query);
     return jsonOk(results);
   } catch (error) {
