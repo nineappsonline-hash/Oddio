@@ -267,7 +267,8 @@ async function seekStoryAudio(audio: HTMLAudioElement, seconds: number): Promise
         !audio.seeking &&
         Math.abs(audio.currentTime - seconds) < 0.15 &&
         audio.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA
-      ) finish(true);
+      )
+        finish(true);
     };
     const failed = () => finish(false);
     audio.addEventListener('seeked', check);
