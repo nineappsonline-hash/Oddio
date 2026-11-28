@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   clampStoryStart,
+  hasStoryAudioAdvanced,
   shouldPaintStoryFrame,
   STORY_FRAME_INTERVAL_MS,
 } from './story-clip-timing';
@@ -38,5 +39,26 @@ describe('repeatable story trim selection', () => {
     expect(clampStoryStart(3.9, 15)).toBe(3);
     expect(clampStoryStart(50, 0)).toBe(0);
     expect(clampStoryStart(Number.NaN, 15)).toBe(0);
+  });
+});
+
+describe('story recorder startup', () => {
+  it('does not start encoding just because a playing event fired', () => {
+    const start = 42;
+    expect(hasStoryAudioAdvanced(start, start)).toBe(false);
+    expect(hasStoryAudioAdvanced(start + 0.01, start)).toBe(false);
+    expect(hasStoryAudioAdvanced(start + 0.05, start)).toBe(true);
+  });
+
+  it('works for clips from the beginning and from later in the track', () => {
+    expect(hasStoryAudioAdvanced(0.05, 0)).toBe(true);
+    expect(hasStoryAudioAdvanced(120.06, 120)).toBe(true);
+    expect(hasStoryAudioAdvanced(120, 120)).toBe(false);
+    expect(hasStoryAudioAdvanced(2, 120)).toBe(false);
+  });
+
+  it('never starts with an invalid media clock', () => {
+    expect(hasStoryAudioAdvanced(Number.NaN, 0)).toBe(false);
+    expect(hasStoryAudioAdvanced(5, Number.NaN)).toBe(false);
   });
 });
