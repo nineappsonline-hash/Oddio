@@ -6,9 +6,9 @@ import Link from 'next/link';
 import type { PodcastCategory, PodcastShow } from '@/lib/podcasts/catalog';
 
 const field =
-  'w-full min-h-11 rounded-xl border border-white/15 bg-[#36283f] px-3 py-2 text-sm text-white outline-none focus:border-[#e9e9e9]';
+  'w-full min-h-11 rounded-xl border border-white/15 bg-[#142e38] px-3 py-2 text-sm text-white outline-none focus:border-[#99d7e7]';
 const actionButton =
-  'inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#7c4dff] via-[#a244e8] to-[#d44ed4] px-5 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#16586e] via-[#20748b] to-[#338da4] px-5 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50';
 
 async function post(body: Record<string, unknown>): Promise<Record<string, unknown>> {
   const response = await fetch('/api/podcasts/manage', {
@@ -314,20 +314,20 @@ export function PodcastPublisher({
     }
   }
 
-  const label = 'block space-y-2 text-sm font-medium text-[#e5ddeb]';
+  const label = 'block space-y-2 text-sm font-medium text-[#d6edf2]';
   const panel =
-    'rounded-3xl border border-white/10 bg-[#1b1920] p-5 shadow-[0_24px_70px_rgba(0,0,0,.18)] sm:p-8';
+    'rounded-3xl border border-white/10 bg-[#152b34] p-5 shadow-[0_24px_70px_rgba(0,0,0,.18)] sm:p-8';
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[.2em] text-[#bda3e1]">
+          <p className="text-xs font-semibold uppercase tracking-[.2em] text-[#9ecddd]">
             {ar ? 'مساحة المبدعين' : 'CREATOR SPACE'}
           </p>
           <h2 className="mt-2 text-2xl font-bold text-white">
             {ar ? 'استوديو البودكاست' : 'Podcast Studio'}
           </h2>
-          <p className="mt-2 text-sm text-[#a8a0b0]">
+          <p className="mt-2 text-sm text-[#a2bfcb]">
             {ar
               ? 'أنشئ سلسلتك وارفع حلقاتك في خطوات بسيطة.'
               : 'Create your series and publish episodes in a few simple steps.'}
@@ -335,7 +335,7 @@ export function PodcastPublisher({
         </div>
         <Link
           href={ar ? '/ar/podcasts/me' : '/en/podcasts/me'}
-          className="text-sm font-semibold text-[#d7b7fa] hover:underline"
+          className="text-sm font-semibold text-[#a7dce9] hover:underline"
         >
           {ar ? 'عرض ملفي ←' : 'View my profile →'}
         </Link>
@@ -386,7 +386,7 @@ export function PodcastPublisher({
                 type="button"
                 disabled={retryingId !== null}
                 onClick={() => retryDraft(d.id)}
-                className="rounded-lg bg-[#7451a4] px-4 py-2 text-xs font-bold text-white transition hover:brightness-110 disabled:opacity-50"
+                className="rounded-lg bg-[#1c637a] px-4 py-2 text-xs font-bold text-white transition hover:brightness-110 disabled:opacity-50"
               >
                 {retryingId === d.id
                   ? ar
@@ -402,7 +402,7 @@ export function PodcastPublisher({
       ) : null}
 
       {pending.length > 0 ? (
-        <section className="space-y-3 rounded-2xl border border-white/10 bg-[#1e1926] p-4 sm:p-5">
+        <section className="space-y-3 rounded-2xl border border-white/10 bg-[#182e38] p-4 sm:p-5">
           <h3 className="text-sm font-bold text-white">
             {ar ? 'حالات الحلقات' : 'Episode review status'}
           </h3>
@@ -445,7 +445,7 @@ export function PodcastPublisher({
       <div
         role="tablist"
         aria-label={ar ? 'اختيار المهمة' : 'Publishing task'}
-        className="grid grid-cols-2 gap-2 rounded-2xl border border-white/10 bg-[#151318] p-1.5"
+        className="grid grid-cols-2 gap-2 rounded-2xl border border-white/10 bg-[#11252e] p-1.5"
       >
         <button
           type="button"
@@ -458,11 +458,11 @@ export function PodcastPublisher({
           className={
             'rounded-xl px-3 py-3 text-sm font-semibold transition ' +
             (mode === 'series'
-              ? 'bg-[#403052] text-white shadow-sm'
-              : 'text-[#a9a0ae] hover:bg-white/5 hover:text-white')
+              ? 'bg-[#245264] text-white shadow-sm'
+              : 'text-[#9db6c1] hover:bg-white/5 hover:text-white')
           }
         >
-          <span className="me-2 text-[#d2a7ff]">＋</span>
+          <span className="me-2 text-[#9bd6e5]">＋</span>
           {ar ? 'سلسلة جديدة' : 'New series'}
         </button>
         <button
@@ -476,11 +476,11 @@ export function PodcastPublisher({
           className={
             'rounded-xl px-3 py-3 text-sm font-semibold transition ' +
             (mode === 'episode'
-              ? 'bg-[#403052] text-white shadow-sm'
-              : 'text-[#a9a0ae] hover:bg-white/5 hover:text-white')
+              ? 'bg-[#245264] text-white shadow-sm'
+              : 'text-[#9db6c1] hover:bg-white/5 hover:text-white')
           }
         >
-          <span className="me-2 text-[#d2a7ff]">▶</span>
+          <span className="me-2 text-[#9bd6e5]">▶</span>
           {ar ? 'إضافة حلقة' : 'Add episode'}
         </button>
       </div>
@@ -491,7 +491,7 @@ export function PodcastPublisher({
             <h3 className="text-xl font-bold text-white">
               {ar ? 'ابدأ سلسلة جديدة' : 'Start a new podcast series'}
             </h3>
-            <p className="mt-2 text-sm text-[#a8a0b0]">
+            <p className="mt-2 text-sm text-[#a2bfcb]">
               {ar
                 ? 'السلسلة بتجمع كل حلقاتك عن موضوع واحد.'
                 : 'A series brings episodes about one topic together.'}
@@ -516,7 +516,7 @@ export function PodcastPublisher({
               </label>
             ) : null}
             {artists.length === 1 ? (
-              <p className="text-xs text-[#b6aebe]">
+              <p className="text-xs text-[#a7bfca]">
                 {ar ? 'الناشر: ' : 'Publishing as: '}
                 {artists[0]?.name}
               </p>
@@ -575,7 +575,7 @@ export function PodcastPublisher({
               />
             </label>
             <div className="space-y-2">
-              <p className="text-sm font-medium text-[#e5ddeb]">
+              <p className="text-sm font-medium text-[#d6edf2]">
                 {ar ? 'صورة غلاف البودكاست (اختياري)' : 'Podcast cover image (optional)'}
               </p>
               <input
@@ -623,13 +623,13 @@ export function PodcastPublisher({
                   chooseCover(e.dataTransfer.files[0]);
                 }}
                 className={
-                  'group flex cursor-pointer items-center gap-4 rounded-2xl border-2 border-dashed p-4 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c79af2] sm:p-5 ' +
+                  'group flex cursor-pointer items-center gap-4 rounded-2xl border-2 border-dashed p-4 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#94ccda] sm:p-5 ' +
                   (coverDragging
-                    ? 'border-[#c794ff] bg-[#513465]/45'
-                    : 'border-[#725582] bg-[#282130] hover:border-[#b88be5] hover:bg-[#35283e]')
+                    ? 'border-[#6aaec0] bg-[#24546a]/45'
+                    : 'border-[#406a7c] bg-[#193440] hover:border-[#72aebf] hover:bg-[#204452]')
                 }
               >
-                <div className="relative flex aspect-square h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-[#18141d] sm:h-32 sm:w-32">
+                <div className="relative flex aspect-square h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-[#0f222b] sm:h-32 sm:w-32">
                   {coverPreview ? (
                     <img
                       src={coverPreview}
@@ -637,7 +637,7 @@ export function PodcastPublisher({
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <span aria-hidden="true" className="text-4xl text-[#b89ad3]">
+                    <span aria-hidden="true" className="text-4xl text-[#8fc6d6]">
                       ＋
                     </span>
                   )}
@@ -652,18 +652,18 @@ export function PodcastPublisher({
                         ? 'اسحب الصورة هنا أو اضغط للاختيار'
                         : 'Drag & drop or browse files'}
                   </p>
-                  <p className="text-xs leading-5 text-[#b6aabd]">
+                  <p className="text-xs leading-5 text-[#a2bcc8]">
                     {ar
                       ? 'JPG أو PNG أو WebP · أقل من 3 ميجابايت'
                       : 'JPG, PNG or WebP · max 3MB'}
                   </p>
-                  <p className="text-xs text-[#a799b0]">
+                  <p className="text-xs text-[#9ab6c3]">
                     {ar
                       ? 'يُفضّل صورة مربعة 1400 × 1400'
                       : 'Square image recommended · 1400 × 1400'}
                   </p>
                   {coverFile ? (
-                    <p className="truncate text-xs text-[#d9b4fa]">{coverFile.name}</p>
+                    <p className="truncate text-xs text-[#aedee9]">{coverFile.name}</p>
                   ) : null}
                 </div>
               </div>
@@ -671,7 +671,7 @@ export function PodcastPublisher({
                 <button
                   type="button"
                   onClick={() => setCoverFile(null)}
-                  className="text-xs font-semibold text-[#d8b6fb] hover:underline"
+                  className="text-xs font-semibold text-[#a5dce9] hover:underline"
                 >
                   {ar ? 'حذف الصورة' : 'Remove image'}
                 </button>
@@ -698,14 +698,14 @@ export function PodcastPublisher({
             <h3 className="text-xl font-bold text-white">
               {ar ? 'انشر حلقة جديدة' : 'Publish a new episode'}
             </h3>
-            <p className="mt-2 text-sm text-[#a8a0b0]">
+            <p className="mt-2 text-sm text-[#a2bfcb]">
               {ar
                 ? 'اختار السلسلة، ارفع الصوت، واكتب عنوان الحلقة.'
                 : 'Choose a series, add your audio, and give the episode a title.'}
             </p>
           </div>
           {localShows.length === 0 ? (
-            <div className="rounded-2xl border border-[#674d86] bg-[#33263f] p-6 text-center">
+            <div className="rounded-2xl border border-[#3f7184] bg-[#1b3c4b] p-6 text-center">
               <p className="text-sm text-white">
                 {ar
                   ? 'لسه معندكش سلسلة. اعمل أول سلسلة عشان تنشر حلقاتك.'
@@ -713,7 +713,7 @@ export function PodcastPublisher({
               </p>
               <button
                 type="button"
-                className="mt-4 rounded-xl bg-[#7c4dbe] px-5 py-2.5 text-sm font-bold text-white"
+                className="mt-4 rounded-xl bg-[#1b657c] px-5 py-2.5 text-sm font-bold text-white"
                 onClick={() => setMode('series')}
               >
                 {ar ? 'إنشاء أول سلسلة' : 'Create your first series'}
@@ -749,7 +749,7 @@ export function PodcastPublisher({
                 />
               </label>
               <div className="space-y-2">
-                <p className="text-sm font-medium text-[#e5ddeb]">
+                <p className="text-sm font-medium text-[#d6edf2]">
                   {ar ? 'ملف الحلقة الصوتي (MP3)' : 'Episode audio (MP3)'}
                 </p>
                 <input
@@ -801,16 +801,16 @@ export function PodcastPublisher({
                     if (!episodeBusy) chooseAudio(e.dataTransfer.files[0]);
                   }}
                   className={
-                    'flex min-h-40 cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-4 py-6 text-center transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c79af2] ' +
+                    'flex min-h-40 cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-4 py-6 text-center transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#94ccda] ' +
                     (audioDragging
-                      ? 'border-[#c794ff] bg-[#513465]/45'
-                      : 'border-[#725582] bg-[#282130] hover:border-[#b88be5] hover:bg-[#35283e]') +
+                      ? 'border-[#6aaec0] bg-[#24546a]/45'
+                      : 'border-[#406a7c] bg-[#193440] hover:border-[#72aebf] hover:bg-[#204452]') +
                     (episodeBusy ? ' pointer-events-none opacity-60' : '')
                   }
                 >
                   <span
                     aria-hidden="true"
-                    className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#483258] text-2xl text-[#e0bbff]"
+                    className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#245568] text-2xl text-[#b4e4ef]"
                   >
                     ♫
                   </span>
@@ -819,10 +819,10 @@ export function PodcastPublisher({
                       <p className="break-all text-sm font-semibold text-white">
                         {file.name}
                       </p>
-                      <p className="text-xs text-[#c5b1d7]">
+                      <p className="text-xs text-[#b4d1db]">
                         {(file.size / (1024 * 1024)).toFixed(1)} MB · MP3
                       </p>
-                      <p className="text-xs text-[#bda3e1]">
+                      <p className="text-xs text-[#9ecddd]">
                         {ar
                           ? 'اسحب ملف تاني أو اضغط للتغيير'
                           : 'Drop another file or click to replace'}
@@ -835,7 +835,7 @@ export function PodcastPublisher({
                           ? 'اسحب ملف الحلقة هنا أو اضغط للاختيار'
                           : 'Drag & drop your episode or browse files'}
                       </p>
-                      <p className="text-xs text-[#b6aabd]">
+                      <p className="text-xs text-[#a2bcc8]">
                         {ar
                           ? 'ملفات MP3 فقط · الحد الأقصى 300 ميجابايت'
                           : 'MP3 only · max 300MB'}
@@ -848,7 +848,7 @@ export function PodcastPublisher({
                     type="button"
                     disabled={episodeBusy}
                     onClick={() => setFile(null)}
-                    className="text-xs font-semibold text-[#d8b6fb] hover:underline disabled:opacity-50"
+                    className="text-xs font-semibold text-[#a5dce9] hover:underline disabled:opacity-50"
                   >
                     {ar ? 'حذف الملف' : 'Remove file'}
                   </button>
@@ -867,7 +867,7 @@ export function PodcastPublisher({
                 />
               </label>
               <details className="rounded-xl border border-white/10 bg-white/[.025] px-4 py-3">
-                <summary className="cursor-pointer text-sm text-[#bda3e1]">
+                <summary className="cursor-pointer text-sm text-[#9ecddd]">
                   {ar ? 'ترقيم الحلقات (اختياري)' : 'Episode numbering (optional)'}
                 </summary>
                 <div className="mt-4 grid grid-cols-2 gap-3">
@@ -909,7 +909,7 @@ export function PodcastPublisher({
                     : 'Publish episode'}{' '}
                 <span aria-hidden>→</span>
               </button>
-              <p className="text-xs text-[#968e9d]">
+              <p className="text-xs text-[#8eaebc]">
                 {ar
                   ? 'ملف الصوت بيتحفظ بأمان على Cloudflare R2.'
                   : 'Your audio is stored on Cloudflare R2.'}
@@ -924,22 +924,22 @@ export function PodcastPublisher({
             <h3 className="text-base font-bold text-white">
               {ar ? 'سلاسلي' : 'My series'}
             </h3>
-            <span className="text-xs text-[#a8a0b0]">{localShows.length}</span>
+            <span className="text-xs text-[#a2bfcb]">{localShows.length}</span>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {localShows.map((s) => (
               <Link
                 key={s.id}
                 href={'/' + locale + '/podcasts/shows/' + s.slug}
-                className="flex items-center justify-between rounded-2xl border border-white/10 bg-[#211d27] p-4 transition hover:border-[#835bab]"
+                className="flex items-center justify-between rounded-2xl border border-white/10 bg-[#1a333e] p-4 transition hover:border-[#609db0]"
               >
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-white">{s.title}</p>
-                  <p className="mt-1 text-xs text-[#a8a0b0]">
+                  <p className="mt-1 text-xs text-[#a2bfcb]">
                     {ar ? 'عرض الحلقات' : 'View episodes'}
                   </p>
                 </div>
-                <span className="text-[#c39def]">↗</span>
+                <span className="text-[#91cede]">↗</span>
               </Link>
             ))}
           </div>
