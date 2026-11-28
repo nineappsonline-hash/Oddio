@@ -408,7 +408,10 @@ export default async function SearchPage({
                     <strong dir="auto" className="min-w-0 truncate text-sm text-white">
                       {episode.title}
                     </strong>
-                    <span dir="auto" className="max-w-[40%] shrink-0 truncate text-xs text-muted">
+                    <span
+                      dir="auto"
+                      className="max-w-[40%] shrink-0 truncate text-xs text-muted"
+                    >
                       {episode.showTitle}
                     </span>
                   </Link>
