@@ -217,7 +217,7 @@ export default async function SearchPage({
         </label>
         <button
           type="submit"
-          className="min-h-11 rounded-xl bg-primary px-5 text-sm font-semibold text-[#211518]"
+          className="min-h-11 rounded-xl bg-primary px-5 text-sm font-semibold text-white"
         >
           {locale === 'ar' ? 'تطبيق الفلاتر' : 'Apply filters'}
         </button>
