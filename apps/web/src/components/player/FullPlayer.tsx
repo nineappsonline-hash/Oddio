@@ -787,9 +787,9 @@ export function FullPlayer() {
                       <button
                         type="button"
                         onClick={() => {
-                  setSideTab('queue');
-                  setDesktopPanelOpen(true);
-                }}
+                          setSideTab('queue');
+                          setDesktopPanelOpen(true);
+                        }}
                         aria-label={t('player.queue')}
                         title={t('player.queue')}
                         className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white transition hover:bg-white/10"
