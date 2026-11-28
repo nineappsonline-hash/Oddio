@@ -1,15 +1,16 @@
 /** Compact reversible public IDs: a 36-character UUID becomes 22 URL-safe chars.
  * No link database, tracking parameters, account details or expiring tokens.
  */
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type ShortShareKind = 'track' | 'podcast';
 
 export function encodeShortShareCode(kind: ShortShareKind, uuid: string): string {
   if (!UUID_PATTERN.test(uuid)) throw new Error('Invalid share item ID');
   const hex = uuid.replace(/-/g, '').toLowerCase();
-  const bytes = hex.match(/.{2}/g)!.map((pair) => String.fromCharCode(parseInt(pair, 16)));
+  const bytes = hex
+    .match(/.{2}/g)!
+    .map((pair) => String.fromCharCode(parseInt(pair, 16)));
   const base64url = btoa(bytes.join(''))
     .replace(/\+/g, '-')
     .replace(/\//g, '_')
