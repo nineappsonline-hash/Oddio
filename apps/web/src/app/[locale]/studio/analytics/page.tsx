@@ -49,6 +49,11 @@ export default async function StudioAnalyticsPage({
 
   return (
     <div className="studio-workspace space-y-6">
+      <header className="rounded-[20px] border border-[#3a5f6d] bg-[linear-gradient(115deg,#1b3e4b,#142932)] p-5 sm:p-6">
+        <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#8fc6d5]">PERFORMANCE / CATALOG</p>
+        <h2 className="mt-2 text-2xl font-black text-white">{locale === 'ar' ? 'أداء أغانيك' : 'Your music performance'}</h2>
+        <p className="mt-2 text-xs text-[#a0c0cb]">{locale === 'ar' ? 'إحصائيات المحتوى الخاص بك فقط.' : 'Analytics for your own artist catalog.'}</p>
+      </header>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat
           label={t('studio.totalPlays')}
