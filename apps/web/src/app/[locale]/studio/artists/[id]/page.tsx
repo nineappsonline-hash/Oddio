@@ -47,14 +47,18 @@ export default async function EditArtistPage({
   if (!artist) notFound();
 
   return (
-    <div>
+    <div className="studio-workspace space-y-5">
       <PageHeader title={t('studio.editArtist')} subtitle={artist.name} />
-      <ArtistProfileForm locale={locale} artist={artist} />
+      <div className="rounded-[20px] border border-[#365c69] bg-[#162d37] p-3 sm:p-5">
+        <ArtistProfileForm locale={locale} artist={artist} />
+      </div>
+      <div className="rounded-[20px] border border-[#365c69] bg-[#162d37] p-3 sm:p-5">
       <ArtistSearchAliases
         artistId={artist.id}
         initial={artist.searchAliases ?? []}
         locale={locale}
       />
+      </div>
     </div>
   );
 }
