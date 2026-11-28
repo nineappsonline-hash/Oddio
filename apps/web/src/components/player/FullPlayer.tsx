@@ -1160,7 +1160,11 @@ export function FullPlayer() {
                 type="button"
                 onClick={() => setDesktopPanelOpen(false)}
                 className="rounded-full border border-white/15 px-4 py-2 text-xs font-bold text-white transition hover:bg-white/10"
-                aria-label={rtl ? 'إغلاق القائمة والرجوع للمشغل' : 'Close panel and return to player'}
+                aria-label={
+                  rtl
+                    ? 'إغلاق القائمة والرجوع للمشغل'
+                    : 'Close panel and return to player'
+                }
               >
                 {rtl ? 'إغلاق' : 'Close'}
               </button>
