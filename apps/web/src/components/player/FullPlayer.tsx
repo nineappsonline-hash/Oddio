@@ -1049,89 +1049,67 @@ export function FullPlayer() {
                     )}
                   </button>
                 )}
-                <div className="flex shrink-0 items-center gap-1.5 sm:ms-2 sm:border-s sm:border-white/15 sm:ps-3">
-                  {podcast ? (
-                    <label
-                      className="relative flex items-center"
-                      title={rtl ? 'سرعة التشغيل' : 'Playback speed'}
-                    >
-                      <span className="sr-only">
-                        {rtl ? 'سرعة التشغيل' : 'Playback speed'}
-                      </span>
-                      <select
-                        value={playbackRate}
-                        onChange={(event) => setPlaybackRate(Number(event.target.value))}
-                        aria-label={
-                          rtl ? 'سرعة تشغيل البودكاست' : 'Podcast playback speed'
-                        }
-                        className="h-10 min-w-[58px] cursor-pointer rounded-full border border-white/20 bg-white/[0.06] px-1.5 text-center text-xs font-bold text-white outline-none transition hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-primary sm:h-11 sm:min-w-[65px]"
-                      >
-                        {[0.75, 1, 1.25, 1.5, 2].map((rate) => (
-                          <option key={rate} value={rate} className="bg-[#18191b]">
-                            {rate}x
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  ) : null}
-                  <div className="relative flex items-center" ref={sleepMenuRef}>
-                    <button
-                      type="button"
+              </div>
+              {/* Secondary controls live in the transport card, not below it.
+                  Keep the primary play row strictly five columns at every width. */}
+              <div className="mt-2 flex min-w-0 items-center justify-between gap-2 border-t border-white/[0.09] pt-2 sm:mt-3 sm:gap-3 sm:pt-3">
+                <div className="relative flex shrink-0 items-center" ref={sleepMenuRef}>
+                  <button
+                    type="button"
+                    aria-label={rtl ? 'مؤقت النوم' : 'Sleep timer'}
+                    title={rtl ? 'مؤقت النوم' : 'Sleep timer'}
+                    aria-haspopup="menu"
+                    aria-expanded={sleepMenuOpen}
+                    onClick={() => setSleepMenuOpen((open) => !open)}
+                    className={cn(
+                      'relative grid h-9 w-9 shrink-0 place-items-center rounded-full border transition hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-[#8fc8d7] sm:h-10 sm:w-10',
+                      sleepUntil
+                        ? 'border-[#4e8a9b] bg-[#174454] text-[#a9dae7]'
+                        : 'border-white/20 bg-white/[0.055] text-white/70',
+                    )}
+                  >
+                    <Moon className="h-[18px] w-[18px]" aria-hidden="true" />
+                    {sleepUntil ? <span className="absolute end-1 top-1 h-1.5 w-1.5 rounded-full bg-[#92d0e0]" /> : null}
+                  </button>
+                  {sleepMenuOpen ? (
+                    <div
+                      role="menu"
                       aria-label={rtl ? 'مؤقت النوم' : 'Sleep timer'}
-                      title={rtl ? 'مؤقت النوم' : 'Sleep timer'}
-                      aria-haspopup="menu"
-                      aria-expanded={sleepMenuOpen}
-                      onClick={() => setSleepMenuOpen((open) => !open)}
-                      className={cn(
-                        'inline-flex h-10 w-10 items-center justify-center rounded-full border transition hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-primary sm:h-11 sm:w-11',
-                        sleepUntil
-                          ? 'border-primary/60 bg-primary/20 text-primary'
-                          : 'border-white/20 bg-white/[0.06] text-white/75',
-                      )}
+                      className="absolute bottom-full start-0 z-[110] mb-2 w-48 rounded-2xl border border-[#3b6270] bg-[#15262d] p-2 text-white shadow-2xl"
                     >
-                      <Moon className="h-5 w-5" aria-hidden="true" />
-                      {sleepUntil ? (
-                        <span className="absolute end-1 top-1 h-1.5 w-1.5 rounded-full bg-primary" />
-                      ) : null}
-                    </button>
-                    {sleepMenuOpen ? (
-                      <div
-                        role="menu"
-                        aria-label={rtl ? 'مؤقت النوم' : 'Sleep timer'}
-                        className="absolute bottom-full end-0 z-[110] mb-2 w-48 rounded-xl border border-white/20 bg-[#242129] p-2 text-white shadow-2xl"
-                      >
-                        <div className="border-b border-white/15 px-3 py-2 text-sm font-bold">
-                          {rtl ? 'مؤقت النوم' : 'Sleep timer'}
-                          <span className="mt-1 block text-xs font-normal text-white/60">
-                            {sleepUntil ? (rtl ? 'يعمل' : 'On') : rtl ? 'إيقاف' : 'Off'}
-                          </span>
-                        </div>
-                        {[0, 5, 15, 30, 60].map((minutes) => (
-                          <button
-                            key={minutes}
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                              setSleepTimer(minutes);
-                              setSleepMenuOpen(false);
-                            }}
-                            className="flex min-h-10 w-full items-center rounded-lg px-3 text-start text-sm hover:bg-white/10"
-                          >
-                            {minutes === 0
-                              ? rtl
-                                ? 'إيقاف'
-                                : 'Off'
-                              : `${minutes} ${rtl ? 'دقيقة' : 'minutes'}`}
-                          </button>
-                        ))}
+                      <div className="border-b border-white/15 px-3 py-2 text-sm font-bold">
+                        {rtl ? 'مؤقت النوم' : 'Sleep timer'}
+                        <span className="mt-1 block text-xs font-normal text-white/60">
+                          {sleepUntil ? (rtl ? 'يعمل' : 'On') : rtl ? 'إيقاف' : 'Off'}
+                        </span>
                       </div>
-                    ) : null}
-                  </div>
+                      {[0, 5, 15, 30, 60].map((minutes) => (
+                        <button
+                          key={minutes}
+                          type="button"
+                          role="menuitem"
+                          onClick={() => { setSleepTimer(minutes); setSleepMenuOpen(false); }}
+                          className="flex min-h-10 w-full items-center rounded-lg px-3 text-start text-sm hover:bg-white/10"
+                        >
+                          {minutes === 0 ? (rtl ? 'إيقاف' : 'Off') : `${minutes} ${rtl ? 'دقيقة' : 'minutes'}`}
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
-                <div className="flex shrink-0 items-center sm:hidden">
-                  <CompactPlayerVolumeControl rtl={rtl} label={t('player.volume')} />
-                </div>
-                <div className="col-span-3 flex min-w-0 justify-end sm:hidden">
+                <div className="flex min-w-0 items-center justify-end gap-2 sm:gap-3">
+                  {podcast ? (
+                    <select
+                      value={playbackRate}
+                      onChange={(event) => setPlaybackRate(Number(event.target.value))}
+                      aria-label={rtl ? 'سرعة تشغيل البودكاست' : 'Podcast playback speed'}
+                      className="h-9 min-w-[58px] rounded-lg border border-white/15 bg-[#172a32] px-1.5 text-center text-xs font-bold text-white focus-visible:ring-2 focus-visible:ring-[#8fc8d7]"
+                    >
+                      {[0.75, 1, 1.25, 1.5, 2].map((rate) => (
+                        <option key={rate} value={rate} className="bg-[#18191b]">{rate}x</option>
+                      ))}
+                    </select>
+                  ) : null}
                   <button
                     type="button"
                     role="switch"
@@ -1147,57 +1125,44 @@ export function FullPlayer() {
                       );
                     }}
                     className={cn(
-                      'inline-flex h-9 max-w-full items-center gap-2 rounded-full border px-2.5 text-[10px] font-semibold tracking-[0.01em] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#92cbd9]',
+                      'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[10px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#92cbd9] sm:h-10 sm:gap-2 sm:px-3 sm:text-xs',
                       autoplay
-                        ? 'border-[#4b8698] bg-[#143c49] text-[#c1e8f2] shadow-[0_0_14px_rgba(8,76,97,0.15)]'
-                        : 'border-white/20 bg-white/[0.045] text-white/65 hover:bg-white/10',
+                        ? 'border-[#477f90] bg-[#173d4b] text-[#c5e8f1]'
+                        : 'border-white/[0.17] bg-white/[0.045] text-white/70 hover:bg-white/10',
                     )}
                   >
-                    <span className="truncate whitespace-nowrap">
-                      {podcast ? (rtl ? 'تشغيل التالي' : 'Autoplay next') : (rtl ? 'تشغيل مشابه' : 'Autoplay similar')}
+                    <span className="whitespace-nowrap">
+                      <span className="sm:hidden">{rtl ? 'تلقائي' : 'Autoplay'}</span>
+                      <span className="hidden sm:inline">{podcast ? (rtl ? 'تشغيل التالي' : 'Autoplay next') : (rtl ? 'تشغيل مشابه' : 'Autoplay similar')}</span>
                     </span>
-                    <span aria-hidden="true" className={cn(
-                      'relative h-[17px] w-[29px] shrink-0 rounded-full border transition-colors',
-                      autoplay ? 'border-[#73a9ba] bg-[#165a70]' : 'border-white/25 bg-[#3d484f]',
-                    )}>
-                      <span className={cn(
-                        'absolute top-[2px] h-[11px] w-[11px] rounded-full bg-white shadow-sm transition-transform',
-                        autoplay ? 'translate-x-[14px]' : 'translate-x-[2px]',
-                      )} />
+                    <span aria-hidden="true" className={cn('relative h-4 w-7 shrink-0 rounded-full transition-colors', autoplay ? 'bg-[#27768a]' : 'bg-[#3c4c54]')}>
+                      <span className={cn('absolute top-[2px] h-3 w-3 rounded-full bg-white shadow-sm transition-transform', autoplay ? 'translate-x-[14px]' : 'translate-x-[2px]')} />
                     </span>
                   </button>
-                </div>
-                <div className="hidden shrink-0 items-center justify-center gap-2 sm:ms-2 sm:flex sm:w-auto sm:border-s sm:border-white/15 sm:ps-3">
-                  <PlayerVolumeControl rtl={rtl} label={t('player.volume')} />
+                  {!podcast ? (
+                    <label className="hidden shrink-0 items-center gap-2 border-s border-white/[0.12] ps-3 text-xs text-[#abc2cb] sm:flex">
+                      <span>{rtl ? 'تداخل' : 'Crossfade'}</span>
+                      <select
+                        aria-label={rtl ? 'مدة تداخل الأغاني' : 'Crossfade duration'}
+                        value={crossfadeSeconds}
+                        onChange={(event) => setCrossfadeSeconds(Number(event.target.value))}
+                        className="h-9 rounded-lg border border-white/[0.17] bg-[#14252c] px-2 text-xs text-white focus-visible:ring-2 focus-visible:ring-[#8fc8d7]"
+                      >
+                        <option value={0}>{rtl ? 'إيقاف' : 'Off'}</option>
+                        <option value={3}>3s</option>
+                        <option value={5}>5s</option>
+                        <option value={8}>8s</option>
+                      </select>
+                    </label>
+                  ) : null}
+                  <div className="shrink-0 sm:hidden">
+                    <CompactPlayerVolumeControl rtl={rtl} label={t('player.volume')} />
+                  </div>
+                  <div className="hidden shrink-0 items-center border-s border-white/[0.12] ps-3 sm:flex">
+                    <PlayerVolumeControl rtl={rtl} label={t('player.volume')} />
+                  </div>
                 </div>
               </div>
-            </div>
-            <div className="mt-4 hidden flex-wrap items-center justify-end gap-4 sm:flex">
-              <label className="flex cursor-pointer items-center gap-2 text-xs text-muted">
-                <input
-                  type="checkbox"
-                  checked={autoplay}
-                  onChange={toggleAutoplay}
-                  className="h-4 w-4 rounded border-white/20 bg-black/30 accent-primary"
-                />
-                {t('player.autoplay')}
-              </label>
-              {!podcast && (
-                <label className="flex min-h-11 items-center gap-2 text-xs text-muted">
-                  <span>{rtl ? 'التداخل بين الأغاني' : 'Crossfade'}</span>
-                  <select
-                    aria-label={rtl ? 'مدة تداخل الأغاني' : 'Crossfade duration'}
-                    className="rounded-lg border border-white/20 bg-[#18191b] px-2 py-2 text-white"
-                    value={crossfadeSeconds}
-                    onChange={(event) => setCrossfadeSeconds(Number(event.target.value))}
-                  >
-                    <option value={0}>{rtl ? 'بدون تداخل' : 'Off'}</option>
-                    <option value={3}>3s</option>
-                    <option value={5}>5s</option>
-                    <option value={8}>8s</option>
-                  </select>
-                </label>
-              )}
             </div>
           </div>
 
