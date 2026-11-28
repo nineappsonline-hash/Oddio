@@ -70,7 +70,7 @@ export async function GET(request: Request) {
         padding: '64px',
         backgroundColor: '#0a0b0d',
         backgroundImage:
-          'radial-gradient(900px 600px at 10% 0%, rgba(95,95,95,0.35), transparent 60%), radial-gradient(700px 500px at 100% 100%, rgba(80,80,80,0.22), transparent 60%)',
+          'radial-gradient(900px 600px at 10% 0%, rgba(8,76,97,0.45), transparent 60%), radial-gradient(700px 500px at 100% 100%, rgba(8,76,97,0.26), transparent 60%)',
         color: '#F5F5FA',
         fontFamily: 'sans-serif',
       }}
@@ -81,7 +81,7 @@ export async function GET(request: Request) {
             width: 56,
             height: 56,
             borderRadius: 16,
-            background: 'linear-gradient(135deg,#bcbcbc,#343434)',
+            background: 'linear-gradient(135deg,#084C61,#092832)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
