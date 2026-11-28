@@ -2,7 +2,7 @@
 .oddio-v2-discover,
 .oddio-v2-artists,
 .oddio-v2-artist-profile {
-  --oddio-v2-accent: #367583;
+  --oddio-v2-accent: #084c61;
   --oddio-v2-highlight: #92b9c1;
   --oddio-v2-stroke: rgba(91, 143, 153, 0.28);
   color: #f0f3f4;
@@ -13,7 +13,7 @@
   border-radius: 22px;
   padding: clamp(22px, 3vw, 38px);
   background:
-    radial-gradient(ellipse at 88% 15%, rgba(38, 101, 114, 0.21), transparent 45%),
+    radial-gradient(ellipse at 88% 15%, rgba(8, 76, 97, 0.21), transparent 45%),
     linear-gradient(115deg, #19282d, #141719 70%);
 }
 .oddio-v2-discover .oddio-explore-heading h1 {
@@ -28,7 +28,7 @@
 .oddio-v2-discover .oddio-explore-mood-link,
 .oddio-v2-artists .oddio-v2-artists-link {
   border: 1px solid rgba(104, 160, 171, 0.4);
-  background: rgba(33, 81, 91, 0.25);
+  background: rgba(8, 76, 97, 0.25);
   color: #d5e9ec;
   border-radius: 999px;
   padding: 10px 14px;
@@ -38,7 +38,7 @@
 }
 .oddio-v2-discover .oddio-explore-mood-link:hover,
 .oddio-v2-artists .oddio-v2-artists-link:hover {
-  background: rgba(43, 110, 124, 0.45);
+  background: rgba(8, 76, 97, 0.45);
   border-color: #82b0b8;
 }
 .oddio-v2-discover .oddio-explore-shortcut {
@@ -47,7 +47,7 @@
   overflow: hidden;
 }
 .oddio-v2-discover .oddio-explore-shortcut:hover {
-  border-color: #699fa8;
+  border-color: #78a8b5;
 }
 .oddio-v2-discover .oddio-explore-filter-card {
   border: 1px solid var(--oddio-v2-stroke);
@@ -60,16 +60,16 @@
   color: #f1f5f6;
 }
 .oddio-v2-discover .oddio-explore-filter-card .input:focus {
-  border-color: #699da8;
-  box-shadow: 0 0 0 3px rgba(52, 124, 138, 0.2);
+  border-color: #78a8b5;
+  box-shadow: 0 0 0 3px rgba(8, 76, 97, 0.2);
 }
 .oddio-v2-discover .oddio-v2-discover-submit {
-  background: linear-gradient(115deg, #336f7c, #20515d);
+  background: linear-gradient(115deg, #084c61, #063747);
   border: 1px solid #497f8a;
   color: #fff;
 }
 .oddio-v2-discover .oddio-v2-discover-submit:hover {
-  background: #397f8d;
+  background: #0b6078;
 }
 .oddio-v2-discover .oddio-explore-track-list {
   background: rgba(26, 31, 34, 0.8);
@@ -85,7 +85,7 @@
 }
 .oddio-v2-artists .oddio-v2-artists-hero {
   background:
-    radial-gradient(ellipse at 85% 0%, rgba(54, 117, 130, 0.22), transparent 52%),
+    radial-gradient(ellipse at 85% 0%, rgba(8, 76, 97, 0.22), transparent 52%),
     linear-gradient(125deg, #1b3035, #15191b 75%);
   border: 1px solid var(--oddio-v2-stroke);
 }
