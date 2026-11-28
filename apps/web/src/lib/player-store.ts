@@ -211,7 +211,13 @@ export const usePlayer = create<PlayerState>((set, get) => ({
     const normalized = Number.isFinite(volume) ? Math.min(1, Math.max(0, volume)) : 0;
     set({ volume: normalized, muted: normalized === 0 });
   },
-  toggleMute: () => set((state) => ({ muted: !state.muted })),
+  toggleMute: () =>
+    set((state) => {
+      if (!state.muted && state.volume > 0) return { muted: true };
+      // At zero, changing only the mute flag leaves the audio silent.
+      // Restore an audible default; otherwise preserve the listener's level.
+      return { muted: false, volume: state.volume > 0 ? state.volume : 0.8 };
+    }),
   setExpanded: (expanded) => {
     if (get().expanded === expanded) return;
     if (typeof window !== 'undefined') {
