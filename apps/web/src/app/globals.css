@@ -3166,3 +3166,71 @@ body {
     animation: none;
   }
 }
+
+/* Oddio fullscreen player — fixed to the visual viewport, never a scrollable
+   page. The album artwork yields space to the controls on shorter iPhones. */
+.oddio-full-player {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+  background: radial-gradient(
+    ellipse at 50% -15%,
+    #163b48 0%,
+    #0d2027 43%,
+    #090e12 85%
+  );
+}
+.oddio-full-player > .relative {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+@media (max-width: 639px) {
+  .oddio-full-player .oddio-mobile-player-card {
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+    padding: 10px 12px;
+    border-color: rgba(67, 118, 132, 0.3);
+  }
+  .oddio-full-player .oddio-mobile-player-card > div:nth-child(2) {
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: 8px;
+  }
+  .oddio-full-player .oddio-mobile-artwork {
+    flex-shrink: 1;
+    max-width: min(72vw, 33dvh, 270px);
+  }
+  .oddio-full-player .oddio-mobile-playback-controls {
+    flex-wrap: nowrap;
+    gap: 2px;
+    justify-content: space-between;
+  }
+  .oddio-full-player .oddio-mobile-playback-controls > button {
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 639px) and (max-height: 730px) {
+  .oddio-full-player .oddio-mobile-artwork {
+    max-width: min(66vw, 29dvh, 222px);
+  }
+  .oddio-full-player .oddio-mobile-player-card {
+    padding: 7px 9px;
+  }
+  .oddio-full-player .oddio-mobile-player-card > div:nth-child(2) {
+    gap: 4px;
+  }
+  .oddio-full-player .oddio-mobile-player-card .oddio-mobile-playback-controls {
+    margin-top: 4px;
+  }
+}
+@media (max-width: 639px) and (max-height: 600px) {
+  .oddio-full-player .oddio-mobile-artwork {
+    max-width: min(52vw, 23dvh, 164px);
+  }
+  .oddio-full-player .oddio-mobile-player-card .oddio-mobile-playback-controls {
+    margin-top: 0;
+  }
+}
