@@ -95,7 +95,20 @@ export default async function AdminAuditPage({
           {entries.length} / {data.auditLogs.length}
         </span>
       </form>
-      <div className="card overflow-x-auto rounded-[18px] border border-[#355765] bg-[#172b34]">
+      <section className="space-y-3 sm:hidden" aria-label={locale === 'ar' ? 'أنشطة الإدارة' : 'Staff activities'}>
+        {entries.length === 0 ? <p className="rounded-xl border border-[#355765] bg-[#172b34] p-5 text-sm text-[#a9c0cb]">{locale === 'ar' ? 'لا توجد نتائج مطابقة.' : 'No matching activity.'}</p> : null}
+        {entries.map(entry => (
+          <article key={entry.id} className="rounded-[16px] border border-[#355765] bg-[#172b34] p-4">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <strong dir="auto" className="break-words text-sm text-[#eff8fb]">{entry.action}</strong>
+              <time dateTime={entry.createdAt} className="text-[11px] text-[#8fabb6]">{formatDate(entry.createdAt, locale)}</time>
+            </div>
+            <p className="mt-3 text-xs text-[#c6dbe2]">{entry.entityType} <span className="text-[#7396a3]">·</span> <span dir="ltr" className="font-mono">{entry.entityId.slice(0, 8)}</span></p>
+            <p dir="auto" className="mt-2 text-xs text-[#8faab5]">{locale === 'ar' ? 'بواسطة' : 'By'} {entry.actorName}</p>
+          </article>
+        ))}
+      </section>
+      <div className="card hidden overflow-x-auto rounded-[18px] border border-[#355765] bg-[#172b34] sm:block">
         <table className="w-full min-w-[640px] text-sm">
           <thead>
             <tr className="border-b border-white/10 text-xs uppercase tracking-wide text-muted">
