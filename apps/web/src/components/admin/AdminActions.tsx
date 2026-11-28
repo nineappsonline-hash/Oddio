@@ -426,13 +426,17 @@ export function AdminQuotaForm({
   currentLimit: number;
 }) {
   const t = useT();
-  const ar = useLocale() === 'ar';
   const router = useRouter();
   const { toast } = useToast();
   const [limit, setLimit] = useState(currentLimit);
   const [pending, setPending] = useState(false);
 
   async function save() {
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+      toast('Daily limit must be between 1 and 100.', 'error');
+      return;
+    }
+    if (limit === currentLimit) return;
     setPending(true);
     try {
       await apiRequest(`/api/admin/users/${userId}/quota`, {
@@ -459,7 +463,7 @@ export function AdminQuotaForm({
         className="input h-8 w-16 text-xs"
         aria-label={t('admin.setQuota')}
       />
-      <Button size="sm" variant="outline" onClick={save} loading={pending}>
+      <Button size="sm" variant="outline" onClick={save} loading={pending} disabled={pending || limit === currentLimit || !Number.isInteger(limit) || limit < 1 || limit > 100}>
         {t('common.save')}
       </Button>
     </div>
@@ -479,6 +483,7 @@ export function AdminRoleForm({
   const { toast } = useToast();
   const [role, setRole] = useState(currentRole ?? '');
   const [pending, setPending] = useState(false);
+  const [confirmation, setConfirmation] = useState<ConfirmAction | null>(null);
 
   async function save() {
     setPending(true);
@@ -497,6 +502,7 @@ export function AdminRoleForm({
   }
 
   return (
+    <>
     <div className="flex items-center gap-1.5">
       <select
         value={role}
@@ -509,9 +515,17 @@ export function AdminRoleForm({
         <option value="admin">{t('admin.role.admin')}</option>
         <option value="super_admin">{t('admin.role.super_admin')}</option>
       </select>
-      <Button size="sm" variant="outline" onClick={save} loading={pending}>
+      <Button size="sm" variant="outline" onClick={() => setConfirmation({
+          title: ar ? 'تغيير صلاحيات المستخدم؟' : 'Change user access?',
+          body: ar ? 'سيتم تحديث دور المستخدم وقد يتغير وصوله إلى أدوات الإدارة. تأكد من القرار قبل الحفظ.' : 'This changes what the user can access, including staff tools. Verify the selected role before saving.',
+          confirmLabel: ar ? 'تأكيد تغيير الصلاحية' : 'Confirm role change',
+          tone: 'danger',
+          onConfirm: () => void save(),
+        })} loading={pending} disabled={pending || role === (currentRole ?? '')}>
         {t('common.save')}
       </Button>
     </div>
+    <AdminConfirm action={confirmation} onClose={() => setConfirmation(null)}/>
+    </>
   );
 }
