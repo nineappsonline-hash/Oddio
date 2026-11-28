@@ -110,6 +110,7 @@ export function FullPlayer() {
     return () => window.clearTimeout(timer);
   }, [controlNotice]);
   const [sideTab, setSideTab] = useState<'lyrics' | 'queue' | 'similar'>('similar');
+  const [desktopPanelOpen, setDesktopPanelOpen] = useState(false);
   // The suggestions pane is hidden entirely on narrow screens. Avoid
   // fetching/rendering its chunk while mobile listeners open lyrics or queue.
   const [desktopSuggestions, setDesktopSuggestions] = useState(false);
@@ -375,7 +376,7 @@ export function FullPlayer() {
     <div
       ref={dialogRef}
       tabIndex={-1}
-      className="oddio-full-player fixed inset-0 z-[60] h-[100dvh] w-full max-w-full overflow-hidden overscroll-none bg-[#090e12] text-white"
+      className="oddio-full-player oddio-player-redesign fixed inset-0 z-[120] h-[100dvh] w-full max-w-full overflow-hidden overscroll-none bg-[#090e12] text-white"
       role="dialog"
       aria-modal="true"
       aria-label={t('player.fullPlayer')}
@@ -397,8 +398,8 @@ export function FullPlayer() {
           {controlNotice}
         </div>
       ) : null}
-      <div className="relative mx-auto flex h-full min-h-0 w-full min-w-0 max-w-[1380px] flex-col overflow-hidden px-2 py-2 pb-[max(8px,env(safe-area-inset-bottom))] sm:px-8 sm:py-6 lg:px-8 lg:py-5">
-        <div className="mb-6 hidden items-center justify-between rounded-2xl lg:flex border border-white/[0.13] bg-white/[0.055] backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] px-4 py-3 lg:mb-5 lg:px-5 lg:py-2">
+      <div className="oddio-player-shell relative mx-auto flex h-full min-h-0 w-full min-w-0 max-w-[1380px] flex-col overflow-hidden px-2 py-2 pb-[max(8px,env(safe-area-inset-bottom))] sm:px-8 sm:py-6 lg:px-8 lg:py-5">
+        <div className="oddio-player-toolbar mb-6 hidden items-center justify-between rounded-2xl lg:flex border border-white/[0.13] bg-white/[0.055] backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] px-4 py-3 lg:mb-5 lg:px-5 lg:py-2">
           <div className="flex items-center gap-2 text-sm text-muted">
             <OddioPlayIcon size={36} />
             <span className="text-base font-black tracking-tight text-white lg:text-xl">
@@ -451,7 +452,7 @@ export function FullPlayer() {
           </button>
         </div>
 
-        <div className="mb-4 hidden lg:block">
+        <div className="oddio-player-intro mb-4 hidden lg:block">
           <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#cacaca]">
             {rtl ? 'قيد التشغيل' : 'NOW PLAYING'}
           </span>
@@ -464,10 +465,10 @@ export function FullPlayer() {
               : 'Immersive audio. Seamless control.'}
           </p>
         </div>
-        <div className="grid h-full w-full min-h-0 min-w-0 flex-1 grid-cols-1 items-stretch gap-3 overflow-hidden lg:grid-cols-[minmax(0,1.9fr)_minmax(290px,0.9fr)] lg:gap-4">
+        <div className="oddio-player-stage grid h-full w-full min-h-0 min-w-0 flex-1 grid-cols-1 items-stretch gap-3 overflow-hidden lg:grid-cols-[minmax(0,1.9fr)_minmax(290px,0.9fr)] lg:gap-4">
           <div
             className={cn(
-              'oddio-mobile-player-card min-h-0 min-w-0 flex-col justify-between overflow-hidden rounded-[24px] border border-white/[0.13] bg-white/[0.055] p-3 shadow-[0_24px_70px_rgba(0,0,0,0.20),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-[28px] sm:rounded-[28px] sm:p-6 lg:block lg:p-5',
+              'oddio-player-main oddio-mobile-player-card min-h-0 min-w-0 flex-col justify-between overflow-hidden rounded-[24px] border border-white/[0.13] bg-white/[0.055] p-3 shadow-[0_24px_70px_rgba(0,0,0,0.20),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-[28px] sm:rounded-[28px] sm:p-6 lg:block lg:p-5',
               sideTab === 'queue' ? 'hidden lg:block' : 'flex',
             )}
           >
@@ -482,8 +483,8 @@ export function FullPlayer() {
                 <ChevronDown className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
-            <div className="flex min-h-0 min-w-0 flex-1 flex-col justify-evenly gap-3 sm:gap-5 lg:grid lg:flex-none lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] lg:items-center lg:gap-5">
-              <div className="oddio-mobile-artwork relative mx-auto w-full max-w-[min(78vw,40dvh,320px)] sm:max-w-md lg:max-w-[330px] xl:max-w-[360px]">
+            <div className="oddio-player-core flex min-h-0 min-w-0 flex-1 flex-col justify-evenly gap-3 sm:gap-5 lg:grid lg:flex-none lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] lg:items-center lg:gap-5">
+              <div className="oddio-player-cover oddio-mobile-artwork relative mx-auto w-full max-w-[min(78vw,40dvh,320px)] sm:max-w-md lg:max-w-[330px] xl:max-w-[360px]">
                 <div
                   aria-hidden="true"
                   className="absolute -inset-2 rounded-[2.5rem] opacity-25 blur-2xl sm:-inset-4 sm:opacity-30 sm:blur-3xl"
@@ -624,7 +625,7 @@ export function FullPlayer() {
                   />
                 </div>
               </div>
-              <div className="flex min-w-0 flex-col justify-center gap-2 sm:mt-6 sm:gap-5 lg:mt-0">
+              <div className="oddio-player-details flex min-w-0 flex-col justify-center gap-2 sm:mt-6 sm:gap-5 lg:mt-0">
                 <div className="min-w-0">
                   {track.artist ? (
                     <Link
@@ -748,7 +749,10 @@ export function FullPlayer() {
                       <div className="flex shrink-0 items-center gap-1.5">
                         <button
                           type="button"
-                          onClick={() => setSideTab('queue')}
+                          onClick={() => {
+                            setSideTab('queue');
+                            setDesktopPanelOpen(true);
+                          }}
                           aria-label={t('player.queue')}
                           title={t('player.queue')}
                           className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white transition hover:bg-white/10"
@@ -817,7 +821,7 @@ export function FullPlayer() {
                 </button>
               </div>
             ) : null}
-            <div className="mt-2 shrink-0 rounded-[20px] border border-white/[0.13] bg-white/[0.045] px-3 py-2.5 backdrop-blur-xl sm:mt-4 sm:rounded-[22px] sm:px-6 sm:py-4 lg:px-4 lg:py-2.5">
+            <div className="oddio-player-transport mt-2 shrink-0 rounded-[20px] border border-white/[0.13] bg-white/[0.045] px-3 py-2.5 backdrop-blur-xl sm:mt-4 sm:rounded-[22px] sm:px-6 sm:py-4 lg:px-4 lg:py-2.5">
               <input
                 type="range"
                 min={0}
@@ -1072,7 +1076,7 @@ export function FullPlayer() {
                 </div>
               </div>
             </div>
-            <div className="mt-2 flex w-full min-w-0 shrink-0 items-center justify-end border-t border-white/10 pt-2.5 sm:hidden">
+            <div className="oddio-player-settings mt-2 flex w-full min-w-0 shrink-0 items-center justify-end border-t border-white/10 pt-2.5 sm:hidden">
               <label className="flex shrink-0 cursor-pointer items-center gap-1.5 text-[10px] leading-tight text-[#bdbdbd]">
                 <input
                   type="checkbox"
@@ -1132,9 +1136,10 @@ export function FullPlayer() {
 
           <aside
             className={cn(
-              'min-h-0 max-h-full flex-col overflow-hidden rounded-[28px] border border-white/[0.13] bg-white/[0.055] p-4 shadow-[0_24px_70px_rgba(0,0,0,.2)] backdrop-blur-[28px] lg:flex lg:min-h-0 lg:max-h-full',
+              'oddio-player-side-panel min-h-0 max-h-full flex-col overflow-hidden rounded-[28px] border border-white/[0.13] bg-white/[0.055] p-4 shadow-[0_24px_70px_rgba(0,0,0,.2)] backdrop-blur-[28px] lg:flex lg:min-h-0 lg:max-h-full',
               sideTab === 'queue' || sideTab === 'lyrics' ? 'flex' : 'hidden lg:flex',
             )}
+            data-desktop-open={desktopPanelOpen}
             aria-label={
               sideTab === 'lyrics'
                 ? rtl
@@ -1147,6 +1152,19 @@ export function FullPlayer() {
                     : 'Similar content'
             }
           >
+            <div className="mb-3 hidden items-center justify-between lg:flex">
+              <span className="text-xs font-extrabold tracking-[0.16em] text-[#8fc7d6]">
+                {rtl ? 'مكتبتك الصوتية' : 'YOUR LISTENING SPACE'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setDesktopPanelOpen(false)}
+                className="rounded-full border border-white/15 px-4 py-2 text-xs font-bold text-white transition hover:bg-white/10"
+                aria-label={rtl ? 'إغلاق القائمة والرجوع للمشغل' : 'Close panel and return to player'}
+              >
+                {rtl ? 'إغلاق' : 'Close'}
+              </button>
+            </div>
             <div className="mb-3 flex items-center justify-between gap-2 lg:hidden">
               <button
                 type="button"
@@ -1204,7 +1222,10 @@ export function FullPlayer() {
                   id="oddio-tab-lyrics"
                   aria-controls="oddio-player-panel"
                   tabIndex={sideTab === 'lyrics' ? 0 : -1}
-                  onClick={() => setSideTab('lyrics')}
+                  onClick={() => {
+                    setSideTab('lyrics');
+                    setDesktopPanelOpen(true);
+                  }}
                   className={cn(
                     'flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg px-2 py-2.5 text-xs font-bold transition sm:gap-2 sm:px-3 sm:text-sm',
                     sideTab === 'lyrics'
@@ -1239,7 +1260,10 @@ export function FullPlayer() {
                 id="oddio-tab-similar"
                 aria-controls="oddio-player-panel"
                 tabIndex={sideTab === 'similar' ? 0 : -1}
-                onClick={() => setSideTab('similar')}
+                onClick={() => {
+                  setSideTab('similar');
+                  setDesktopPanelOpen(true);
+                }}
                 className={cn(
                   'flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg px-2 py-2.5 text-xs font-bold transition sm:gap-2 sm:px-3 sm:text-sm',
                   sideTab === 'similar'
