@@ -7,6 +7,7 @@ import type { CatalogTrack } from '@/lib/data/queries';
 import { isPodcastPlayback } from '@/lib/podcast-playback';
 import { canonicalOddioShareUrl } from '@/lib/share-url';
 import { describeStoryVideo, selectStoryVideoType } from '@/lib/story-video-format';
+import { clampStoryStart, shouldPaintStoryFrame } from '@/lib/story-clip-timing';
 import { useLocale } from '@/i18n/use-translator';
 import { usePlayer } from '@/lib/player-store';
 
@@ -264,6 +265,13 @@ export function StoryClipComposer({
   };
   const audioSrc = `/api/story-audio/${podcast ? 'podcast' : 'track'}/${track.id}`;
   const effectiveLength = Math.min(clipLength, Math.max(1, duration - start));
+  const maxStart = Math.max(0, Math.floor(duration - 1));
+  const changeClipStart = (value: number) => {
+    const next = clampStoryStart(value, duration);
+    if (previewRef.current) stopPreview();
+    setStart(next);
+    setStoryVideo(null);
+  };
 
   useEffect(() => {
     let active = true;
@@ -500,14 +508,14 @@ export function StoryClipComposer({
             stop(failed());
             return;
           }
-          let lastFrameAt = 0;
+          let lastFrameAt = Number.NEGATIVE_INFINITY;
           let lastProgress = -1;
-          const draw = (timestamp = 0) => {
+          const draw = (timestamp = performance.now()) => {
             if (finished) return;
             const position = Math.min(target, recordingAudio.currentTime);
             const seconds = Math.max(0, position - start);
-            if (timestamp - lastFrameAt >= 1000 / 24 || !lastFrameAt) {
-              lastFrameAt = timestamp || performance.now();
+            if (shouldPaintStoryFrame(timestamp, lastFrameAt)) {
+              lastFrameAt = timestamp;
               drawStory(ctx, track, cover, seconds, length, ar, lyricAt(position));
               frameTrack?.requestFrame?.();
               // Avoid a full React dialog rerender on every animation frame.
@@ -705,31 +713,61 @@ export function StoryClipComposer({
                 id="oddio-clip-start"
                 type="range"
                 min={0}
-                max={Math.max(0, Math.floor(duration - 1))}
-                value={start}
+                max={maxStart}
+                value={Math.min(start, maxStart)}
                 step={1}
-                disabled={working}
+                disabled={working || duration <= 0}
+                aria-valuetext={formatTime(start)}
                 onPointerDown={() => {
-                  // Stop preview once when a drag starts, never per thumb move.
+                  // Stop preview once at drag start; don't tear down audio
+                  // repeatedly while the thumb is moving.
                   if (previewRef.current) stopPreview();
                 }}
-                onInput={(event) => {
-                  const next = Number(event.currentTarget.value);
-                  if (Number.isFinite(next)) setStart(next);
-                }}
-                onChange={(event) => {
-                  const next = Number(event.currentTarget.value);
-                  if (Number.isFinite(next)) setStart(next);
-                  setStoryVideo(null);
-                }}
-                onKeyDown={() => {
-                  if (previewRef.current) stopPreview();
-                }}
+                onInput={(event) => changeClipStart(Number(event.currentTarget.value))}
+                onChange={(event) => changeClipStart(Number(event.currentTarget.value))}
                 className="w-full cursor-pointer touch-none accent-[#084c61]"
               />
               <div className="flex justify-between text-[11px] text-white/50" dir="ltr">
                 <span>0:00</span>
                 <span>{loadingAudio ? '…' : formatTime(duration)}</span>
+              </div>
+              <div className="mt-2 flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={working || duration <= 0 || start <= 0}
+                  onClick={() => changeClipStart(start - 5)}
+                  className="min-h-10 rounded-lg border border-white/20 px-3 text-xs font-semibold hover:bg-white/10 disabled:opacity-40"
+                  aria-label={ar ? 'رجّع بداية المقطع 5 ثواني' : 'Move clip start back five seconds'}
+                >
+                  −5s
+                </button>
+                <label className="flex min-w-0 flex-1 items-center justify-center gap-2 text-xs text-white/70">
+                  <span>{ar ? 'الثانية' : 'Second'}</span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={maxStart}
+                    step={1}
+                    inputMode="numeric"
+                    value={Math.min(start, maxStart)}
+                    disabled={working || duration <= 0}
+                    onChange={(event) => {
+                      if (event.currentTarget.value !== '')
+                        changeClipStart(Number(event.currentTarget.value));
+                    }}
+                    className="min-h-10 w-20 rounded-lg border border-white/20 bg-[#141d22] px-2 text-center text-sm text-white"
+                    aria-label={ar ? 'ثانية بداية المقطع' : 'Clip start in seconds'}
+                  />
+                </label>
+                <button
+                  type="button"
+                  disabled={working || duration <= 0 || start >= maxStart}
+                  onClick={() => changeClipStart(start + 5)}
+                  className="min-h-10 rounded-lg border border-white/20 px-3 text-xs font-semibold hover:bg-white/10 disabled:opacity-40"
+                  aria-label={ar ? 'قدّم بداية المقطع 5 ثواني' : 'Move clip start forward five seconds'}
+                >
+                  +5s
+                </button>
               </div>
             </div>
             <div className="flex items-center gap-3">
