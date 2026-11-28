@@ -63,6 +63,14 @@ describe('Artist Studio access, data and navigation regressions', () => {
     expect(form).toContain('normalizedSlug');
   });
 
+  it('filters music library by review status and preserves localized track links', () => {
+    const page = fromSource('app/[locale]/studio/tracks/page.tsx');
+    expect(page).toContain('filteredTracks');
+    expect(page).toContain('name="status"');
+    expect(page).toContain('name="sort"');
+    expect(page).toContain('href={`/${locale}/tracks/${track.id}-${track.slug}`}');
+  });
+
   it('keeps podcast publisher in petroleum palette', () => {
     const publisher = fromSource('components/podcasts/PodcastPublisher.tsx');
     expect(publisher).toContain('#16586e');
