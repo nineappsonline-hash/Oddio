@@ -693,7 +693,9 @@ export function FullPlayer() {
                                 type="button"
                                 className="absolute inset-0 cursor-default"
                                 onClick={() => setMobileOptionsOpen(false)}
-                                aria-label={rtl ? 'إغلاق خيارات الأغنية' : 'Close track options'}
+                                aria-label={
+                                  rtl ? 'إغلاق خيارات الأغنية' : 'Close track options'
+                                }
                                 tabIndex={-1}
                               />
                               <div
@@ -707,10 +709,16 @@ export function FullPlayer() {
                                     <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#91c9d8]">
                                       {rtl ? 'خيارات التشغيل' : 'TRACK OPTIONS'}
                                     </p>
-                                    <p dir="auto" className="mt-1 truncate text-sm font-bold text-[#f8fbfd]">
+                                    <p
+                                      dir="auto"
+                                      className="mt-1 truncate text-sm font-bold text-[#f8fbfd]"
+                                    >
                                       {track.title}
                                     </p>
-                                    <p dir="auto" className="mt-0.5 truncate text-xs text-[#a9bdc6]">
+                                    <p
+                                      dir="auto"
+                                      className="mt-0.5 truncate text-xs text-[#a9bdc6]"
+                                    >
                                       {track.artist?.name}
                                     </p>
                                   </div>
@@ -740,7 +748,9 @@ export function FullPlayer() {
                                       usePlayer.setState((state) => ({
                                         queue:
                                           state.track &&
-                                          !state.queue.some((item) => item.id === state.track?.id)
+                                          !state.queue.some(
+                                            (item) => item.id === state.track?.id,
+                                          )
                                             ? [...state.queue, state.track]
                                             : state.queue,
                                       }));
@@ -960,7 +970,11 @@ export function FullPlayer() {
                   {isPlaying ? (
                     <Pause className="h-7 w-7" fill="currentColor" aria-hidden="true" />
                   ) : (
-                    <Play className="ms-0.5 h-7 w-7" fill="currentColor" aria-hidden="true" />
+                    <Play
+                      className="ms-0.5 h-7 w-7"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    />
                   )}
                 </button>
                 <button
