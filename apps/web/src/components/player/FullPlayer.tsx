@@ -1129,7 +1129,6 @@ export function FullPlayer() {
                 </label>
               )}
             </div>
-
           </div>
 
           <aside
