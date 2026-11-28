@@ -65,15 +65,16 @@ export default async function MobilePerformancePage({
   };
   const count = rows.reduce((sum, row) => sum + Number(row.sample_count || 0), 0);
   return (
-    <div className="space-y-5">
-      <header className="rounded-2xl border border-white/10 bg-white/[0.035] p-5">
+    <div className="admin-workspace space-y-5">
+      <header className="rounded-[20px] border border-[#305361] bg-[linear-gradient(135deg,#1b3540,#12232a)] p-5 sm:p-6">
+        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.19em] text-[#87c4d5]">INSIGHTS</p>
         <Link
           href={`/${locale}/admin/analytics`}
           className="text-xs font-semibold text-primary"
         >
           {ar ? '← التحليلات' : '← Analytics'}
         </Link>
-        <h1 className="mt-3 text-2xl font-black text-ink">
+        <h1 className="mt-3 text-[26px] font-black tracking-tight text-white">
           {ar ? 'أداء الموقع والمشغل' : 'Site & Player Performance'}
         </h1>
         <p className="mt-2 text-sm leading-6 text-muted">
@@ -89,8 +90,8 @@ export default async function MobilePerformancePage({
               aria-current={days === option ? 'page' : undefined}
               className={`rounded-xl border px-4 py-2 text-sm font-semibold ${
                 days === option
-                  ? 'border-primary bg-primary/15 text-ink'
-                  : 'border-white/15 text-muted hover:bg-white/10'
+                  ? 'border-[#6099aa] bg-[#205063] text-[#d8f3fb]'
+                  : 'border-[#3b5662] bg-[#13252c] text-[#a8c0cb] hover:bg-[#1a3944]'
               }`}
             >
               {option} {ar ? 'يوم' : 'days'}
@@ -118,7 +119,7 @@ export default async function MobilePerformancePage({
             : 'No measurements collected in this window yet. Results will appear after real visitor traffic.'}
         </div>
       ) : (
-        <section className="card overflow-x-auto p-5">
+        <section className="card overflow-x-auto rounded-[18px] border border-[#355765] bg-[#172b34] p-5">
           <h2 className="mb-4 text-lg font-bold text-ink">
             {ar
               ? 'القياسات حسب الجهاز والمتصفح والصفحة'
