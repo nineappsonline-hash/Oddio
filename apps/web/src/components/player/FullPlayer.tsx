@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
+import { createPortal } from 'react-dom';
 import { OddioPlayIcon } from '@/components/ui/OddioPlayIcon';
 import { isPodcastPlayback } from '@/lib/podcast-playback';
 import { activeLyricCueIndex, isCurrentLyricRequest } from '@/lib/lyrics-timing';
@@ -13,6 +14,7 @@ import {
   MoreHorizontal,
   Mic2,
   Pause,
+  Play,
   Repeat,
   Repeat1,
   Shuffle,
@@ -102,6 +104,7 @@ export function FullPlayer() {
   const [sleepMenuOpen, setSleepMenuOpen] = useState(false);
   const sleepMenuRef = useRef<HTMLDivElement>(null);
   const mobileOptionsRef = useRef<HTMLDivElement>(null);
+  const mobileOptionsPanelRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const [controlNotice, setControlNotice] = useState('');
   useEffect(() => {
@@ -157,7 +160,10 @@ export function FullPlayer() {
   useEffect(() => {
     if (!mobileOptionsOpen) return;
     const onPointerDown = (event: PointerEvent) => {
-      if (!mobileOptionsRef.current?.contains(event.target as Node))
+      if (
+        !mobileOptionsRef.current?.contains(event.target as Node) &&
+        !mobileOptionsPanelRef.current?.contains(event.target as Node)
+      )
         setMobileOptionsOpen(false);
     };
     const onEscape = (event: KeyboardEvent) => {
@@ -680,67 +686,106 @@ export function FullPlayer() {
                       >
                         <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
                       </button>
-                      {mobileOptionsOpen ? (
-                        <div
-                          role="menu"
-                          className="absolute bottom-full start-0 z-[80] mb-2 flex min-w-[210px] flex-col gap-1 rounded-xl border border-white/20 bg-[#242129] p-2 shadow-2xl"
-                        >
-                          <div
-                            role="none"
-                            className="[&_button]:w-full [&_button]:justify-start"
-                          >
-                            <AddToPlaylistButton
-                              trackId={track.id}
-                              label={t('track.addToPlaylist')}
-                            />
-                          </div>
-                          <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                              usePlayer.setState((state) => ({
-                                queue:
-                                  state.track &&
-                                  !state.queue.some((item) => item.id === state.track?.id)
-                                    ? [...state.queue, state.track]
-                                    : state.queue,
-                              }));
-                              setMobileOptionsOpen(false);
-                              setControlNotice(
-                                rtl ? 'اتضاف لقائمة الانتظار' : 'Added to queue',
-                              );
-                            }}
-                            className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-start text-sm text-white hover:bg-white/10"
-                          >
-                            <ListMusic className="h-4 w-4" />
-                            {rtl ? 'أضف لقائمة الانتظار' : 'Add to queue'}
-                          </button>
-                          <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                              setMobileOptionsOpen(false);
-                              setSideTab('queue');
-                            }}
-                            className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-start text-sm text-white hover:bg-white/10"
-                          >
-                            <ListMusic className="h-4 w-4" />
-                            {t('player.queue')}
-                          </button>
-                          <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                              setMobileOptionsOpen(false);
-                              setSideTab('similar');
-                            }}
-                            className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-start text-sm text-white hover:bg-white/10"
-                          >
-                            <Sparkles className="h-4 w-4" />
-                            {rtl ? 'محتوى مشابه' : 'Similar tracks'}
-                          </button>
-                        </div>
-                      ) : null}
+                      {mobileOptionsOpen
+                        ? createPortal(
+                            <div className="fixed inset-0 z-[200] flex items-end justify-center bg-black/60 px-3 pb-[max(18px,env(safe-area-inset-bottom))] backdrop-blur-[5px] sm:items-center sm:pb-0">
+                              <button
+                                type="button"
+                                className="absolute inset-0 cursor-default"
+                                onClick={() => setMobileOptionsOpen(false)}
+                                aria-label={rtl ? 'إغلاق خيارات الأغنية' : 'Close track options'}
+                                tabIndex={-1}
+                              />
+                              <div
+                                ref={mobileOptionsPanelRef}
+                                role="menu"
+                                aria-label={rtl ? 'خيارات الأغنية' : 'Track options'}
+                                className="relative z-10 w-full max-w-[430px] overflow-hidden rounded-[26px] border border-[#396776]/70 bg-[linear-gradient(155deg,#1a3039_0%,#131f25_48%,#0d171c_100%)] p-3 text-white shadow-[0_32px_90px_rgba(0,0,0,0.8)] ring-1 ring-white/[0.06] sm:p-4"
+                              >
+                                <div className="mb-3 flex items-center justify-between gap-3 border-b border-white/10 px-2 pb-3">
+                                  <div className="min-w-0">
+                                    <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#91c9d8]">
+                                      {rtl ? 'خيارات التشغيل' : 'TRACK OPTIONS'}
+                                    </p>
+                                    <p dir="auto" className="mt-1 truncate text-sm font-bold text-[#f8fbfd]">
+                                      {track.title}
+                                    </p>
+                                    <p dir="auto" className="mt-0.5 truncate text-xs text-[#a9bdc6]">
+                                      {track.artist?.name}
+                                    </p>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/15 bg-white/[0.07] text-sm font-semibold text-white/85 transition hover:bg-white/15"
+                                    onClick={() => setMobileOptionsOpen(false)}
+                                    aria-label={rtl ? 'إغلاق' : 'Close'}
+                                  >
+                                    <span aria-hidden="true">✕</span>
+                                  </button>
+                                </div>
+                                <div className="grid gap-1.5">
+                                  <div
+                                    role="none"
+                                    className="oddio-premium-menu-add [&_button]:min-h-12 [&_button]:w-full [&_button]:justify-start [&_button]:rounded-xl [&_button]:border-0 [&_button]:bg-white/[0.055] [&_button]:px-4 [&_button]:text-[13px] [&_button]:font-semibold [&_button]:text-white [&_button:hover]:bg-[#214554]"
+                                  >
+                                    <AddToPlaylistButton
+                                      trackId={track.id}
+                                      label={t('track.addToPlaylist')}
+                                    />
+                                  </div>
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => {
+                                      usePlayer.setState((state) => ({
+                                        queue:
+                                          state.track &&
+                                          !state.queue.some((item) => item.id === state.track?.id)
+                                            ? [...state.queue, state.track]
+                                            : state.queue,
+                                      }));
+                                      setMobileOptionsOpen(false);
+                                      setControlNotice(
+                                        rtl ? 'اتضاف لقائمة الانتظار' : 'Added to queue',
+                                      );
+                                    }}
+                                    className="flex min-h-12 items-center gap-3 rounded-xl bg-white/[0.055] px-4 text-start text-[13px] font-semibold text-white transition hover:bg-[#214554]"
+                                  >
+                                    <ListMusic className="h-[18px] w-[18px] shrink-0 text-[#9fd5e2]" />
+                                    {rtl ? 'أضف لقائمة الانتظار' : 'Add to queue'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => {
+                                      setMobileOptionsOpen(false);
+                                      setSideTab('queue');
+                                      setDesktopPanelOpen(true);
+                                    }}
+                                    className="flex min-h-12 items-center gap-3 rounded-xl bg-white/[0.055] px-4 text-start text-[13px] font-semibold text-white transition hover:bg-[#214554]"
+                                  >
+                                    <ListMusic className="h-[18px] w-[18px] shrink-0 text-[#9fd5e2]" />
+                                    {rtl ? 'عرض قائمة الانتظار' : 'View queue'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => {
+                                      setMobileOptionsOpen(false);
+                                      setSideTab('similar');
+                                      setDesktopPanelOpen(true);
+                                    }}
+                                    className="flex min-h-12 items-center gap-3 rounded-xl bg-white/[0.055] px-4 text-start text-[13px] font-semibold text-white transition hover:bg-[#214554]"
+                                  >
+                                    <Sparkles className="h-[18px] w-[18px] shrink-0 text-[#9fd5e2]" />
+                                    {rtl ? 'محتوى مشابه' : 'Similar tracks'}
+                                  </button>
+                                </div>
+                              </div>
+                            </div>,
+                            document.body,
+                          )
+                        : null}
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <LikeButton
@@ -848,7 +893,7 @@ export function FullPlayer() {
                 <span>{formatDuration(duration * 1000)}</span>
               </div>
 
-              <div className="oddio-mobile-playback-controls relative mt-2 flex min-w-0 items-center justify-center gap-0.5 overflow-visible sm:mt-2 sm:flex-wrap sm:gap-x-3 lg:gap-x-4">
+              <div className="oddio-mobile-playback-controls relative mt-2 grid w-full min-w-0 grid-cols-5 items-center gap-x-1 gap-y-1 overflow-visible sm:mt-3">
                 {podcast ? (
                   <button
                     type="button"
@@ -910,18 +955,12 @@ export function FullPlayer() {
                   onClick={toggle}
                   aria-label={isPlaying ? t('common.pause') : t('common.play')}
                   title={isPlaying ? t('common.pause') : t('common.play')}
-                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-transparent transition-transform hover:scale-105 sm:h-20 sm:w-20 lg:h-16 lg:w-16"
+                  className="oddio-player-primary-play grid h-[62px] w-[62px] shrink-0 place-items-center rounded-full border border-[#89bbca] bg-[#084c61] text-white shadow-[0_8px_24px_rgba(8,76,97,0.40)] transition hover:bg-[#0b6078] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#95cdd9] active:scale-[0.97] sm:h-[68px] sm:w-[68px]"
                 >
                   {isPlaying ? (
-                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-[#111111] shadow-[0_0_28px_rgba(255,255,255,.10)] sm:h-[70px] sm:w-[70px] lg:h-[56px] lg:w-[56px]">
-                      <Pause className="h-7 w-7 text-[#111111]" fill="currentColor" />
-                    </span>
+                    <Pause className="h-7 w-7" fill="currentColor" aria-hidden="true" />
                   ) : (
-                    <>
-                      <OddioPlayIcon size={54} className="block sm:hidden" />
-                      <OddioPlayIcon size={78} className="hidden sm:block lg:hidden" />
-                      <OddioPlayIcon size={62} className="hidden lg:block" />
-                    </>
+                    <Play className="ms-0.5 h-7 w-7" fill="currentColor" aria-hidden="true" />
                   )}
                 </button>
                 <button
