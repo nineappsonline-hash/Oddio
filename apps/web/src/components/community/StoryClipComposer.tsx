@@ -753,30 +753,37 @@ export function StoryClipComposer({
           </button>
         </div>
         <div className="grid gap-5 sm:grid-cols-[190px_minmax(0,1fr)]">
-          <div className="relative mx-auto aspect-[9/16] w-[155px] max-w-full overflow-hidden rounded-2xl border border-[#285b6a]/50 bg-[radial-gradient(circle_at_50%_35%,#084c61,#12242a_65%,#080b0d)] p-3 shadow-lg sm:w-full">
-            <p className="mb-3 text-center text-[10px] font-bold uppercase tracking-widest text-[#b9dce3]">
-              ODDIO / {podcast ? 'PODCAST' : 'MUSIC'}
+          <div className="relative mx-auto aspect-[9/16] w-[155px] max-w-full overflow-hidden rounded-2xl border border-[#285b6a]/50 bg-[radial-gradient(ellipse_at_50%_35%,#173c49,#101a1f_55%,#080d10)] p-3 text-center shadow-lg sm:w-full">
+            <div className="mb-3 flex items-center justify-center gap-1.5" dir="ltr">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/oddio-gradient-play-logo.png"
+                alt=""
+                className="h-7 w-7 shrink-0 object-contain"
+              />
+              <span className="text-xs font-black tracking-widest">ODDIO</span>
+            </div>
+            <p className="mb-3 text-[9px] font-semibold uppercase tracking-widest text-[#b9dce3]">
+              {podcast ? 'PODCAST' : 'MUSIC'}
             </p>
             {track.artwork.url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={track.artwork.url}
                 alt=""
-                className="mx-auto aspect-square w-full rounded-xl border border-white/15 object-cover"
+                className="mx-auto aspect-square w-full rounded-lg border border-[#38798a]/60 object-cover"
               />
             ) : (
-              <div className="mx-auto aspect-square w-full rounded-xl bg-[#084c61]" />
+              <div className="mx-auto aspect-square w-full rounded-lg border border-[#38798a]/60 bg-[#084c61]" />
             )}
-            <p dir="auto" className="mt-3 line-clamp-3 text-center text-sm font-black">
+            <p dir="auto" className="mt-3 line-clamp-2 break-words text-xs font-extrabold leading-snug text-white">
               {track.title}
             </p>
-            <p dir="auto" className="mt-1 truncate text-center text-[10px] text-white/60">
-              {track.artist?.name}
+            <p dir="auto" className="mt-1 truncate text-[10px] text-[#acc8d1]">
+              {track.artist?.name || 'Oddio'}
             </p>
-            <div className="absolute inset-x-2 bottom-3 text-center text-[10px] font-bold">
+            <div className="absolute inset-x-2 bottom-3 text-[9px] font-bold text-[#97bac4]">
               oddio.online
-              <br />
-              <span className="text-[#91c3d1]">LINK IN STORY</span>
             </div>
           </div>
           <div className="min-w-0 space-y-4">
