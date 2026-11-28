@@ -58,7 +58,7 @@ export default async function AdminApplicationsPage({
         (age !== 'overdue' || Date.now() - new Date(item.createdAt).getTime() >= 48 * 3600000) &&
         (status === 'all' || item.status === status) &&
         (!q ||
-          [item.displayName, item.applicantName, item.contactEmail].some((value) =>
+          [item.displayName, item.applicantName, item.contactEmail, item.id].some((value) =>
             value.toLocaleLowerCase().includes(q),
           )),
     )
