@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { LayoutDashboard, Music2, Disc3, Mic2, BarChart3, TrendingUp, UserRound, ShieldCheck, UploadCloud, Menu, X, ChevronDown, ChevronRight, Search, PenSquare } from 'lucide-react';
@@ -36,6 +37,9 @@ export function StudioNavigation({locale}:{locale:Locale}) {
   useEffect(()=>{if(!mobileOpen)return;const onKey=(event:KeyboardEvent)=>{if(event.key==='Escape')setMobileOpen(false)};document.addEventListener('keydown',onKey);return()=>document.removeEventListener('keydown',onKey)},[mobileOpen]);
   const visible=useMemo(()=>sections.map(group=>({...group,items:group.items.filter(item=>(item.en+' '+item.ar+' '+group.en+' '+group.ar).toLocaleLowerCase().includes(filter.toLocaleLowerCase()))})).filter(group=>group.items.length),[filter]);
   const nav=<>
+    <Link href={`/${locale}`} aria-label="Oddio" className="mb-4 flex items-center rounded-xl border border-[#2d4b58] bg-[#102731] px-3 py-2">
+      <Image src="/oddio-gradient-play-logo.png" alt="Oddio" width={140} height={47} className="h-10 w-auto max-w-full object-contain object-left" />
+    </Link>
     <div className="mb-4 flex items-center gap-3 rounded-xl border border-[#396171] bg-[linear-gradient(115deg,#1d4251,#152c36)] px-3 py-3">
       <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#20566a] text-[#b9e8f4]"><Music2 size={18}/></span>
       <div className="min-w-0"><strong className="block text-xs font-extrabold text-white">{ar?'استوديو الفنان':'Artist Studio'}</strong>
