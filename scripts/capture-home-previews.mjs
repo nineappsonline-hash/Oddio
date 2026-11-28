@@ -98,6 +98,44 @@ try {
             JSON.stringify(playerButton),
         );
       }
+      if (width > 640) {
+        // Mode controls should expose their actual state, not just change icon color.
+        // This also verifies that a keyboard/screen-reader user can distinguish
+        // shuffle from Repeat all and Repeat one in both languages.
+        const modes = page.locator('.mp2-player-controls > button.mp2-mode-button');
+        const shuffleButton = modes.first();
+        const repeatButton = modes.last();
+        await shuffleButton.click();
+        await page.waitForFunction(
+          () =>
+            document.querySelector('.mp2-player-controls > button.mp2-mode-button')?.getAttribute('aria-pressed') === 'true',
+        );
+        await shuffleButton.click();
+        await page.waitForFunction(
+          () =>
+            document.querySelector('.mp2-player-controls > button.mp2-mode-button')?.getAttribute('aria-pressed') === 'false',
+        );
+        for (const [pressed, label] of [
+          ['true', locale === 'ar' ? 'تكرار قائمة التشغيل' : 'Repeat queue'],
+          ['true', locale === 'ar' ? 'تكرار الأغنية الحالية' : 'Repeat current track'],
+          ['false', locale === 'ar' ? 'التكرار مغلق' : 'Repeat off'],
+        ]) {
+          await repeatButton.click();
+          await page.waitForFunction(
+            ({ pressed, label }) => {
+              const buttons = document.querySelectorAll(
+                '.mp2-player-controls > button.mp2-mode-button',
+              );
+              const repeat = buttons[buttons.length - 1];
+              return (
+                repeat?.getAttribute('aria-pressed') === pressed &&
+                repeat?.getAttribute('aria-label') === label
+              );
+            },
+            { pressed, label },
+          );
+        }
+      }
       measurements.push({ locale, label, ...sizes, playerButton });
       process.stdout.write(`Captured ${locale}/${label}: overflow=${sizes.overflow}px\n`);
     } finally {
