@@ -4,10 +4,30 @@ import { useT } from '@/i18n/use-translator';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CheckCircle2, XCircle, AlertCircle } from 'lucide-react';
+import { CheckCircle2, XCircle, AlertCircle, ShieldCheck } from 'lucide-react';
 import { apiRequest } from '@/lib/client-api';
 import { useToast } from '@/components/providers/ToastProvider';
 import { Button } from '@/components/ui/Button';
+
+type ConfirmAction = { title: string; body: string; confirmLabel: string; tone?: 'danger' | 'normal'; onConfirm: () => void };
+function AdminConfirm({action, onClose}: {action: ConfirmAction | null; onClose: () => void}) {
+  if (!action) return null;
+  return (
+    <div className="fixed inset-0 z-[350] grid place-items-center bg-[#01090dd9] p-4 backdrop-blur-md" onMouseDown={(event) => {if(event.target === event.currentTarget) onClose()}}>
+      <section role="alertdialog" aria-modal="true" aria-labelledby="admin-confirm-title" aria-describedby="admin-confirm-description"
+        onKeyDown={(event) => {if(event.key === 'Escape') onClose()}}
+        className="w-full max-w-md rounded-[22px] border border-[#456b7a] bg-[linear-gradient(140deg,#213740,#101d23)] p-6 text-white shadow-[0_35px_100px_rgba(0,0,0,.8)]">
+        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-[#386374] bg-[#214452] text-[#b8e1ed]"><ShieldCheck size={22}/></div>
+        <h2 id="admin-confirm-title" className="text-xl font-black">{action.title}</h2>
+        <p id="admin-confirm-description" className="mt-3 text-sm leading-6 text-[#afc8d1]">{action.body}</p>
+        <div className="mt-6 flex flex-wrap justify-end gap-3">
+          <button autoFocus type="button" onClick={onClose} className="min-h-10 rounded-xl border border-[#4b6671] bg-[#243840] px-4 text-sm font-bold text-white">{'Cancel'}</button>
+          <button type="button" onClick={() => {const run=action.onConfirm;onClose();run();}} className={`min-h-10 rounded-xl border px-4 text-sm font-extrabold text-white ${action.tone === 'danger' ? 'border-[#a26267] bg-[#803f49] hover:bg-[#974c58]' : 'border-[#4d91a6] bg-[#16607a] hover:bg-[#247992]'}`}>{action.confirmLabel}</button>
+        </div>
+      </section>
+    </div>
+  );
+}
 
 type Decision = 'approve' | 'reject' | 'request_changes';
 
@@ -21,6 +41,7 @@ export function AdminTrackDecision({
   const t = useT();
   const router = useRouter();
   const { toast } = useToast();
+  const [confirmation, setConfirmation] = useState<ConfirmAction | null>(null);
   const [reason, setReason] = useState('');
   const [pending, setPending] = useState<Decision | null>(null);
 
@@ -48,6 +69,7 @@ export function AdminTrackDecision({
   }
 
   return (
+    <>
     <div className="space-y-2">
       <textarea
         value={reason}
@@ -60,7 +82,7 @@ export function AdminTrackDecision({
       <div className="flex flex-wrap gap-2">
         <Button
           size="sm"
-          onClick={() => decide('approve')}
+          onClick={() => setConfirmation({title:'Approve track?', body:'This publishes the reviewed song. Confirm that the audio and metadata have been checked.', confirmLabel:'Approve track', onConfirm:() => void decide('approve')})}
           loading={pending === 'approve'}
           disabled={pending !== null || !audioReady}
           title={!audioReady ? 'Audio processing must finish before approval' : undefined}
@@ -71,7 +93,7 @@ export function AdminTrackDecision({
         <Button
           size="sm"
           variant="outline"
-          onClick={() => decide('request_changes')}
+          onClick={() => setConfirmation({title:'Request changes?', body:'The artist will be asked to address the explanation you provided before resubmitting.', confirmLabel:'Request changes', onConfirm:() => void decide('request_changes')})}
           loading={pending === 'request_changes'}
           disabled={pending !== null}
         >
@@ -81,7 +103,7 @@ export function AdminTrackDecision({
         <Button
           size="sm"
           variant="danger"
-          onClick={() => decide('reject')}
+          onClick={() => setConfirmation({title:'Reject this track?', body:'The track will be rejected with the explanation you entered. Review your decision before continuing.', confirmLabel:'Reject track', tone:'danger', onConfirm:() => void decide('reject')})}
           loading={pending === 'reject'}
           disabled={pending !== null}
         >
@@ -90,6 +112,8 @@ export function AdminTrackDecision({
         </Button>
       </div>
     </div>
+      <AdminConfirm action={confirmation} onClose={() => setConfirmation(null)}/>
+    </>
   );
 }
 
@@ -97,6 +121,7 @@ export function AdminApplicationDecision({ applicationId }: { applicationId: str
   const t = useT();
   const router = useRouter();
   const { toast } = useToast();
+  const [confirmation, setConfirmation] = useState<ConfirmAction | null>(null);
   const [notes, setNotes] = useState('');
   const [pending, setPending] = useState<string | null>(null);
 
@@ -122,6 +147,7 @@ export function AdminApplicationDecision({ applicationId }: { applicationId: str
   }
 
   return (
+    <>
     <div className="space-y-2">
       <textarea
         value={notes}
@@ -134,7 +160,7 @@ export function AdminApplicationDecision({ applicationId }: { applicationId: str
       <div className="flex flex-wrap gap-2">
         <Button
           size="sm"
-          onClick={() => decide('approve')}
+          onClick={() => setConfirmation({title:'Approve artist application?', body:'This action approves the artist onboarding application.', confirmLabel:'Approve application', onConfirm:() => void decide('approve')})}
           loading={pending === 'approve'}
           disabled={pending !== null}
         >
@@ -143,7 +169,7 @@ export function AdminApplicationDecision({ applicationId }: { applicationId: str
         <Button
           size="sm"
           variant="outline"
-          onClick={() => decide('request_information')}
+          onClick={() => setConfirmation({title:'Request additional information?', body:'The artist will receive a request to provide additional information.', confirmLabel:'Request information', onConfirm:() => void decide('request_information')})}
           loading={pending === 'request_information'}
           disabled={pending !== null}
         >
@@ -152,7 +178,7 @@ export function AdminApplicationDecision({ applicationId }: { applicationId: str
         <Button
           size="sm"
           variant="danger"
-          onClick={() => decide('reject')}
+          onClick={() => setConfirmation({title:'Reject artist application?', body:'The application will be rejected. Make sure your decision and notes are correct.', confirmLabel:'Reject application', tone:'danger', onConfirm:() => void decide('reject')})}
           loading={pending === 'reject'}
           disabled={pending !== null}
         >
@@ -160,6 +186,8 @@ export function AdminApplicationDecision({ applicationId }: { applicationId: str
         </Button>
       </div>
     </div>
+      <AdminConfirm action={confirmation} onClose={() => setConfirmation(null)}/>
+    </>
   );
 }
 
@@ -167,6 +195,7 @@ export function AdminReportActions({ reportId }: { reportId: string }) {
   const t = useT();
   const router = useRouter();
   const { toast } = useToast();
+  const [confirmation, setConfirmation] = useState<ConfirmAction | null>(null);
   const [notes, setNotes] = useState('');
   const [pending, setPending] = useState<'resolve' | 'dismiss' | null>(null);
 
@@ -194,6 +223,7 @@ export function AdminReportActions({ reportId }: { reportId: string }) {
   }
 
   return (
+    <>
     <div className="space-y-2">
       <input
         value={notes}
@@ -206,7 +236,7 @@ export function AdminReportActions({ reportId }: { reportId: string }) {
       <div className="flex gap-2">
         <Button
           size="sm"
-          onClick={() => act('resolve')}
+          onClick={() => setConfirmation({title:'Resolve report?', body:'This closes the report as resolved, using your recorded explanation.', confirmLabel:'Resolve report', onConfirm:() => void act('resolve')})}
           loading={pending === 'resolve'}
           disabled={pending !== null}
         >
@@ -215,7 +245,7 @@ export function AdminReportActions({ reportId }: { reportId: string }) {
         <Button
           size="sm"
           variant="outline"
-          onClick={() => act('dismiss')}
+          onClick={() => setConfirmation({title:'Dismiss report?', body:'This closes the report without enforcement. Check the report and your notes before continuing.', confirmLabel:'Dismiss report', tone:'danger', onConfirm:() => void act('dismiss')})}
           loading={pending === 'dismiss'}
           disabled={pending !== null}
         >
@@ -223,6 +253,8 @@ export function AdminReportActions({ reportId }: { reportId: string }) {
         </Button>
       </div>
     </div>
+      <AdminConfirm action={confirmation} onClose={() => setConfirmation(null)}/>
+    </>
   );
 }
 
@@ -230,6 +262,7 @@ export function AdminVerificationActions({ requestId }: { requestId: string }) {
   const t = useT();
   const router = useRouter();
   const { toast } = useToast();
+  const [confirmation, setConfirmation] = useState<ConfirmAction | null>(null);
   const [notes, setNotes] = useState('');
   const [pending, setPending] = useState<'approve' | 'reject' | null>(null);
 
@@ -255,6 +288,7 @@ export function AdminVerificationActions({ requestId }: { requestId: string }) {
   }
 
   return (
+    <>
     <div className="flex flex-wrap items-center gap-2">
       <input
         value={notes}
@@ -264,18 +298,20 @@ export function AdminVerificationActions({ requestId }: { requestId: string }) {
         className="input h-9 min-w-40 flex-1 text-xs"
         aria-label={t('admin.reason')}
       />
-      <Button size="sm" onClick={() => decide('approve')} loading={pending === 'approve'}>
+      <Button size="sm" onClick={() => setConfirmation({title:'Approve verification?', body:'The submitted evidence has been reviewed and verified.', confirmLabel:'Approve verification', onConfirm:() => void decide('approve')})} loading={pending === 'approve'}>
         {t('admin.approve')}
       </Button>
       <Button
         size="sm"
         variant="outline"
-        onClick={() => decide('reject')}
+        onClick={() => setConfirmation({title:'Reject verification?', body:'This declines the verification request. Verify the evidence before continuing.', confirmLabel:'Reject verification', tone:'danger', onConfirm:() => void decide('reject')})}
         loading={pending === 'reject'}
       >
         {t('admin.reject')}
       </Button>
     </div>
+      <AdminConfirm action={confirmation} onClose={() => setConfirmation(null)}/>
+    </>
   );
 }
 
@@ -289,6 +325,7 @@ export function AdminCommentToggle({
   const t = useT();
   const router = useRouter();
   const { toast } = useToast();
+  const [confirmation, setConfirmation] = useState<ConfirmAction | null>(null);
   const [pending, setPending] = useState(false);
 
   async function onClick(next: 'visible' | 'hidden') {
@@ -311,12 +348,13 @@ export function AdminCommentToggle({
   }
 
   return (
+    <>
     <div className="flex flex-wrap gap-2">
       {status !== 'visible' ? (
         <Button
           size="sm"
           variant="outline"
-          onClick={() => onClick('visible')}
+          onClick={() => setConfirmation({title:'Show this comment?', body:'This makes the comment visible to the public.', confirmLabel:'Show comment', onConfirm:() => void onClick('visible')})}
           loading={pending}
         >
           {status === 'pending' ? 'Approve' : t('admin.unhideComment')}
@@ -326,13 +364,15 @@ export function AdminCommentToggle({
         <Button
           size="sm"
           variant="outline"
-          onClick={() => onClick('hidden')}
+          onClick={() => setConfirmation({title:'Hide this comment?', body:'This hides the comment from public view.', confirmLabel:'Hide comment', tone:'danger', onConfirm:() => void onClick('hidden')})}
           loading={pending}
         >
           {status === 'pending' ? 'Reject' : t('admin.hideComment')}
         </Button>
       ) : null}
     </div>
+      <AdminConfirm action={confirmation} onClose={() => setConfirmation(null)}/>
+    </>
   );
 }
 
