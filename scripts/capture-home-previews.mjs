@@ -129,6 +129,12 @@ try {
           timeout: 30000,
         });
       }
+      if (route === 'podcasts') {
+        await page.locator('.oddio-v2-podcast-hero h1').waitFor({
+          state: 'visible',
+          timeout: 30000,
+        });
+      }
       await page.screenshot({
         path: `${output}/${locale}-${route}-${label}.png`,
         fullPage: true,
