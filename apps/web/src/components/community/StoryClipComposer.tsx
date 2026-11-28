@@ -140,26 +140,18 @@ function drawStory(
 
   // The original multicolor Oddio mark, not a substituted play icon or word.
   if (logo?.complete && logo.naturalWidth > 0) {
-    const logoSize = 100;
-    ctx.drawImage(logo, 215, 69, logoSize, logoSize);
+    // The official 2172×724 artwork already contains the Oddio wordmark.
+    // Draw it once, with its original 3:1 ratio (never force a square).
+    const brandWidth = 300;
+    const brandHeight = (brandWidth * logo.naturalHeight) / logo.naturalWidth;
+    ctx.drawImage(logo, (width - brandWidth) / 2, 75, brandWidth, brandHeight);
   } else {
     // Only a fallback while an asset cannot be loaded.
-    ctx.fillStyle = '#084C61';
-    ctx.beginPath();
-    ctx.roundRect(223, 83, 78, 78, 22);
-    ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.moveTo(250, 99);
-    ctx.lineTo(250, 146);
-    ctx.lineTo(287, 123);
-    ctx.closePath();
-    ctx.fill();
+    ctx.textAlign = 'center';
+    ctx.font = '900 58px Arial, sans-serif';
+    ctx.fillStyle = '#f5fbfd';
+    ctx.fillText('ODDIO', width / 2, 142);
   }
-  ctx.textAlign = 'left';
-  ctx.font = '900 46px Arial, sans-serif';
-  ctx.fillStyle = '#f5fbfd';
-  ctx.fillText('ODDIO', 321, 136);
 
   // Discreet content badge, with consistent spacing across languages.
   ctx.beginPath();
@@ -207,11 +199,23 @@ function drawStory(
     fallback.addColorStop(1, '#162930');
     ctx.fillStyle = fallback;
     ctx.fillRect(coverX, coverY, coverSize, coverSize);
-    if (logo?.complete && logo.naturalWidth > 0) {
-      ctx.globalAlpha = 0.82;
-      ctx.drawImage(logo, 240, 398, 240, 240);
-      ctx.globalAlpha = 1;
+    // The header already displays the official logo. When artwork is missing,
+    // use a clean record silhouette instead of repeating and stretching it.
+    ctx.fillStyle = 'rgba(3,22,29,0.35)';
+    ctx.beginPath();
+    ctx.arc(360, 518, 170, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(169,214,225,0.22)';
+    ctx.lineWidth = 3;
+    for (const radius of [102, 126, 148]) {
+      ctx.beginPath();
+      ctx.arc(360, 518, radius, 0, Math.PI * 2);
+      ctx.stroke();
     }
+    ctx.fillStyle = '#8bbfcd';
+    ctx.beginPath();
+    ctx.arc(360, 518, 22, 0, Math.PI * 2);
+    ctx.fill();
   }
   ctx.restore();
 
@@ -756,10 +760,9 @@ export function StoryClipComposer({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/oddio-gradient-play-logo.png"
-                alt=""
-                className="h-7 w-7 shrink-0 object-contain"
+                alt="Oddio"
+                className="h-auto w-24 object-contain"
               />
-              <span className="text-xs font-black tracking-widest">ODDIO</span>
             </div>
             <p className="mb-3 text-[9px] font-semibold uppercase tracking-widest text-[#b9dce3]">
               {podcast ? 'PODCAST' : 'MUSIC'}
@@ -772,7 +775,11 @@ export function StoryClipComposer({
                 className="mx-auto aspect-square w-full rounded-lg border border-[#38798a]/60 object-cover"
               />
             ) : (
-              <div className="mx-auto aspect-square w-full rounded-lg border border-[#38798a]/60 bg-[#084c61]" />
+              <div className="mx-auto flex aspect-square w-full items-center justify-center rounded-lg border border-[#38798a]/60 bg-[radial-gradient(circle_at_center,#173c49,#084c61)]">
+                <div className="h-2/3 w-2/3 rounded-full border-[3px] border-white/15 bg-[#0b2934] shadow-[inset_0_0_0_12px_rgba(255,255,255,0.04)]">
+                  <div className="mx-auto mt-[46%] h-3 w-3 rounded-full bg-[#8bbfcd]" />
+                </div>
+              </div>
             )}
             <p
               dir="auto"
