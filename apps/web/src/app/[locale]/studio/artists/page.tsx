@@ -46,7 +46,7 @@ export default async function StudioArtistsPage({
   const artists = db.artists.filter((artist) => artist.ownerUserId === user.id);
 
   return (
-    <div className="space-y-4">
+    <div className="studio-workspace space-y-4">
       <div className="flex justify-end">
         <ButtonLink href={`/${locale}/studio/artists/new`} size="sm">
           {t('studio.newArtist')}
@@ -64,7 +64,7 @@ export default async function StudioArtistsPage({
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
           {artists.map((artist) => (
-            <div key={artist.id} className="card flex items-center gap-4 p-4">
+            <div key={artist.id} className="card flex flex-wrap items-center gap-4 rounded-[18px] border border-[#345665] bg-[#172d37] p-4 sm:p-5">
               <Artwork
                 title={artist.name}
                 url={artist.avatarUrl || artist.coverUrl}
@@ -91,7 +91,7 @@ export default async function StudioArtistsPage({
                   {t('common.edit')}
                 </Link>
                 <Link
-                  href={`/artists/${artist.slug}`}
+                  href={`/${locale}/artists/${artist.slug}`}
                   className="text-xs text-muted hover:text-ink"
                 >
                   {t('common.open')}
