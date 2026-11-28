@@ -23,6 +23,7 @@ export function ArtistProfileForm({
   const { toast } = useToast();
   const [name, setName] = useState(artist?.name ?? '');
   const [slug, setSlug] = useState(artist?.slug ?? '');
+  const [customSlug, setCustomSlug] = useState(Boolean(artist));
   const [bio, setBio] = useState(artist?.bio ?? '');
   const [accent, setAccent] = useState(artist?.accent ?? '#084C61');
   const [social, setSocial] = useState(
@@ -32,6 +33,24 @@ export function ArtistProfileForm({
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (pending) return;
+    const normalizedSlug = slugify(slug || name);
+    if (name.trim().length < 2 || !normalizedSlug) {
+      toast(locale === 'ar' ? 'اكتب اسم فنان صحيح واسم رابط صالح.' : 'Enter a valid artist name and URL slug.', 'error');
+      return;
+    }
+    const malformedSocial = social.split('\n').map(line => line.trim()).filter(Boolean).some(line => {
+      const splitAt = line.indexOf('|');
+      if (splitAt <= 0) return true;
+      try {
+        const url = new URL(line.slice(splitAt + 1).trim());
+        return url.protocol !== 'https:' && url.protocol !== 'http:';
+      } catch { return true; }
+    });
+    if (malformedSocial) {
+      toast(locale === 'ar' ? 'تأكد إن كل رابط مكتوب بصيغة platform|https://example.com.' : 'Each social link must be platform|https://example.com.', 'error');
+      return;
+    }
     const socialLinks = social
       .split('\n')
       .map((line) => line.trim())
@@ -49,7 +68,7 @@ export function ArtistProfileForm({
           method: artist ? 'PATCH' : 'POST',
           body: JSON.stringify({
             name,
-            slug: slug || slugify(name),
+            slug: normalizedSlug,
             bio,
             accent,
             socialLinks,
@@ -80,7 +99,7 @@ export function ArtistProfileForm({
           value={name}
           onChange={(event) => {
             setName(event.target.value);
-            if (!artist && !slug) setSlug(slugify(event.target.value));
+            if (!customSlug) setSlug(slugify(event.target.value));
           }}
         />
       </Field>
@@ -92,11 +111,16 @@ export function ArtistProfileForm({
         <input
           id="artist-slug"
           required
+          pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+          title={locale === 'ar' ? 'استخدم حروف إنجليزية صغيرة وأرقام وشرطات فقط' : 'Use lowercase Latin letters, numbers and hyphens only'}
           className="input font-mono text-xs"
           value={slug}
-          onChange={(event) => setSlug(event.target.value)}
+          onChange={(event) => { setCustomSlug(true); setSlug(slugify(event.target.value)); }}
         />
       </Field>
+      <p dir="ltr" className="rounded-lg border border-[#355a68] bg-[#102732] px-3 py-2 text-xs text-[#a5d8e5]">
+        oddio.online/{locale}/artists/{slug || 'your-artist'}
+      </p>
       <Field label={t('studio.bio')} htmlFor="artist-bio">
         <textarea
           id="artist-bio"
