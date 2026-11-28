@@ -3234,7 +3234,12 @@ body {
    two-card album/suggestions dashboard. Interactive controls stay mounted. */
 @media (min-width: 1024px) {
   .oddio-player-redesign {
-    background: radial-gradient(ellipse at 50% -24%, #183b48 0%, #0d2129 42%, #090e12 83%);
+    background: radial-gradient(
+      ellipse at 50% -24%,
+      #183b48 0%,
+      #0d2129 42%,
+      #090e12 83%
+    );
   }
   .oddio-player-redesign .oddio-player-shell {
     max-width: 1060px;
@@ -3295,7 +3300,11 @@ body {
     filter: drop-shadow(0 20px 38px rgba(0, 0, 0, 0.42));
   }
   .oddio-player-redesign .oddio-player-cover > div:first-child {
-    background: radial-gradient(circle, rgba(8, 76, 97, 0.42), transparent 72%) !important;
+    background: radial-gradient(
+      circle,
+      rgba(8, 76, 97, 0.42),
+      transparent 72%
+    ) !important;
   }
   .oddio-player-redesign .oddio-player-cover > div:nth-child(2) {
     border-color: rgba(75, 138, 154, 0.45);
