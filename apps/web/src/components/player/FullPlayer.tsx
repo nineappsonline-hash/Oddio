@@ -1131,29 +1131,46 @@ export function FullPlayer() {
                 <div className="flex shrink-0 items-center sm:hidden">
                   <CompactPlayerVolumeControl rtl={rtl} label={t('player.volume')} />
                 </div>
+                <div className="col-span-3 flex min-w-0 justify-end sm:hidden">
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={autoplay}
+                    aria-label={podcast ? (rtl ? 'تشغيل التالي تلقائيًا' : 'Autoplay next') : (rtl ? 'تشغيل مشابه تلقائيًا' : 'Autoplay similar')}
+                    title={podcast ? (rtl ? 'تشغيل التالي تلقائيًا' : 'Autoplay next') : (rtl ? 'تشغيل مشابه تلقائيًا' : 'Autoplay similar')}
+                    onClick={() => {
+                      toggleAutoplay();
+                      setControlNotice(
+                        podcast
+                          ? rtl ? (!autoplay ? 'تشغيل التالي تلقائيًا' : 'إيقاف التشغيل التلقائي') : (!autoplay ? 'Autoplay next on' : 'Autoplay next off')
+                          : rtl ? (!autoplay ? 'تشغيل مشابه تلقائيًا' : 'إيقاف تشغيل المشابه تلقائيًا') : (!autoplay ? 'Autoplay similar on' : 'Autoplay similar off'),
+                      );
+                    }}
+                    className={cn(
+                      'inline-flex h-9 max-w-full items-center gap-2 rounded-full border px-2.5 text-[10px] font-semibold tracking-[0.01em] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#92cbd9]',
+                      autoplay
+                        ? 'border-[#4b8698] bg-[#143c49] text-[#c1e8f2] shadow-[0_0_14px_rgba(8,76,97,0.15)]'
+                        : 'border-white/20 bg-white/[0.045] text-white/65 hover:bg-white/10',
+                    )}
+                  >
+                    <span className="truncate whitespace-nowrap">
+                      {podcast ? (rtl ? 'تشغيل التالي' : 'Autoplay next') : (rtl ? 'تشغيل مشابه' : 'Autoplay similar')}
+                    </span>
+                    <span aria-hidden="true" className={cn(
+                      'relative h-[17px] w-[29px] shrink-0 rounded-full border transition-colors',
+                      autoplay ? 'border-[#73a9ba] bg-[#165a70]' : 'border-white/25 bg-[#3d484f]',
+                    )}>
+                      <span className={cn(
+                        'absolute top-[2px] h-[11px] w-[11px] rounded-full bg-white shadow-sm transition-transform',
+                        autoplay ? 'translate-x-[14px]' : 'translate-x-[2px]',
+                      )} />
+                    </span>
+                  </button>
+                </div>
                 <div className="hidden shrink-0 items-center justify-center gap-2 sm:ms-2 sm:flex sm:w-auto sm:border-s sm:border-white/15 sm:ps-3">
                   <PlayerVolumeControl rtl={rtl} label={t('player.volume')} />
                 </div>
               </div>
-            </div>
-            <div className="oddio-player-settings mt-2 flex w-full min-w-0 shrink-0 items-center justify-end border-t border-white/10 pt-2.5 sm:hidden">
-              <label className="flex shrink-0 cursor-pointer items-center gap-1.5 text-[10px] leading-tight text-[#bdbdbd]">
-                <input
-                  type="checkbox"
-                  checked={autoplay}
-                  onChange={toggleAutoplay}
-                  className="h-4 w-4 shrink-0 rounded border-white/20 bg-black/30 accent-white"
-                />
-                <span>
-                  {podcast
-                    ? rtl
-                      ? 'تشغيل التالي تلقائيًا'
-                      : 'Autoplay next'
-                    : rtl
-                      ? 'تشغيل مشابه تلقائيًا'
-                      : 'Autoplay similar'}
-                </span>
-              </label>
             </div>
             <div className="mt-4 hidden flex-wrap items-center justify-end gap-4 sm:flex">
               <label className="flex cursor-pointer items-center gap-2 text-xs text-muted">
