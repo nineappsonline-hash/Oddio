@@ -3,78 +3,36 @@ import { redirect } from 'next/navigation';
 import { getSessionUser } from '@/lib/auth/session';
 import { createTranslator } from '@/i18n/dictionaries';
 import { isLocale } from '@/i18n/config';
-import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ButtonLink } from '@/components/ui/Button';
-import { cn } from '@/lib/utils';
+import { StudioNavigation } from '@/components/studio/StudioNavigation';
 
-const TABS = [
-  { href: '', key: 'studio.dashboard' },
-  { href: '/tracks', key: 'studio.tracks' },
-  { href: '/albums', key: 'studio.albums' },
-  { href: '/artists', key: 'studio.artists' },
-  { href: '/verification', key: 'studio.verification' },
-  { href: '/analytics', key: 'studio.analytics' },
-] as const;
-
-export default async function StudioLayout({
-  children,
-  params,
-}: {
-  children: React.ReactNode;
-  params: Promise<{ locale: string }>;
+export default async function StudioLayout({children, params}:{
+ children:React.ReactNode;params:Promise<{locale:string}>;
 }) {
-  const { locale: raw } = await params;
-  if (!isLocale(raw)) redirect('/en');
-  const locale = raw;
-  const t = createTranslator(locale);
-  const user = await getSessionUser();
-  if (!user) redirect(`/${locale}/login?next=${encodeURIComponent(`/${locale}/studio`)}`);
-
-  return (
-    <div>
-      <PageHeader
-        title={t('studio.title')}
-        subtitle={t('studio.subtitle')}
-        actions={
-          user.isArtistManager ? (
-            <ButtonLink href={`/${locale}/studio/tracks/new`} size="sm">
-              {t('studio.uploadTrack')}
-            </ButtonLink>
-          ) : undefined
-        }
-      />
-      {user.isArtistManager ? (
-        <>
-          <nav
-            aria-label={t('studio.title')}
-            className="mb-8 flex flex-wrap gap-1.5 border-b border-white/10 pb-3"
-          >
-            {TABS.map((tab) => (
-              <Link
-                key={tab.href}
-                href={`/${locale}/studio${tab.href}`}
-                className={cn(
-                  'rounded-pill px-3 py-1.5 text-xs font-semibold text-muted transition hover:bg-white/5 hover:text-ink',
-                )}
-              >
-                {t(tab.key)}
-              </Link>
-            ))}
-          </nav>
-          {children}
-        </>
-      ) : (
-        <EmptyState
-          title={t('studio.applyFirst')}
-          body={t('apply.subtitle')}
-          action={
-            <ButtonLink href={`/${locale}/apply/artist`} size="sm">
-              {t('nav.apply')}
-            </ButtonLink>
-          }
-        />
-      )}
-    </div>
-  );
+ const {locale:raw}=await params;
+ if(!isLocale(raw)) redirect('/en');
+ const locale=raw;
+ const t=createTranslator(locale);
+ const user=await getSessionUser();
+ if(!user) redirect(`/${locale}/login?next=${encodeURIComponent(`/${locale}/studio`)}`);
+ if(!user.isArtistManager) return <EmptyState title={t('studio.applyFirst')} body={t('apply.subtitle')}
+   action={<ButtonLink href={`/${locale}/apply/artist`} size="sm">{t('nav.apply')}</ButtonLink>}/>;
+ return <div dir={locale==='ar'?'rtl':'ltr'} className="studio-shell min-w-0 rounded-[24px] border border-[#263f4a] bg-[radial-gradient(ellipse_at_80%_0%,rgba(16,78,96,.17),transparent_48%),#0c171d] p-3 text-white sm:p-5 lg:p-6">
+   <header className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#2b4854] pb-5">
+     <div><p className="text-[10px] font-black uppercase tracking-[.2em] text-[#91bfcb]">ODDIO / CREATOR COMMAND CENTER</p>
+       <h1 className="mt-2 text-2xl font-black tracking-tight text-white sm:text-3xl">{locale==='ar'?'استوديو الفنان':'Artist Studio'}<span className="text-[#71b7c9]">.</span></h1>
+       <p className="mt-1 text-xs text-[#9db4bf]">{locale==='ar'?'إدارتك لكل أعمالك الفنية في مكان واحد.':'Your music, releases and audience in one workspace.'}</p>
+     </div>
+     <div className="flex flex-wrap items-center gap-2">
+       <Link href={`/${locale}/studio/insights`} className="inline-flex min-h-10 items-center rounded-xl border border-[#3b6473] bg-[#1a3540] px-4 text-xs font-bold text-[#c1e5ef]">{locale==='ar'?'التحليلات':'Insights'}</Link>
+       <Link href={`/${locale}/podcasts/manage`} className="inline-flex min-h-10 items-center rounded-xl border border-[#3b6473] bg-[#1a3540] px-4 text-xs font-bold text-[#c1e5ef]">{locale==='ar'?'البودكاست':'Podcasts'}</Link>
+       <ButtonLink href={`/${locale}/studio/tracks/new`} size="sm">{t('studio.uploadTrack')}</ButtonLink>
+     </div>
+   </header>
+   <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[240px_minmax(0,1fr)] xl:gap-7">
+     <div className="min-w-0 lg:sticky lg:top-24"><StudioNavigation locale={locale}/></div>
+     <main id="studio-content" className="studio-console-content min-w-0 space-y-6 [&_.card]:border-[#34505c] [&_.card]:bg-[#162a33] [&_.card]:shadow-none [&_.input]:border-[#3e5e6a] [&_.input]:bg-[#10232c] [&_.input]:text-white">{children}</main>
+   </div>
+ </div>;
 }
