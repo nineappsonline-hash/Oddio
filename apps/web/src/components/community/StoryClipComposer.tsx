@@ -8,7 +8,7 @@ import { isPodcastPlayback } from '@/lib/podcast-playback';
 import { canonicalOddioShareUrl } from '@/lib/share-url';
 import { shortStorySharePath } from '@/lib/short-share-link';
 import { describeStoryVideo, selectStoryVideoType } from '@/lib/story-video-format';
-import { clampStoryStart, shouldPaintStoryFrame } from '@/lib/story-clip-timing';
+import { clampStoryStart, hasStoryAudioAdvanced, shouldPaintStoryFrame } from '@/lib/story-clip-timing';
 import { parseStorySrt, storyLyricAt, type StoryLyricCue } from '@/lib/story-lyrics';
 import { useLocale } from '@/i18n/use-translator';
 import { usePlayer } from '@/lib/player-store';
@@ -284,6 +284,44 @@ async function seekStoryAudio(audio: HTMLAudioElement, seconds: number): Promise
     } catch {
       finish(false);
     }
+  });
+}
+
+/** Wait for decoded media to move; the "playing" event alone is not enough
+ * on mobile browsers and can precede the first actual audio samples.
+ */
+async function waitForStoryAudioAdvance(
+  audio: HTMLAudioElement,
+  fromSeconds: number,
+): Promise<void> {
+  await new Promise<void>((resolve, reject) => {
+    let frame = 0;
+    let settled = false;
+    const timeout = window.setTimeout(() => finish(false), 12_000);
+    const cleanup = () => {
+      window.clearTimeout(timeout);
+      window.cancelAnimationFrame(frame);
+      audio.removeEventListener('timeupdate', check);
+      audio.removeEventListener('error', failed);
+    };
+    const finish = (success: boolean) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      if (success) resolve();
+      else reject(new Error('The audio did not start playing. Please try again.'));
+    };
+    const failed = () => finish(false);
+    const check = () => {
+      if (hasStoryAudioAdvanced(audio.currentTime, fromSeconds)) finish(true);
+    };
+    const tick = () => {
+      check();
+      if (!settled) frame = window.requestAnimationFrame(tick);
+    };
+    audio.addEventListener('timeupdate', check);
+    audio.addEventListener('error', failed);
+    tick();
   });
 }
 
@@ -563,7 +601,9 @@ export function StoryClipComposer({
       // connection BEFORE the recorder's first timestamp. Without this, some
       // browsers output several seconds of silent encoded audio at the start.
       await recordingAudio.play();
-      await new Promise<void>((resolve) => window.setTimeout(resolve, 320));
+      // Decoder startup can take seconds on Safari; a fixed 320ms wait did
+      // not guarantee that any audio had actually been decoded.
+      await waitForStoryAudioAdvance(recordingAudio, start);
       recordingAudio.pause();
       await seekStoryAudio(recordingAudio, start);
       await context.resume();
@@ -622,8 +662,30 @@ export function StoryClipComposer({
           }
           let lastFrameAt = Number.NEGATIVE_INFINITY;
           let lastProgress = -1;
+          let drawingStarted = false;
           const draw = (timestamp = performance.now()) => {
             if (finished) return;
+            // Don't timestamp a video while iOS still reports "playing" but
+            // hasn't advanced the media clock: that was the frozen/silent
+            // two-second pre-roll in the exported video.
+            if (videoRecorder.state === 'inactive') {
+              if (
+                recordingAudio.paused ||
+                recordingAudio.seeking ||
+                !hasStoryAudioAdvanced(recordingAudio.currentTime, start)
+              ) {
+                raf = requestAnimationFrame(draw);
+                return;
+              }
+              try {
+                videoRecorder.start(500);
+                reportedMime = videoRecorder.mimeType;
+                frameTrack?.requestFrame?.();
+              } catch {
+                stop(new Error('Video encoding failed'));
+                return;
+              }
+            }
             const position = Math.min(target, recordingAudio.currentTime);
             const seconds = Math.max(0, position - start);
             if (shouldPaintStoryFrame(timestamp, lastFrameAt)) {
@@ -670,19 +732,11 @@ export function StoryClipComposer({
             }
           };
           recordingAudio.onplaying = () => {
-            try {
-              if (videoRecorder.state === 'inactive') {
-                // First captured frame must already be a valid image; explicitly
-                // submit it immediately after the encoder starts as well.
-                videoRecorder.start(500);
-                reportedMime = videoRecorder.mimeType;
-                frameTrack?.requestFrame?.();
-                draw();
-              } else if (videoRecorder.state === 'paused') {
-                videoRecorder.resume();
-              }
-            } catch {
-              stop(new Error('Video encoding failed'));
+            if (videoRecorder.state === 'paused') {
+              videoRecorder.resume();
+            } else if (!drawingStarted) {
+              drawingStarted = true;
+              draw();
             }
           };
           recordingAudio.onwaiting = () => {
