@@ -148,7 +148,7 @@ export function ShareButton({
           role="menu"
           aria-label="Share options"
           onKeyDown={handleMenuKeys}
-          className="absolute bottom-full end-0 z-[100] mb-2 w-56 overflow-hidden rounded-2xl border border-[#665078] bg-[#211a2b] p-1.5 text-sm text-white shadow-[0_15px_45px_rgba(0,0,0,0.55)]"
+          className="absolute bottom-full end-0 z-[100] mb-2 w-56 overflow-hidden rounded-2xl border border-[#285b6a] bg-[#141d22] p-1.5 text-sm text-white shadow-[0_15px_45px_rgba(0,0,0,0.55)]"
         >
           <button
             type="button"
@@ -159,7 +159,7 @@ export function ShareButton({
             {copied ? (
               <Check size={18} className="text-emerald-400" />
             ) : (
-              <Copy size={18} className="text-[#cba8ec]" />
+              <Copy size={18} className="text-[#75b6c8]" />
             )}
             {copied ? 'Copied!' : 'Copy link'}
           </button>
@@ -197,7 +197,7 @@ export function ShareButton({
                 setOpen(false);
                 setStoryOpen(true);
               }}
-              className="flex w-full items-center gap-3 rounded-xl border-t border-white/10 px-3 py-2.5 text-start font-semibold text-[#eed4ff] hover:bg-white/10"
+              className="flex w-full items-center gap-3 rounded-xl border-t border-white/10 px-3 py-2.5 text-start font-semibold text-[#a4d0db] hover:bg-white/10"
             >
               <Instagram size={18} />
               Instagram Story · Audio clip
