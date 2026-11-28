@@ -38,9 +38,10 @@ export async function generateMetadata({
 }
 
 export default async function StudioTracksPage({
-  params,
+  params, searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ q?: string; status?: string; sort?: string }>;
 }) {
   const { locale: raw } = await params;
   if (!isLocale(raw)) redirect('/en');
@@ -110,6 +111,21 @@ export default async function StudioTracksPage({
             data.tracks.map((track) => track.id),
           )
       : { data: [] };
+
+  const search = await searchParams;
+  const q = (search.q ?? '').trim().slice(0, 100);
+  const status = ['all','approved','pending','changes','rejected','draft'].includes(search.status ?? 'all') ? search.status ?? 'all' : 'all';
+  const sort = search.sort === 'oldest' ? 'oldest' : 'newest';
+  const filteredTracks = data.tracks.filter(track => {
+    const match = !q || [track.title, track.id, track.artist?.name ?? ''].some(value => value.toLocaleLowerCase().includes(q.toLocaleLowerCase()));
+    const review = track.reviewStatus;
+    const inStatus = status === 'all' || (
+      status === 'pending' ? ['pending_review','ready_for_review'].includes(review)
+      : status === 'changes' ? review === 'changes_requested'
+      : review === status
+    );
+    return match && inStatus;
+  }).sort((a,b)=> (sort === 'newest' ? -1 : 1) * (new Date(a.updatedAt).getTime()-new Date(b.updatedAt).getTime()));
 
   const approvedCount = data.tracks.filter(
     (track) => track.reviewStatus === 'approved',
@@ -181,6 +197,29 @@ export default async function StudioTracksPage({
           </div>
         ))}
       </div>
+      <form method="get" role="search" className="flex flex-wrap items-end gap-3 rounded-[18px] border border-[#345665] bg-[#152b35] p-4">
+        <label className="min-w-0 flex-[2_1_190px] text-xs font-semibold text-[#a4c3ce]">{locale === 'ar' ? 'ابحث عن أغنية' : 'Find a track'}
+          <input name="q" type="search" maxLength={100} defaultValue={q} placeholder={locale === 'ar' ? 'اسم الأغنية أو الفنان...' : 'Title, artist or ID...'} className="mt-2 min-h-11 w-full rounded-xl border border-[#456b7a] bg-[#10232c] px-3 text-sm text-white outline-none focus:border-[#8cc9d9]"/>
+        </label>
+        <label className="min-w-[125px] flex-1 text-xs font-semibold text-[#a4c3ce]">{locale === 'ar' ? 'حالة المراجعة' : 'Review status'}
+          <select name="status" defaultValue={status} className="mt-2 min-h-11 w-full rounded-xl border border-[#456b7a] bg-[#10232c] px-3 text-sm text-white">
+            <option value="all">{locale === 'ar' ? 'كل الحالات' : 'All statuses'}</option>
+            <option value="approved">{locale === 'ar' ? 'مقبولة' : 'Approved'}</option>
+            <option value="pending">{locale === 'ar' ? 'قيد المراجعة' : 'In review'}</option>
+            <option value="changes">{locale === 'ar' ? 'تحتاج تعديلات' : 'Needs changes'}</option>
+            <option value="rejected">{locale === 'ar' ? 'مرفوضة' : 'Rejected'}</option>
+            <option value="draft">{locale === 'ar' ? 'مسودات' : 'Drafts'}</option>
+          </select>
+        </label>
+        <label className="min-w-[125px] flex-1 text-xs font-semibold text-[#a4c3ce]">{locale === 'ar' ? 'الترتيب' : 'Sort'}
+          <select name="sort" defaultValue={sort} className="mt-2 min-h-11 w-full rounded-xl border border-[#456b7a] bg-[#10232c] px-3 text-sm text-white">
+            <option value="newest">{locale === 'ar' ? 'الأحدث أولًا' : 'Newest first'}</option>
+            <option value="oldest">{locale === 'ar' ? 'الأقدم أولًا' : 'Oldest first'}</option>
+          </select>
+        </label>
+        <button type="submit" className="min-h-11 rounded-xl border border-[#5593a6] bg-[#1b5c73] px-5 text-sm font-bold text-white hover:bg-[#26788f]">{locale === 'ar' ? 'تطبيق' : 'Apply'}</button>
+      </form>
+      {data.tracks.length > 0 ? <p className="text-xs text-[#8caebb]">{locale === 'ar' ? `عرض ${filteredTracks.length} من ${data.tracks.length} أغنية` : `Showing ${filteredTracks.length} of ${data.tracks.length} tracks`}</p> : null}
       {data.tracks.length === 0 ? (
         <EmptyState
           title={t('studio.noTracks')}
@@ -192,12 +231,13 @@ export default async function StudioTracksPage({
         />
       ) : (
         <div className="space-y-3">
-          {data.tracks.map((track) => (
+          {filteredTracks.length === 0 ? <div className="rounded-xl border border-[#385866] bg-[#142b34] p-6 text-center text-sm text-[#a4bfca]">{locale === 'ar' ? 'لا توجد أغاني مطابقة. غيّر الفلاتر وجرب مرة أخرى.' : 'No tracks match these filters. Try a different search.'}</div> : null}
+          {filteredTracks.map((track) => (
             <article
               key={track.id}
               className="flex flex-wrap items-center gap-3 rounded-[18px] border border-[#355563] bg-[#182e38] p-4 transition-colors hover:border-[#69a9bb]"
             >
-              <Link href={`/tracks/${track.id}-${track.slug}`} className="min-w-0 flex-1">
+              <Link href={`/${locale}/tracks/${track.id}-${track.slug}`} className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-ink hover:underline">
                   {track.title}
                 </p>
@@ -238,7 +278,7 @@ export default async function StudioTracksPage({
               </span>
               {!demoMode ? (
                 <details className="group w-full rounded-xl border border-[#345766] bg-[#10252e] p-3 open:border-[#65a1b4]">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-bold text-fuchsia-200 marker:hidden">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-bold text-[#b0dae5] marker:hidden">
                     <span>
                       {locale === 'ar'
                         ? 'الكلمات والغلاف · عرض وإدارة الطلبات'
