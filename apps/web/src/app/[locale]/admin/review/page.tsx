@@ -142,8 +142,8 @@ export default async function AdminReviewPage({
         <EmptyState title={t('admin.noTracks')} />
       ) : (
         tracks.map((track) => (
-          <article key={track.id} className="card rounded-[18px] border border-[#345461] bg-[#162831] p-5 transition-colors hover:border-[#4a7e8f]">
-            <div className="flex flex-wrap items-start gap-4">
+          <article key={track.id} className="card overflow-hidden rounded-[20px] border border-[#345461] bg-[#162831] transition-colors hover:border-[#4a7e8f]">
+            <div className="flex flex-wrap items-start gap-4 p-5 sm:p-6">
               <Artwork
                 title={track.title}
                 url={track.artwork.url}
@@ -154,7 +154,7 @@ export default async function AdminReviewPage({
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <Link
-                    href={`/tracks/${track.id}-${track.slug}`}
+                    href={`/${locale}/tracks/${track.id}-${track.slug}`}
                     className="text-base font-bold text-ink hover:underline"
                   >
                     {track.title}
@@ -168,7 +168,7 @@ export default async function AdminReviewPage({
                     ? t('track.fullyAi')
                     : t('track.aiAssisted')}
                 </p>
-                <p className="mt-2 max-w-2xl text-xs text-muted">{track.description}</p>
+                <p dir="auto" className="mt-2 max-w-2xl whitespace-pre-wrap text-xs leading-relaxed text-muted">{track.description}</p>
                 <div className="mt-3 flex flex-wrap gap-2 text-xs text-muted">
                   <span className="rounded-lg border border-white/10 px-2 py-1">
                     {locale === 'ar' ? 'المدة' : 'Duration'}:{' '}
@@ -206,7 +206,8 @@ export default async function AdminReviewPage({
                 </p>
               </div>
             </div>
-            <div className="mt-4 space-y-2">
+            <div className="space-y-3 border-t border-[#375663] bg-[#12232b] p-5 sm:p-6">
+              <p className="text-[10px] font-extrabold tracking-[.16em] text-[#89c2d2]">AUDIO PREVIEW</p>
               <p className="text-xs font-semibold text-muted">
                 {locale === 'ar'
                   ? 'استمع للأغنية قبل اتخاذ القرار'
@@ -243,13 +244,21 @@ export default async function AdminReviewPage({
                 </p>
               )}
               {canDecide ? (
-                <AdminTrackDecision
+                <div className="mt-4 rounded-[15px] border border-[#416676] bg-[#193540] p-4">
+                  <p className="mb-2 text-[10px] font-black tracking-[.16em] text-[#9ed4e2]">REVIEW DECISION</p>
+                  <p className="mb-4 text-xs leading-5 text-[#adc8d2]">
+                    {locale === 'ar'
+                      ? 'تأكد من الاستماع ومراجعة بيانات الأغنية قبل الموافقة أو طلب التعديل أو الرفض.'
+                      : 'Review the audio and metadata before approving, requesting changes, or rejecting.'}
+                  </p>
+                  <AdminTrackDecision
                   trackId={track.id}
                   audioReady={
                     track.audio?.processingStatus === 'ready' ||
                     (track.audio?.format === 'mp3' && Boolean(track.audio?.sha256))
                   }
                 />
+                </div>
               ) : (
                 <p className="rounded-lg border border-white/10 p-3 text-xs text-muted">
                   {locale === 'ar'
