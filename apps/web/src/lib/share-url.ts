@@ -46,8 +46,7 @@ export function canonicalOddioShareUrl(
     host === 'oddio.vercel.app' ||
     host === 'oddio-9apps.vercel.app' ||
     host === 'oddio-git-main-9apps.vercel.app' ||
-    (/^oddio-[a-z0-9-]+-9apps\.vercel\.app$/.test(host) &&
-      current.protocol === 'https:')
+    (/^oddio-[a-z0-9-]+-9apps\.vercel\.app$/.test(host) && current.protocol === 'https:')
   ) {
     destination.protocol = 'https:';
     destination.host = 'oddio.online';
