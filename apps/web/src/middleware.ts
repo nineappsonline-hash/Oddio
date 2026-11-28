@@ -22,6 +22,7 @@ export function middleware(request: NextRequest) {
 
   if (
     pathname.startsWith('/api') ||
+    pathname.startsWith('/go/') ||
     pathname.startsWith('/_next') ||
     pathname.startsWith('/auth') ||
     pathname === '/favicon.ico' ||
