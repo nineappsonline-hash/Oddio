@@ -61,6 +61,7 @@ export default async function AdminReportsPage({
             report.targetLabel,
             report.reason,
             report.reporterName,
+            report.id,
             report.details ?? '',
           ].some((value) => value.toLocaleLowerCase().includes(q))),
     )
