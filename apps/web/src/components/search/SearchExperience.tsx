@@ -310,7 +310,10 @@ export function SearchExperience({
                           <span dir="auto" className="min-w-0 truncate font-semibold">
                             {track.title}
                           </span>
-                          <span dir="auto" className="max-w-[35%] shrink-0 truncate text-xs text-muted">
+                          <span
+                            dir="auto"
+                            className="max-w-[35%] shrink-0 truncate text-xs text-muted"
+                          >
                             {track.artistName}
                           </span>
                         </Link>
