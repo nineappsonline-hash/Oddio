@@ -49,7 +49,7 @@ export function ScrollingTrackTitle({
       dir={rtl ? 'rtl' : 'ltr'}
       className={cn(
         'block w-full min-w-0 overflow-hidden text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
-        active ? 'text-primary' : 'text-ink group-hover:text-ink',
+        active ? 'text-[#f8fbfd] group-hover:text-white' : 'text-ink group-hover:text-ink',
       )}
     >
       <span
