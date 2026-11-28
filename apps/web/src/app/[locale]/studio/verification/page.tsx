@@ -43,12 +43,12 @@ export default async function StudioVerificationPage({
   const data = getStudioData(readDb(), user, { demoDailyLimit: env.uploadDailyLimit });
 
   return (
-    <div className="space-y-5">
+    <div className="studio-workspace space-y-5">
       <p className="max-w-2xl text-sm text-muted">{t('studio.verificationBody')}</p>
       {data.artists.length === 0 ? (
         <EmptyState title={t('studio.noArtists')} />
       ) : (
-        <div className="card divide-y divide-white/5">
+        <div className="card divide-y divide-white/[.08] overflow-hidden rounded-[18px] border border-[#345665] bg-[#172d37]">
           {data.artists.map((artist) => {
             const request = data.verificationRequests.find(
               (item) => item.artistId === artist.id,
