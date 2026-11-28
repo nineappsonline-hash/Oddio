@@ -60,142 +60,48 @@ export default async function StudioDashboard({
   const data = getStudioData(db, user, { demoDailyLimit: env.uploadDailyLimit });
 
   return (
-    <div className="space-y-8">
-      <section className="space-y-5" aria-label="Artist studio actions">
+    <div className="studio-dashboard space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-4 rounded-[22px] border border-[#355869] bg-[linear-gradient(125deg,#1b3946,#11252f_75%)] p-5 sm:p-6">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-primary">
-            ARTIST STUDIO · YOUR WORKSPACE
-          </p>
-          <h2 className="mt-2 text-2xl font-bold text-ink">
-            Create, manage & release your music
+          <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#93cedd]">CREATOR COMMAND CENTER / YOUR MUSIC</p>
+          <h2 className="mt-2 text-[24px] font-black tracking-tight text-white sm:text-[30px]">
+            {locale === 'ar' ? 'موسيقاك، كلها في مكان واحد' : 'Your music, all in one place'}<span className="text-[#78bfd0]">.</span>
           </h2>
-          <p className="mt-1 text-sm text-muted">
-            Choose where you want to go. Everything you need is one click away.
+          <p className="mt-2 max-w-2xl text-xs leading-relaxed text-[#9dbbc6]">
+            {locale === 'ar'
+              ? 'تابع إصداراتك وحالة المراجعة وجمهورك، وابدأ أي مهمة بضغطة واحدة.'
+              : 'Track releases, reviews and your audience. Start any creator task in one click.'}
           </p>
         </div>
-        <div className="flex flex-col gap-5">
-          {[
-            {
-              title: 'Add / Manage Artist',
-              description:
-                'Create your artist identity, edit your stage name, biography and profile artwork.',
-              href:
-                data.artists.length > 0
-                  ? `/${locale}/studio/artists`
-                  : `/${locale}/studio/artists/new`,
-              icon: UserRoundPen,
-              label: 'ARTIST PROFILE',
-              glow: 'from-fuchsia-500/25 via-violet-500/10 to-transparent',
-              iconColor: 'text-fuchsia-300',
-              status:
-                data.artists.length > 0 ? 'Profile created' : 'Create your first artist',
-            },
-            {
-              title: locale === 'ar' ? 'سلاسل البودكاست' : 'Podcast Series',
-              description:
-                locale === 'ar'
-                  ? 'أنشئ سلسلة عن موضوع معين، وانشر حلقات مرقّمة داخلها باسم الفنان.'
-                  : 'Create a themed podcast series under your artist identity and upload numbered episodes.',
-              href: `/${locale}/podcasts/manage`,
-              icon: Mic2,
-              label: 'YOUR PODCAST SERIES',
-              glow: 'from-violet-500/25 via-purple-500/10 to-transparent',
-              iconColor: 'text-violet-300',
-              status:
-                locale === 'ar' ? 'سلاسل وحلقات البودكاست' : 'Create and publish series',
-            },
-            {
-              title: 'Add / Manage Songs',
-              description:
-                'Upload new tracks, update song information, artwork and manage your music library.',
-              href: `/${locale}/studio/tracks`,
-              icon: Disc3,
-              label: 'YOUR MUSIC',
-              glow: 'from-cyan-500/25 via-blue-500/10 to-transparent',
-              iconColor: 'text-cyan-300',
-              status: `${data.tracks.length} song${data.tracks.length === 1 ? '' : 's'}`,
-            },
-            {
-              title: locale === 'ar' ? 'تحليلات الفنان' : 'Artist Insights',
-              description:
-                locale === 'ar'
-                  ? 'تابع الاستماعات المؤهلة خلال 7 و30 يومًا وأداء كل أغنية.'
-                  : 'See 7/30 day qualified listening trends and per-track performance.',
-              href: `/${locale}/studio/insights`,
-              icon: BarChart3,
-              label: 'MUSIC INSIGHTS',
-              glow: 'from-emerald-500/20 via-cyan-500/10 to-transparent',
-              iconColor: 'text-emerald-300',
-              status:
-                locale === 'ar' ? 'تحليلات خاصة بحسابك' : 'Private artist analytics',
-            },
-            {
-              title: 'Songs Review and Release',
-              description:
-                'Follow song reviews, check processing status and see when your music goes live.',
-              href: `/${locale}/studio/tracks`,
-              icon: ClipboardCheck,
-              label: 'REVIEW & RELEASE',
-              glow: 'from-amber-500/20 via-rose-500/10 to-transparent',
-              iconColor: 'text-amber-300',
-              status: `${data.tracks.filter((track) => track.reviewStatus === 'pending_review').length} pending review`,
-            },
-          ].map((item) => {
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.title}
-                href={item.href}
-                className="studio-motion-card group relative flex min-h-56 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#161526] shadow-lg transition duration-300 hover:-translate-y-1 hover:border-primary/60 hover:shadow-[0_16px_45px_rgba(130,70,255,0.16)] sm:min-h-60 sm:flex-row"
-              >
-                <div
-                  className={`relative flex min-h-44 items-center justify-center overflow-hidden bg-gradient-to-br ${item.glow} sm:min-h-full sm:w-[38%] lg:w-[32%]`}
-                >
-                  <div
-                    aria-hidden="true"
-                    className="studio-orbit studio-orbit-outer absolute h-44 w-44 rounded-full border border-dashed border-white/20 bg-white/[0.03] shadow-[0_0_65px_rgba(164,90,255,0.16)]"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="studio-orbit studio-orbit-inner absolute h-36 w-36 rounded-full border border-cyan-300/20"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="studio-glow absolute h-28 w-28 rounded-full bg-primary/20 blur-3xl"
-                  />
-                  <div className="absolute h-32 w-32 rotate-12 rounded-3xl border border-white/10 bg-white/[0.04] backdrop-blur-sm transition duration-500 group-hover:rotate-0" />
-                  <Icon
-                    aria-hidden="true"
-                    strokeWidth={1.2}
-                    className={`studio-feature-icon relative h-24 w-24 drop-shadow-[0_0_25px_rgba(180,130,255,0.35)] sm:h-28 sm:w-28 ${item.iconColor}`}
-                  />
-                </div>
-                <div className="relative flex flex-1 flex-col justify-center p-6 sm:p-8">
-                  <div
-                    aria-hidden="true"
-                    className="studio-sparkle pointer-events-none absolute right-8 top-7 h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_16px_5px_rgba(65,217,255,0.35)]"
-                  />
-                  <span className="text-xs font-bold tracking-[0.2em] text-primary">
-                    {item.label}
-                  </span>
-                  <h3 className="mt-3 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-                    {item.title}
-                  </h3>
-                  <p className="mt-3 max-w-xl text-sm leading-6 text-muted sm:text-base">
-                    {item.description}
-                  </p>
-                  <div className="mt-6 flex flex-wrap items-center gap-4">
-                    <span className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-white transition group-hover:bg-primary/85">
-                      Open <ArrowUpRight className="h-4 w-4" />
-                    </span>
-                    <span className="text-xs text-muted">{item.status}</span>
-                  </div>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
+        <Link href={`/${locale}/studio/tracks/new`} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#5a99ae] bg-[#1b6077] px-4 text-xs font-extrabold text-white hover:bg-[#267991]">
+          <ArrowUpRight size={17}/>{t('studio.uploadTrack')}
+        </Link>
+      </header>
+
+      {data.tracks.some(track => ['changes_requested', 'rejected'].includes(track.reviewStatus)) ? (
+        <Link href={`/${locale}/studio/tracks`} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#7c6044] bg-[#2e2923] p-4 text-xs text-[#e9c394] hover:bg-[#3b3024]">
+          <span className="font-bold">{locale === 'ar' ? 'عندك إصدارات تحتاج متابعة أو تعديلات قبل النشر.' : 'Some releases need changes or attention before publishing.'}</span>
+          <span className="inline-flex items-center gap-2 font-extrabold">{locale === 'ar' ? 'راجع الإصدارات' : 'Review releases'} <ArrowUpRight size={16}/></span>
+        </Link>
+      ) : null}
+
+      <section aria-label={locale === 'ar' ? 'الوصول السريع' : 'Creator quick actions'} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {[
+          {href:`/${locale}/studio/tracks`,icon:Disc3,title:locale==='ar'?'إدارة الأغاني':'Manage tracks',detail:`${data.tracks.length} ${locale==='ar'?'أغنية':'tracks'}`},
+          {href:`/${locale}/podcasts/manage`,icon:Mic2,title:locale==='ar'?'سلاسل البودكاست':'Podcast series',detail:locale==='ar'?'السلاسل والحلقات':'Series & episodes'},
+          {href:`/${locale}/studio/artists`,icon:UserRoundPen,title:locale==='ar'?'ملفات الفنانين':'Artist profiles',detail:`${data.artists.length} ${locale==='ar'?'فنان':'artists'}`},
+          {href:`/${locale}/studio/insights`,icon:BarChart3,title:locale==='ar'?'تحليلات الفنان':'Artist insights',detail:locale==='ar'?'أداء آخر 7 و30 يوم':'7 / 30 day insights'},
+          {href:`/${locale}/studio/albums`,icon:Disc3,title:locale==='ar'?'الألبومات':'Albums',detail:locale==='ar'?'إدارة إصداراتك':'Manage releases'},
+          {href:`/${locale}/studio/verification`,icon:ClipboardCheck,title:locale==='ar'?'التوثيق':'Verification',detail:locale==='ar'?'حالة التوثيق':'Identity status'},
+        ].map(item=>{const Icon=item.icon;return (
+          <Link key={item.href} href={item.href} className="group flex min-h-[94px] items-center gap-3 rounded-[16px] border border-[#315360] bg-[linear-gradient(135deg,#1a333e,#142832)] p-4 transition hover:border-[#6da6b8] hover:bg-[#224451]">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[#3d7283] bg-[#235568] text-[#a9e4ef]"><Icon size={21}/></span>
+            <span className="min-w-0 flex-1"><strong className="block text-sm font-bold text-[#effaff]">{item.title}</strong><small className="mt-1.5 block text-[10px] text-[#90b1bd]">{item.detail}</small></span>
+            <ArrowUpRight className="shrink-0 text-[#7da8b9] group-hover:text-[#b5e4ef]" size={16}/>
+          </Link>
+        )})}
       </section>
+
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat
           label={t('studio.totalPlays')}
@@ -219,7 +125,7 @@ export default async function StudioDashboard({
         />
       </div>
 
-      <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
+      <div className="card flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-[#345768] bg-[#172e39] p-5">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-muted">
             {t('studio.quota')}
@@ -233,7 +139,7 @@ export default async function StudioDashboard({
         </div>
         <div className="h-2 w-48 overflow-hidden rounded-pill bg-white/10">
           <div
-            className="h-full rounded-pill bg-primary"
+            className="h-full rounded-pill bg-[#428da4]"
             style={{
               width: `${Math.min(100, (data.quota.usedToday / Math.max(1, data.quota.dailyLimit)) * 100)}%`,
             }}
@@ -276,9 +182,9 @@ export default async function StudioDashboard({
         {data.tracks.length === 0 ? (
           <EmptyState title={t('studio.noTracks')} />
         ) : (
-          <div className="card divide-y divide-white/5">
+          <div className="card divide-y divide-white/[.08] overflow-hidden rounded-[20px] border border-[#345564] bg-[#162e38]">
             {data.tracks.slice(0, 6).map((track) => (
-              <div key={track.id} className="flex flex-wrap items-center gap-3 p-3">
+              <div key={track.id} className="flex flex-wrap items-center gap-3 p-4 sm:p-5">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-ink">{track.title}</p>
                   <p className="text-xs text-muted">
