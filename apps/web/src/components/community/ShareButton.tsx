@@ -6,7 +6,7 @@ import {
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
-import { Check, Copy, Facebook, Instagram, MessageCircle, Share2, X } from 'lucide-react';
+import { Check, Copy, Facebook, Instagram, MessageCircle, Send, Video, Share2, X } from 'lucide-react';
 import { useToast } from '@/components/providers/ToastProvider';
 import { Button } from '@/components/ui/Button';
 import { canonicalOddioShareUrl } from '@/lib/share-url';
@@ -92,10 +92,12 @@ export function ShareButton({
     }
   }
 
-  function openShare(target: 'facebook' | 'x' | 'whatsapp') {
+  function openShare(target: 'facebook' | 'x' | 'whatsapp' | 'telegram') {
     const link = encodeURIComponent(shareUrl());
     const destination =
-      target === 'facebook'
+      target === 'telegram'
+        ? `https://t.me/share/url?url=${link}&text=${encodeURIComponent(title)}`
+        : target === 'facebook'
         ? `https://www.facebook.com/sharer/sharer.php?u=${link}`
         : target === 'whatsapp'
           ? `https://api.whatsapp.com/send?text=${encodeURIComponent(`🎧 ${title}\n\n${shareUrl()}`)}`
@@ -105,23 +107,23 @@ export function ShareButton({
   }
 
   async function instagram() {
-    // Instagram has no supported web URL endpoint for prefilled link posts.
-    // Native share sheets on supported devices can offer Instagram directly.
-    if (typeof navigator.share === 'function') {
-      try {
-        await navigator.share({ title, url: shareUrl() });
-        setOpen(false);
-        return;
-      } catch (err) {
-        if ((err as Error)?.name === 'AbortError') return;
-      }
+    // Instagram does not have a public link-share intent URL. Open DMs and
+    // pre-copy the song's canonical URL; never pretend a DM was auto-sent.
+    const destination = 'https://www.instagram.com/direct/inbox/';
+    const opened = window.open(destination, '_blank', 'noopener,noreferrer');
+    try {
+      await navigator.clipboard.writeText(shareUrl());
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+      toast(
+        opened
+          ? 'Instagram Direct opened. Paste the copied track link into a message.'
+          : 'Link copied. Open Instagram Direct to paste it into a message.',
+        'success',
+      );
+    } catch {
+      toast('Copy the link below, then paste it into Instagram Direct.', 'info');
     }
-    await copyLink();
-    toast(
-      'Paste the copied link into your Instagram bio or a Story link sticker.',
-      'info',
-    );
-    window.open('https://www.instagram.com/', '_blank', 'noopener,noreferrer');
     setOpen(false);
   }
 
@@ -148,68 +150,55 @@ export function ShareButton({
           role="menu"
           aria-label="Share options"
           onKeyDown={handleMenuKeys}
-          className="absolute bottom-full end-0 z-[100] mb-2 w-56 overflow-hidden rounded-2xl border border-[#285b6a] bg-[#141d22] p-1.5 text-sm text-white shadow-[0_15px_45px_rgba(0,0,0,0.55)]"
+          className="absolute bottom-full end-0 z-[100] mb-3 w-[min(340px,calc(100vw-24px))] overflow-hidden rounded-[24px] border border-[#365763] bg-[linear-gradient(150deg,#21323a,#101b20_62%,#0c1519)] p-4 text-sm text-white shadow-[0_25px_80px_rgba(0,0,0,0.7)] backdrop-blur-xl"
         >
-          <button
-            type="button"
-            role="menuitem"
-            onClick={copyLink}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start hover:bg-white/10"
-          >
-            {copied ? (
-              <Check size={18} className="text-emerald-400" />
-            ) : (
-              <Copy size={18} className="text-[#75b6c8]" />
-            )}
-            {copied ? 'Copied!' : 'Copy link'}
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => openShare('facebook')}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start hover:bg-white/10"
-          >
-            <Facebook size={18} className="text-[#88b5ff]" /> Facebook
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => openShare('whatsapp')}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start hover:bg-white/10"
-          >
-            <MessageCircle size={18} className="text-[#25D366]" /> WhatsApp
-          </button>
-          {!storyTrack ? (
-            <button
-              type="button"
-              role="menuitem"
-              onClick={instagram}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start hover:bg-white/10"
-            >
-              <Instagram size={18} className="text-[#f2a0d1]" /> Instagram
-            </button>
-          ) : null}
+          <div className="mb-4 flex items-start justify-between gap-2 border-b border-white/10 pb-3">
+            <div className="min-w-0">
+              <div className="text-[10px] font-extrabold tracking-[.19em] text-[#91c9d9]">SPREAD THE SOUND</div>
+              <h3 className="mt-1 text-lg font-black tracking-tight text-white">Share this track<span className="text-[#6eaabd]">.</span></h3>
+              <p dir="auto" className="mt-1 truncate text-xs text-[#adbec5]">{title}</p>
+            </div>
+            <button type="button" aria-label="Close share menu" onClick={() => setOpen(false)}
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/10 bg-white/5 hover:bg-white/15"><X size={16}/></button>
+          </div>
           {storyTrack ? (
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setOpen(false);
-                setStoryOpen(true);
-              }}
-              className="flex w-full items-center gap-3 rounded-xl border-t border-white/10 px-3 py-2.5 text-start font-semibold text-[#a4d0db] hover:bg-white/10"
-            >
-              <Instagram size={18} />
-              Instagram Story · Audio clip
+            <button type="button" role="menuitem" onClick={() => { setOpen(false); setStoryOpen(true); }}
+              className="mb-4 flex w-full items-center gap-3 rounded-2xl border border-[#487486] bg-[linear-gradient(120deg,#244956,#14303c)] p-3 text-start hover:border-[#92c7d9]">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#1b5a70] text-[#c8edf7]"><Video size={23}/></span>
+              <span className="min-w-0 flex-1"><strong className="block text-sm">Create Video</strong><small className="mt-1 block text-[11px] text-[#aecbd4]">Stories · audio · synced lyrics</small></span>
+              <span className="text-xl text-[#91c9d9]">→</span>
             </button>
           ) : null}
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => openShare('x')}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start hover:bg-white/10"
-          >
-            <X size={18} className="text-white" /> X
+          <p className="mb-3 text-[10px] font-extrabold tracking-[.17em] text-[#93aeb8]">SHARE VIA</p>
+          <div className="mb-4 grid grid-cols-5 gap-1">
+            <button type="button" role="menuitem" onClick={() => openShare('whatsapp')}
+              className="flex min-w-0 flex-col items-center gap-2 text-[10px] hover:text-[#a1eec1]">
+              <span className="grid h-11 w-11 place-items-center rounded-[14px] border border-white/10 bg-[#1d3d34] text-[#77dda2]"><MessageCircle size={21}/></span>WhatsApp
+            </button>
+            <button type="button" role="menuitem" onClick={instagram}
+              className="flex min-w-0 flex-col items-center gap-2 text-[10px] hover:text-[#efb3d5]">
+              <span className="grid h-11 w-11 place-items-center rounded-[14px] border border-white/10 bg-[linear-gradient(140deg,#633b55,#353b62)] text-[#f7add5]"><Instagram size={21}/></span>Instagram
+            </button>
+            <button type="button" role="menuitem" onClick={() => openShare('facebook')}
+              className="flex min-w-0 flex-col items-center gap-2 text-[10px] hover:text-[#9dc3ff]">
+              <span className="grid h-11 w-11 place-items-center rounded-[14px] border border-white/10 bg-[#203c5b] text-[#91baff]"><Facebook size={21}/></span>Facebook
+            </button>
+            <button type="button" role="menuitem" onClick={() => openShare('telegram')}
+              className="flex min-w-0 flex-col items-center gap-2 text-[10px] hover:text-[#a7d7ec]">
+              <span className="grid h-11 w-11 place-items-center rounded-[14px] border border-white/10 bg-[#1b3a4b] text-[#93d3ed]"><Send size={20}/></span>Telegram
+            </button>
+            <button type="button" role="menuitem" onClick={() => openShare('x')}
+              className="flex min-w-0 flex-col items-center gap-2 text-[10px] hover:text-white">
+              <span className="grid h-11 w-11 place-items-center rounded-[14px] border border-white/10 bg-[#29343b] text-white"><X size={21}/></span>X
+            </button>
+          </div>
+          <p className="mb-2 text-[10px] font-extrabold tracking-[.17em] text-[#93aeb8]">OR COPY LINK</p>
+          <button type="button" role="menuitem" onClick={copyLink}
+            className="flex w-full items-center gap-2 rounded-xl border border-[#365b68] bg-[#0a161c] px-3 py-2.5 text-start text-xs hover:bg-[#173744]">
+            <span className="min-w-0 flex-1 truncate text-[#bad3dc]">oddio.online · {title}</span>
+            <span className="flex shrink-0 items-center gap-1 rounded-lg bg-[#18566b] px-2.5 py-2 font-bold text-white">
+              {copied ? <Check size={15}/> : <Copy size={15}/>} {copied ? 'Copied' : 'Copy'}
+            </span>
           </button>
         </div>
       ) : null}
