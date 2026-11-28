@@ -13,3 +13,19 @@ export function clampStoryStart(seconds: number, duration: number): number {
     Math.max(0, Math.floor(duration - 1)),
   );
 }
+
+/**
+ * The HTMLMediaElement "playing" event can fire while the decoder/media clock
+ * is still stalled (particularly on iOS). Only begin muxing once audio has
+ * actually advanced past the requested starting position.
+ */
+export function hasStoryAudioAdvanced(
+  currentTime: number,
+  selectedStart: number,
+): boolean {
+  return (
+    Number.isFinite(currentTime) &&
+    Number.isFinite(selectedStart) &&
+    currentTime >= selectedStart + 0.04
+  );
+}
