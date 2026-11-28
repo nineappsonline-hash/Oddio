@@ -61,7 +61,7 @@ export default async function AdminGlobalSearch({
     {selectedTracks.length>0?<section className="overflow-hidden rounded-[18px] border border-[#345463] bg-[#162b35]">
       <h3 className="border-b border-white/10 px-5 py-4 text-sm font-bold text-white">{ar?'الأغاني':'Tracks'} <span className="ms-2 text-[#9dc7d3]">({selectedTracks.length})</span></h3>
       {selectedTracks.map(track=><div key={track.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[.07] px-5 py-3 last:border-0">
-        <div className="min-w-0"><strong dir="auto" className="block truncate text-sm text-white">{track.title}</strong><span className="mt-1 block text-xs text-[#91acb8]">{track.artist?.name??'—'} · {track.publishStatus}</span></div>
+        <div className="min-w-0"><strong dir="auto" className="block truncate text-sm text-white">{track.title}</strong><span className="mt-1 block text-xs text-[#91acb8]">{artistNames.get(track.artistId)??'—'} · {track.publishStatus}</span></div>
         <div className="flex gap-2"><Link className="rounded-lg border border-[#466879] px-3 py-2 text-xs font-bold text-[#c0e3ec]" href={`/${locale}/admin/review?q=${encodeURIComponent(track.id)}`}>{ar?'المراجعة':'Review'}</Link><Link className="rounded-lg border border-[#466879] px-3 py-2 text-xs font-bold text-[#c0e3ec]" href={`/${locale}/tracks/${track.id}-${track.slug}`}>{ar?'الأغنية':'View track'}</Link></div>
       </div>)}
     </section>:null}
