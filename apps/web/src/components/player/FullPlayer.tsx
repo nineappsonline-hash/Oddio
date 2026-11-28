@@ -4,7 +4,7 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { OddioPlayIcon } from '@/components/ui/OddioPlayIcon';
 import { isPodcastPlayback } from '@/lib/podcast-playback';
-import { activeLyricCueIndex } from '@/lib/lyrics-timing';
+import { activeLyricCueIndex, isCurrentLyricRequest } from '@/lib/lyrics-timing';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronDown,
@@ -333,7 +333,7 @@ export function FullPlayer() {
       );
       const result = await response.json();
       // A slow generation for song A must never replace song B's lyrics.
-      if (usePlayer.getState().track?.id !== requestedTrackId) return;
+      if (!isCurrentLyricRequest(requestedTrackId, usePlayer.getState().track?.id)) return;
       if (!response.ok) throw new Error(result?.error?.message || 'Generation failed');
       if (result?.data?.status === 'ready' && result.data.srt) {
         setSrt(result.data.srt);
@@ -354,11 +354,11 @@ export function FullPlayer() {
         );
       }
     } catch (error) {
-      if (usePlayer.getState().track?.id === requestedTrackId) {
+      if (isCurrentLyricRequest(requestedTrackId, usePlayer.getState().track?.id)) {
         setLyricsMessage(error instanceof Error ? error.message : 'Generation failed');
       }
     } finally {
-      if (usePlayer.getState().track?.id === requestedTrackId) {
+      if (isCurrentLyricRequest(requestedTrackId, usePlayer.getState().track?.id)) {
         setGeneratingLyrics(false);
       }
     }
