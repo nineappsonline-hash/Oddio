@@ -35,7 +35,7 @@ export default async function AdminApplicationsPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ q?: string; status?: string }>;
+  searchParams: Promise<{ q?: string; status?: string; age?: string; sort?: string }>;
 }) {
   const { locale: raw } = await params;
   if (!isLocale(raw)) redirect('/en');
@@ -50,16 +50,19 @@ export default async function AdminApplicationsPage({
   const data = getAdminData(db, staffRole);
   const q = (filters.q ?? '').trim().toLocaleLowerCase();
   const status = filters.status ?? 'all';
+  const age = filters.age === 'overdue' ? 'overdue' : 'all';
+  const sort = filters.sort === 'newest' ? 'newest' : 'oldest';
   const applications = data.pendingApplications
     .filter(
       (item) =>
+        (age !== 'overdue' || Date.now() - new Date(item.createdAt).getTime() >= 48 * 3600000) &&
         (status === 'all' || item.status === status) &&
         (!q ||
           [item.displayName, item.applicantName, item.contactEmail].some((value) =>
             value.toLocaleLowerCase().includes(q),
           )),
     )
-    .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+    .sort((a, b) => (sort === 'newest' ? -1 : 1) * (new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()));
 
   return (
     <div className="admin-workspace space-y-5">
@@ -91,6 +94,20 @@ export default async function AdminApplicationsPage({
               <option value="submitted">Submitted</option>
               <option value="under_review">Under review</option>
               <option value="needs_information">Needs information</option>
+            </select>
+          </label>
+          <label className="text-xs text-muted">
+            {locale === 'ar' ? 'الأولوية' : 'Priority'}
+            <select name="age" defaultValue={age} className="input mt-2 min-h-11 rounded-xl border border-[#3a5c69] bg-[#10232c] px-3 text-white">
+              <option value="all">{locale === 'ar' ? 'كل الطلبات' : 'All items'}</option>
+              <option value="overdue">{locale === 'ar' ? 'متأخر أكثر من 48 ساعة' : 'Overdue · 48h+'}</option>
+            </select>
+          </label>
+          <label className="text-xs text-muted">
+            {locale === 'ar' ? 'الترتيب' : 'Sort'}
+            <select name="sort" defaultValue={sort} className="input mt-2 min-h-11 rounded-xl border border-[#3a5c69] bg-[#10232c] px-3 text-white">
+              <option value="oldest">{locale === 'ar' ? 'الأقدم أولًا' : 'Oldest first'}</option>
+              <option value="newest">{locale === 'ar' ? 'الأحدث أولًا' : 'Newest first'}</option>
             </select>
           </label>
           <button
