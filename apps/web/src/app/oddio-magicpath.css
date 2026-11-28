@@ -390,8 +390,8 @@ body:has(.oddio-magicpath-home) .oddio-player-bar.oddio-top-mini-player {
 
 /* Oddio Graphite + Blue: monochrome foundation with precise azure typography. */
 body:has(.oddio-magicpath-home) {
-  --oddio-v2-magenta: #2c6875;
-  --oddio-v2-lavender: #598b95;
+  --oddio-v2-magenta: #084c61;
+  --oddio-v2-lavender: #7aa8b5;
 }
 .oddio-magicpath-welcome h2,
 .oddio-magicpath-home .oddio-section-title-row h2 {
@@ -403,7 +403,7 @@ body:has(.oddio-magicpath-home) {
   color: #6597a0;
 }
 .oddio-magicpath-home .oddio-v2-hero-copy h1 span {
-  background-image: linear-gradient(110deg, #f2f5fb 0%, #598b95 72%, #2b606d 100%);
+  background-image: linear-gradient(110deg, #f2f5fb 0%, #7aa8b5 72%, #084c61 100%);
 }
 .oddio-magicpath-home .oddio-v2-cinematic-hero {
   background: linear-gradient(105deg, #161d25, #101316 64%, #172431);
@@ -411,11 +411,11 @@ body:has(.oddio-magicpath-home) {
 }
 .oddio-magicpath-home .oddio-v2-hero-art::before {
   border-color: rgba(59, 124, 137, 0.48);
-  background: radial-gradient(circle at center, rgba(32, 89, 100, 0.14), transparent 72%);
+  background: radial-gradient(circle at center, rgba(8, 76, 97, 0.14), transparent 72%);
   box-shadow: 0 0 42px rgba(26, 98, 110, 0.12);
 }
 .oddio-magicpath-home .oddio-v2-hero-button {
-  background: linear-gradient(120deg, #2c6875, #16424e);
+  background: linear-gradient(120deg, #084c61, #063747);
   color: #081522;
   border-color: rgba(104, 153, 162, 0.65);
   box-shadow: 0 9px 24px rgba(24, 86, 99, 0.17);
@@ -426,7 +426,7 @@ body:has(.oddio-magicpath-home) {
   color: #6597a0;
 }
 .oddio-magicpath-home .oddio-genre-tile:focus-visible {
-  outline-color: #598b95;
+  outline-color: #7aa8b5;
 }
 .oddio-magicpath-home .oddio-genre-tile:hover {
   border-color: rgba(81, 151, 161, 0.65);
@@ -434,18 +434,18 @@ body:has(.oddio-magicpath-home) {
 
 /* Deep Blue contrast: muted cobalt buttons and restrained editorial accents. */
 .oddio-magicpath-home .oddio-v2-hero-button {
-  background: linear-gradient(120deg, #2c6875, #16424e);
+  background: linear-gradient(120deg, #084c61, #063747);
   color: #fff;
   border-color: #467480;
   box-shadow: 0 8px 22px rgba(18, 69, 79, 0.17);
 }
 .oddio-magicpath-home .oddio-v2-hero-copy h1 span {
-  background-image: linear-gradient(105deg, #eff4fb, #578994 78%, #2b606d);
+  background-image: linear-gradient(105deg, #eff4fb, #6f9fad 78%, #084c61);
 }
 
 /* Petrol blue: dark blue-green rather than royal/sky blue. */
 body:has(.oddio-magicpath-home) {
-  --oddio-v2-magenta: #2c6875;
+  --oddio-v2-magenta: #084c61;
   --oddio-v2-lavender: #6597a0;
 }
 .oddio-magicpath-welcome h2 span,
@@ -453,7 +453,7 @@ body:has(.oddio-magicpath-home) {
   color: #7aaab3;
 }
 .oddio-magicpath-home .oddio-v2-hero-copy h1 span {
-  background-image: linear-gradient(110deg, #eef4f5 0%, #709aa3 70%, #467b85);
+  background-image: linear-gradient(110deg, #eef4f5 0%, #709aa3 70%, #326f80);
 }
 .oddio-magicpath-home .oddio-v2-cinematic-hero {
   background: linear-gradient(105deg, #15272c, #101416 60%, #182c30);
@@ -461,11 +461,11 @@ body:has(.oddio-magicpath-home) {
 }
 .oddio-magicpath-home .oddio-v2-hero-art::before {
   border-color: rgba(69, 119, 130, 0.4);
-  background: radial-gradient(circle at center, rgba(37, 85, 96, 0.16), transparent 72%);
+  background: radial-gradient(circle at center, rgba(8, 76, 97, 0.16), transparent 72%);
   box-shadow: 0 0 35px rgba(14, 62, 73, 0.12);
 }
 .oddio-magicpath-home .oddio-v2-hero-button {
-  background: linear-gradient(120deg, #2d6874, #16414c);
+  background: linear-gradient(120deg, #084c61, #063747);
   color: #f9fcfd;
   border-color: #447783;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.19);
@@ -474,17 +474,17 @@ body:has(.oddio-magicpath-home) {
 /* Oddio 2.0 production integration — restrained petrol accents.
    Scoped to the actual data-backed home page; player and routing remain untouched. */
 body:has(.oddio-magicpath-home) {
-  --oddio-petrol: #285f6b;
-  --oddio-petrol-hover: #347987;
+  --oddio-petrol: #084c61;
+  --oddio-petrol-hover: #0b6078;
   --oddio-petrol-text: #8db9c2;
   --oddio-graphite-border: rgba(112, 155, 165, 0.28);
 }
 body:has(.oddio-magicpath-home) .oddio-topbar-search:focus-within {
-  border-color: #568c98;
+  border-color: #427f90;
   box-shadow: 0 0 0 3px rgba(48, 113, 128, 0.18);
 }
 body:has(.oddio-magicpath-home) aside.fixed.inset-y-0 nav a[aria-current='page'] {
-  background: linear-gradient(105deg, rgba(35, 85, 95, 0.48), rgba(27, 30, 33, 0.82));
+  background: linear-gradient(105deg, rgba(8, 76, 97, 0.48), rgba(27, 30, 33, 0.82));
   box-shadow: inset 3px 0 0 var(--oddio-petrol-hover);
 }
 [dir='rtl']
@@ -495,7 +495,7 @@ body:has(.oddio-magicpath-home) aside.fixed.inset-y-0 nav a[aria-current='page']
   box-shadow: inset -3px 0 0 var(--oddio-petrol-hover);
 }
 .oddio-magicpath-home .oddio-v2-hero-button:hover {
-  background: linear-gradient(120deg, #347987, #1b4d59);
+  background: linear-gradient(120deg, #0b6078, #063747);
   border-color: #79a8b2;
 }
 .oddio-magicpath-home .oddio-v2-hero-button:focus-visible,
