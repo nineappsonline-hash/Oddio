@@ -333,7 +333,8 @@ export function FullPlayer() {
       );
       const result = await response.json();
       // A slow generation for song A must never replace song B's lyrics.
-      if (!isCurrentLyricRequest(requestedTrackId, usePlayer.getState().track?.id)) return;
+      if (!isCurrentLyricRequest(requestedTrackId, usePlayer.getState().track?.id))
+        return;
       if (!response.ok) throw new Error(result?.error?.message || 'Generation failed');
       if (result?.data?.status === 'ready' && result.data.srt) {
         setSrt(result.data.srt);
