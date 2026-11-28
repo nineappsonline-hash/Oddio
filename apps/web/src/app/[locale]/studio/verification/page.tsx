@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation';
 import type { Locale } from '@ai-music/contracts';
 import { getSessionUser } from '@/lib/auth/session';
 import { readDb } from '@/lib/data/db';
+import { loadDbFromSupabase } from '@/lib/data/supabase-store';
+import { demoMode } from '@/lib/env';
 import { getStudioData } from '@/lib/data/queries';
 import { env } from '@/lib/env';
 import { createTranslator } from '@/i18n/dictionaries';
@@ -40,7 +42,7 @@ export default async function StudioVerificationPage({
   const user = await getSessionUser();
   if (!user) redirect(`/${locale}/login`);
   if (!user.isArtistManager) redirect(`/${locale}/apply/artist`);
-  const data = getStudioData(readDb(), user, { demoDailyLimit: env.uploadDailyLimit });
+  const data = getStudioData(demoMode ? readDb() : await loadDbFromSupabase(), user, { demoDailyLimit: env.uploadDailyLimit });
 
   return (
     <div className="studio-workspace space-y-5">
