@@ -295,6 +295,7 @@ export function FullPlayer() {
     setLyricsMessage('');
     setLyricsResultFor(null);
     setMobileLyricsOpen(false);
+    setGeneratingLyrics(false);
   }, [trackId]);
   useEffect(() => {
     if (!trackId || podcast || !lyricsRequested || loadedLyricsForRef.current === trackId)
@@ -320,6 +321,7 @@ export function FullPlayer() {
   }, [trackId, podcast, lyricsRequested]);
   async function generateLyrics() {
     if (!track || generatingLyrics) return;
+    const requestedTrackId = track.id;
     setGeneratingLyrics(true);
     setLyricsMessage(
       rtl ? 'جاري استخراج الكلمات والتوقيتات…' : 'Generating timed lyrics…',
@@ -330,6 +332,8 @@ export function FullPlayer() {
         { method: 'POST' },
       );
       const result = await response.json();
+      // A slow generation for song A must never replace song B's lyrics.
+      if (usePlayer.getState().track?.id !== requestedTrackId) return;
       if (!response.ok) throw new Error(result?.error?.message || 'Generation failed');
       if (result?.data?.status === 'ready' && result.data.srt) {
         setSrt(result.data.srt);
@@ -350,9 +354,13 @@ export function FullPlayer() {
         );
       }
     } catch (error) {
-      setLyricsMessage(error instanceof Error ? error.message : 'Generation failed');
+      if (usePlayer.getState().track?.id === requestedTrackId) {
+        setLyricsMessage(error instanceof Error ? error.message : 'Generation failed');
+      }
     } finally {
-      setGeneratingLyrics(false);
+      if (usePlayer.getState().track?.id === requestedTrackId) {
+        setGeneratingLyrics(false);
+      }
     }
   }
   const cues = useMemo(() => (srt ? parseSrt(srt) : []), [srt]);
@@ -529,7 +537,7 @@ export function FullPlayer() {
                             <p
                               key={activeCue}
                               dir="auto"
-                              className="transition-all duration-300 text-balance text-center text-xl font-extrabold leading-relaxed text-white drop-shadow-[0_0_20px_rgba(188,103,255,0.55)] sm:text-2xl"
+                              className="oddio-synced-lyric-current text-balance text-center text-xl font-extrabold leading-relaxed text-white drop-shadow-[0_0_20px_rgba(8,76,97,0.65)] sm:text-2xl"
                             >
                               {activeCue >= 0 ? cues[activeCue]?.text : '♪'}
                             </p>
@@ -1287,7 +1295,7 @@ export function FullPlayer() {
                     <p
                       key={activeCue}
                       dir="auto"
-                      className="text-balance text-center text-2xl font-extrabold leading-relaxed text-ink transition-all duration-300"
+                      className="oddio-synced-lyric-current text-balance text-center text-2xl font-extrabold leading-relaxed text-ink"
                     >
                       {activeCue >= 0 ? cues[activeCue]?.text : '♪'}
                     </p>
