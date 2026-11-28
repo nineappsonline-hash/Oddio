@@ -247,7 +247,7 @@ export function SearchExperience({
         <button
           type="submit"
           disabled={!query.trim()}
-          className="oddio-search-submit flex h-12 shrink-0 items-center gap-2 rounded-lg bg-primary px-3 text-sm font-semibold text-[#211518] hover:bg-primary-strong disabled:cursor-not-allowed disabled:opacity-40 sm:px-6"
+          className="oddio-search-submit flex h-12 shrink-0 items-center gap-2 rounded-lg bg-primary px-3 text-sm font-semibold text-white hover:bg-primary-strong disabled:cursor-not-allowed disabled:opacity-40 sm:px-6"
         >
           <Search className="h-4 w-4" aria-hidden="true" />
           {ar ? 'بحث' : 'Search'}
@@ -271,7 +271,7 @@ export function SearchExperience({
             }, 180);
           }}
           aria-label={ar ? 'اقتراحات البحث' : 'Search suggestions'}
-          className="max-h-[min(55dvh,400px)] min-w-0 overflow-y-auto overscroll-contain rounded-2xl border border-white/15 bg-[#1d1827] p-2 shadow-xl sm:p-3"
+          className="max-h-[min(55dvh,400px)] min-w-0 overflow-y-auto overscroll-contain rounded-2xl border border-white/15 bg-[#141d22] p-2 shadow-xl sm:p-3"
         >
           {suggestionLoading ? (
             <p role="status" className="px-2 py-3 text-xs text-muted">
