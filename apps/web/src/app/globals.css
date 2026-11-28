@@ -3174,12 +3174,7 @@ body {
   max-height: 100dvh;
   overflow: hidden !important;
   overscroll-behavior: none;
-  background: radial-gradient(
-    ellipse at 50% -15%,
-    #163b48 0%,
-    #0d2027 43%,
-    #090e12 85%
-  );
+  background: radial-gradient(ellipse at 50% -15%, #163b48 0%, #0d2027 43%, #090e12 85%);
 }
 .oddio-full-player > .relative {
   height: 100%;
