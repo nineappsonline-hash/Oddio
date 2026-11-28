@@ -84,7 +84,7 @@ try {
         });
       const size = width <= 640 ? 44 : 46;
       if (
-        !playerButton.background.includes('rgb(52, 119, 132)') ||
+        !playerButton.background.includes('rgb(8, 76, 97)') ||
         playerButton.color !== 'rgb(255, 255, 255)' ||
         playerButton.width !== size ||
         playerButton.height !== size
