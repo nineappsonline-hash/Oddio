@@ -1,4 +1,10 @@
-import { filterMusicDb, getContentLanguagePreference } from '@/lib/content-language';
+import {
+  filterMusicDb,
+  filterPodcastCatalog,
+  getContentLanguagePreference,
+} from '@/lib/content-language';
+import { getPodcastCatalog } from '@/lib/podcasts/catalog';
+import { projectPodcastSearchSuggestions } from '@/lib/podcast-search-suggestions';
 import Link from 'next/link';
 import { Search as SearchIcon, ArrowUpRight, Headphones } from 'lucide-react';
 import { notFound } from 'next/navigation';
@@ -125,6 +131,15 @@ export default async function SearchPage({
           nextCursor: paged.nextCursor,
         }
       : resultPage;
+  // Podcast results belong to an unfiltered text search; genre/mood and
+  // track language filters apply to music only.
+  const podcastResults =
+    query.q && !query.genre && !query.mood && !query.language
+      ? projectPodcastSearchSuggestions(
+          filterPodcastCatalog(await getPodcastCatalog(), contentLanguage),
+          query.q,
+        )
+      : { shows: [], episodes: [] };
   const nextPageParams = new URLSearchParams();
   for (const key of ['q', 'genre', 'mood', 'language', 'sort'] as const) {
     const selected = query[key];
@@ -262,7 +277,9 @@ export default async function SearchPage({
       ) : results.total === 0 &&
         results.artists.length === 0 &&
         results.albums.length === 0 &&
-        results.playlists.length === 0 ? (
+        results.playlists.length === 0 &&
+        podcastResults.shows.length === 0 &&
+        podcastResults.episodes.length === 0 ? (
         <div className="space-y-5">
           <EmptyState title={t('common.noResults')} body={q} />
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
@@ -347,6 +364,54 @@ export default async function SearchPage({
               <div className="oddio-search-artist-grid grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
                 {results.artists.map((artist) => (
                   <ArtistCard key={artist.id} artist={artist} locale={locale} />
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {podcastResults.shows.length > 0 ? (
+            <section>
+              <h2 className="mb-3 text-lg font-bold text-ink">
+                {locale === 'ar' ? 'سلاسل البودكاست' : 'Podcast shows'}
+              </h2>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {podcastResults.shows.map((show) => (
+                  <Link
+                    key={show.id}
+                    href={`/${locale}/podcasts/shows/${show.slug}`}
+                    className="flex min-h-20 min-w-0 flex-col justify-center gap-1 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 transition-colors hover:border-primary/50 hover:bg-primary/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                  >
+                    <strong dir="auto" className="truncate text-sm text-white">
+                      {show.title}
+                    </strong>
+                    <span dir="auto" className="truncate text-xs text-muted">
+                      {show.author}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {podcastResults.episodes.length > 0 ? (
+            <section>
+              <h2 className="mb-3 text-lg font-bold text-ink">
+                {locale === 'ar' ? 'حلقات البودكاست' : 'Podcast episodes'}
+              </h2>
+              <div className="divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+                {podcastResults.episodes.map((episode) => (
+                  <Link
+                    key={episode.id}
+                    href={`/${locale}/podcasts/episodes/${episode.id}`}
+                    className="flex min-h-14 min-w-0 items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-primary/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                  >
+                    <strong dir="auto" className="min-w-0 truncate text-sm text-white">
+                      {episode.title}
+                    </strong>
+                    <span dir="auto" className="max-w-[40%] shrink-0 truncate text-xs text-muted">
+                      {episode.showTitle}
+                    </span>
+                  </Link>
                 ))}
               </div>
             </section>
