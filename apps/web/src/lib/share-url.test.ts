@@ -37,14 +37,11 @@ describe('public Oddio sharing links', () => {
       ),
     ).toBe('https://oddio.online/ar/podcasts/shows/story-series?preview=v2');
     expect(
-      canonicalOddioShareUrl(
-        '/en/tracks/song-1',
-        'https://www.oddio.online/en/discover',
-      ),
+      canonicalOddioShareUrl('/en/tracks/song-1', 'https://www.oddio.online/en/discover'),
     ).toBe('https://oddio.online/en/tracks/song-1?preview=v2');
-    expect(
-      canonicalOddioShareUrl(undefined, 'http://localhost:3100/en/search'),
-    ).toBe('http://localhost:3100/en/search');
+    expect(canonicalOddioShareUrl(undefined, 'http://localhost:3100/en/search')).toBe(
+      'http://localhost:3100/en/search',
+    );
   });
 
   it('supports the current same-origin page and canonical podcast share links', () => {
