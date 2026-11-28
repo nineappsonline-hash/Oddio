@@ -166,23 +166,26 @@ function drawStory(
     fallback.addColorStop(1, '#162930');
     ctx.fillStyle = fallback;
     ctx.fillRect(coverX, coverY, coverSize, coverSize);
-    // The header already displays the official logo. When artwork is missing,
-    // use a clean record silhouette instead of repeating and stretching it.
-    ctx.fillStyle = 'rgba(3,22,29,0.35)';
-    ctx.beginPath();
-    ctx.arc(360, 518, 170, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(169,214,225,0.22)';
-    ctx.lineWidth = 3;
-    for (const radius of [102, 126, 148]) {
-      ctx.beginPath();
-      ctx.arc(360, 518, radius, 0, Math.PI * 2);
-      ctx.stroke();
+    // When the release has no artwork (or the image can't be loaded),
+    // show Oddio's actual high-resolution wordmark in the cover square.
+    // Preserve its 3:1 aspect ratio instead of stretching into a square.
+    if (logo?.complete && logo.naturalWidth > 0) {
+      const wordmarkWidth = 370;
+      const wordmarkHeight =
+        (wordmarkWidth * logo.naturalHeight) / logo.naturalWidth;
+      ctx.drawImage(
+        logo,
+        360 - wordmarkWidth / 2,
+        518 - wordmarkHeight / 2,
+        wordmarkWidth,
+        wordmarkHeight,
+      );
+    } else {
+      ctx.textAlign = 'center';
+      ctx.font = '900 72px Arial, sans-serif';
+      ctx.fillStyle = '#f7fafb';
+      ctx.fillText('ODDIO', 360, 537);
     }
-    ctx.fillStyle = '#8bbfcd';
-    ctx.beginPath();
-    ctx.arc(360, 518, 22, 0, Math.PI * 2);
-    ctx.fill();
   }
   ctx.restore();
 
@@ -797,9 +800,12 @@ export function StoryClipComposer({
               />
             ) : (
               <div className="mx-auto flex aspect-square w-full items-center justify-center rounded-lg border border-[#38798a]/60 bg-[radial-gradient(circle_at_center,#173c49,#084c61)]">
-                <div className="h-2/3 w-2/3 rounded-full border-[3px] border-white/15 bg-[#0b2934] shadow-[inset_0_0_0_12px_rgba(255,255,255,0.04)]">
-                  <div className="mx-auto mt-[46%] h-3 w-3 rounded-full bg-[#8bbfcd]" />
-                </div>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/oddio-gradient-play-logo.png"
+                  alt="Oddio artwork"
+                  className="h-auto w-[82%] object-contain"
+                />
               </div>
             )}
             <p
