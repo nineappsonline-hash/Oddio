@@ -9,7 +9,7 @@ type Item={href:string;en:string;ar:string;icon:typeof LayoutDashboard;roles?:St
 type Group={en:string;ar:string;items:Item[]};
 const managerRoles:StaffRole[]=['admin','super_admin'];
 const groups:Group[]=[
- {en:'WORKSPACE',ar:'مساحة العمل',items:[{href:'',en:'Overview',ar:'نظرة عامة',icon:LayoutDashboard}]},
+ {en:'WORKSPACE',ar:'مساحة العمل',items:[{href:'',en:'Overview',ar:'نظرة عامة',icon:LayoutDashboard},{href:'/search',en:'Global search',ar:'البحث الشامل',icon:Search}]},
  {en:'CONTENT & REVIEWS',ar:'المحتوى والمراجعات',items:[
  {href:'/review',en:'Track reviews',ar:'مراجعة الأغاني',icon:Music2},
  {href:'/podcasts',en:'Podcast reviews',ar:'مراجعة البودكاست',icon:Mic2,roles:managerRoles},
@@ -28,7 +28,7 @@ const groups:Group[]=[
  {href:'/analytics/performance',en:'Performance analytics',ar:'تحليلات الأداء',icon:BarChart3,roles:managerRoles}]},
  {en:'SYSTEM',ar:'النظام',items:[
  {href:'/system-health',en:'System health',ar:'حالة النظام',icon:Activity,roles:managerRoles},
- {href:'/audit',en:'Audit log',ar:'سجل العمليات',icon:ScrollText,roles:managerRoles}]}
+ {href:'/audit',en:'Activity center',ar:'مركز النشاط',icon:ScrollText,roles:managerRoles}]}
 ];
 
 export function AdminNavigation({locale,roles}:{locale:Locale;roles:StaffRole[]}){
