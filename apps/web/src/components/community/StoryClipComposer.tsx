@@ -452,8 +452,7 @@ export function StoryClipComposer({
       drawStory(ctx, track, cover, 0, effectiveLength, ar, lyricAt(start));
       const captured = canvas.captureStream(0);
       const canvasTrack = captured.getVideoTracks()[0] as
-        | (MediaStreamTrack & { requestFrame?: () => void })
-        | undefined;
+        (MediaStreamTrack & { requestFrame?: () => void }) | undefined;
       const manuallyPaced = typeof canvasTrack?.requestFrame === 'function';
       // Older browsers don't expose requestFrame; use native 24fps capture.
       stream = manuallyPaced ? captured : canvas.captureStream(24);
@@ -461,8 +460,7 @@ export function StoryClipComposer({
       const frameTrack = manuallyPaced
         ? canvasTrack
         : (stream.getVideoTracks()[0] as
-            | (MediaStreamTrack & { requestFrame?: () => void })
-            | undefined);
+            (MediaStreamTrack & { requestFrame?: () => void }) | undefined);
       frameTrack?.requestFrame?.();
       for (const item of destination.stream.getAudioTracks()) stream.addTrack(item);
       const mime = selectStoryVideoType((type) => MediaRecorder.isTypeSupported(type));
