@@ -126,13 +126,13 @@ export default async function AdminDashboard({
   const canManage = user.roles.includes('admin') || user.roles.includes('super_admin');
 
   return (
-    <div className="space-y-7">
+    <div className="admin-dashboard space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
+          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#86c4d5]">
             {ar ? 'مركز العمليات' : 'OPERATIONS CENTER'}
           </p>
-          <h2 className="mt-2 text-2xl font-bold text-ink">
+          <h2 className="mt-2 text-2xl font-black tracking-tight text-white sm:text-3xl">
             {ar ? 'نظرة عامة على المنصة' : 'Platform overview'}
           </h2>
           <p className="mt-1 text-xs text-muted">
@@ -143,7 +143,7 @@ export default async function AdminDashboard({
         </div>
         <Link
           href={`/${locale}/admin/review`}
-          className="rounded-xl border border-primary/40 bg-primary/15 px-4 py-2.5 text-sm font-bold text-ink transition hover:bg-primary/25"
+          className="rounded-xl border border-[#44859a] bg-[#185368] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#246a80]"
         >
           {ar ? 'افتح قائمة المراجعة ←' : 'Open review queue →'}
         </Link>
@@ -151,7 +151,7 @@ export default async function AdminDashboard({
 
       <Link
         href={`/${locale}/admin/appeals`}
-        className="inline-flex min-h-11 items-center rounded-xl border border-rose-400/30 bg-rose-400/10 px-4 text-sm font-bold text-rose-200"
+        className="inline-flex min-h-11 items-center rounded-xl border border-[#72534c] bg-[#352e2a] px-4 text-sm font-bold text-[#f1c0ae]"
       >
         {ar ? 'مراجعة اعتراضات الفنانين ←' : 'Review artist appeals →'}
       </Link>
@@ -164,7 +164,7 @@ export default async function AdminDashboard({
           <Link
             key={tile.href}
             href={`/${locale}/admin/${tile.href}`}
-            className="group rounded-2xl border border-white/10 bg-white/[0.045] p-4 transition hover:border-primary/50 hover:bg-primary/10"
+            className="group rounded-2xl border border-[#31505e] bg-[linear-gradient(150deg,#1b333d,#14252d)] p-5 transition hover:border-[#6facbf] hover:bg-[#22414d]"
           >
             <p className="text-xs font-semibold text-muted">{tile.label}</p>
             <p className="mt-3 text-3xl font-black tabular-nums text-ink">
@@ -178,7 +178,7 @@ export default async function AdminDashboard({
       </section>
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(280px,1fr)]">
-        <section className="min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035]">
+        <section className="min-w-0 overflow-hidden rounded-[20px] border border-[#31505e] bg-[linear-gradient(150deg,#1b3039,#13232b)]">
           <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
             <div>
               <h3 className="font-bold text-ink">
@@ -233,7 +233,7 @@ export default async function AdminDashboard({
           )}
         </section>
         <div className="space-y-5">
-          <section className="rounded-2xl border border-white/10 bg-white/[0.035] p-5">
+          <section className="rounded-[20px] border border-[#31505e] bg-[linear-gradient(150deg,#192e37,#13232b)] p-5">
             <h3 className="font-bold text-ink">
               {ar ? 'مؤشرات المنصة' : 'Platform at a glance'}
             </h3>
@@ -269,7 +269,7 @@ export default async function AdminDashboard({
               ))}
             </dl>
           </section>
-          <section className="rounded-2xl border border-amber-400/20 bg-amber-400/[0.045] p-5">
+          <section className="rounded-[20px] border border-amber-400/20 bg-[#26271f] p-5">
             <h3 className="font-bold text-ink">
               {ar ? 'حالة الخدمات' : 'Service health'}
             </h3>
@@ -282,7 +282,7 @@ export default async function AdminDashboard({
           {canManage && (
             <Link
               href={`/${locale}/admin/audit`}
-              className="block rounded-xl border border-white/10 bg-white/[0.035] px-5 py-4 text-sm font-bold text-primary hover:bg-white/5"
+              className="block rounded-xl border border-[#31505e] bg-[#19323e] px-5 py-4 text-sm font-bold text-[#9ed5e4] hover:bg-[#204453]"
             >
               {ar ? 'عرض سجل العمليات الإدارية ←' : 'View staff audit log →'}
             </Link>
@@ -303,7 +303,7 @@ export default async function AdminDashboard({
         ].map((group) => (
           <section
             key={group.title}
-            className="rounded-2xl border border-white/10 bg-white/[0.035] p-5"
+            className="rounded-[20px] border border-[#31505e] bg-[linear-gradient(150deg,#192e37,#13232b)] p-5"
           >
             <h3 className="mb-4 font-bold text-ink">{group.title}</h3>
             {group.entries.length ? (
@@ -327,7 +327,7 @@ export default async function AdminDashboard({
         ))}
       </div>
       {canManage && (
-        <section className="rounded-2xl border border-white/10 bg-white/[0.035] p-5">
+        <section className="rounded-[20px] border border-[#31505e] bg-[linear-gradient(150deg,#192e37,#13232b)] p-5">
           <div className="flex items-center justify-between gap-3">
             <h3 className="font-bold text-ink">
               {ar ? 'آخر إجراءات الفريق' : 'Recent staff activity'}
