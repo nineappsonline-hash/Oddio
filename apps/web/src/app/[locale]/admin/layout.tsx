@@ -4,6 +4,7 @@ import { createTranslator } from '@/i18n/dictionaries';
 import { isLocale } from '@/i18n/config';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { AdminNavigation } from '@/components/admin/AdminNavigation';
+import Link from 'next/link';
 
 export default async function AdminLayout({
   children,
@@ -29,7 +30,15 @@ export default async function AdminLayout({
           <h1 className="mt-2 text-2xl font-black tracking-tight text-white sm:text-3xl">{locale === 'ar' ? 'لوحة إدارة Oddio' : 'Oddio Admin'}<span className="text-[#71b3c6]">.</span></h1>
           <p className="mt-1 text-xs text-[#92aab6]">{t('admin.subtitle')}</p>
         </div>
-        <span className="rounded-full border border-[#376474] bg-[#193943] px-3 py-1.5 text-[10px] font-bold text-[#b5e1ed]">{locale === 'ar' ? 'إدارة آمنة' : 'STAFF WORKSPACE'}</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href={`/${locale}/admin/search`} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#4a7180] bg-[#1a3743] px-4 text-xs font-bold text-[#c6e8f0] hover:bg-[#225265]">
+            <span aria-hidden="true">⌕</span> {locale === 'ar' ? 'بحث في المنصة' : 'Search platform'}
+          </Link>
+          <Link href={`/${locale}/admin/audit`} className="inline-flex min-h-10 items-center rounded-xl border border-[#355360] px-3 text-xs font-semibold text-[#a9ceda]">
+            {locale === 'ar' ? 'نشاط الإدارة' : 'Staff activity'}
+          </Link>
+                <span className="rounded-full border border-[#376474] bg-[#193943] px-3 py-1.5 text-[10px] font-bold text-[#b5e1ed]">{locale === 'ar' ? 'إدارة آمنة' : 'STAFF WORKSPACE'}</span>
+        </div>
       </header>
       <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[250px_minmax(0,1fr)] xl:gap-7">
         <div className="min-w-0 lg:sticky lg:top-24">
