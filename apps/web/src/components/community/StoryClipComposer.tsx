@@ -188,7 +188,10 @@ function drawStory(
   ctx.roundRect(coverX, coverY, coverSize, coverSize, 26);
   ctx.clip();
   if (cover?.complete && cover.naturalWidth > 0) {
-    const ratio = Math.max(coverSize / cover.naturalWidth, coverSize / cover.naturalHeight);
+    const ratio = Math.max(
+      coverSize / cover.naturalWidth,
+      coverSize / cover.naturalHeight,
+    );
     const imageWidth = cover.naturalWidth * ratio;
     const imageHeight = cover.naturalHeight * ratio;
     ctx.drawImage(
@@ -234,13 +237,7 @@ function drawStory(
     ctx.fillStyle = '#ffffff';
     ctx.font = '700 31px Arial, sans-serif';
     const lyricLines = wrapText(ctx, lyric, 550, 2);
-    drawCenteredLines(
-      ctx,
-      lyricLines,
-      360,
-      lyricLines.length > 1 ? 1027 : 1052,
-      39,
-    );
+    drawCenteredLines(ctx, lyricLines, 360, lyricLines.length > 1 ? 1027 : 1052, 39);
   } else {
     ctx.strokeStyle = 'rgba(105,153,165,0.3)';
     ctx.lineWidth = 2;
@@ -254,7 +251,8 @@ function drawStory(
   const barCount = 32;
   for (let i = 0; i < barCount; i++) {
     const phase = seconds * 7 + i * 0.73;
-    const amplitude = 10 + Math.abs(Math.sin(phase)) * (12 + Math.sin(i * 0.35) ** 2 * 23);
+    const amplitude =
+      10 + Math.abs(Math.sin(phase)) * (12 + Math.sin(i * 0.35) ** 2 * 23);
     ctx.fillStyle = i / barCount <= seconds / Math.max(length, 1) ? '#7cb5c5' : '#284954';
     ctx.beginPath();
     ctx.roundRect(114 + i * 15.3, 1137 - amplitude / 2, 7, amplitude, 4);
@@ -776,7 +774,10 @@ export function StoryClipComposer({
             ) : (
               <div className="mx-auto aspect-square w-full rounded-lg border border-[#38798a]/60 bg-[#084c61]" />
             )}
-            <p dir="auto" className="mt-3 line-clamp-2 break-words text-xs font-extrabold leading-snug text-white">
+            <p
+              dir="auto"
+              className="mt-3 line-clamp-2 break-words text-xs font-extrabold leading-snug text-white"
+            >
               {track.title}
             </p>
             <p dir="auto" className="mt-1 truncate text-[10px] text-[#acc8d1]">
