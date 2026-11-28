@@ -39,6 +39,15 @@ describe('Instagram story timed lyrics', () => {
     });
   });
 
+  it('can delay or advance lyrics when SRT timing differs from the vocal track', () => {
+    const cues = parseStorySrt(example);
+    expect(storyLyricAt(cues, 2)).toBe('Somewhere in the distance');
+    expect(storyLyricAt(cues, 2, 2)).toBeUndefined();
+    expect(storyLyricAt(cues, 4, 2)).toBe('Somewhere in the distance');
+    expect(storyLyricAt(cues, 4, -1)).toBe('Before I knew your name');
+    expect(storyLyricAt(cues, 80.25, Number.NaN)).toBeUndefined();
+  });
+
   it('never shows a previous line in a silent gap or invalid timestamp', () => {
     const cues = parseStorySrt(example);
     expect(storyLyricAt(cues, 70)).toBeUndefined();
