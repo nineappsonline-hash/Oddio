@@ -145,7 +145,7 @@ export default async function PodcastManagement({
           drafts={drafts}
           pending={pending}
         />
-      ) : (
+      ) : !ready ? (
         <div
           role="alert"
           className="rounded-2xl border border-amber-500/30 bg-amber-950/30 p-6 text-sm leading-8 text-amber-100"
@@ -154,7 +154,7 @@ export default async function PodcastManagement({
             ? 'قاعدة بيانات البودكاست لسه محتاجة Migration: supabase/migrations/20261116010000_podcast_catalog.sql. التصنيفات ظاهرة للزوار، لكن النشر مش متاح قبل تنفيذها.'
             : 'The podcast database migration has not been applied yet. Public categories are visible, but publishing is disabled until supabase/migrations/20261116010000_podcast_catalog.sql is applied.'}
         </div>
-      )}
+      ) : null}
     </div>
   );
 }
