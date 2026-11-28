@@ -17,11 +17,12 @@ export function GET(
     if (!target) return new Response('Invalid Oddio share link', { status: 404 });
     const cookieLocale = request.cookies.get('aim_locale')?.value;
     const languageHeader = request.headers.get('accept-language') ?? '';
-    const locale = cookieLocale && isLocale(cookieLocale)
-      ? cookieLocale
-      : languageHeader.toLowerCase().startsWith('ar')
-        ? 'ar'
-        : defaultLocale;
+    const locale =
+      cookieLocale && isLocale(cookieLocale)
+        ? cookieLocale
+        : languageHeader.toLowerCase().startsWith('ar')
+          ? 'ar'
+          : defaultLocale;
     const path =
       target.kind === 'track'
         ? `/${locale}/tracks/${target.id}`
