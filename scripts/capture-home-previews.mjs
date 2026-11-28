@@ -108,12 +108,16 @@ try {
         await shuffleButton.click();
         await page.waitForFunction(
           () =>
-            document.querySelector('.mp2-player-controls > button.mp2-mode-button')?.getAttribute('aria-pressed') === 'true',
+            document
+              .querySelector('.mp2-player-controls > button.mp2-mode-button')
+              ?.getAttribute('aria-pressed') === 'true',
         );
         await shuffleButton.click();
         await page.waitForFunction(
           () =>
-            document.querySelector('.mp2-player-controls > button.mp2-mode-button')?.getAttribute('aria-pressed') === 'false',
+            document
+              .querySelector('.mp2-player-controls > button.mp2-mode-button')
+              ?.getAttribute('aria-pressed') === 'false',
         );
         for (const [pressed, label] of [
           ['true', locale === 'ar' ? 'تكرار قائمة التشغيل' : 'Repeat queue'],
