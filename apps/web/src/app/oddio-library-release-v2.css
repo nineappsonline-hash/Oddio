@@ -2,7 +2,7 @@
 .oddio-v2-track-page,
 .oddio-v2-album-page,
 .oddio-v2-library-page {
-  --v2-petrol: #367584;
+  --v2-petrol: #084c61;
   --v2-outline: rgba(103, 152, 162, 0.32);
   --v2-muted: #aabdc2;
   min-width: 0;
@@ -14,7 +14,7 @@
   border: 1px solid var(--v2-outline);
   border-radius: 24px;
   background:
-    radial-gradient(ellipse at 84% 8%, rgba(54, 117, 132, 0.21), transparent 52%),
+    radial-gradient(ellipse at 84% 8%, rgba(8, 76, 97, 0.21), transparent 52%),
     linear-gradient(125deg, #1d2c30, #14191b 77%);
   box-shadow: 0 19px 44px rgba(0, 0, 0, 0.18);
 }
@@ -71,7 +71,7 @@
 .oddio-v2-library-page .oddio-v2-library-nav .chip:hover,
 .oddio-v2-library-page .oddio-v2-liked-sort .chip:hover,
 .oddio-v2-library-page .oddio-v2-liked-sort .chip-active {
-  background: #2a5660;
+  background: #084c61;
   border-color: #649ca8;
   color: #fff;
 }
