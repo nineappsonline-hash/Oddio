@@ -243,6 +243,46 @@ function drawStory(
   ctx.fillText('oddio.online', 360, 1235);
 }
 
+/**
+ * Audio media seeking is asynchronous on Safari/Chrome: do not start the
+ * recorder while the decoder is still seeking/loading the selected excerpt.
+ */
+async function seekStoryAudio(audio: HTMLAudioElement, seconds: number): Promise<void> {
+  await new Promise<void>((resolve, reject) => {
+    const timer = window.setTimeout(() => finish(false), 12_000);
+    const cleanup = () => {
+      window.clearTimeout(timer);
+      audio.removeEventListener('seeked', check);
+      audio.removeEventListener('canplay', check);
+      audio.removeEventListener('loadeddata', check);
+      audio.removeEventListener('error', failed);
+    };
+    const finish = (success: boolean) => {
+      cleanup();
+      if (success) resolve();
+      else reject(new Error('Could not prepare audio at the selected second'));
+    };
+    const check = () => {
+      if (
+        !audio.seeking &&
+        Math.abs(audio.currentTime - seconds) < 0.15 &&
+        audio.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA
+      ) finish(true);
+    };
+    const failed = () => finish(false);
+    audio.addEventListener('seeked', check);
+    audio.addEventListener('canplay', check);
+    audio.addEventListener('loadeddata', check);
+    audio.addEventListener('error', failed);
+    try {
+      audio.currentTime = seconds;
+      check();
+    } catch {
+      finish(false);
+    }
+  });
+}
+
 async function coverImage(
   url: string | null | undefined,
 ): Promise<HTMLImageElement | null> {
@@ -481,21 +521,7 @@ export function StoryClipComposer({
         recordingAudio.onerror = () => settle(false);
         recordingAudio.load();
       });
-      audio.currentTime = start;
-      if (audio.seeking || Math.abs(audio.currentTime - start) >= 0.15) {
-        await new Promise<void>((resolve, reject) => {
-          const onSeek = () => {
-            clearTimeout(timer);
-            if (Math.abs(recordingAudio.currentTime - start) < 0.15) resolve();
-            else reject(new Error('Could not reach the selected clip start'));
-          };
-          const timer = window.setTimeout(() => {
-            recordingAudio.removeEventListener('seeked', onSeek);
-            reject(new Error('Could not reach the selected clip start'));
-          }, 12_000);
-          recordingAudio.addEventListener('seeked', onSeek, { once: true });
-        });
-      }
+      await seekStoryAudio(recordingAudio, start);
       const lyricCues = (await lyricsRef.current) ?? [];
       // Keep lyrics on the same absolute media clock used by exported audio.
       // A clip beginning at 1:20 must show the 1:20 cue, not the 0:00 cue.
@@ -503,6 +529,14 @@ export function StoryClipComposer({
       const source = context.createMediaElementSource(audio);
       const destination = context.createMediaStreamDestination();
       source.connect(destination);
+      // Warm the real browser audio decoder and the WebAudio→MediaRecorder
+      // connection BEFORE the recorder's first timestamp. Without this, some
+      // browsers output several seconds of silent encoded audio at the start.
+      await recordingAudio.play();
+      await new Promise<void>((resolve) => window.setTimeout(resolve, 320));
+      recordingAudio.pause();
+      await seekStoryAudio(recordingAudio, start);
+      await context.resume();
       // Paint a complete frame before capture. Safari/Chromium may otherwise
       // encode a black leading frame while canvas capture initializes.
       drawStory(ctx, track, cover, logo, 0, effectiveLength, ar, lyricAt(start));
