@@ -457,7 +457,9 @@ export async function loadDbFromSupabase(
     fetchAll('playlists'),
     fetchAll('playlist_tracks'),
     homeOnly ? userRows('likes') : fetchAll('likes'),
-    fetchAll('artist_follows'),
+    // Home recommendations only need the current listener's followed artists.
+    // Loading the entire artist_follows table grows with every Oddio account.
+    homeOnly ? userRows('artist_follows') : fetchAll('artist_follows'),
     homeOnly ? empty() : fetchAll('playlist_follows'),
     homeOnly ? empty() : fetchAll('comments'),
     homeOnly ? empty() : fetchAll('notifications'),
