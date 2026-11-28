@@ -337,6 +337,10 @@ export function StoryClipComposer({
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
   const [previewing, setPreviewing] = useState(false);
+  const [lyricOffset, setLyricOffset] = useState(0);
+  const lyricOffsetRef = useRef(0);
+  const [previewSeconds, setPreviewSeconds] = useState<number | null>(null);
+  const [previewLyrics, setPreviewLyrics] = useState<StoryLyricCue[]>([]);
   const previewRef = useRef<(() => void) | null>(null);
   const cancelRef = useRef<(() => void) | null>(null);
 
@@ -402,6 +406,10 @@ export function StoryClipComposer({
         typeof data?.data?.srt === 'string' ? parseStorySrt(data.data.srt) : [],
       )
       .catch(() => [])
+      .then((cues) => {
+        if (!controller.signal.aborted) setPreviewLyrics(cues);
+        return cues;
+      })
       .finally(() => clearTimeout(timer));
     return () => {
       clearTimeout(timer);
@@ -448,6 +456,7 @@ export function StoryClipComposer({
   const stopPreview = () => {
     previewRef.current?.();
     setPreviewing(false);
+    setPreviewSeconds(null);
   };
 
   const togglePreview = () => {
@@ -463,6 +472,8 @@ export function StoryClipComposer({
     audio.currentTime = start;
     const dispose = () => {
       previewRef.current = null;
+      setPreviewSeconds(null);
+      setPreviewing(false);
       clearTimeout(timer);
       audio.onended = null;
       audio.onerror = null;
@@ -481,6 +492,7 @@ export function StoryClipComposer({
     audio.onended = stopPreview;
     audio.onerror = onError;
     audio.ontimeupdate = () => {
+      setPreviewSeconds(audio.currentTime);
       if (audio.currentTime >= start + effectiveLength) stopPreview();
     };
     setPreviewing(true);
@@ -544,7 +556,9 @@ export function StoryClipComposer({
       const lyricCues = (await lyricsRef.current) ?? [];
       // Keep lyrics on the same absolute media clock used by exported audio.
       // A clip beginning at 1:20 must show the 1:20 cue, not the 0:00 cue.
-      const lyricAt = (position: number) => storyLyricAt(lyricCues, position);
+      const exportLyricOffset = lyricOffsetRef.current;
+      const lyricAt = (position: number) =>
+        storyLyricAt(lyricCues, position, exportLyricOffset);
       const source = context.createMediaElementSource(audio);
       const destination = context.createMediaStreamDestination();
       source.connect(destination);
@@ -896,6 +910,62 @@ export function StoryClipComposer({
                 </button>
               </div>
             </div>
+            {!podcast && previewLyrics.length > 0 ? (
+              <div className="space-y-2 rounded-xl border border-white/15 bg-white/[0.035] p-3">
+                <div className="flex items-center justify-between gap-3">
+                  <label htmlFor="oddio-story-lyric-offset" className="text-sm font-semibold">
+                    {ar ? 'مزامنة الكلمات مع الصوت' : 'Sync lyrics with audio'}
+                  </label>
+                  <span className="text-xs font-bold text-[#a4d6e3]" dir="ltr">
+                    {lyricOffset > 0 ? '+' : ''}{lyricOffset.toFixed(1)}s
+                  </span>
+                </div>
+                <input
+                  id="oddio-story-lyric-offset"
+                  type="range"
+                  min={-8}
+                  max={8}
+                  step={0.5}
+                  value={lyricOffset}
+                  disabled={working}
+                  onChange={(event) => {
+                    const next = Number(event.currentTarget.value);
+                    lyricOffsetRef.current = next;
+                    setLyricOffset(next);
+                    setStoryVideo(null);
+                  }}
+                  className="w-full accent-[#084c61]"
+                />
+                <div className="flex justify-between gap-2 text-[11px] text-white/60">
+                  <span>{ar ? 'قدّم الكلمات' : 'Earlier words'}</span>
+                  <button
+                    type="button"
+                    disabled={working || lyricOffset === 0}
+                    onClick={() => {
+                      lyricOffsetRef.current = 0;
+                      setLyricOffset(0);
+                      setStoryVideo(null);
+                    }}
+                    className="rounded border border-white/20 px-2 py-1 disabled:opacity-40"
+                  >
+                    {ar ? 'إعادة ضبط' : 'Reset'}
+                  </button>
+                  <span>{ar ? 'أخّر الكلمات' : 'Later words'}</span>
+                </div>
+                <p dir="auto" className="min-h-9 rounded-lg bg-[#102b34] px-3 py-2 text-center text-sm text-white">
+                  {storyLyricAt(
+                    previewLyrics,
+                    previewSeconds ?? start,
+                    lyricOffset,
+                  ) || (ar ? 'لا توجد كلمات في هذه اللحظة' : 'No lyric at this moment')}
+                </p>
+                <p className="text-xs leading-5 text-white/60">
+                  {ar
+                    ? 'شغّل معاينة الصوت، وحرّك المؤشر يمين أو شمال لحد الكلمات ما تطابق الغناء. التعديل هيتطبق على الفيديو الجديد.'
+                    : 'Play the audio preview, then adjust the slider until the line matches the vocals. Your correction is used in the next exported video.'}
+                </p>
+              </div>
+            ) : null}
             <div className="flex items-center gap-3">
               <label htmlFor="oddio-clip-length" className="text-sm font-semibold">
                 {ar ? 'المدة' : 'Duration'}
