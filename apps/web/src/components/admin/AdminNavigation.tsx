@@ -12,7 +12,7 @@ const groups:Group[]=[
  {en:'WORKSPACE',ar:'مساحة العمل',items:[{href:'',en:'Overview',ar:'نظرة عامة',icon:LayoutDashboard}]},
  {en:'CONTENT & REVIEWS',ar:'المحتوى والمراجعات',items:[
  {href:'/review',en:'Track reviews',ar:'مراجعة الأغاني',icon:Music2},
- {href:'/podcasts',en:'Podcast reviews',ar:'مراجعة البودكاست',icon:Mic2},
+ {href:'/podcasts',en:'Podcast reviews',ar:'مراجعة البودكاست',icon:Mic2,roles:managerRoles},
  {href:'/applications',en:'Artist applications',ar:'طلبات الفنانين',icon:UserCheck,roles:managerRoles},
  {href:'/track-changes',en:'Lyrics & artwork',ar:'الكلمات والأغلفة',icon:FileMusic},
  {href:'/featured',en:'Featured content',ar:'المحتوى المميز',icon:Star,roles:managerRoles}]},
