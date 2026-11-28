@@ -938,8 +938,8 @@ export function StoryClipComposer({
                     type="number"
                     min={0}
                     max={maxStart}
-                    step={1}
-                    inputMode="numeric"
+                    step={0.1}
+                    inputMode="decimal"
                     value={Math.min(start, maxStart)}
                     disabled={working || duration <= 0}
                     onChange={(event) => {
@@ -984,7 +984,7 @@ export function StoryClipComposer({
                   type="range"
                   min={-8}
                   max={8}
-                  step={0.5}
+                  step={0.1}
                   value={lyricOffset}
                   disabled={working}
                   onChange={(event) => {
