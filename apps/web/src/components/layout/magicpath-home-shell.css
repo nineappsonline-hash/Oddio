@@ -966,3 +966,45 @@
     font-size: 11px;
   }
 }
+
+/* Desktop Mini Player matches the same MagicPath floating-card language.
+   Unlike the previous 100%-wide toolbar, it is a compact surface. */
+@media (min-width: 641px) {
+  .mp2-player {
+    inset-inline: auto;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    bottom: 13px;
+    width: min(calc(100vw - 36px), 1080px);
+    height: 82px;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 1.12fr) minmax(0, 0.75fr);
+    gap: 12px;
+    padding: 9px 18px;
+    border: 1px solid rgba(83, 141, 157, 0.48);
+    border-radius: 20px;
+    background: linear-gradient(115deg, #19262c, #162127 58%, #101b20);
+    box-shadow: 0 16px 54px rgba(0, 0, 0, 0.68);
+  }
+  .mp2-player-art {
+    border: 1px solid rgba(86, 144, 160, 0.35);
+    border-radius: 12px;
+  }
+  .mp2-player-controls > button.mp2-main-play {
+    width: 46px;
+    height: 46px;
+    border: 1px solid rgba(145, 202, 217, 0.75);
+    background: #084c61;
+    box-shadow: 0 5px 20px rgba(8, 76, 97, 0.35) !important;
+  }
+  .mp2-player-main [role='slider'] {
+    accent-color: #a8d5df;
+  }
+}
+@media (min-width: 641px) and (max-width: 920px) {
+  .mp2-player {
+    grid-template-columns: minmax(0, 1fr) minmax(235px, 1.3fr) auto;
+    gap: 6px;
+    padding-inline: 12px;
+  }
+}
