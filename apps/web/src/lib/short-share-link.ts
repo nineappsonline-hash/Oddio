@@ -50,5 +50,8 @@ export function shortStorySharePath(
   kind: ShortShareKind,
   uuid: string,
 ): string {
-  return `/${locale}/s/${encodeShortShareCode(kind, uuid)}`;
+  // The public /go route issues an HTTP 307 redirect for social crawlers.
+  // Locale is selected from the visitor's preferences on arrival.
+  void locale;
+  return `/go/${encodeShortShareCode(kind, uuid)}`;
 }
