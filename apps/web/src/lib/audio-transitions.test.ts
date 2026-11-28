@@ -3,6 +3,7 @@ import {
   crossfadeGains,
   canPrepareNextTrack,
   isActiveAudioTransition,
+  releaseAudioSource,
 } from './audio-transitions';
 
 describe('audio transition safety', () => {
@@ -91,5 +92,19 @@ describe('stale async playback transitions', () => {
     expect(isActiveAudioTransition({ ...candidate, activeNextTrackId: null })).toBe(
       false,
     );
+  });
+});
+
+describe('replacing a media resource', () => {
+  it('pauses, clears the old source and forces the browser to abort it', () => {
+    const operations: string[] = [];
+    const media = {
+      pause: () => operations.push('pause'),
+      removeAttribute: (name: string) => operations.push(`remove:${name}`),
+      load: () => operations.push('load'),
+    };
+
+    releaseAudioSource(media);
+    expect(operations).toEqual(['pause', 'remove:src', 'load']);
   });
 });
