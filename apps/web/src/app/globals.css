@@ -3399,3 +3399,52 @@ body {
 .oddio-full-player.oddio-player-redesign {
   z-index: 120;
 }
+
+/* MagicPath visual language on phones/tablets as well as desktop. The player
+   is one continuous fullscreen canvas, not a stack of bordered cards. */
+@media (max-width: 1023px) {
+  .oddio-player-redesign {
+    background: radial-gradient(ellipse at 50% -15%, #163b48 0%, #0d2028 44%, #090e12 86%);
+  }
+  .oddio-player-redesign .oddio-player-shell {
+    padding-inline: clamp(12px, 3vw, 25px);
+  }
+  .oddio-player-redesign .oddio-player-stage {
+    gap: 0;
+  }
+  .oddio-player-redesign .oddio-player-main {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    padding-inline: 4px;
+  }
+  .oddio-player-redesign .oddio-player-cover > div:nth-child(2) {
+    border-color: rgba(89, 149, 166, 0.45);
+    background: linear-gradient(145deg, #153b48, #091a20);
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.42);
+  }
+  .oddio-player-redesign .oddio-player-details h1 {
+    color: #f8fbfd;
+    letter-spacing: -0.025em;
+  }
+  .oddio-player-redesign .oddio-player-details a {
+    color: #b9cbd2;
+  }
+  .oddio-player-redesign .oddio-player-transport {
+    border-color: rgba(85, 139, 153, 0.35);
+    background: rgba(11, 30, 38, 0.54);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.15);
+  }
+  .oddio-player-redesign .oddio-mobile-playback-controls button[aria-pressed='true'] {
+    color: #97d4e2;
+  }
+  .oddio-player-redesign .oddio-player-side-panel {
+    height: 100%;
+    min-height: 0;
+    max-height: 100%;
+    background: rgba(14, 31, 38, 0.96);
+    border-color: rgba(89, 147, 163, 0.36);
+  }
+}
