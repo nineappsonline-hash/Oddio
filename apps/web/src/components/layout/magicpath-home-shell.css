@@ -722,10 +722,7 @@
   }
 }
 
-/* Keep the Oddio emblem, not the old neon treatment; artwork remains colorful. */
-.mp2-sidebar-brand img {
-  filter: grayscale(1) brightness(1.3) contrast(1.06);
-}
+/* Show the original gradient logo artwork without monochrome filters. */
 .mp2-header-account {
   background: #494b4f;
   border-color: #73767b;
