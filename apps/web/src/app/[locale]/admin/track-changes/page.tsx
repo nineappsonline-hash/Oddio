@@ -51,15 +51,16 @@ export default async function TrackChangesPage({
     artwork: ar ? 'غلاف الأغنية' : 'Cover artwork',
   };
   return (
-    <div className="space-y-5">
-      <header className="rounded-2xl border border-white/10 bg-white/[0.035] p-5">
+    <div className="admin-workspace space-y-5">
+      <header className="rounded-[20px] border border-[#305361] bg-[linear-gradient(135deg,#1b3540,#12232a)] p-5 sm:p-6">
+        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.19em] text-[#87c4d5]">CONTENT & REVIEWS</p>
         <Link
           href={`/${locale}/admin`}
           className="text-xs font-bold text-primary hover:underline"
         >
           {ar ? '← مركز التحكم' : '← Command Center'}
         </Link>
-        <h1 className="mt-3 text-2xl font-black text-ink">
+        <h1 className="mt-3 text-[26px] font-black tracking-tight text-white">
           {ar ? 'مراجعة تعديلات الأغاني' : 'Track change review'}
         </h1>
         <p className="mt-1 text-sm text-muted">
@@ -73,12 +74,12 @@ export default async function TrackChangesPage({
             <input
               name="q"
               defaultValue={filters.q ?? ''}
-              className="input mt-1 w-full"
+              className="input mt-2 min-h-11 w-full rounded-xl border border-[#3e6573] bg-[#10242d] px-3 text-white focus:border-[#8dc9d9]"
             />
           </label>
           <label className="text-xs text-muted">
             {ar ? 'نوع التعديل' : 'Change type'}
-            <select name="type" defaultValue={type} className="input mt-1 min-w-40">
+            <select name="type" defaultValue={type} className="input mt-2 min-h-11 min-w-40 rounded-xl border border-[#3e6573] bg-[#10242d] px-3 text-white focus:border-[#8dc9d9]">
               <option value="all">{ar ? 'كل الأنواع' : 'All types'}</option>
               <option value="srt">{labels.srt}</option>
               <option value="lyrics_text">{labels.lyrics_text}</option>
@@ -87,13 +88,13 @@ export default async function TrackChangesPage({
           </label>
           <button
             type="submit"
-            className="rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white"
+            className="min-h-11 rounded-xl border border-[#498b9f] bg-[#16586d] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#216b83]"
           >
             {ar ? 'تطبيق' : 'Apply'}
           </button>
           <Link
             href={`/${locale}/admin/track-changes`}
-            className="rounded-xl border border-white/10 px-4 py-3 text-sm text-muted"
+            className="min-h-11 rounded-xl border border-[#3a5a67] bg-[#162c36] px-4 py-3 text-sm font-semibold text-[#b3d3dc] hover:bg-[#1d3c48]"
           >
             {ar ? 'مسح' : 'Clear'}
           </Link>
@@ -106,14 +107,14 @@ export default async function TrackChangesPage({
         </p>
       </header>
       {!filtered.length && (
-        <p className="card p-6 text-sm text-muted">
+        <p className="card rounded-[18px] border border-[#355765] bg-[#172b34] p-6 text-sm text-muted">
           {ar ? 'لا توجد طلبات مطابقة.' : 'No matching requests.'}
         </p>
       )}
       {filtered.map((row) => {
         const overdue = Date.now() - new Date(row.created_at).getTime() >= 48 * 3600000;
         return (
-          <article key={row.id} className="card space-y-4 p-5">
+          <article key={row.id} className="card space-y-4 rounded-[18px] border border-[#355765] bg-[#172b34] p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="text-base font-bold text-ink">
