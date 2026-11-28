@@ -330,12 +330,13 @@ export function StoryClipComposer({
     compatible: boolean;
   } | null>(null);
   const file = storyVideo?.file;
+  const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
   const [previewing, setPreviewing] = useState(false);
   const previewRef = useRef<(() => void) | null>(null);
   const cancelRef = useRef<(() => void) | null>(null);
-  const fileUrl = useRef<string | null>(null);
+
   const podcast = isPodcastPlayback(track);
   const sharePath = podcast
     ? `/${ar ? 'ar' : 'en'}/podcasts/episodes/${track.id}`
@@ -406,11 +407,23 @@ export function StoryClipComposer({
     };
   }, [podcast, track.id]);
 
+  // Keep a stable object URL for the generated file. A real <a download>
+  // click is more reliable than a synthetic click on a detached element,
+  // especially inside mobile Safari, Chrome and in-app browsers.
+  useEffect(() => {
+    if (!file) {
+      setDownloadUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    setDownloadUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+
   useEffect(
     () => () => {
       cancelRef.current?.();
       previewRef.current?.();
-      if (fileUrl.current) URL.revokeObjectURL(fileUrl.current);
     },
     [],
   );
@@ -699,14 +712,16 @@ export function StoryClipComposer({
   }
 
   function download() {
-    if (!file) return;
-    if (fileUrl.current) URL.revokeObjectURL(fileUrl.current);
-    const url = URL.createObjectURL(file);
-    fileUrl.current = url;
+    // Used only as a fallback after native share fails. The visible Download
+    // control below is a real anchor and does not need JavaScript to click.
+    if (!downloadUrl || !file) return;
     const anchor = document.createElement('a');
-    anchor.href = url;
+    anchor.href = downloadUrl;
     anchor.download = file.name;
+    anchor.style.display = 'none';
+    document.body.appendChild(anchor);
     anchor.click();
+    anchor.remove();
   }
 
   async function shareFile() {
@@ -950,14 +965,26 @@ export function StoryClipComposer({
                     <Instagram className="h-4 w-4" />
                     {ar ? 'مشاركة الفيديو' : 'Share video'}
                   </button>
-                  <button
-                    type="button"
-                    onClick={download}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/25 px-3 text-xs"
-                  >
-                    <Download className="h-4 w-4" />
-                    {ar ? 'تنزيل الفيديو' : 'Download video'}
-                  </button>
+                  {downloadUrl ? (
+                    <>
+                      <a
+                        href={downloadUrl}
+                        download={file.name}
+                        className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/25 px-3 text-xs font-semibold hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#78b8c8]"
+                      >
+                        <Download className="h-4 w-4" />
+                        {ar ? 'تنزيل الفيديو' : 'Download video'}
+                      </a>
+                      <a
+                        href={downloadUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/25 px-3 text-xs font-semibold hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#78b8c8]"
+                      >
+                        {ar ? 'فتح الفيديو للحفظ' : 'Open video to save'}
+                      </a>
+                    </>
+                  ) : null}
                 </div>
               </div>
             ) : null}
