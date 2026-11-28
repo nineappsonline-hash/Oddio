@@ -55,12 +55,13 @@ export default async function AdminAppealsPage({
   if (trackError) throw new Error(trackError.message);
   const names = new Map((tracks ?? []).map((item) => [item.id, item.title]));
   return (
-    <main className="space-y-6 pb-20">
+    <main className="admin-workspace space-y-6 pb-8">
       <header>
-        <p className="text-xs font-bold uppercase tracking-widest text-primary">
+        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.19em] text-[#87c4d5]">TRUST & SAFETY</p>
+        <p className="text-[10px] font-black uppercase tracking-[0.19em] text-[#8cc4d3]">
           ODDIO MODERATION
         </p>
-        <h1 className="mt-2 text-3xl font-bold">
+        <h1 className="mt-2 text-[26px] font-black tracking-tight text-white">
           {ar ? 'اعتراضات الفنانين' : 'Artist review appeals'}
         </h1>
         <p className="mt-2 text-sm text-muted">
@@ -73,7 +74,7 @@ export default async function AdminAppealsPage({
         (appeals ?? []).map((appeal) => (
           <article
             key={appeal.id}
-            className="rounded-2xl border border-white/10 bg-white/[.035] p-5"
+            className="rounded-[20px] border border-[#305361] bg-[linear-gradient(135deg,#1b3540,#12232a)] p-5 sm:p-6"
           >
             <h2 className="font-bold">{names.get(appeal.track_id) ?? appeal.track_id}</h2>
             <p className="mt-1 text-xs text-amber-200">
@@ -84,7 +85,7 @@ export default async function AdminAppealsPage({
           </article>
         ))
       ) : (
-        <div className="rounded-2xl border border-white/10 p-6 text-sm text-muted">
+        <div className="rounded-[18px] border border-[#35505e] bg-[#182b34] p-6 text-sm text-muted">
           {ar ? 'مفيش اعتراضات مفتوحة دلوقتي.' : 'No open appeals.'}
         </div>
       )}
