@@ -59,7 +59,7 @@ export function UploadForm({
     'public',
   );
   const [releaseAt, setReleaseAt] = useState('');
-  const [artworkAccent, setArtworkAccent] = useState('#9D5CFF');
+  const [artworkAccent, setArtworkAccent] = useState('#084C61');
   // Fail safely at the existing production cap if the policy endpoint is unavailable.
   const [maxUploadBytes, setMaxUploadBytes] = useState(25 * 1024 * 1024);
   useEffect(() => {
@@ -437,8 +437,8 @@ export function UploadForm({
 
   return (
     <form onSubmit={onSubmit} className="mx-auto max-w-5xl space-y-5">
-      <div className="rounded-3xl border border-violet-400/20 bg-gradient-to-r from-[#241b35] to-[#102d3a] p-5 sm:p-7">
-        <p className="text-xs font-bold tracking-[.2em] text-violet-300">
+      <div className="rounded-3xl border border-[#3c6e80]/60 bg-gradient-to-r from-[#173440] to-[#102d36] p-5 sm:p-7">
+        <p className="text-xs font-bold tracking-[.2em] text-[#a5d9e5]">
           ODDIO / CREATOR STUDIO
         </p>
         <h2 className="mt-2 text-2xl font-black text-white">
@@ -457,7 +457,7 @@ export function UploadForm({
               key={n}
               className={
                 n <= step
-                  ? 'h-1.5 flex-1 rounded-full bg-violet-400'
+                  ? 'h-1.5 flex-1 rounded-full bg-[#4e9db4]'
                   : 'h-1.5 flex-1 rounded-full bg-white/15'
               }
             />
@@ -563,7 +563,7 @@ export function UploadForm({
                         type="button"
                         aria-pressed={active}
                         onClick={() => toggleGenre(genre.id)}
-                        className={`rounded-full border px-3 py-2 text-xs font-semibold transition ${active ? 'border-violet-400 bg-violet-500/25 text-white' : 'border-white/15 bg-white/5 text-muted hover:border-violet-400/50'}`}
+                        className={`rounded-full border px-3 py-2 text-xs font-semibold transition ${active ? 'border-[#5ca0b5] bg-[#225568] text-white' : 'border-white/15 bg-white/5 text-muted hover:border-[#5c9aad]/70'}`}
                       >
                         {active ? '✓ ' : '+ '}
                         {locale === 'ar' ? genre.labelAr : genre.labelEn}
@@ -571,7 +571,7 @@ export function UploadForm({
                     );
                   })}
               </div>
-              <p className="mt-2 text-xs text-violet-300">
+              <p className="mt-2 text-xs text-[#a5d9e5]">
                 {selectedGenres.length}/5{' '}
                 {locale === 'ar'
                   ? 'أنواع مختارة · أول نوع هو الأساسي'
@@ -631,7 +631,7 @@ export function UploadForm({
                   );
                 })}
             </div>
-            <p className="mt-2 text-xs text-violet-300">
+            <p className="mt-2 text-xs text-[#a5d9e5]">
               {selectedMoods.length}/5{' '}
               {locale === 'ar' ? 'حالات مختارة' : 'moods selected'}
             </p>
@@ -664,7 +664,7 @@ export function UploadForm({
             type="button"
             aria-expanded={advancedOpen}
             onClick={() => setAdvancedOpen(!advancedOpen)}
-            className="flex w-full items-center justify-between rounded-xl border border-violet-400/20 bg-white/5 p-4 text-sm font-semibold text-violet-200"
+            className="flex w-full items-center justify-between rounded-xl border border-[#3c6e80]/60 bg-white/5 p-4 text-sm font-semibold text-[#c4e7ef]"
           >
             {locale === 'ar' ? 'تفاصيل إضافية (اختياري)' : 'Advanced details (optional)'}
             <span>{advancedOpen ? '−' : '+'}</span>
@@ -763,8 +763,8 @@ export function UploadForm({
               />
             </Field>
           </div>
-          <div className="rounded-2xl border border-violet-400/20 bg-gradient-to-br from-[#29203c] to-[#152d39] p-4">
-            <p className="mb-3 text-xs font-bold tracking-widest text-violet-200">
+          <div className="rounded-2xl border border-[#3c6e80]/60 bg-gradient-to-br from-[#1b3a46] to-[#152d39] p-4">
+            <p className="mb-3 text-xs font-bold tracking-widest text-[#c4e7ef]">
               {locale === 'ar' ? 'معاينة الأغنية' : 'TRACK PREVIEW'}
             </p>
             <div className="flex items-center gap-4">
@@ -789,7 +789,7 @@ export function UploadForm({
                 <p className="text-sm text-white/60">
                   {artists.find((a) => a.id === artistId)?.name || 'Oddio Artist'}
                 </p>
-                <p className="mt-1 text-xs text-violet-200">
+                <p className="mt-1 text-xs text-[#c4e7ef]">
                   {audioFile
                     ? audioFile.name
                     : locale === 'ar'
@@ -886,7 +886,7 @@ export function UploadForm({
           ? 'التفاصيل بتتحفظ على الجهاز. لو رفع ملف MP3 من 8 إلى 100 ميجابايت اتقطع، اختار نفس الملف تاني عشان يكمل الأجزاء الناقصة. الغلاف لازم تختاره من جديد.'
           : 'Details save on this device. For interrupted uploads of 8–25 MB, reselect the exact same MP3 to resume the remaining R2 parts. Artwork must be selected again.'}
       </p>
-      <div className="sticky bottom-3 z-20 flex gap-3 rounded-2xl border border-violet-400/20 bg-[#191622]/95 p-3 shadow-xl backdrop-blur">
+      <div className="sticky bottom-3 z-20 flex gap-3 rounded-2xl border border-[#3c6e80]/60 bg-[#142a33]/95 p-3 shadow-xl backdrop-blur">
         {step > 1 && (
           <button
             type="button"
@@ -920,7 +920,7 @@ export function UploadForm({
               setStep(step === 1 ? 2 : 3);
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="w-full rounded-xl bg-gradient-to-r from-violet-600 to-cyan-700 px-5 py-3 text-sm font-bold text-white"
+            className="w-full rounded-xl bg-gradient-to-r from-[#16536a] to-[#277a90] px-5 py-3 text-sm font-bold text-white"
           >
             {locale === 'ar' ? 'متابعة' : 'Continue →'}
           </button>
