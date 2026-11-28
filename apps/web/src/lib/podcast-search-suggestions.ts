@@ -1,5 +1,9 @@
 import type { PodcastCatalog } from '@/lib/podcasts/catalog';
-import { matchesMusicSearch, searchRelevanceScore, searchWords } from '@/lib/music-search';
+import {
+  matchesMusicSearch,
+  searchRelevanceScore,
+  searchWords,
+} from '@/lib/music-search';
 
 export interface PodcastSearchSuggestions {
   shows: Array<{ id: string; slug: string; title: string; author: string }>;
@@ -24,10 +28,7 @@ export function projectPodcastSearchSuggestions(
   if (!words.length) return { shows: [], episodes: [] };
   const shows = catalog.shows
     .filter((show) =>
-      matchesMusicSearch(
-        [show.title, show.author, show.description].join(' '),
-        words,
-      ),
+      matchesMusicSearch([show.title, show.author, show.description].join(' '), words),
     )
     .sort(
       (a, b) =>
