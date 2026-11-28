@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+
+const fromSource = (path: string) =>
+  readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+
+describe('Artist Studio access, data and navigation regressions', () => {
+  it('requires artist manager role to access Studio content', () => {
+    const shell = fromSource('app/[locale]/studio/layout.tsx');
+    expect(shell).toContain('if(!user.isArtistManager)');
+    const dashboard = fromSource('app/[locale]/studio/page.tsx');
+    expect(dashboard).toContain('if (!user.isArtistManager) redirect');
+  });
+
+  it.each(['artists', 'albums', 'analytics', 'verification'])(
+    '%s uses Supabase rather than demo JSON in production',
+    (page) => {
+      const source = fromSource(`app/[locale]/studio/${page}/page.tsx`);
+      expect(source).toContain('loadDbFromSupabase');
+      expect(source).toMatch(/demoMode\s*\?\s*readDb\(\)\s*:\s*await loadDbFromSupabase\(\)/);
+    },
+  );
+
+  it('makes upload, podcasts, artist insights and verification discoverable', () => {
+    const navigation = fromSource('components/studio/StudioNavigation.tsx');
+    expect(navigation).toContain("href:'/studio/tracks/new'");
+    expect(navigation).toContain("href:'/podcasts/manage'");
+    expect(navigation).toContain("href:'/studio/insights'");
+    expect(navigation).toContain("href:'/studio/verification'");
+  });
+
+  it('preserves preview and submission controls for real tracks', () => {
+    const dashboard = fromSource('app/[locale]/studio/page.tsx');
+    expect(dashboard).toContain('StudioTrackActions');
+    expect(dashboard).toContain('/api/studio/tracks/${track.id}/preview');
+  });
+
+  it('does not display migration failure when only the artist profile is missing', () => {
+    const podcast = fromSource('app/[locale]/podcasts/manage/page.tsx');
+    expect(podcast).toContain(') : !ready ? (');
+  });
+
+  it('uses the official Oddio logo and no purple defaults in new artist uploads', () => {
+    const navigation = fromSource('components/studio/StudioNavigation.tsx');
+    const form = fromSource('components/studio/StudioForms.tsx');
+    const upload = fromSource('components/studio/UploadForm.tsx');
+    expect(navigation).toContain('/oddio-gradient-play-logo.png');
+    expect(form).toContain('#084C61');
+    expect(upload).toContain('#084C61');
+  });
+});
