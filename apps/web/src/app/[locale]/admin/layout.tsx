@@ -34,9 +34,11 @@ export default async function AdminLayout({
           <Link href={`/${locale}/admin/search`} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#4a7180] bg-[#1a3743] px-4 text-xs font-bold text-[#c6e8f0] hover:bg-[#225265]">
             <span aria-hidden="true">⌕</span> {locale === 'ar' ? 'بحث في المنصة' : 'Search platform'}
           </Link>
-          <Link href={`/${locale}/admin/audit`} className="inline-flex min-h-10 items-center rounded-xl border border-[#355360] px-3 text-xs font-semibold text-[#a9ceda]">
-            {locale === 'ar' ? 'نشاط الإدارة' : 'Staff activity'}
-          </Link>
+          {user.roles.some((role) => role === 'admin' || role === 'super_admin') ? (
+            <Link href={`/${locale}/admin/audit`} className="inline-flex min-h-10 items-center rounded-xl border border-[#355360] px-3 text-xs font-semibold text-[#a9ceda]">
+              {locale === 'ar' ? 'نشاط الإدارة' : 'Staff activity'}
+            </Link>
+          ) : null}
                 <span className="rounded-full border border-[#376474] bg-[#193943] px-3 py-1.5 text-[10px] font-bold text-[#b5e1ed]">{locale === 'ar' ? 'إدارة آمنة' : 'STAFF WORKSPACE'}</span>
         </div>
       </header>
