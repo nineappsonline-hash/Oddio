@@ -21,3 +21,11 @@ export function activeLyricCueIndex(
   const cue = cues[index]!;
   return seconds >= cue.start && seconds < cue.end ? index : -1;
 }
+
+/** Guard async lyrics generation against a track switch while the request runs. */
+export function isCurrentLyricRequest(
+  requestedTrackId: string,
+  activeTrackId: string | null | undefined,
+): boolean {
+  return Boolean(requestedTrackId) && requestedTrackId === activeTrackId;
+}
