@@ -35,12 +35,17 @@ export function parseStorySrt(value: string): StoryLyricCue[] {
 }
 
 /** No closest-cue fallback: empty gaps must not show words before they're sung. */
+/**
+ * Positive offset delays the words relative to sound; negative offset makes
+ * them appear earlier. Source SRT timing can differ from the sung vocals.
+ */
 export function storyLyricAt(
   cues: StoryLyricCue[],
   absoluteAudioSeconds: number,
+  lyricOffsetSeconds = 0,
 ): string | undefined {
-  if (!Number.isFinite(absoluteAudioSeconds)) return undefined;
-  return cues.find(
-    (cue) => cue.start <= absoluteAudioSeconds && absoluteAudioSeconds < cue.end,
-  )?.text;
+  if (!Number.isFinite(absoluteAudioSeconds) || !Number.isFinite(lyricOffsetSeconds))
+    return undefined;
+  const cueTime = absoluteAudioSeconds - lyricOffsetSeconds;
+  return cues.find((cue) => cue.start <= cueTime && cueTime < cue.end)?.text;
 }
