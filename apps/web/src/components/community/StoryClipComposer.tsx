@@ -171,8 +171,7 @@ function drawStory(
     // Preserve its 3:1 aspect ratio instead of stretching into a square.
     if (logo?.complete && logo.naturalWidth > 0) {
       const wordmarkWidth = 370;
-      const wordmarkHeight =
-        (wordmarkWidth * logo.naturalHeight) / logo.naturalWidth;
+      const wordmarkHeight = (wordmarkWidth * logo.naturalHeight) / logo.naturalWidth;
       ctx.drawImage(
         logo,
         360 - wordmarkWidth / 2,
@@ -913,11 +912,15 @@ export function StoryClipComposer({
             {!podcast && previewLyrics.length > 0 ? (
               <div className="space-y-2 rounded-xl border border-white/15 bg-white/[0.035] p-3">
                 <div className="flex items-center justify-between gap-3">
-                  <label htmlFor="oddio-story-lyric-offset" className="text-sm font-semibold">
+                  <label
+                    htmlFor="oddio-story-lyric-offset"
+                    className="text-sm font-semibold"
+                  >
                     {ar ? 'مزامنة الكلمات مع الصوت' : 'Sync lyrics with audio'}
                   </label>
                   <span className="text-xs font-bold text-[#a4d6e3]" dir="ltr">
-                    {lyricOffset > 0 ? '+' : ''}{lyricOffset.toFixed(1)}s
+                    {lyricOffset > 0 ? '+' : ''}
+                    {lyricOffset.toFixed(1)}s
                   </span>
                 </div>
                 <input
@@ -952,12 +955,12 @@ export function StoryClipComposer({
                   </button>
                   <span>{ar ? 'أخّر الكلمات' : 'Later words'}</span>
                 </div>
-                <p dir="auto" className="min-h-9 rounded-lg bg-[#102b34] px-3 py-2 text-center text-sm text-white">
-                  {storyLyricAt(
-                    previewLyrics,
-                    previewSeconds ?? start,
-                    lyricOffset,
-                  ) || (ar ? 'لا توجد كلمات في هذه اللحظة' : 'No lyric at this moment')}
+                <p
+                  dir="auto"
+                  className="min-h-9 rounded-lg bg-[#102b34] px-3 py-2 text-center text-sm text-white"
+                >
+                  {storyLyricAt(previewLyrics, previewSeconds ?? start, lyricOffset) ||
+                    (ar ? 'لا توجد كلمات في هذه اللحظة' : 'No lyric at this moment')}
                 </p>
                 <p className="text-xs leading-5 text-white/60">
                   {ar
