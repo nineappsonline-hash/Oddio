@@ -501,6 +501,8 @@ export function StoryClipComposer({
       canvas.height = STORY_HEIGHT;
       const ctx = canvas.getContext('2d');
       if (!ctx) throw new Error('Canvas unavailable');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       const [cover, logo] = await Promise.all([
         coverImage(track.artwork.url),
         coverImage('/oddio-gradient-play-logo.png'),
