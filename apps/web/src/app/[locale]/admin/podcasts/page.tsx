@@ -31,15 +31,16 @@ export default async function PodcastReviewQueue({
     : { data: [] };
   const showMap = new Map((shows ?? []).map((s) => [s.id, s]));
   return (
-    <div className="mx-auto max-w-5xl space-y-6 pb-12">
-      <header className="space-y-2">
+    <div className="admin-workspace space-y-6 pb-8">
+      <header className="space-y-3 rounded-[20px] border border-[#315461] bg-[linear-gradient(135deg,#1b3540,#12232a)] p-5 sm:p-6">
+        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.19em] text-[#87c4d5]">CONTENT & REVIEWS</p>
         <Link
           href={`/${locale}/admin/review`}
-          className="text-xs text-[#bca0e7] hover:underline"
+          className="text-xs font-bold text-[#91cddd] hover:underline"
         >
           {ar ? '← مراجعة الأغاني' : '← Track review'}
         </Link>
-        <h1 className="text-3xl font-bold text-white">
+        <h1 className="text-[26px] font-black tracking-tight text-white">
           {ar ? 'مراجعة حلقات البودكاست' : 'Podcast episode review'}
         </h1>
         <p className="text-sm text-[#aaa]">
@@ -47,7 +48,7 @@ export default async function PodcastReviewQueue({
             ? 'استمع لكل حلقة، ثم وافق عليها أو ارفضها مع توضيح السبب.'
             : 'Listen to each episode, then approve or reject it with a reason.'}
         </p>
-        <p className="text-xs text-[#bda3e1]">
+        <p className="text-xs font-bold text-[#9bc9d7]">
           {episodes?.length ?? 0}{' '}
           {ar ? 'حلقات بانتظار الموافقة' : 'episodes awaiting approval'}
         </p>
@@ -58,7 +59,7 @@ export default async function PodcastReviewQueue({
         </p>
       ) : null}
       {!error && episodes?.length === 0 ? (
-        <p className="rounded-2xl border border-white/10 bg-[#211c29] p-8 text-sm text-[#aaa]">
+        <p className="rounded-[18px] border border-[#35505e] bg-[#182b34] p-8 text-sm text-[#b0c4cd]">
           {ar
             ? 'لا توجد حلقات تحتاج مراجعة حاليًا.'
             : 'No podcast episodes are waiting for review.'}
@@ -68,9 +69,9 @@ export default async function PodcastReviewQueue({
         {(episodes ?? []).map((e) => (
           <article
             key={e.id}
-            className="rounded-2xl border border-white/10 bg-[#201b27] p-5"
+            className="rounded-[18px] border border-[#355765] bg-[linear-gradient(145deg,#1a303a,#14252d)] p-5 transition-colors hover:border-[#548a9a]"
           >
-            <p className="text-xs text-[#bda3e1]">
+            <p className="text-xs font-bold text-[#9bc9d7]">
               {showMap.get(e.show_id)?.title ?? ''} ·{' '}
               {showMap.get(e.show_id)?.author_name ?? ''}
             </p>
