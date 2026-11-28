@@ -268,7 +268,7 @@ export default async function PodcastsHome({
                 {ar ? 'كل التصنيفات' : 'All categories'} →
               </Link>
             </div>
-            <div className="grid grid-cols-2 items-stretch gap-2.5 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
+            <div className="grid grid-cols-2 items-stretch gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
               {catalog.categories.slice(0, 10).map((category) => (
                 <PodcastCategoryCard
                   key={category.id}
