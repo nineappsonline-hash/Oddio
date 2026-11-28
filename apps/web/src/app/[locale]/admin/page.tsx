@@ -54,7 +54,7 @@ export default async function AdminDashboard({
       title: item.targetLabel,
       detail: item.reason,
       createdAt: item.createdAt,
-      href: `/${locale}/admin/reports`,
+      href: `/${locale}/admin/reports?q=${encodeURIComponent(item.id)}`,
       priority: ageHours(item.createdAt) >= 48 ? 0 : 1,
     })),
     ...data.pendingTracks.map((item) => ({
@@ -63,7 +63,7 @@ export default async function AdminDashboard({
       title: item.title,
       detail: item.artist?.name ?? '',
       createdAt: item.createdAt,
-      href: `/${locale}/admin/review`,
+      href: `/${locale}/admin/review?q=${encodeURIComponent(item.id)}`,
       priority: ageHours(item.createdAt) >= 48 ? 0 : 2,
     })),
     ...data.pendingApplications.map((item) => ({
@@ -72,7 +72,7 @@ export default async function AdminDashboard({
       title: item.displayName,
       detail: item.status,
       createdAt: item.createdAt,
-      href: `/${locale}/admin/applications`,
+      href: `/${locale}/admin/applications?q=${encodeURIComponent(item.id)}`,
       priority: ageHours(item.createdAt) >= 48 ? 0 : 2,
     })),
     ...data.pendingVerification.map((item) => ({
