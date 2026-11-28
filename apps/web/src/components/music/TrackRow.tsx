@@ -52,7 +52,7 @@ export function TrackRow({
           ? 'grid-cols-[auto_auto_minmax(0,1fr)_auto]'
           : 'grid-cols-[auto_minmax(0,1fr)_auto]',
         isCurrent
-          ? 'bg-[linear-gradient(90deg,rgba(157,92,255,0.20),rgba(65,217,255,0.05))] ring-1 ring-[#b36deb]/70 shadow-[0_6px_24px_rgba(119,57,174,0.16)]'
+          ? 'bg-[linear-gradient(110deg,#12242c_0%,#192b32_55%,#142329_100%)] ring-1 ring-[#38798a] shadow-[0_8px_26px_rgba(8,76,97,0.22)]'
           : 'hover:bg-white/[0.05]',
       )}
     >
@@ -109,7 +109,7 @@ export function TrackRow({
             />
           </div>
           {isCurrent ? (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-primary/50 bg-primary/15 px-1.5 py-0.5 text-[9px] font-bold text-primary sm:px-2">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#3e8091] bg-[#11333f] px-1.5 py-0.5 text-[9px] font-bold text-[#a5d5df] sm:px-2">
               <Equalizer bars={4} paused={!isPlaying} className="h-3 shrink-0" />
               <span className="hidden sm:inline">
                 {isPlaying
@@ -128,7 +128,10 @@ export function TrackRow({
             prefetch={false}
             href={`/${locale}/artists/${track.artist.slug}`}
             dir="auto"
-            className="block truncate rounded-sm text-xs text-muted transition hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+            className={cn(
+              'block truncate rounded-sm text-xs transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
+              isCurrent ? 'text-[#bfd0d5]' : 'text-muted',
+            )}
           >
             {track.artist.name}
           </Link>
