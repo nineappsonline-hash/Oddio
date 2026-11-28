@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const web = fileURLToPath(new URL('../../../', import.meta.url));
+const web = fileURLToPath(new URL('../../', import.meta.url));
 function source(relativePath: string) {
   return readFileSync(new URL(relativePath, `file://${web}/`), 'utf8');
 }
