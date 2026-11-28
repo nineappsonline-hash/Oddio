@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { AdminLiveSearchForm } from '@/components/admin/AdminLiveSearchForm';
 import { redirect } from 'next/navigation';
 import { getSessionUser } from '@/lib/auth/session';
 import { readDb } from '@/lib/data/db';
@@ -24,8 +25,10 @@ export default async function AdminGlobalSearch({
   const filters=await searchParams;
   const q=(filters.q??'').trim().slice(0,120);
   const query=q.toLocaleLowerCase();
-  const type=['all','tracks','artists','users'].includes(filters.type??'all') ? (filters.type??'all') : 'all';
   const canManage=user.roles.includes('admin')||user.roles.includes('super_admin');
+  const requestedType=filters.type??'all';
+  const type=(['all','tracks','artists','users'].includes(requestedType)&&
+    (requestedType!=='users'||canManage) ? requestedType : 'all') as 'all'|'tracks'|'artists'|'users';
   const db=demoMode?readDb():await loadDbFromSupabase();
   const data=getAdminData(db,user.roles[0]!);
   const artistNames=new Map(db.artists.map(artist=>[artist.id,artist.name]));
@@ -37,26 +40,15 @@ export default async function AdminGlobalSearch({
   const selectedArtists=type==='all'||type==='artists'?artists:[];
   const selectedUsers=type==='all'||type==='users'?users:[];
   const total=selectedTracks.length+selectedArtists.length+selectedUsers.length;
-  const link=`/${locale}/admin/search`;
   return <div className="admin-workspace space-y-5">
     <header className="rounded-[20px] border border-[#355663] bg-[linear-gradient(135deg,#1c3540,#11232b)] p-5 sm:p-6">
       <p className="mb-2 text-[10px] font-extrabold tracking-[.19em] text-[#9bcedd]">DISCOVER / GLOBAL SEARCH</p>
       <h2 className="text-2xl font-black text-white">{ar?'البحث الشامل':'Search across Oddio'}<span className="text-[#75b7ca]">.</span></h2>
       <p className="mt-2 text-xs text-[#a3b9c3]">{ar?'ابحث في الأغاني والفنانين والمستخدمين بحسب صلاحيتك.':'Find songs, artists and users within your staff permissions.'}</p>
-      <form method="get" className="mt-5 flex flex-wrap items-end gap-3">
-        <label className="min-w-0 flex-[2_1_230px] text-xs text-[#b4cbd3]">{ar?'العنوان أو الاسم أو المعرّف':'Title, name or ID'}
-          <input name="q" type="search" maxLength={120} autoFocus defaultValue={q} placeholder={ar?'ابحث هنا...':'Search the catalog...'} className="mt-2 min-h-11 w-full rounded-xl border border-[#48717f] bg-[#0b1d25] px-3 text-sm text-white outline-none focus:border-[#9ad8e7]" />
-        </label>
-        <label className="flex-1 text-xs text-[#b4cbd3]">{ar?'النوع':'Category'}
-          <select name="type" defaultValue={type} className="mt-2 min-h-11 w-full rounded-xl border border-[#48717f] bg-[#102630] px-3 text-sm text-white">
-            <option value="all">{ar?'الكل':'All categories'}</option><option value="tracks">{ar?'الأغاني':'Tracks'}</option><option value="artists">{ar?'الفنانون':'Artists'}</option>{canManage?<option value="users">{ar?'المستخدمون':'Users'}</option>:null}
-          </select>
-        </label>
-        <button type="submit" className="min-h-11 rounded-xl border border-[#4c8ba0] bg-[#185b70] px-6 text-sm font-bold text-white">{ar?'بحث':'Search'}</button>
-      </form>
+      <AdminLiveSearchForm locale={locale} initialQuery={q} initialType={type} canSearchUsers={canManage} />
       {q?<p className="mt-3 text-xs text-[#92b9c6]">{total} {ar?'نتائج معروضة (حتى ٤٠ في كل مجموعة)':'results displayed (up to 40 per category)'}</p>:null}
     </header>
-    {!q?<div className="rounded-2xl border border-[#35505a] bg-[#152931] p-8 text-center text-sm text-[#a8c0c9]">{ar?'اكتب كلمة للبحث في قاعدة البيانات.':'Enter a search to explore catalog records.'}</div>:null}
+    {!q?<div className="rounded-2xl border border-[#35505a] bg-[#152931] p-8 text-center text-sm text-[#a8c0c9]">{ar?'ابدأ بكتابة اسم الأغنية أو الفنان أو المستخدم للعثور على النتائج.':'Start typing a track, artist or user name to explore the platform.'}</div>:null}
     {q&&total===0?<div className="rounded-2xl border border-[#35505a] bg-[#152931] p-8 text-center text-sm text-[#a8c0c9]">{ar?'لا توجد نتائج مطابقة.':'No matching records found.'}</div>:null}
     {selectedTracks.length>0?<section className="overflow-hidden rounded-[18px] border border-[#345463] bg-[#162b35]">
       <h3 className="border-b border-white/10 px-5 py-4 text-sm font-bold text-white">{ar?'الأغاني':'Tracks'} <span className="ms-2 text-[#9dc7d3]">({selectedTracks.length})</span></h3>
@@ -71,6 +63,6 @@ export default async function AdminGlobalSearch({
     {selectedUsers.length>0?<section className="overflow-hidden rounded-[18px] border border-[#345463] bg-[#162b35]"><h3 className="border-b border-white/10 px-5 py-4 text-sm font-bold text-white">{ar?'المستخدمون':'Users'} ({selectedUsers.length})</h3>
       {selectedUsers.map(u=><div key={u.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[.07] px-5 py-3 last:border-0"><div className="min-w-0"><strong className="block truncate text-sm">{u.displayName}</strong><span className="block truncate text-xs text-[#9cb7c1]">@{u.handle} · {u.email??''}</span></div><Link href={`/${locale}/admin/users?q=${encodeURIComponent(u.id)}`} className="shrink-0 rounded-lg border border-[#466879] px-3 py-2 text-xs text-[#c0e3ec]">{ar?'إدارة المستخدم':'Manage user'}</Link></div>)}
     </section>:null}
-    {q?<p className="text-xs text-[#809ba6]">{ar?'النتائج مطابقة لبيانات المنصة وقت فتح الصفحة.':'Results are based on the platform snapshot at page load.'}</p>:null}
+    {q?<p className="text-xs text-[#809ba6]">{ar?'تُحدّث النتائج بعد توقف قصير عن الكتابة.':'Results refresh after a short typing pause.'}</p>:null}
   </div>;
 }
