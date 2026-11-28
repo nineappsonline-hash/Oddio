@@ -210,6 +210,7 @@ export function SearchExperience({
         <input
           ref={inputRef}
           type="search"
+          dir="auto"
           name="q"
           maxLength={MAX_MUSIC_QUERY_LENGTH}
           value={query}
@@ -306,10 +307,10 @@ export function SearchExperience({
                           }}
                           className="flex min-h-11 min-w-0 items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm text-ink hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
                         >
-                          <span className="min-w-0 truncate font-semibold">
+                          <span dir="auto" className="min-w-0 truncate font-semibold">
                             {track.title}
                           </span>
-                          <span className="max-w-[35%] shrink-0 truncate text-xs text-muted">
+                          <span dir="auto" className="max-w-[35%] shrink-0 truncate text-xs text-muted">
                             {track.artistName}
                           </span>
                         </Link>
