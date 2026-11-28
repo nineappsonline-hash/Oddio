@@ -38,9 +38,11 @@ export default async function NewArtistPage({
   if (!user.isArtistManager) redirect(`/${locale}/apply/artist`);
 
   return (
-    <div>
+    <div className="studio-workspace space-y-5">
       <PageHeader title={t('studio.newArtist')} subtitle={t('studio.applyFirst')} />
-      <ArtistProfileForm locale={locale} />
+      <div className="rounded-[20px] border border-[#365c69] bg-[#162d37] p-3 sm:p-5">
+        <ArtistProfileForm locale={locale} />
+      </div>
     </div>
   );
 }
