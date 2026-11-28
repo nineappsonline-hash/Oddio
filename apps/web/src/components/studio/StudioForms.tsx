@@ -24,7 +24,7 @@ export function ArtistProfileForm({
   const [name, setName] = useState(artist?.name ?? '');
   const [slug, setSlug] = useState(artist?.slug ?? '');
   const [bio, setBio] = useState(artist?.bio ?? '');
-  const [accent, setAccent] = useState(artist?.accent ?? '#9D5CFF');
+  const [accent, setAccent] = useState(artist?.accent ?? '#084C61');
   const [social, setSocial] = useState(
     artist?.socialLinks.map((link) => `${link.platform}|${link.url}`).join('\n') ?? '',
   );
