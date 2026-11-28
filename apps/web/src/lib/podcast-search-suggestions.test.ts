@@ -96,11 +96,8 @@ describe('podcast search suggestions', () => {
     const result = projectPodcastSearchSuggestions(catalog, 'podcast');
     expect(result.shows.length).toBeLessThanOrEqual(3);
     expect(result.episodes.length).toBeLessThanOrEqual(3);
-    expect(Object.keys(projectPodcastSearchSuggestions(catalog, 'future').shows[0]!)).toEqual([
-      'id',
-      'slug',
-      'title',
-      'author',
-    ]);
+    expect(
+      Object.keys(projectPodcastSearchSuggestions(catalog, 'future').shows[0]!),
+    ).toEqual(['id', 'slug', 'title', 'author']);
   });
 });
