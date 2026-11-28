@@ -48,7 +48,7 @@ export default async function StudioAnalyticsPage({
     .slice(0, 10);
 
   return (
-    <div className="space-y-6">
+    <div className="studio-workspace space-y-6">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat
           label={t('studio.totalPlays')}
@@ -73,7 +73,7 @@ export default async function StudioAnalyticsPage({
       {top.length === 0 ? (
         <EmptyState title={t('studio.noTracks')} />
       ) : (
-        <div className="card divide-y divide-white/5">
+        <div className="card divide-y divide-white/[.08] overflow-hidden rounded-[18px] border border-[#345665] bg-[#172d37]">
           {top.map((track) => (
             <div
               key={track.id}
