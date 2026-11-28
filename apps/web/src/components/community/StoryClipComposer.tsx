@@ -88,14 +88,14 @@ function drawStory(
   const { width, height } = ctx.canvas;
   ctx.clearRect(0, 0, width, height);
   const bg = ctx.createLinearGradient(0, 0, width, height);
-  bg.addColorStop(0, '#291039');
+  bg.addColorStop(0, '#102a33');
   bg.addColorStop(0.46, '#10121e');
   bg.addColorStop(1, '#07090f');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, width, height);
   const halo = ctx.createRadialGradient(360, 450, 20, 360, 450, 500);
-  halo.addColorStop(0, 'rgba(171,74,245,.32)');
-  halo.addColorStop(1, 'rgba(171,74,245,0)');
+  halo.addColorStop(0, 'rgba(8,76,97,.45)');
+  halo.addColorStop(1, 'rgba(8,76,97,0)');
   ctx.fillStyle = halo;
   ctx.fillRect(0, 0, width, height);
 
@@ -103,9 +103,9 @@ function drawStory(
     y = 255,
     size = 550;
   ctx.save();
-  ctx.shadowColor = 'rgba(191,77,255,.38)';
+  ctx.shadowColor = 'rgba(8,76,97,.5)';
   ctx.shadowBlur = 65;
-  ctx.fillStyle = '#1d1534';
+  ctx.fillStyle = '#15242b';
   ctx.beginPath();
   ctx.roundRect(x - 6, y - 6, size + 12, size + 12, 30);
   ctx.fill();
@@ -122,8 +122,8 @@ function drawStory(
   } else {
     const glow = ctx.createRadialGradient(360, 480, 30, 360, 480, 390);
     glow.addColorStop(0, '#11d4f8');
-    glow.addColorStop(0.48, '#8422ba');
-    glow.addColorStop(1, '#1d102c');
+    glow.addColorStop(0.48, '#084c61');
+    glow.addColorStop(1, '#12242a');
     ctx.fillStyle = glow;
     ctx.fillRect(x, y, size, size);
     ctx.beginPath();
@@ -138,13 +138,13 @@ function drawStory(
     ctx.stroke();
   }
   ctx.restore();
-  ctx.strokeStyle = '#b961ff';
+  ctx.strokeStyle = '#38798a';
   ctx.lineWidth = 6;
   ctx.beginPath();
   ctx.roundRect(x - 5, y - 5, size + 10, size + 10, 30);
   ctx.stroke();
 
-  ctx.fillStyle = '#d9b7ff';
+  ctx.fillStyle = '#b9dce3';
   ctx.textAlign = 'center';
   ctx.font = 'bold 28px Arial, sans-serif';
   ctx.fillText(
@@ -158,7 +158,7 @@ function drawStory(
   const titleLines = wrapText(ctx, track.title, 590, 2);
   // The right-to-left title is drawn in the center with the same alignment.
   titleLines.forEach((line, i) => ctx.fillText(line, 360, 900 + i * 52));
-  ctx.fillStyle = '#c6b7d5';
+  ctx.fillStyle = '#b6cbd1';
   ctx.font = '27px Arial, sans-serif';
   const artist = track.artist?.name || 'Oddio';
   ctx.fillText(artist.slice(0, 65), 360, 1015);
@@ -180,7 +180,7 @@ function drawStory(
     const phase = seconds * 7 + i * 0.71;
     const amplitude =
       10 + Math.abs(Math.sin(phase)) * (14 + Math.sin(i * 0.37) ** 2 * 32);
-    ctx.fillStyle = i / 37 <= seconds / Math.max(length, 1) ? '#e5b0ff' : '#77588d';
+    ctx.fillStyle = i / 37 <= seconds / Math.max(length, 1) ? '#89c3d1' : '#28505b';
     ctx.beginPath();
     ctx.roundRect(117 + i * 13.1, 1083 - amplitude / 2, 7, amplitude, 4);
     ctx.fill();
@@ -194,7 +194,7 @@ function drawStory(
     1180,
   );
   ctx.font = '24px Arial, sans-serif';
-  ctx.fillStyle = '#b7a6cc';
+  ctx.fillStyle = '#91adb5';
   ctx.fillText('oddio.online  •  LINK IN STORY', 360, 1222);
 }
 
@@ -447,8 +447,23 @@ export function StoryClipComposer({
       const source = context.createMediaElementSource(audio);
       const destination = context.createMediaStreamDestination();
       source.connect(destination);
+      // Paint a complete frame before capture. Safari/Chromium may otherwise
+      // encode a black leading frame while canvas capture initializes.
       drawStory(ctx, track, cover, 0, effectiveLength, ar, lyricAt(start));
-      stream = canvas.captureStream(24);
+      const captured = canvas.captureStream(0);
+      const canvasTrack = captured.getVideoTracks()[0] as
+        | (MediaStreamTrack & { requestFrame?: () => void })
+        | undefined;
+      const manuallyPaced = typeof canvasTrack?.requestFrame === 'function';
+      // Older browsers don't expose requestFrame; use native 24fps capture.
+      stream = manuallyPaced ? captured : canvas.captureStream(24);
+      if (!manuallyPaced) captured.getTracks().forEach((item) => item.stop());
+      const frameTrack = manuallyPaced
+        ? canvasTrack
+        : (stream.getVideoTracks()[0] as
+            | (MediaStreamTrack & { requestFrame?: () => void })
+            | undefined);
+      frameTrack?.requestFrame?.();
       for (const item of destination.stream.getAudioTracks()) stream.addTrack(item);
       const mime = selectStoryVideoType((type) => MediaRecorder.isTypeSupported(type));
       if (!mime) throw new Error('No compatible video encoder in this browser');
@@ -487,12 +502,23 @@ export function StoryClipComposer({
             stop(failed());
             return;
           }
-          const draw = () => {
+          let lastFrameAt = 0;
+          let lastProgress = -1;
+          const draw = (timestamp = 0) => {
             if (finished) return;
             const position = Math.min(target, recordingAudio.currentTime);
             const seconds = Math.max(0, position - start);
-            drawStory(ctx, track, cover, seconds, length, ar, lyricAt(position));
-            setPercent(Math.round((100 * seconds) / length));
+            if (timestamp - lastFrameAt >= 1000 / 24 || !lastFrameAt) {
+              lastFrameAt = timestamp || performance.now();
+              drawStory(ctx, track, cover, seconds, length, ar, lyricAt(position));
+              frameTrack?.requestFrame?.();
+              // Avoid a full React dialog rerender on every animation frame.
+              const progress = Math.round((100 * seconds) / length);
+              if (progress !== lastProgress) {
+                lastProgress = progress;
+                setPercent(progress);
+              }
+            }
             if (position >= target) stop();
             else raf = requestAnimationFrame(draw);
           };
@@ -528,8 +554,11 @@ export function StoryClipComposer({
           recordingAudio.onplaying = () => {
             try {
               if (videoRecorder.state === 'inactive') {
+                // First captured frame must already be a valid image; explicitly
+                // submit it immediately after the encoder starts as well.
                 videoRecorder.start(500);
                 reportedMime = videoRecorder.mimeType;
+                frameTrack?.requestFrame?.();
                 draw();
               } else if (videoRecorder.state === 'paused') {
                 videoRecorder.resume();
@@ -615,7 +644,7 @@ export function StoryClipComposer({
         role="dialog"
         aria-modal="true"
         aria-labelledby="oddio-story-clip-title"
-        className="flex max-h-[92dvh] w-full max-w-[780px] flex-col overflow-y-auto rounded-3xl border border-white/20 bg-[#1b1725] p-4 text-white shadow-2xl sm:p-6"
+        className="flex max-h-[92dvh] w-full max-w-[780px] flex-col overflow-y-auto rounded-3xl border border-white/20 bg-[#171f23] p-4 text-white shadow-2xl sm:p-6"
         dir={ar ? 'rtl' : 'ltr'}
       >
         <div className="mb-4 flex items-center justify-between gap-3">
@@ -640,8 +669,8 @@ export function StoryClipComposer({
           </button>
         </div>
         <div className="grid gap-5 sm:grid-cols-[190px_minmax(0,1fr)]">
-          <div className="relative mx-auto aspect-[9/16] w-[155px] max-w-full overflow-hidden rounded-2xl border border-[#ac65df]/50 bg-[radial-gradient(circle_at_50%_35%,#5b2692,#120d20_65%,#08090e)] p-3 shadow-lg sm:w-full">
-            <p className="mb-3 text-center text-[10px] font-bold uppercase tracking-widest text-[#ddbaff]">
+          <div className="relative mx-auto aspect-[9/16] w-[155px] max-w-full overflow-hidden rounded-2xl border border-[#285b6a]/50 bg-[radial-gradient(circle_at_50%_35%,#084c61,#12242a_65%,#080b0d)] p-3 shadow-lg sm:w-full">
+            <p className="mb-3 text-center text-[10px] font-bold uppercase tracking-widest text-[#b9dce3]">
               ODDIO / {podcast ? 'PODCAST' : 'MUSIC'}
             </p>
             {track.artwork.url ? (
@@ -652,7 +681,7 @@ export function StoryClipComposer({
                 className="mx-auto aspect-square w-full rounded-xl border border-white/15 object-cover"
               />
             ) : (
-              <div className="mx-auto aspect-square w-full rounded-xl bg-[#7438ae]" />
+              <div className="mx-auto aspect-square w-full rounded-xl bg-[#084c61]" />
             )}
             <p dir="auto" className="mt-3 line-clamp-3 text-center text-sm font-black">
               {track.title}
@@ -663,7 +692,7 @@ export function StoryClipComposer({
             <div className="absolute inset-x-2 bottom-3 text-center text-[10px] font-bold">
               oddio.online
               <br />
-              <span className="text-[#d8b3f7]">LINK IN STORY</span>
+              <span className="text-[#91c3d1]">LINK IN STORY</span>
             </div>
           </div>
           <div className="min-w-0 space-y-4">
@@ -682,12 +711,23 @@ export function StoryClipComposer({
                 value={start}
                 step={1}
                 disabled={working}
+                onPointerDown={() => {
+                  // Stop preview once when a drag starts, never per thumb move.
+                  if (previewRef.current) stopPreview();
+                }}
+                onInput={(event) => {
+                  const next = Number(event.currentTarget.value);
+                  if (Number.isFinite(next)) setStart(next);
+                }}
                 onChange={(event) => {
-                  stopPreview();
-                  setStart(Number(event.target.value));
+                  const next = Number(event.currentTarget.value);
+                  if (Number.isFinite(next)) setStart(next);
                   setStoryVideo(null);
                 }}
-                className="w-full cursor-pointer accent-[#c16af1]"
+                onKeyDown={() => {
+                  if (previewRef.current) stopPreview();
+                }}
+                className="w-full cursor-pointer touch-none accent-[#084c61]"
               />
               <div className="flex justify-between text-[11px] text-white/50" dir="ltr">
                 <span>0:00</span>
@@ -707,7 +747,7 @@ export function StoryClipComposer({
                   setClipLength(Number(event.target.value));
                   setStoryVideo(null);
                 }}
-                className="rounded-xl border border-white/20 bg-[#30263d] px-3 py-2 text-sm text-white"
+                className="rounded-xl border border-white/20 bg-[#1a272c] px-3 py-2 text-sm text-white"
               >
                 <option value={5}>5 {ar ? 'ثواني' : 'seconds'}</option>
                 <option value={10}>10 {ar ? 'ثواني' : 'seconds'}</option>
@@ -738,7 +778,7 @@ export function StoryClipComposer({
               type="button"
               disabled={working || duration <= 0}
               onClick={createClip}
-              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#b460ed] px-4 text-sm font-bold text-[#160a20] transition hover:bg-[#ce91f5] disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#084c61] px-4 text-sm font-bold text-white transition hover:bg-[#0b6078] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Instagram className="h-5 w-5" />{' '}
               {working
@@ -751,7 +791,7 @@ export function StoryClipComposer({
             </button>
             {file ? (
               <div className="space-y-2">
-                <p className="text-xs text-[#ddbaff]">
+                <p className="text-xs text-[#b9dce3]">
                   {storyVideo?.compatible
                     ? ar
                       ? 'الفيديو MP4 بترميز H.264 وAAC، وتقدر تشاركه.'
@@ -803,7 +843,7 @@ export function StoryClipComposer({
               <button
                 type="button"
                 onClick={copyLink}
-                className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#bb7be3]/50 px-3 text-xs font-bold hover:bg-white/10"
+                className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#285b6a]/50 px-3 text-xs font-bold hover:bg-white/10"
               >
                 {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                 {copied ? (ar ? 'اتنسخ' : 'Copied') : ar ? 'انسخ الرابط' : 'Copy link'}
