@@ -6,6 +6,7 @@ import { Check, Copy, Download, Instagram, Pause, Play, X } from 'lucide-react';
 import type { CatalogTrack } from '@/lib/data/queries';
 import { isPodcastPlayback } from '@/lib/podcast-playback';
 import { canonicalOddioShareUrl } from '@/lib/share-url';
+import { shortStorySharePath } from '@/lib/short-share-link';
 import { describeStoryVideo, selectStoryVideoType } from '@/lib/story-video-format';
 import { clampStoryStart, shouldPaintStoryFrame } from '@/lib/story-clip-timing';
 import { parseStorySrt, storyLyricAt, type StoryLyricCue } from '@/lib/story-lyrics';
@@ -344,17 +345,13 @@ export function StoryClipComposer({
   const cancelRef = useRef<(() => void) | null>(null);
 
   const podcast = isPodcastPlayback(track);
-  const sharePath = podcast
-    ? `/${ar ? 'ar' : 'en'}/podcasts/episodes/${track.id}`
-    : `/${ar ? 'ar' : 'en'}/tracks/${track.id}-${track.slug}`;
+  const sharePath = shortStorySharePath(
+    ar ? 'ar' : 'en',
+    podcast ? 'podcast' : 'track',
+    track.id,
+  );
 
-  const link = () => {
-    const url = new URL(canonicalOddioShareUrl(sharePath, window.location.href));
-    url.searchParams.set('utm_source', 'instagram');
-    url.searchParams.set('utm_medium', 'story');
-    url.searchParams.set('utm_campaign', 'oddio_clip');
-    return url.toString();
-  };
+  const link = () => canonicalOddioShareUrl(sharePath, window.location.href);
   const audioSrc = `/api/story-audio/${podcast ? 'podcast' : 'track'}/${track.id}`;
   const effectiveLength = Math.min(clipLength, Math.max(1, duration - start));
   const maxStart = Math.max(0, Math.floor(duration - 1));
