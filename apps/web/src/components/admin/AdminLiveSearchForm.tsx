@@ -29,6 +29,7 @@ export function AdminLiveSearchForm({
       firstRender.current = false;
       return;
     }
+    if (query.trim().length === 1) return;
     const timeout = window.setTimeout(() => {
       const params = new URLSearchParams();
       const nextQuery = query.trim().slice(0, 120);
@@ -38,7 +39,7 @@ export function AdminLiveSearchForm({
       if (window.location.pathname + window.location.search !== path) {
         startTransition(() => router.replace(path, { scroll: false }));
       }
-    }, query.trim().length >= 2 || query.length === 0 ? 450 : 700);
+    }, 450);
     return () => window.clearTimeout(timeout);
   }, [query, category, locale, router]);
 
