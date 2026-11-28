@@ -51,7 +51,7 @@ export default async function StudioAlbumsPage({
         {albums.length === 0 ? (
           <EmptyState title={t('studio.noAlbums')} />
         ) : (
-          <div className="card divide-y divide-white/5">
+          <div className="card divide-y divide-white/[.08] overflow-hidden rounded-[18px] border border-[#345665] bg-[#172d37]">
             {albums.map((album) => {
               const artist = artists.find((item) => item.id === album.artistId);
               return (
