@@ -103,7 +103,7 @@ export function PodcastCategoryCard({
           <AutoScrollTitle
             text={name}
             lines={2}
-            className="text-lg font-black tracking-tight text-white sm:text-xl"
+            className="text-base font-black tracking-tight text-white sm:text-lg"
           />
         </span>
       </span>
