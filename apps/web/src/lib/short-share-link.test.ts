@@ -12,13 +12,13 @@ describe('compact Oddio share URLs', () => {
     const code = encodeShortShareCode('track', id);
     expect(code).toMatch(/^t[A-Za-z0-9_-]{22}$/);
     expect(decodeShortShareCode(code)).toEqual({ kind: 'track', id });
-    expect(shortStorySharePath('en', 'track', id)).toBe(`/en/s/${code}`);
+    expect(shortStorySharePath('en', 'track', id)).toBe(`/go/${code}`);
   });
 
   it('preserves podcast type and Arabic locale', () => {
     const code = encodeShortShareCode('podcast', id);
     expect(decodeShortShareCode(code)).toEqual({ kind: 'podcast', id });
-    expect(shortStorySharePath('ar', 'podcast', id)).toBe(`/ar/s/${code}`);
+    expect(shortStorySharePath('ar', 'podcast', id)).toBe(`/go/${code}`);
   });
 
   it('rejects invalid or noncanonical public codes', () => {
