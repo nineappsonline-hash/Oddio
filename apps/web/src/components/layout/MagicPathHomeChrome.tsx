@@ -531,6 +531,18 @@ export function MagicPathHomeBottomPlayer({
   const toggleShuffle = usePlayer((s) => s.toggleShuffle);
   const repeat = usePlayer((s) => s.repeat);
   const cycleRepeat = usePlayer((s) => s.cycleRepeat);
+  const repeatLabel =
+    repeat === 'one'
+      ? ar
+        ? 'تكرار الأغنية الحالية'
+        : 'Repeat current track'
+      : repeat === 'all'
+        ? ar
+          ? 'تكرار قائمة التشغيل'
+          : 'Repeat queue'
+        : ar
+          ? 'التكرار مغلق'
+          : 'Repeat off';
   const setExpanded = usePlayer((s) => s.setExpanded);
   const showQueue = () => {
     try {
@@ -592,8 +604,17 @@ export function MagicPathHomeBottomPlayer({
           {!isEpisode ? (
             <button
               type="button"
-              aria-label={ar ? 'عشوائي' : 'Shuffle'}
-              title={ar ? 'عشوائي' : 'Shuffle'}
+              aria-label={ar ? 'تشغيل عشوائي' : 'Shuffle playback'}
+              aria-pressed={shuffle}
+              title={
+                shuffle
+                  ? ar
+                    ? 'إيقاف التشغيل العشوائي'
+                    : 'Turn shuffle off'
+                  : ar
+                    ? 'تشغيل عشوائي'
+                    : 'Turn shuffle on'
+              }
               className={`mp2-mode-button ${shuffle ? 'mp2-active' : ''}`}
               onClick={toggleShuffle}
             >
@@ -655,8 +676,9 @@ export function MagicPathHomeBottomPlayer({
           {!isEpisode ? (
             <button
               type="button"
-              aria-label={ar ? 'التكرار' : 'Repeat'}
-              title={repeat}
+              aria-label={repeatLabel}
+              aria-pressed={repeat !== 'off'}
+              title={repeatLabel}
               className={`mp2-mode-button ${repeat !== 'off' ? 'mp2-active' : ''}`}
               onClick={cycleRepeat}
             >
