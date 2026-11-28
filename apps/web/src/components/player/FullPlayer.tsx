@@ -1129,16 +1129,7 @@ export function FullPlayer() {
                 </label>
               )}
             </div>
-            {!podcast && (
-              <>
-                <p className="mt-4 hidden text-center text-[11px] text-muted lg:block">
-                  {t('player.qualifiedHint')}
-                </p>
-                <div className="mt-5 hidden lg:block">
-                  <TimedComments key={track.id} trackId={track.id} />
-                </div>
-              </>
-            )}
+
           </div>
 
           <aside
@@ -1313,6 +1304,11 @@ export function FullPlayer() {
                   rtl={rtl}
                   active={expanded && sideTab === 'similar'}
                 />
+                {!podcast ? (
+                  <div className="mt-5 border-t border-white/10 pt-4">
+                    <TimedComments key={track.id} trackId={track.id} />
+                  </div>
+                ) : null}
               </div>
             ) : sideTab === 'lyrics' && !podcast ? (
               <div
