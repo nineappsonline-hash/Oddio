@@ -360,7 +360,10 @@ export function SearchExperience({
                           <span dir="auto" className="min-w-0 truncate font-semibold">
                             {show.title}
                           </span>
-                          <span dir="auto" className="max-w-[35%] shrink-0 truncate text-xs text-muted">
+                          <span
+                            dir="auto"
+                            className="max-w-[35%] shrink-0 truncate text-xs text-muted"
+                          >
                             {show.author}
                           </span>
                         </Link>
@@ -389,7 +392,10 @@ export function SearchExperience({
                           <span dir="auto" className="min-w-0 truncate font-semibold">
                             {episode.title}
                           </span>
-                          <span dir="auto" className="max-w-[35%] shrink-0 truncate text-xs text-muted">
+                          <span
+                            dir="auto"
+                            className="max-w-[35%] shrink-0 truncate text-xs text-muted"
+                          >
                             {episode.showTitle}
                           </span>
                         </Link>
