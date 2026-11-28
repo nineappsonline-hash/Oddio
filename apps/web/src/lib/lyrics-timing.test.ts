@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeLyricCueIndex } from './lyrics-timing';
+import { activeLyricCueIndex, isCurrentLyricRequest } from './lyrics-timing';
 
 const cues = [
   { start: 1, end: 2.5, text: 'one' },
@@ -26,5 +26,14 @@ describe('synchronised lyrics cue selection', () => {
     expect(activeLyricCueIndex(long, 3501)).toBe(1167);
     expect(activeLyricCueIndex(long, 3503)).toBe(-1);
     expect(activeLyricCueIndex([], 1)).toBe(-1);
+  });
+});
+
+describe('asynchronous lyrics request safety', () => {
+  it('accepts a response only while its track is still selected', () => {
+    expect(isCurrentLyricRequest('track-a', 'track-a')).toBe(true);
+    expect(isCurrentLyricRequest('track-a', 'track-b')).toBe(false);
+    expect(isCurrentLyricRequest('track-a', null)).toBe(false);
+    expect(isCurrentLyricRequest('', '')).toBe(false);
   });
 });
