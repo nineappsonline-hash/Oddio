@@ -46,7 +46,13 @@ export default async function StudioAlbumsPage({
   const albums = db.albums.filter((album) => artistIds.has(album.artistId));
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_0.6fr]">
+    <div className="studio-workspace space-y-5">
+      <header className="rounded-[20px] border border-[#3a5f6d] bg-[linear-gradient(115deg,#1b3e4b,#142932)] p-5 sm:p-6">
+        <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#8fc6d5]">YOUR CONTENT / RELEASES</p>
+        <h2 className="mt-2 text-2xl font-black text-white">{locale === 'ar' ? 'الألبومات والإصدارات' : 'Albums & releases'}</h2>
+        <p className="mt-2 text-xs text-[#a0c0cb]">{locale === 'ar' ? 'نظّم إصداراتك وأنشئ ألبومات جديدة.' : 'Organize your releases and create albums.'}</p>
+      </header>
+      <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(270px,.7fr)]">
       <div>
         {albums.length === 0 ? (
           <EmptyState title={t('studio.noAlbums')} />
@@ -73,6 +79,7 @@ export default async function StudioAlbumsPage({
         )}
       </div>
       {artists.length > 0 ? <AlbumCreateForm artists={artists} /> : null}
+      </div>
     </div>
   );
 }
