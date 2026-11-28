@@ -48,4 +48,25 @@ describe('Artist Studio access, data and navigation regressions', () => {
     expect(form).toContain('#084C61');
     expect(upload).toContain('#084C61');
   });
+  it('keeps the final upload action accessible with a daily quota guard', () => {
+    const upload = fromSource('components/studio/UploadForm.tsx');
+    expect(upload).toContain('quotaRemaining <= 0');
+    expect(upload).toContain('Confirm & upload track');
+    expect(upload).toContain('step === 3 ? (');
+  });
+
+  it('validates creator profile links before saving', () => {
+    const form = fromSource('components/studio/StudioForms.tsx');
+    expect(form).toContain('customSlug');
+    expect(form).toContain('setSlug(slugify(event.target.value))');
+    expect(form).toContain('malformedSocial');
+    expect(form).toContain('normalizedSlug');
+  });
+
+  it('keeps podcast publisher in petroleum palette', () => {
+    const publisher = fromSource('components/podcasts/PodcastPublisher.tsx');
+    expect(publisher).toContain('#16586e');
+    expect(publisher).not.toContain('#7c4dff');
+  });
+
 });
