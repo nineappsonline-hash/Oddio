@@ -119,12 +119,13 @@ export default async function SystemHealthPage({
     { en: 'Not yet published tracks', ar: 'أغانٍ لم تُنشر بعد', value: queuedTracks },
   ];
   return (
-    <div className="space-y-6">
-      <header>
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
+    <div className="admin-workspace space-y-6">
+      <header className="rounded-[20px] border border-[#315461] bg-[linear-gradient(135deg,#1b3540,#12232a)] p-5 sm:p-6">
+        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.19em] text-[#87c4d5]">SYSTEM</p>
+        <p className="text-[10px] font-black uppercase tracking-[0.19em] text-[#8cc4d3]">
           SYSTEM &amp; SECURITY
         </p>
-        <h2 className="mt-2 text-2xl font-bold text-ink">
+        <h2 className="mt-2 text-[26px] font-black tracking-tight text-white">
           {ar ? 'حالة النظام' : 'System health'}
         </h2>
         <p className="mt-2 text-sm text-muted">
@@ -138,7 +139,7 @@ export default async function SystemHealthPage({
       </header>
       <div className="grid gap-4 sm:grid-cols-2">
         {metrics.map((metric) => (
-          <div key={metric.en} className="card p-5">
+          <div key={metric.en} className="card rounded-[18px] border border-[#345360] bg-[#172b34] p-5">
             <p className="text-sm text-muted">{ar ? metric.ar : metric.en}</p>
             <p className="mt-3 text-2xl font-bold text-ink">{metric.value ?? '—'}</p>
           </div>
@@ -168,7 +169,7 @@ export default async function SystemHealthPage({
               className={`rounded-xl border p-4 ${mediaJobs && mediaJobs[key] > 0 && (key === 'dead' || key === 'stale') ? 'border-red-400/40 bg-red-500/10' : 'border-white/10 bg-white/5'}`}
             >
               <p className="text-xs text-muted">{label}</p>
-              <p className="mt-2 text-2xl font-bold text-ink">
+              <p className="mt-2 text-[26px] font-black tracking-tight text-white">
                 {mediaJobs?.[key] ?? '—'}
               </p>
             </div>
@@ -210,7 +211,7 @@ export default async function SystemHealthPage({
               : 'No problem jobs in the latest results.'}
           </p>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-white/10">
+          <div className="overflow-x-auto rounded-[18px] border border-[#365663] bg-[#14252d]">
             <table className="w-full min-w-[640px] text-start text-sm">
               <thead className="bg-white/5 text-muted">
                 <tr>
@@ -268,7 +269,7 @@ export default async function SystemHealthPage({
           </div>
         )}
       </section>
-      <p className="rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-muted">
+      <p className="rounded-xl border border-[#50604d] bg-[#242c27] p-4 text-sm text-[#c5cbbf]">
         {ar
           ? 'نجاح قراءة قاعدة البيانات لا يؤكد حالة معالجة الصوت أو التخزين أو توفر الخدمات الخارجية. يلزم إضافة فحوص مستقلة لهذه الخدمات.'
           : 'A successful database read does not verify audio processing, storage, or external service availability. Those require separate health checks.'}
