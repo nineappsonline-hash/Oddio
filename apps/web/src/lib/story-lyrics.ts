@@ -1,0 +1,42 @@
+export type StoryLyricCue = { start: number; end: number; text: string };
+
+/** SRT cue times are absolute positions within the original audio file. */
+export function parseStorySrt(value: string): StoryLyricCue[] {
+  return value
+    .replace(/\r/g, '')
+    .trim()
+    .split(/\n\s*\n/)
+    .flatMap((block) => {
+      const lines = block.split('\n');
+      const index = lines.findIndex((line) => line.includes('-->'));
+      if (index < 0) return [];
+      const parseTime = (input: string) => {
+        const match = input.trim().match(/(?:(\d+):)?(\d+):(\d+)[,.](\d+)/);
+        return match
+          ? Number(match[1] || 0) * 3600 +
+              Number(match[2]) * 60 +
+              Number(match[3]) +
+              Number((match[4] ?? '0').padEnd(3, '0').slice(0, 3)) / 1000
+          : NaN;
+      };
+      const [from, to] = (lines[index] ?? '').split('-->');
+      const start = parseTime(from || '');
+      const end = parseTime(to || '');
+      const text = lines
+        .slice(index + 1)
+        .join(' ')
+        .replace(/<[^>]*>/g, '')
+        .trim();
+      return Number.isFinite(start) && Number.isFinite(end) && end > start && text
+        ? [{ start, end, text }]
+        : [];
+    })
+    .sort((a, b) => a.start - b.start);
+}
+
+/** No closest-cue fallback: empty gaps must not show words before they're sung. */
+export function storyLyricAt(cues: StoryLyricCue[], absoluteAudioSeconds: number): string | undefined {
+  if (!Number.isFinite(absoluteAudioSeconds)) return undefined;
+  return cues.find((cue) => cue.start <= absoluteAudioSeconds && absoluteAudioSeconds < cue.end)
+    ?.text;
+}
