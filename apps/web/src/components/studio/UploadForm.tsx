@@ -266,6 +266,11 @@ export function UploadForm({
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (pending) return;
+    if (quotaRemaining <= 0) {
+      toast(locale === 'ar' ? 'استهلكت حد الرفع اليومي. ارجع بعد تجديد الحصة.' : 'Your daily upload quota is exhausted. Please try again after it resets.', 'error');
+      return;
+    }
     if (!rightsConfirmed || !voiceConfirmed) {
       toast(
         locale === 'ar'
@@ -463,7 +468,13 @@ export function UploadForm({
             />
           ))}
         </div>
-        <p className="mt-2 text-xs text-white/60">{step}/3</p>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-[#a8c7d2]">
+          <span>{step} / 3</span>
+          <span className={quotaRemaining > 0 ? 'rounded-full border border-[#377262] bg-[#183c36] px-3 py-1 text-[#9bdac8]' : 'rounded-full border border-[#865754] bg-[#3a2727] px-3 py-1 text-[#edb5af]'}>
+            {locale === 'ar' ? `متاح ${quotaRemaining} رفع اليوم` : `${quotaRemaining} uploads available today`}
+          </span>
+        </div>
+        {quotaRemaining <= 0 ? <p role="alert" className="mt-3 rounded-lg border border-[#8d5a53] bg-[#392a28] px-3 py-2 text-xs text-[#f5c3bd]">{locale === 'ar' ? 'وصلت للحد اليومي. تقدر تراجع التفاصيل، لكن مش هتقدر ترفع قبل تجديد الحصة.' : 'Daily upload limit reached. You can review the form but cannot submit until your quota renews.'}</p> : null}
       </div>
       <fieldset disabled={step !== 1} className={step === 1 ? 'space-y-5' : 'hidden'}>
         <div className="card relative space-y-4 p-5 has-[button[aria-expanded=true]]:z-50">
@@ -881,15 +892,16 @@ export function UploadForm({
           </Button>
         </div>
       </fieldset>
-      <p className="text-xs text-muted">
+      <p className="text-xs leading-relaxed text-muted">
         {locale === 'ar'
           ? 'التفاصيل بتتحفظ على الجهاز. لو رفع ملف MP3 من 8 إلى 100 ميجابايت اتقطع، اختار نفس الملف تاني عشان يكمل الأجزاء الناقصة. الغلاف لازم تختاره من جديد.'
           : 'Details save on this device. For interrupted uploads of 8–25 MB, reselect the exact same MP3 to resume the remaining R2 parts. Artwork must be selected again.'}
       </p>
-      <div className="sticky bottom-3 z-20 flex gap-3 rounded-2xl border border-[#3c6e80]/60 bg-[#142a33]/95 p-3 shadow-xl backdrop-blur">
+      <div className="sticky bottom-3 z-20 flex flex-wrap gap-3 rounded-2xl border border-[#3c6e80]/60 bg-[#142a33]/95 p-3 shadow-xl backdrop-blur">
         {step > 1 && (
           <button
             type="button"
+            disabled={pending}
             onClick={() => {
               setStep(step === 3 ? 2 : 1);
               window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -899,6 +911,12 @@ export function UploadForm({
             {locale === 'ar' ? 'رجوع' : 'Back'}
           </button>
         )}
+        {step === 3 ? (
+          <button type="submit" disabled={pending || quotaRemaining <= 0 || !audioFile || !rightsConfirmed || !voiceConfirmed}
+            className="min-h-11 flex-1 rounded-xl border border-[#579aaf] bg-[#1a6077] px-5 py-3 text-sm font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-50">
+            {pending ? (locale === 'ar' ? 'جار الرفع...' : 'Uploading...') : (locale === 'ar' ? 'تأكيد رفع الأغنية' : 'Confirm & upload track')}
+          </button>
+        ) : null}
         {step < 3 && (
           <button
             type="button"
@@ -912,7 +930,7 @@ export function UploadForm({
               }
               if (step === 2 && (!title.trim() || !genreId)) {
                 toast(
-                  locale === 'ar' ? 'اكتب اسم الأغنية أولًا' : 'Enter a track title first',
+                  locale === 'ar' ? 'اكتب اسم الأغنية واختار نوع موسيقي واحد على الأقل.' : 'Enter a track title and choose at least one genre.',
                   'error',
                 );
                 return;
