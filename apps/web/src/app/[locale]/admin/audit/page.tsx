@@ -60,15 +60,15 @@ export default async function AdminAuditPage({
   if (data.auditLogs.length === 0) return <EmptyState title={t('common.noResults')} />;
 
   return (
-    <div className="space-y-5">
-      <form method="get" className="card flex flex-wrap items-end gap-3 p-5">
+    <div className="admin-workspace space-y-5">
+      <form method="get" className="card flex flex-wrap items-end gap-3 rounded-[18px] border border-[#355563] bg-[linear-gradient(145deg,#193540,#13252e)] p-5">
         <label className="min-w-48 flex-1 text-xs text-muted">
           {locale === 'ar' ? 'بحث في سجل الإجراءات' : 'Search audit events'}
-          <input name="q" defaultValue={filters.q ?? ''} className="input mt-1 w-full" />
+          <input name="q" defaultValue={filters.q ?? ''} className="input mt-2 min-h-11 w-full rounded-xl border border-[#3e6573] bg-[#10242d] px-3 text-white focus:border-[#8dc9d9]" />
         </label>
         <button
           type="submit"
-          className="rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white"
+          className="min-h-11 rounded-xl border border-[#498b9f] bg-[#16586d] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#216b83]"
         >
           {locale === 'ar' ? 'بحث' : 'Search'}
         </button>
@@ -76,7 +76,7 @@ export default async function AdminAuditPage({
           {entries.length} / {data.auditLogs.length}
         </span>
       </form>
-      <div className="card overflow-x-auto">
+      <div className="card overflow-x-auto rounded-[18px] border border-[#355765] bg-[#172b34]">
         <table className="w-full min-w-[640px] text-sm">
           <thead>
             <tr className="border-b border-white/10 text-xs uppercase tracking-wide text-muted">
