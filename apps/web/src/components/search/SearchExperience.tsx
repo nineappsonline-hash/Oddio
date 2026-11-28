@@ -57,6 +57,7 @@ export function SearchExperience({
   const ar = locale === 'ar';
   const inputRef = useRef<HTMLInputElement>(null);
   const suggestionRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const storageKey = `oddio-recent-searches:${userId || 'guest'}`;
   const [query, setQuery] = useState(initialQuery);
   const [recent, setRecent] = useState<string[]>([]);
@@ -143,6 +144,35 @@ export function SearchExperience({
     };
   }, [query, focused]);
 
+  // Use the visual viewport rather than 100vh: the soft keyboard on mobile
+  // takes part of the screen without reliably changing the layout viewport.
+  // Positioning the suggestion panel out of the document flow also prevents
+  // the filters/results jumping down every time search suggestions appear.
+  useEffect(() => {
+    if (!focused || query.trim().length < 2) return;
+    const popup = suggestionRef.current;
+    const form = formRef.current;
+    if (!popup || !form) return;
+    const updateHeight = () => {
+      const viewport = window.visualViewport;
+      const viewportBottom = viewport
+        ? viewport.offsetTop + viewport.height
+        : window.innerHeight;
+      const bottom = form.getBoundingClientRect().bottom;
+      const available = Math.max(96, viewportBottom - bottom - 12);
+      popup.style.maxHeight = `${Math.min(400, available)}px`;
+    };
+    updateHeight();
+    window.visualViewport?.addEventListener('resize', updateHeight);
+    window.visualViewport?.addEventListener('scroll', updateHeight);
+    window.addEventListener('resize', updateHeight);
+    return () => {
+      window.visualViewport?.removeEventListener('resize', updateHeight);
+      window.visualViewport?.removeEventListener('scroll', updateHeight);
+      window.removeEventListener('resize', updateHeight);
+    };
+  }, [focused, query]);
+
   // Slash focuses search unless a user is already typing in an editable field.
   // Escape returns focus to the page. Cmd/Ctrl+K is also supported.
   useEffect(() => {
@@ -213,9 +243,10 @@ export function SearchExperience({
     <section
       aria-label={searchLabel}
       dir={ar ? 'rtl' : 'ltr'}
-      className="mb-8 min-w-0 space-y-3"
+      className="relative mb-8 min-w-0 space-y-3"
     >
       <form
+        ref={formRef}
         role="search"
         method="get"
         action={`/${locale}/search`}
@@ -257,7 +288,11 @@ export function SearchExperience({
             }
           }}
           placeholder={placeholder}
+          autoComplete="off"
+          enterKeyHint="search"
           aria-label={searchLabel}
+          aria-controls="oddio-search-suggestions"
+          aria-expanded={focused && query.trim().length >= 2}
           className="input oddio-search-input h-12 min-w-0 flex-1 text-base"
         />
         <button
@@ -271,6 +306,7 @@ export function SearchExperience({
       </form>
       {focused && query.trim().length >= 2 ? (
         <div
+          id="oddio-search-suggestions"
           ref={suggestionRef}
           onKeyDown={onSuggestionKeys}
           onBlurCapture={(event) => {
@@ -287,7 +323,7 @@ export function SearchExperience({
             }, 180);
           }}
           aria-label={ar ? 'اقتراحات البحث' : 'Search suggestions'}
-          className="max-h-[min(55dvh,400px)] min-w-0 overflow-y-auto overscroll-contain rounded-2xl border border-white/15 bg-[#141d22] p-2 shadow-xl sm:p-3"
+          className="absolute inset-x-0 top-[60px] z-[70] min-w-0 overflow-y-auto overscroll-contain rounded-2xl border border-white/15 bg-[#141d22] p-2 shadow-[0_22px_50px_rgba(0,0,0,0.55)] sm:p-3"
         >
           {suggestionLoading ? (
             <p role="status" className="px-2 py-3 text-xs text-muted">
