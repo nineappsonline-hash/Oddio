@@ -28,8 +28,9 @@ export default async function AdminGlobalSearch({
   const canManage=user.roles.includes('admin')||user.roles.includes('super_admin');
   const db=demoMode?readDb():await loadDbFromSupabase();
   const data=getAdminData(db,user.roles[0]!);
+  const artistNames=new Map(db.artists.map(artist=>[artist.id,artist.name]));
   const matches=(...parts:(string|null|undefined)[])=>parts.some(p=>(p??'').toLocaleLowerCase().includes(query));
-  const tracks=query?db.tracks.filter(track=>matches(track.title,track.id,track.artist?.name)).slice(0,40):[];
+  const tracks=query?db.tracks.filter(track=>matches(track.title,track.id,artistNames.get(track.artistId))).slice(0,40):[];
   const artists=query?db.artists.filter(a=>matches(a.name,a.id)).slice(0,40):[];
   const users=canManage&&query?data.users.filter(u=>matches(u.displayName,u.handle,u.email,u.id)).slice(0,40):[];
   const selectedTracks=type==='all'||type==='tracks'?tracks:[];
