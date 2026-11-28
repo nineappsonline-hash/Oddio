@@ -52,3 +52,16 @@ export function isActiveAudioTransition(args: {
     args.activeNextTrackId === args.nextTrackId
   );
 }
+
+/**
+ * Explicitly abort the old HTMLMediaElement resource before a replacement.
+ * Removing src alone can leave pending network work or buffered frames alive;
+ * load() cancels the old resource selection before the next authorization.
+ */
+export function releaseAudioSource(
+  audio: Pick<HTMLMediaElement, 'pause' | 'removeAttribute' | 'load'>,
+): void {
+  audio.pause();
+  audio.removeAttribute('src');
+  audio.load();
+}
