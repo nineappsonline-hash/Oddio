@@ -8,7 +8,11 @@ import { isPodcastPlayback } from '@/lib/podcast-playback';
 import { canonicalOddioShareUrl } from '@/lib/share-url';
 import { shortStorySharePath } from '@/lib/short-share-link';
 import { describeStoryVideo, selectStoryVideoType } from '@/lib/story-video-format';
-import { clampStoryStart, hasStoryAudioAdvanced, shouldPaintStoryFrame } from '@/lib/story-clip-timing';
+import {
+  clampStoryStart,
+  hasStoryAudioAdvanced,
+  shouldPaintStoryFrame,
+} from '@/lib/story-clip-timing';
 import { parseStorySrt, storyLyricAt, type StoryLyricCue } from '@/lib/story-lyrics';
 import { useLocale } from '@/i18n/use-translator';
 import { usePlayer } from '@/lib/player-store';
