@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation';
 import type { Locale } from '@ai-music/contracts';
 import { getSessionUser } from '@/lib/auth/session';
 import { readDb } from '@/lib/data/db';
+import { loadDbFromSupabase } from '@/lib/data/supabase-store';
+import { demoMode } from '@/lib/env';
 import { createTranslator } from '@/i18n/dictionaries';
 import { isLocale } from '@/i18n/config';
 import { buildMetadata } from '@/lib/seo';
@@ -38,7 +40,7 @@ export default async function StudioAlbumsPage({
   const user = await getSessionUser();
   if (!user) redirect(`/${locale}/login`);
   if (!user.isArtistManager) redirect(`/${locale}/apply/artist`);
-  const db = readDb();
+  const db = demoMode ? readDb() : await loadDbFromSupabase();
   const artists = db.artists.filter((artist) => artist.ownerUserId === user.id);
   const artistIds = new Set(artists.map((artist) => artist.id));
   const albums = db.albums.filter((album) => artistIds.has(album.artistId));
