@@ -323,7 +323,7 @@ export function SearchExperience({
             }, 180);
           }}
           aria-label={ar ? 'اقتراحات البحث' : 'Search suggestions'}
-          className="absolute inset-x-0 top-[60px] z-[70] min-w-0 overflow-y-auto overscroll-contain rounded-2xl border border-white/15 bg-[#141d22] p-2 shadow-[0_22px_50px_rgba(0,0,0,0.55)] sm:p-3"
+          className="absolute inset-x-0 top-[60px] !mt-0 z-[70] min-w-0 overflow-y-auto overscroll-contain rounded-2xl border border-white/15 bg-[#141d22] p-2 shadow-[0_22px_50px_rgba(0,0,0,0.55)] sm:p-3"
         >
           {suggestionLoading ? (
             <p role="status" className="px-2 py-3 text-xs text-muted">
