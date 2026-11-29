@@ -276,6 +276,36 @@ export default async function StudioTracksPage({
               <span className="text-xs tabular-nums text-muted">
                 {formatNumber(track.qualifiedPlays, locale)} {t('common.plays')}
               </span>
+              <div className={`w-full rounded-xl border px-4 py-3 text-xs leading-6 ${
+                track.reviewStatus === 'changes_requested' || track.reviewStatus === 'rejected'
+                  ? 'border-[#755345] bg-[#342b27] text-[#f0c9ae]'
+                  : track.reviewStatus === 'approved'
+                    ? 'border-[#356658] bg-[#1b3936] text-[#acdcca]'
+                    : 'border-[#3b5c6c] bg-[#172f3b] text-[#b3d5e0]'
+              }`} role="status">
+                <strong className="mb-1 block text-[11px] font-extrabold uppercase tracking-wide">
+                  {locale === 'ar' ? 'الخطوة التالية' : 'Next step'}
+                </strong>
+                {track.reviewStatus === 'changes_requested'
+                  ? (locale === 'ar'
+                    ? 'المراجع طلب تعديلات. راجع طلبات الكلمات أو الغلاف إن وُجدت، ثم أعد إرسال الأغنية للمراجعة.'
+                    : 'Changes were requested. Review any lyrics or artwork requests below, then resubmit the track for review.')
+                  : track.reviewStatus === 'rejected'
+                    ? (locale === 'ar'
+                      ? 'تم رفض الأغنية. لو عندك معلومات أو حقوق إضافية، تقدر تقدم اعتراضًا من القسم الموجود أسفل الأغنية.'
+                      : 'This track was rejected. If you have supporting details or rights information, you can submit an appeal below.')
+                    : track.reviewStatus === 'approved'
+                      ? (track.publishStatus === 'scheduled'
+                        ? (locale === 'ar' ? 'تمت الموافقة، وسيتم نشر الأغنية في موعد الإصدار المحدد.' : 'Approved. The track is scheduled for its release date.')
+                        : track.publishStatus === 'available_private'
+                          ? (locale === 'ar' ? 'تمت الموافقة، والأغنية متاحة بشكل خاص.' : 'Approved. Your track is available privately.')
+                          : (locale === 'ar' ? 'تمت الموافقة على الأغنية. تقدر تتابع انتشارها وتحليلاتها.' : 'Approved. You can follow your plays and performance.'))
+                      : track.reviewStatus === 'pending_review'
+                        ? (locale === 'ar' ? 'الأغنية اتبعتت للفريق وهي قيد المراجعة. مش محتاج تعيد إرسالها.' : 'The track is queued for review. No need to submit it again.')
+                        : track.reviewStatus === 'ready_for_review'
+                          ? (locale === 'ar' ? 'الأغنية جاهزة للإرسال. اضغط زر إرسال للمراجعة الموجود أسفلها.' : 'The track is ready. Use the submit-for-review button below.')
+                          : (locale === 'ar' ? 'الأغنية لسه مسودة. راجع البيانات ثم أرسلها للمراجعة.' : 'This track is still a draft. Check the details before submitting.')}
+              </div>
               {!demoMode ? (
                 <details className="group w-full rounded-xl border border-[#345766] bg-[#10252e] p-3 open:border-[#65a1b4]">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-bold text-[#b0dae5] marker:hidden">
