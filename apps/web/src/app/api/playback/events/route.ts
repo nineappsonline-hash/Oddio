@@ -1,10 +1,13 @@
-import { playbackEventInput } from '@ai-music/contracts';
+import { playbackEventInput, qualifiedPlayThresholdMs } from '@ai-music/contracts';
+import { evaluateTrackAccess } from '@ai-music/db';
 import { getSessionUser } from '@/lib/auth/session';
 import { mutateDb } from '@/lib/data/db';
 import { demoMode } from '@/lib/env';
-import { loadDbFromSupabase, persistChanges } from '@/lib/data/supabase-store';
+import { loadStreamAsset, serviceClient } from '@/lib/data/supabase-store';
 import { recordPlaybackEvent } from '@/lib/data/mutations';
+import { AppError } from '@/lib/errors';
 import {
+  anonymousHash,
   assertSameOrigin,
   clientIp,
   jsonError,
@@ -15,6 +18,14 @@ import {
 
 export const runtime = 'nodejs';
 
+/**
+ * Playback is a hot path. The former implementation loaded every catalog,
+ * account and event table before EACH progress event. That could time out
+ * without the player noticing, leaving qualified_plays stuck at zero.
+ *
+ * Keep checks server-side; the existing playback_qualified DB trigger is the
+ * ONLY writer of the production counter.
+ */
 export async function POST(request: Request) {
   try {
     assertSameOrigin(request);
@@ -26,20 +37,88 @@ export async function POST(request: Request) {
       return jsonOk(mutateDb((db) => recordPlaybackEvent(db, actor, input)));
     }
 
-    const before = await loadDbFromSupabase();
-    const after = structuredClone(before);
-    const result = recordPlaybackEvent(after, actor, input);
-
-    // The playback_qualified SQL trigger owns the production counter.
-    // Do not persist the in-memory increment as well (double count).
-    const original = before.tracks.find((track) => track.id === input.trackId);
-    const mutated = after.tracks.find((track) => track.id === input.trackId);
-    if (original && mutated) {
-      original.qualifiedPlays = mutated.qualifiedPlays;
+    const client = serviceClient();
+    const [asset, sessionResult] = await Promise.all([
+      loadStreamAsset(input.trackId),
+      client
+        .from('playback_sessions')
+        .select('id,user_id,anonymous_session_hash')
+        .eq('id', input.sessionId)
+        .maybeSingle(),
+    ]);
+    if (!asset) throw new AppError('not_found', 'Track not found', 404);
+    if (sessionResult.error) throw new Error(`Playback session query failed: ${sessionResult.error.message}`);
+    const session = sessionResult.data;
+    if (!session) throw new AppError('not_found', 'Playback session not found', 404);
+    if (
+      (session.user_id && session.user_id !== actor?.id) ||
+      (!session.user_id && session.anonymous_session_hash !== anonymousHash(request))
+    ) {
+      throw new AppError('forbidden', 'This playback session belongs to another listener', 403);
     }
-    await persistChanges(before, after);
-    return jsonOk(result);
+    const allowed = evaluateTrackAccess(
+      asset.track,
+      { userId: actor?.id ?? null, roles: actor?.roles ?? [] },
+      new Date(),
+      asset.track.artistOwnerId,
+    );
+    if (!allowed.allowed) throw new AppError('playback_denied', 'Playback not authorized', 403);
+
+    const threshold = qualifiedPlayThresholdMs(asset.track.durationMs);
+    const [existing, greatest] = await Promise.all([
+      client.from('playback_events')
+        .select('id').eq('session_id', input.sessionId)
+        .eq('track_id', input.trackId).eq('qualified', true)
+        .limit(1).maybeSingle(),
+      client.from('playback_events')
+        .select('audible_ms').eq('session_id', input.sessionId)
+        .eq('track_id', input.trackId)
+        .order('audible_ms', { ascending: false })
+        .limit(1).maybeSingle(),
+    ]);
+    if (existing.error || greatest.error) {
+      throw new Error(`Playback event lookup failed: ${existing.error?.message ?? greatest.error?.message}`);
+    }
+    const audibleMs = Math.max(input.audibleMs, greatest.data?.audible_ms ?? 0);
+    const alreadyQualified = Boolean(existing.data);
+    const shouldQualify = !alreadyQualified && threshold > 0 && audibleMs >= threshold;
+
+    const { error: insertError } = await client.from('playback_events').insert({
+      session_id: input.sessionId,
+      track_id: input.trackId,
+      event_type: input.eventType,
+      audible_ms: audibleMs,
+      qualified: shouldQualify,
+      request_id: input.requestId,
+    });
+    if (insertError && insertError.code !== '23505') {
+      throw new Error(`Playback event insert failed: ${insertError.message}`);
+    }
+    // A retry or concurrent qualified event may hit the unique partial index.
+    // Treat it as already counted; never increment a second time.
+    const { data: qualifiedEvent, error: qualificationError } = await client
+      .from('playback_events')
+      .select('id').eq('session_id', input.sessionId)
+      .eq('track_id', input.trackId).eq('qualified', true)
+      .limit(1).maybeSingle();
+    if (qualificationError) {
+      throw new Error(`Playback qualification check failed: ${qualificationError.message}`);
+    }
+    const { data: track, error: countError } = await client
+      .from('tracks').select('qualified_plays')
+      .eq('id', input.trackId).single();
+    if (countError || !track) {
+      throw new Error(`Playback count lookup failed: ${countError?.message ?? 'Missing track'}`);
+    }
+    return jsonOk({
+      qualified: shouldQualify && !insertError,
+      alreadyQualified: Boolean(qualifiedEvent) && (!shouldQualify || Boolean(insertError)),
+      qualifiedPlays: Number(track.qualified_plays ?? 0),
+      threshold,
+      audibleMs,
+    });
   } catch (error) {
+    console.error('Playback event failed', error);
     return jsonError(error);
   }
 }
