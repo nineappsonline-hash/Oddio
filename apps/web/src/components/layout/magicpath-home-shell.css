@@ -1061,3 +1061,42 @@
   .ac-live-workspace .ac-main-content { padding-top: 20px; padding-inline: 14px; }
   .ac-live-workspace .ac-live-account { padding-bottom: 5px; }
 }
+
+/* Admin console uses its own role-aware navigation instead of the consumer sidebar.
+   Keep the real music provider and floating player, with full-width matte-black workspace. */
+.admin-live-workspace {
+  min-height: 100vh;
+  padding-inline: 0 !important;
+  padding-bottom: 110px;
+  background: #090b0d;
+  color: #ecf2f4;
+}
+.admin-live-workspace .admin-live-content {
+  max-width: 1740px;
+  padding-top: 28px;
+  padding-inline: clamp(14px, 2.1vw, 38px);
+}
+.admin-live-workspace .admin-console-shell {
+  background: #101416;
+  border-color: #2d383e;
+  box-shadow: 0 16px 55px rgba(0,0,0,.22);
+}
+.admin-live-workspace .admin-console-shell .admin-console-content {
+  min-width: 0;
+}
+.admin-live-workspace .admin-console-shell .card {
+  border-color: #32434a;
+  background: #171d21;
+}
+.admin-live-workspace .admin-console-shell input,
+.admin-live-workspace .admin-console-shell select,
+.admin-live-workspace .admin-console-shell textarea {
+  max-width: 100%;
+}
+@media(max-width: 640px) {
+  .admin-live-workspace .admin-live-content {
+    padding-inline: 10px;
+    padding-top: 16px;
+  }
+  .admin-live-workspace .admin-console-shell { border-radius: 18px; }
+}
