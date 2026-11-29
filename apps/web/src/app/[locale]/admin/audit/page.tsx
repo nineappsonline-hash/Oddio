@@ -70,7 +70,7 @@ export default async function AdminAuditPage({
         <h2 className="mt-2 text-2xl font-black text-white">{locale === 'ar' ? 'مركز نشاط الإدارة' : 'Admin activity center'}<span className="text-[#77b9cb]">.</span></h2>
         <p className="mt-2 text-xs text-[#a7bdc7]">{locale === 'ar' ? 'راجع إجراءات الفريق وابحث حسب المستخدم أو العنصر أو نوع الإجراء.' : 'Review staff actions by operator, target record and action type.'}</p>
       </header>
-      <form method="get" className="card flex flex-wrap items-end gap-3 rounded-[18px] border border-[#355563] bg-[linear-gradient(145deg,#193540,#13252e)] p-5">
+      <form method="get" className="card flex flex-wrap items-end gap-3 rounded-[18px] border border-[#344147] bg-[linear-gradient(145deg,#193540,#13252e)] p-5">
         <label className="min-w-48 flex-1 text-xs text-muted">
           {locale === 'ar' ? 'بحث في سجل الإجراءات' : 'Search audit events'}
           <input name="q" defaultValue={filters.q ?? ''} className="input mt-2 min-h-11 w-full rounded-xl border border-[#3e6573] bg-[#10242d] px-3 text-white focus:border-[#8dc9d9]" />
@@ -96,9 +96,9 @@ export default async function AdminAuditPage({
         </span>
       </form>
       <section className="space-y-3 sm:hidden" aria-label={locale === 'ar' ? 'أنشطة الإدارة' : 'Staff activities'}>
-        {entries.length === 0 ? <p className="rounded-xl border border-[#355765] bg-[#172b34] p-5 text-sm text-[#a9c0cb]">{locale === 'ar' ? 'لا توجد نتائج مطابقة.' : 'No matching activity.'}</p> : null}
+        {entries.length === 0 ? <p className="rounded-xl border border-[#344147] bg-[#171c20] p-5 text-sm text-[#a9c0cb]">{locale === 'ar' ? 'لا توجد نتائج مطابقة.' : 'No matching activity.'}</p> : null}
         {entries.map(entry => (
-          <article key={entry.id} className="rounded-[16px] border border-[#355765] bg-[#172b34] p-4">
+          <article key={entry.id} className="rounded-[16px] border border-[#344147] bg-[#171c20] p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <strong dir="auto" className="break-words text-sm text-[#eff8fb]">{entry.action}</strong>
               <time dateTime={entry.createdAt} className="text-[11px] text-[#8fabb6]">{formatDate(entry.createdAt, locale)}</time>
@@ -108,7 +108,7 @@ export default async function AdminAuditPage({
           </article>
         ))}
       </section>
-      <div className="card hidden overflow-x-auto rounded-[18px] border border-[#355765] bg-[#172b34] sm:block">
+      <div className="card hidden overflow-x-auto rounded-[18px] border border-[#344147] bg-[#171c20] sm:block">
         <table className="w-full min-w-[640px] text-sm">
           <thead>
             <tr className="border-b border-white/10 text-xs uppercase tracking-wide text-muted">
