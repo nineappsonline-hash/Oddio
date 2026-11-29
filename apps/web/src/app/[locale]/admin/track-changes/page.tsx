@@ -107,14 +107,14 @@ export default async function TrackChangesPage({
         </p>
       </header>
       {!filtered.length && (
-        <p className="card rounded-[18px] border border-[#355765] bg-[#172b34] p-6 text-sm text-muted">
+        <p className="card rounded-[18px] border border-[#344147] bg-[#171c20] p-6 text-sm text-muted">
           {ar ? 'لا توجد طلبات مطابقة.' : 'No matching requests.'}
         </p>
       )}
       {filtered.map((row) => {
         const overdue = Date.now() - new Date(row.created_at).getTime() >= 48 * 3600000;
         return (
-          <article key={row.id} className="card space-y-4 rounded-[18px] border border-[#355765] bg-[#172b34] p-5">
+          <article key={row.id} className="card space-y-4 rounded-[18px] border border-[#344147] bg-[#171c20] p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="text-base font-bold text-ink">
