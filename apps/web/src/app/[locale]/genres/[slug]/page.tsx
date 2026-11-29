@@ -129,7 +129,7 @@ export default async function GenrePage({
   );
 
   return (
-    <div className="space-y-9 pb-12">
+    <div className="space-y-5 pb-8">
       <Link
         href={`/${locale}/genres`}
         className="inline-flex text-sm font-semibold text-primary hover:underline"
@@ -137,7 +137,7 @@ export default async function GenrePage({
         {ar ? '← كل أنواع الموسيقى' : '← All genres'}
       </Link>
 
-      <header className="relative isolate flex min-h-64 flex-col justify-end overflow-hidden rounded-3xl border border-white/10 bg-[#171420] p-6 sm:min-h-80 sm:p-10">
+      <header className="relative isolate flex min-h-48 flex-col justify-end overflow-hidden rounded-xl border border-[#29444e] bg-[#101c22] p-4 sm:min-h-64 sm:p-6">
         <GenreArtwork slug={page.genre.slug} index={0} />
         <div
           className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/50 to-black/10"
@@ -147,7 +147,7 @@ export default async function GenrePage({
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/75">
             {ar ? 'اكتشف النوع الموسيقي' : 'EXPLORE THE SOUND'}
           </p>
-          <h1 className="text-4xl font-black text-white drop-shadow-lg sm:text-6xl">
+          <h1 className="text-3xl font-black text-white drop-shadow-lg sm:text-4xl">
             {slug === 'arabic-pop'
               ? ar
                 ? 'استمع لأغاني بوب عربي بالذكاء الاصطناعي'
@@ -190,7 +190,7 @@ export default async function GenrePage({
       {editorial ? (
         <section
           aria-labelledby="about-genre"
-          className="max-w-4xl space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-6"
+          className="oddio-ui-surface max-w-4xl space-y-2 p-3 sm:p-4"
         >
           <h2 id="about-genre" className="text-lg font-bold text-ink sm:text-xl">
             {ar ? `تعرف على موسيقى ${label}` : `About ${label} music`}
@@ -239,7 +239,7 @@ export default async function GenrePage({
       ) : null}
 
       {all.length === 0 ? (
-        <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-8">
+        <section className="oddio-ui-surface p-3 sm:p-4">
           <EmptyState
             title={
               ar

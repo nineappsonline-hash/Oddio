@@ -142,7 +142,7 @@ export default async function ArtistPage({
             backgroundImage: `radial-gradient(ellipse at 80% 15%, ${artist.accent}30, transparent 55%), linear-gradient(125deg, #1f373d, #15191b 75%)`,
           }}
         />
-        <div className="relative -mt-14 flex flex-col gap-5 p-5 sm:-mt-16 sm:flex-row sm:items-end sm:p-8">
+        <div className="relative -mt-12 flex flex-col gap-3 p-3 sm:-mt-14 sm:flex-row sm:items-end sm:p-5">
           <Artwork
             title={artist.name}
             url={artist.avatarUrl || artist.coverUrl}
@@ -253,7 +253,7 @@ export default async function ArtistPage({
 
       {artistSeries.length > 0 ? (
         <section
-          className="oddio-v2-artist-series mb-10 space-y-5 rounded-3xl border p-5 sm:p-7"
+          className="oddio-v2-artist-series mb-5 space-y-3 rounded-xl border p-3 sm:p-4"
           aria-labelledby="artist-podcast-series-heading"
         >
           <h2
@@ -297,7 +297,7 @@ export default async function ArtistPage({
             </div>
           )}
         </div>
-        <aside className="space-y-6">
+        <aside className="space-y-3">
           <div className="card p-4">
             <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-muted">
               {t('artist.about')}

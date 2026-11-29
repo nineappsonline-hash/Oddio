@@ -71,7 +71,7 @@ export default async function PodcastEpisodePage({
     .filter((item) => item.showId === show.id && item.id !== episode.id)
     .slice(0, 3);
   return (
-    <div className="mx-auto max-w-4xl space-y-7 pb-8">
+    <div className="mx-auto max-w-4xl space-y-4 pb-7">
       <JsonLd
         data={{
           '@context': 'https://schema.org',
@@ -96,17 +96,17 @@ export default async function PodcastEpisodePage({
       >
         {ar ? '← رجوع للبرنامج' : '← Back to show'}
       </Link>
-      <header className="grid items-center gap-6 rounded-3xl border border-white/10 bg-[#202020] p-5 sm:grid-cols-[210px_minmax(0,1fr)] sm:p-8">
+      <header className="oddio-ui-surface grid items-center gap-4 p-3 sm:grid-cols-[140px_minmax(0,1fr)] sm:p-4">
         <PodcastArtwork
           title={show.title}
           coverUrl={show.coverUrl}
-          className="mx-auto w-full max-w-[210px]"
+          className="mx-auto w-full max-w-[140px]"
         />
         <div className="min-w-0 space-y-3">
           <p className="text-xs font-bold uppercase tracking-widest text-[#e9e9e9]">
             {ar ? 'حلقة بودكاست' : 'PODCAST EPISODE'}
           </p>
-          <h1 className="break-words text-2xl font-black text-white sm:text-4xl">
+          <h1 className="break-words text-xl font-black text-white sm:text-3xl">
             {episode.title}
           </h1>
           <ShareButton
@@ -142,11 +142,11 @@ export default async function PodcastEpisodePage({
       </header>
       <PodcastEpisodePlayer episode={episode} show={show} locale={locale} />
       {summary ? (
-        <section className="space-y-3 rounded-2xl border border-white/10 bg-[#202020] p-5">
+        <section className="oddio-ui-surface space-y-2 p-3 sm:p-4">
           <h2 className="text-xl font-bold text-white">
             {ar ? 'عن الحلقة' : 'About this episode'}
           </h2>
-          <p className="whitespace-pre-line text-sm leading-8 text-[#d0c4d6]" dir="auto">
+          <p className="whitespace-pre-line text-sm leading-8 text-[#c3d3d9]" dir="auto">
             {summary}
           </p>
         </section>
@@ -154,7 +154,7 @@ export default async function PodcastEpisodePage({
       {related.length ? (
         <section
           aria-labelledby="related-episodes"
-          className="space-y-4 rounded-2xl border border-white/10 bg-[#202020] p-5"
+          className="oddio-ui-surface space-y-3 p-3 sm:p-4"
         >
           <h2 id="related-episodes" className="text-xl font-bold text-white">
             {ar ? `حلقات تانية من ${show.title}` : `More episodes from ${show.title}`}

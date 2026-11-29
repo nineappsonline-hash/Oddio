@@ -108,7 +108,7 @@ export default async function PodcastShowPage({
     editorial: seriesEditorial[slug]?.[locale],
   });
   return (
-    <div className="space-y-9 pb-8">
+    <div className="space-y-4 pb-7">
       <JsonLd
         data={{
           '@context': 'https://schema.org',
@@ -126,7 +126,7 @@ export default async function PodcastShowPage({
       >
         {locale === 'ar' ? '← بودكاست' : '← Podcasts'}
       </Link>
-      <header className="grid items-center gap-6 rounded-3xl border border-white/10 bg-[#202020] p-5 sm:grid-cols-[220px_minmax(0,1fr)] sm:p-8">
+      <header className="oddio-ui-surface grid items-center gap-4 p-3 sm:grid-cols-[140px_minmax(0,1fr)] sm:p-4">
         <PodcastArtwork
           title={show.title}
           coverUrl={show.coverUrl}
@@ -142,7 +142,7 @@ export default async function PodcastShowPage({
           {creator?.slug ? (
             <Link
               href={`/${locale}/podcasts/creators/${creator.slug}`}
-              className="inline-flex min-h-9 items-center text-sm font-semibold text-[#ae8be9] hover:underline"
+              className="inline-flex min-h-9 items-center text-sm font-semibold text-[#a8d8e2] hover:underline"
               aria-label={
                 locale === 'ar'
                   ? `افتح ملف بودكاست ${show.author}`
@@ -175,7 +175,7 @@ export default async function PodcastShowPage({
             label={locale === 'ar' ? 'مشاركة' : 'Share'}
             url={`/${locale}/podcasts/shows/${show.slug}`}
           />
-          <p className="whitespace-pre-line text-sm leading-8 text-[#d9cede]" dir="auto">
+          <p className="whitespace-pre-line text-sm leading-8 text-[#c3d3d9]" dir="auto">
             {summary}
           </p>
           {category ? (
@@ -189,19 +189,19 @@ export default async function PodcastShowPage({
         </div>
       </header>
       <section
-        className="space-y-5"
+        className="space-y-3"
         aria-label={locale === 'ar' ? 'حلقات البودكاست' : 'Podcast episodes'}
       >
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#b797d2]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#a8d8e2]">
               {locale === 'ar' ? 'استمع الآن' : 'NOW LISTENING'}
             </p>
             <h2 className="mt-1 text-2xl font-bold text-white">
               {locale === 'ar' ? 'كل الحلقات' : 'All episodes'}
             </h2>
           </div>
-          <span className="rounded-full border border-[#64516e] bg-[#271e2e] px-3 py-1.5 text-xs font-bold text-[#d2b9e6]">
+          <span className="rounded-full border border-[#2c5c6b] bg-[#17313b] px-3 py-1.5 text-xs font-bold text-[#b7dbe3]">
             {locale === 'ar' ? `${episodes.length} حلقات` : `${episodes.length} episodes`}
           </span>
         </div>
