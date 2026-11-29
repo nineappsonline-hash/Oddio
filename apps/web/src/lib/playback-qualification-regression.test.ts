@@ -33,7 +33,7 @@ describe('Oddio production qualified playback', () => {
 
   it('keeps the trigger as the only production counter writer', () => {
     const sql = readFileSync(
-      new URL('../../../../../supabase/migrations/0002_functions_and_triggers.sql', import.meta.url),
+      new URL('../../../../supabase/migrations/0002_functions_and_triggers.sql', import.meta.url),
       'utf8',
     );
     expect(sql).toContain('create trigger playback_qualified');
