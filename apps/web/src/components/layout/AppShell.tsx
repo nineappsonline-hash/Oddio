@@ -96,8 +96,10 @@ export function AppShell({
   const podcastMode =
     pathname === `/${locale}/podcasts` || pathname.startsWith(`/${locale}/podcasts/`);
   const accountMode = pathname === `/${locale}/settings`;
+  const adminMode = pathname === `/${locale}/admin` || pathname.startsWith(`/${locale}/admin/`);
   const useMagicPathShell =
     accountMode ||
+    adminMode ||
     podcastMode ||
     musicBrowseRoutes.has(pathname) ||
     pathname === `/${locale}/library` ||
@@ -116,7 +118,7 @@ export function AppShell({
             {locale === 'ar' ? 'تخطَّ إلى المحتوى الرئيسي' : 'Skip to main content'}
           </a>
           <AmbientBackground />
-          {accountMode ? (
+          {adminMode ? null : accountMode ? (
             <AccountSidebar locale={locale} user={user} />
           ) : useMagicPathShell ? (
             <>
@@ -131,9 +133,11 @@ export function AppShell({
             <DesktopChrome user={user} podcastMode={false} />
           )}
           <div
-            className={`oddio-workspace relative z-10 w-full min-w-0 max-w-full overflow-x-clip ${accountMode ? 'ac-live-workspace' : useMagicPathShell ? 'mp2-workspace' : `lg:ps-[244px] ${podcastMode ? 'oddio-podcast-workspace 2xl:pe-0' : '2xl:pe-[300px]'}`}`}
+            className={`oddio-workspace relative z-10 w-full min-w-0 max-w-full overflow-x-clip ${adminMode ? 'admin-live-workspace' : accountMode ? 'ac-live-workspace' : useMagicPathShell ? 'mp2-workspace' : `lg:ps-[244px] ${podcastMode ? 'oddio-podcast-workspace 2xl:pe-0' : '2xl:pe-[300px]'}`}`}
           >
-            {accountMode ? (
+            {adminMode ? (
+              <AccountHeader locale={locale} user={user} contentLanguage={contentLanguage} workspace="admin" />
+            ) : accountMode ? (
               <AccountHeader locale={locale} user={user} contentLanguage={contentLanguage} />
             ) : useMagicPathShell ? (
               <MagicPathHomeHeader
@@ -151,7 +155,7 @@ export function AppShell({
             <main
               id="main"
               tabIndex={-1}
-              className={`oddio-main-content mx-auto w-full max-w-[1720px] px-4 pt-6 sm:px-6 lg:px-7 2xl:px-8 pb-6 lg:pb-10 ${accountMode ? 'ac-main-content' : ''}`}
+              className={`oddio-main-content mx-auto w-full max-w-[1720px] px-4 pt-6 sm:px-6 lg:px-7 2xl:px-8 pb-6 lg:pb-10 ${adminMode ? 'admin-live-content' : accountMode ? 'ac-main-content' : ''}`}
             >
               {children}
             </main>
