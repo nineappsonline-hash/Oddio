@@ -100,7 +100,7 @@ export default async function ListeningAnalytics({
       </header>
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {metrics.map(([label, value]) => (
-          <div key={label} className="card rounded-[18px] border border-[#345360] bg-[#172b34] p-5">
+          <div key={label} className="card rounded-[18px] border border-[#345360] bg-[#171c20] p-5">
             <p className="text-xs text-muted">{label}</p>
             <p className="mt-3 text-3xl font-black tabular-nums text-ink">
               {formatNumber(value, locale)}
@@ -108,7 +108,7 @@ export default async function ListeningAnalytics({
           </div>
         ))}
       </section>
-      <section className="card overflow-x-auto rounded-[18px] border border-[#355765] bg-[#172b34] p-5">
+      <section className="card overflow-x-auto rounded-[18px] border border-[#344147] bg-[#171c20] p-5">
         <h2 className="mb-4 text-lg font-bold text-ink">
           {ar ? 'الأحداث حسب اليوم' : 'Daily event breakdown'}
         </h2>
@@ -142,7 +142,7 @@ export default async function ListeningAnalytics({
           </tbody>
         </table>
       </section>
-      <section className="card rounded-[18px] border border-[#345360] bg-[#172b34] p-5">
+      <section className="card rounded-[18px] border border-[#345360] bg-[#171c20] p-5">
         <h2 className="mb-4 text-lg font-bold text-ink">
           {ar
             ? 'أكثر الأغاني بأحداث مؤهلة خلال الفترة'
