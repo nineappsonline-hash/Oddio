@@ -103,7 +103,7 @@ export default async function SettingsPage({
                   <span className="min-w-0 flex-1"><strong className="block text-xs">{ar ? 'لوحة الإدارة' : 'Admin Console'}</strong><small className="mt-1 block text-[10px] text-[#a9c8d3]">{ar ? 'إدارة المنصة والمراجعات' : 'Operations & moderation'}</small></span><ArrowUpRight size={16} className="shrink-0"/>
                 </Link>
               ) : null}
-              <Link href={`/${locale}/favorites`} className="group flex min-h-14 items-center gap-3 rounded-xl border border-[#3d6372] bg-[#18343e] px-3 text-[#dbeef4] transition hover:bg-[#225166]">
+              <Link href={`/${locale}/library`} className="group flex min-h-14 items-center gap-3 rounded-xl border border-[#3d6372] bg-[#18343e] px-3 text-[#dbeef4] transition hover:bg-[#225166]">
                 <Headphones size={19} className="shrink-0 text-[#a6d9e6]"/><span className="min-w-0 flex-1"><strong className="block text-xs">{ar ? 'المفضلة' : 'Your favorites'}</strong><small className="mt-1 block text-[10px] text-[#a7c2cd]">{ar ? 'الموسيقى اللي بتحبها' : 'Music you love'}</small></span><ArrowUpRight size={16} className="shrink-0"/>
               </Link>
             </div>
