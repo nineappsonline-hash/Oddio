@@ -66,12 +66,12 @@ export default async function RewindPage({
   const report = annualListeningDNA(events, year, locale);
   const format = (n: number) => new Intl.NumberFormat(ar ? 'ar-EG' : 'en-US').format(n);
   return (
-    <main className="w-full min-w-0 max-w-full space-y-8 pb-20">
-      <header className="rounded-3xl border border-violet-400/20 bg-gradient-to-br from-violet-600/15 to-cyan-500/10 p-6">
-        <p className="text-xs font-bold uppercase tracking-widest text-violet-300">
+    <main className="w-full min-w-0 max-w-full space-y-5 pb-12">
+      <header className="rounded-xl border border-[#285965] bg-gradient-to-br from-[#112f38] to-[#0c181e] p-4">
+        <p className="text-xs font-bold uppercase tracking-widest text-[#8dc8d6]">
           ODDIO REWIND · MUSIC DNA
         </p>
-        <h1 className="mt-2 text-3xl font-extrabold text-white">
+        <h1 className="mt-2 text-2xl font-extrabold text-white">
           {ar ? `حصاد موسيقاك في ${year}` : `Your ${year} Music Rewind`}
         </h1>
         <p className="mt-2 text-sm text-muted">
@@ -117,7 +117,7 @@ export default async function RewindPage({
         ))}
       </section>
       {report.qualifiedListens === 0 ? (
-        <div className="rounded-2xl border border-white/10 p-6 text-sm text-muted">
+        <div className="rounded-2xl border border-white/10 p-4 text-sm text-muted">
           {ar
             ? 'لسه مفيش استماعات مؤهلة مسجلة للسنة دي.'
             : 'No recorded qualified listens for this year yet.'}
@@ -138,7 +138,7 @@ export default async function RewindPage({
                     </div>
                     <div className="mt-1 h-2 overflow-hidden rounded-full bg-white/10">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-violet-500 to-cyan-400"
+                        className="h-full rounded-full bg-gradient-to-r from-[#155f70] to-[#65b5c5]"
                         style={{
                           width: `${(genre.plays / report.qualifiedListens) * 100}%`,
                         }}
@@ -195,7 +195,7 @@ export default async function RewindPage({
                       aria-hidden="true"
                     >
                       <div
-                        className="w-6 rounded-t-md bg-gradient-to-t from-violet-600 to-cyan-400"
+                        className="w-6 rounded-t-md bg-gradient-to-t from-[#155565] to-[#65b5c5]"
                         style={{
                           height: plays ? `${Math.max(6, (plays / peak) * 100)}%` : '2px',
                         }}

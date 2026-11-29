@@ -165,7 +165,7 @@ export function PlayerBar({ podcastMode = false }: { podcastMode?: boolean }) {
   if (minimized) {
     return (
       <div
-        className="oddio-player-bar oddio-top-mini-player relative z-40 mx-3 my-3 flex items-center justify-between gap-3 rounded-2xl border border-white/15 bg-[#17151d]/95 px-3 py-2 text-white sm:mx-5 lg:mx-7"
+        className="oddio-player-bar oddio-top-mini-player relative z-40 mx-3 my-3 flex items-center justify-between gap-3 rounded-2xl border border-white/15 bg-[#10191e]/95 px-3 py-2 text-white sm:mx-5 lg:mx-7"
         role="region"
         aria-label={t('player.miniPlayer')}
       >
@@ -203,7 +203,7 @@ export function PlayerBar({ podcastMode = false }: { podcastMode?: boolean }) {
 
   return (
     <section
-      className={`oddio-player-bar oddio-top-mini-player relative z-40 mx-3 my-3 flex min-w-0 items-center gap-2 rounded-[20px] border border-white/[0.14] bg-[#17151d]/95 px-3 py-2.5 text-white shadow-[0_12px_35px_rgba(0,0,0,.28)] backdrop-blur-2xl sm:mx-5 lg:mx-7 lg:gap-4 lg:px-5 ${podcastMode ? 'oddio-podcast-player-bar' : ''}`}
+      className={`oddio-player-bar oddio-top-mini-player relative z-40 mx-3 my-3 flex min-w-0 items-center gap-2 rounded-[20px] border border-white/[0.14] bg-[#10191e]/95 px-3 py-2.5 text-white shadow-[0_12px_35px_rgba(0,0,0,.28)] backdrop-blur-2xl sm:mx-5 lg:mx-7 lg:gap-4 lg:px-5 ${podcastMode ? 'oddio-podcast-player-bar' : ''}`}
       role="region"
       aria-label={t('player.miniPlayer')}
     >
@@ -295,7 +295,7 @@ export function PlayerBar({ podcastMode = false }: { podcastMode?: boolean }) {
           <div
             role="menu"
             aria-label={rtl ? 'خيارات الأغنية' : 'Track options'}
-            className={`absolute end-0 top-full z-[100] mt-2 max-h-[min(70vh,560px)] w-[260px] overflow-y-auto rounded-xl border border-white/20 bg-[#24202d] p-2 shadow-2xl ${optionsOpen ? 'block' : 'hidden'}`}
+            className={`absolute end-0 top-full z-[100] mt-2 max-h-[min(70vh,560px)] w-[260px] overflow-y-auto rounded-xl border border-[#34515c] bg-[#10232b] p-2 shadow-2xl ${optionsOpen ? 'block' : 'hidden'}`}
           >
             <button
               role="menuitem"
@@ -539,7 +539,7 @@ export function PlayerBar({ podcastMode = false }: { podcastMode?: boolean }) {
       {controlNotice ? (
         <span
           role="status"
-          className="absolute end-2 top-full z-40 mt-2 rounded-lg border border-white/20 bg-[#24202d] px-3 py-2 text-xs text-white shadow-lg"
+          className="absolute end-2 top-full z-40 mt-2 rounded-lg border border-[#34515c] bg-[#10232b] px-3 py-2 text-xs text-white shadow-lg"
         >
           {controlNotice}
         </span>

@@ -114,14 +114,15 @@ export default async function StudioTracksPage({
 
   const search = await searchParams;
   const q = (search.q ?? '').trim().slice(0, 100);
-  const status = ['all','approved','pending','changes','rejected','draft'].includes(search.status ?? 'all') ? search.status ?? 'all' : 'all';
+  const status = ['all','approved','pending','changes','rejected','draft','unpublished'].includes(search.status ?? 'all') ? search.status ?? 'all' : 'all';
   const sort = search.sort === 'oldest' ? 'oldest' : 'newest';
   const filteredTracks = data.tracks.filter(track => {
     const match = !q || [track.title, track.id, track.artist?.name ?? ''].some(value => value.toLocaleLowerCase().includes(q.toLocaleLowerCase()));
     const review = track.reviewStatus;
     const inStatus = status === 'all' || (
       status === 'pending' ? ['pending_review','ready_for_review'].includes(review)
-      : status === 'changes' ? review === 'changes_requested'
+      : status === 'unpublished' ? track.publishStatus !== 'published'
+      : status === 'changes' ? ['changes_requested','rejected'].includes(review)
       : review === status
     );
     return match && inStatus;
@@ -160,7 +161,7 @@ export default async function StudioTracksPage({
           {key: 'approved', label: locale === 'ar' ? 'مقبولة' : 'Approved', count: approvedCount, icon: <CheckCircle2 size={21}/>,color:'text-emerald-400 border-emerald-900 bg-emerald-950/30'},
           {key: 'pending', label: locale === 'ar' ? 'قيد المراجعة' : 'Pending review', count: pendingCount, icon: <Clock3 size={21}/>,color:'text-amber-400 border-amber-900 bg-amber-950/30'},
           {key: 'changes', label: locale === 'ar' ? 'تحتاج إجراء' : 'Needs action', count: needsActionCount, icon: <AlertCircle size={21}/>,color:'text-rose-400 border-rose-900 bg-rose-950/30'},
-          {key: 'all', label: locale === 'ar' ? 'غير منشورة' : 'Unpublished', count: unpublishedCount, icon: <EyeOff size={21}/>,color:'text-slate-300 border-[#344652] bg-[#172027]'},
+          {key: 'unpublished', label: locale === 'ar' ? 'غير منشورة' : 'Unpublished', count: unpublishedCount, icon: <EyeOff size={21}/>,color:'text-slate-300 border-[#344652] bg-[#172027]'},
         ].map((stat,index) => (
           <Link key={index} href={`/${locale}/studio/tracks?status=${stat.key}`} className={`flex items-center gap-2 rounded-lg border p-2.5 transition hover:brightness-125 ${stat.color} ${status===stat.key && stat.key!=='all'?'ring-1 ring-current':''}`}>
             <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-black/20">{stat.icon}</span>
@@ -179,7 +180,7 @@ export default async function StudioTracksPage({
             <option value="pending">{locale === 'ar' ? 'قيد المراجعة' : 'In review'}</option>
             <option value="changes">{locale === 'ar' ? 'تحتاج تعديلات' : 'Needs changes'}</option>
             <option value="rejected">{locale === 'ar' ? 'مرفوضة' : 'Rejected'}</option>
-            <option value="draft">{locale === 'ar' ? 'مسودات' : 'Drafts'}</option>
+            <option value="draft">{locale === 'ar' ? 'مسودات' : 'Drafts'}</option><option value="unpublished">{locale === 'ar' ? 'غير منشورة' : 'Unpublished'}</option>
           </select>
         </label>
         <label className="min-w-[125px] flex-1 text-xs font-semibold text-[#a4c3ce]">{locale === 'ar' ? 'الترتيب' : 'Sort'}

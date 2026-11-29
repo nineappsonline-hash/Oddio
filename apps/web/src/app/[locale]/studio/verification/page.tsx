@@ -46,7 +46,7 @@ export default async function StudioVerificationPage({
 
   return (
     <div className="studio-workspace space-y-5">
-      <header className="rounded-[20px] border border-[#3a5f6d] bg-[linear-gradient(115deg,#1b3e4b,#142932)] p-5 sm:p-6">
+      <header className="rounded-xl border border-[#3a5f6d] bg-[#101e25] p-3 sm:p-4">
         <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#8fc6d5]">ARTIST IDENTITY / VERIFICATION</p>
         <h2 className="mt-2 text-2xl font-black text-white">{locale === 'ar' ? 'توثيق الفنان' : 'Artist verification'}</h2>
         <p className="mt-2 text-xs text-[#a0c0cb]">{locale === 'ar' ? 'تابع حالة توثيق ملفاتك الفنية.' : 'Review the status of your artist identity verification.'}</p>
@@ -55,7 +55,7 @@ export default async function StudioVerificationPage({
       {data.artists.length === 0 ? (
         <EmptyState title={t('studio.noArtists')} />
       ) : (
-        <div className="card divide-y divide-white/[.08] overflow-hidden rounded-[18px] border border-[#345665] bg-[#172d37]">
+        <div className="card divide-y divide-white/[.08] overflow-hidden rounded-xl border border-[#345665] bg-[#172d37]">
           {data.artists.map((artist) => {
             const request = data.verificationRequests.find(
               (item) => item.artistId === artist.id,

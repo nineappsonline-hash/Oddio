@@ -19,7 +19,7 @@ const groups = [
   ]},
   {en:'YOUR MUSIC',ar:'موسيقاك',items:[
     {href:'/library',en:'Your library',ar:'مكتبتك',icon:Library},
-    {href:'/library',en:'Liked tracks',ar:'الأغاني المفضلة',icon:Heart},
+    {href:'/library#liked',en:'Liked tracks',ar:'الأغاني المفضلة',icon:Heart},
     {href:'/genres',en:'Music genres',ar:'أنواع الموسيقى',icon:Disc3},
   ]},
 ];
