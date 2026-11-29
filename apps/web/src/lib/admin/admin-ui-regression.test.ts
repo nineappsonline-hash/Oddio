@@ -8,6 +8,19 @@ function source(relativePath: string) {
 }
 
 describe('Oddio admin interface safety regressions', () => {
+  it('isolates the admin console from consumer sidebars and listening rail', () => {
+    const shell = source('components/layout/AppShell.tsx');
+    const admin = source('app/[locale]/admin/layout.tsx');
+    const css = source('components/layout/magicpath-home-shell.css');
+    expect(shell).toContain("pathname.startsWith(`/${locale}/admin/`)");
+    expect(shell).toContain('adminMode ? null : accountMode');
+    expect(shell).toContain("'admin-live-workspace'");
+    expect(shell).toContain('workspace="admin"');
+    expect(shell).toContain('<MagicPathHomeBottomPlayer locale={locale} podcastMode={podcastMode} />');
+    expect(admin).toContain('<AdminNavigation locale={locale} roles={user.roles} />');
+    expect(css).toContain('.admin-live-workspace');
+  });
+
   it('keeps track decisions server restricted to admins', () => {
     const route = source('app/api/admin/tracks/[id]/decision/route.ts');
     expect(route).toContain("requireRole(['admin', 'super_admin'])");
