@@ -86,8 +86,10 @@ try {
         });
       const size = width <= 640 ? 44 : 46;
       if (
-        !(playerButton.background.includes('rgb(8, 76, 97)') ||
-          playerButton.backgroundColor === 'rgb(8, 76, 97)') ||
+        !(
+          playerButton.background.includes('rgb(8, 76, 97)') ||
+          playerButton.backgroundColor === 'rgb(8, 76, 97)'
+        ) ||
         playerButton.color !== 'rgb(255, 255, 255)' ||
         playerButton.width !== size ||
         playerButton.height !== size
@@ -196,10 +198,7 @@ try {
       // The redesigned player is intentionally a floating card: 13px off
       // the desktop edge and 8px off mobile (before safe-area padding).
       const expectedBottom = width > 640 ? 13 : 8;
-      if (
-        geometry.overflow > 2 ||
-        Math.abs(geometry.playerBottom - expectedBottom) > 3
-      ) {
+      if (geometry.overflow > 2 || Math.abs(geometry.playerBottom - expectedBottom) > 3) {
         throw new Error(
           `Layout regression on ${locale}/${route}: ${JSON.stringify(geometry)}`,
         );

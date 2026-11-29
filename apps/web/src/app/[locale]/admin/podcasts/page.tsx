@@ -33,7 +33,9 @@ export default async function PodcastReviewQueue({
   return (
     <div className="admin-workspace space-y-3 pb-8">
       <header className="space-y-3 rounded-xl border border-[#315461] bg-[#101e25] p-3 sm:p-4">
-        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.19em] text-[#87c4d5]">CONTENT & REVIEWS</p>
+        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.19em] text-[#87c4d5]">
+          CONTENT & REVIEWS
+        </p>
         <Link
           href={`/${locale}/admin/review`}
           className="text-xs font-bold text-[#91cddd] hover:underline"

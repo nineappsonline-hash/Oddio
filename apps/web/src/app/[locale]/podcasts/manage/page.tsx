@@ -103,7 +103,10 @@ export default async function PodcastManagement({
   return (
     <div className="oddio-compact-workspace studio-podcasts-workspace space-y-3 rounded-xl border border-[#305360] bg-[#0d1920] p-4 pb-9 text-white sm:p-4">
       <header className="space-y-2 rounded-xl border border-[#30515c] bg-[#101e25] p-3 sm:p-4">
-        <Link href={`/${locale}/studio`} className="inline-flex items-center gap-2 rounded-lg border border-[#4c7585] bg-[#1a3540] px-3 py-2 text-xs font-bold text-[#b5e3ee] hover:bg-[#255567]">
+        <Link
+          href={`/${locale}/studio`}
+          className="inline-flex items-center gap-2 rounded-lg border border-[#4c7585] bg-[#1a3540] px-3 py-2 text-xs font-bold text-[#b5e3ee] hover:bg-[#255567]"
+        >
           ← {ar ? 'استوديو الفنان' : 'Artist Studio'}
         </Link>
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#94cddd]">

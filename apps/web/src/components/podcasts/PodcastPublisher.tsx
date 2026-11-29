@@ -315,8 +315,7 @@ export function PodcastPublisher({
   }
 
   const label = 'block space-y-2 text-sm font-medium text-[#d6edf2]';
-  const panel =
-    'oddio-ui-surface p-3 sm:p-4';
+  const panel = 'oddio-ui-surface p-3 sm:p-4';
   return (
     <div className="mx-auto max-w-4xl space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-4">

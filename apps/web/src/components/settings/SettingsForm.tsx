@@ -36,7 +36,12 @@ export function SettingsForm({ user, locale }: { user: SessionUser; locale: Loca
       }
       router.refresh();
     } catch {
-      toast(ar ? 'تعذر حفظ الإعدادات. جرّب مرة تانية.' : 'Could not save settings. Please try again.', 'error');
+      toast(
+        ar
+          ? 'تعذر حفظ الإعدادات. جرّب مرة تانية.'
+          : 'Could not save settings. Please try again.',
+        'error',
+      );
     } finally {
       setPending(false);
     }
@@ -77,7 +82,11 @@ export function SettingsForm({ user, locale }: { user: SessionUser; locale: Loca
       </Field>
       <Field
         label={t('settings.country')}
-        hint={ar ? 'اختياري: رمز البلد من حرفين بالإنجليزي' : 'Optional: two-letter country code'}
+        hint={
+          ar
+            ? 'اختياري: رمز البلد من حرفين بالإنجليزي'
+            : 'Optional: two-letter country code'
+        }
         htmlFor="settings-country"
       >
         <input
@@ -89,7 +98,11 @@ export function SettingsForm({ user, locale }: { user: SessionUser; locale: Loca
         />
       </Field>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#345766] pt-5">
-        <Button type="submit" loading={pending} disabled={pending || displayName.trim().length < 2}>
+        <Button
+          type="submit"
+          loading={pending}
+          disabled={pending || displayName.trim().length < 2}
+        >
           {t('common.save')}
         </Button>
         <LogoutButton />

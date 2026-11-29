@@ -12,11 +12,13 @@ describe('Oddio admin interface safety regressions', () => {
     const shell = source('components/layout/AppShell.tsx');
     const admin = source('app/[locale]/admin/layout.tsx');
     const css = source('components/layout/magicpath-home-shell.css');
-    expect(shell).toContain("pathname.startsWith(`/${locale}/admin/`)");
+    expect(shell).toContain('pathname.startsWith(`/${locale}/admin/`)');
     expect(shell).toContain('adminMode || studioMode ? null : accountMode');
     expect(shell).toContain("'admin-live-workspace'");
     expect(shell).toContain('workspace="admin"');
-    expect(shell).toContain('<MagicPathHomeBottomPlayer locale={locale} podcastMode={podcastMode} />');
+    expect(shell).toContain(
+      '<MagicPathHomeBottomPlayer locale={locale} podcastMode={podcastMode} />',
+    );
     expect(admin).toContain('<AdminNavigation locale={locale} roles={user.roles} />');
     expect(css).toContain('.admin-live-workspace');
   });
@@ -45,29 +47,39 @@ describe('Oddio admin interface safety regressions', () => {
     const route = source('app/api/admin/comments/[id]/status/route.ts');
     const comments = source('app/[locale]/admin/comments/page.tsx');
     expect(route).toContain("requireRole(['admin', 'super_admin'])");
-    expect(comments).toContain("const canModerateComments = user.roles.includes('admin') || user.roles.includes('super_admin')");
+    expect(comments).toContain(
+      "const canModerateComments = user.roles.includes('admin') || user.roles.includes('super_admin')",
+    );
     expect(comments).toContain('{canModerateComments ? (');
-    expect(comments).not.toContain(">${locale ===");
+    expect(comments).not.toContain('>${locale ===');
   });
 
   it('keeps audit events inaccessible to moderators', () => {
     const audit = source('app/[locale]/admin/audit/page.tsx');
     const shell = source('app/[locale]/admin/layout.tsx');
     expect(audit).toContain("role === 'admin' || role === 'super_admin'");
-    expect(shell).toContain("user.roles.some((role) => role === 'admin' || role === 'super_admin')");
+    expect(shell).toContain(
+      "user.roles.some((role) => role === 'admin' || role === 'super_admin')",
+    );
   });
 
   it('requires staff role for global search, and masks user results without admin', () => {
     const search = source('app/[locale]/admin/search/page.tsx');
-    expect(search).toContain("if(user.roles.length===0) redirect");
-    expect(search).toContain("const canManage=user.roles.includes('admin')||user.roles.includes('super_admin')");
+    expect(search).toContain('if(user.roles.length===0) redirect');
+    expect(search).toContain(
+      "const canManage=user.roles.includes('admin')||user.roles.includes('super_admin')",
+    );
     expect(search).toContain('const users=canManage&&query?');
   });
 
   it('disables duplicate verification decisions and confirms access changes', () => {
     const actions = source('components/admin/AdminActions.tsx');
-    expect(actions).toContain("loading={pending === 'approve'} disabled={pending !== null}");
-    expect(actions).toContain("loading={pending === 'reject'} disabled={pending !== null}");
+    expect(actions).toContain(
+      "loading={pending === 'approve'} disabled={pending !== null}",
+    );
+    expect(actions).toContain(
+      "loading={pending === 'reject'} disabled={pending !== null}",
+    );
     expect(actions).toContain('Change user access?');
     expect(actions).toContain('role === (currentRole ??');
   });

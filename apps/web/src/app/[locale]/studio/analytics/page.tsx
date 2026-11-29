@@ -42,7 +42,9 @@ export default async function StudioAnalyticsPage({
   const user = await getSessionUser();
   if (!user) redirect(`/${locale}/login`);
   if (!user.isArtistManager) redirect(`/${locale}/apply/artist`);
-  const data = getStudioData(demoMode ? readDb() : await loadDbFromSupabase(), user, { demoDailyLimit: env.uploadDailyLimit });
+  const data = getStudioData(demoMode ? readDb() : await loadDbFromSupabase(), user, {
+    demoDailyLimit: env.uploadDailyLimit,
+  });
   const top = [...data.tracks]
     .sort((a, b) => b.qualifiedPlays - a.qualifiedPlays)
     .slice(0, 10);
@@ -50,9 +52,17 @@ export default async function StudioAnalyticsPage({
   return (
     <div className="studio-workspace space-y-3">
       <header className="rounded-xl border border-[#3a5f6d] bg-[#101e25] p-3 sm:p-4">
-        <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#8fc6d5]">PERFORMANCE / CATALOG</p>
-        <h2 className="mt-2 text-2xl font-black text-white">{locale === 'ar' ? 'أداء أغانيك' : 'Your music performance'}</h2>
-        <p className="mt-2 text-xs text-[#a0c0cb]">{locale === 'ar' ? 'إحصائيات المحتوى الخاص بك فقط.' : 'Analytics for your own artist catalog.'}</p>
+        <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#8fc6d5]">
+          PERFORMANCE / CATALOG
+        </p>
+        <h2 className="mt-2 text-2xl font-black text-white">
+          {locale === 'ar' ? 'أداء أغانيك' : 'Your music performance'}
+        </h2>
+        <p className="mt-2 text-xs text-[#a0c0cb]">
+          {locale === 'ar'
+            ? 'إحصائيات المحتوى الخاص بك فقط.'
+            : 'Analytics for your own artist catalog.'}
+        </p>
       </header>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat

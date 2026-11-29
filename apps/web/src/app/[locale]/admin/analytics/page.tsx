@@ -85,7 +85,9 @@ export default async function AdminAnalyticsPage({
   return (
     <div className="admin-workspace space-y-3">
       <header className="rounded-xl border border-[#305361] bg-[#101e25] p-3 sm:p-4">
-        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.19em] text-[#87c4d5]">INSIGHTS</p>
+        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.19em] text-[#87c4d5]">
+          INSIGHTS
+        </p>
         <Link href={`/${locale}/admin`} className="text-xs font-semibold text-primary">
           {ar ? '← مركز التحكم' : '← Command Center'}
         </Link>

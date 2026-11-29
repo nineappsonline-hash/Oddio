@@ -48,9 +48,17 @@ export default async function StudioArtistsPage({
   return (
     <div className="studio-workspace space-y-4">
       <header className="rounded-xl border border-[#3a5f6d] bg-[#101e25] p-3 sm:p-4">
-        <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#8fc6d5]">ARTIST IDENTITY / PROFILES</p>
-        <h2 className="mt-2 text-2xl font-black text-white">{locale === 'ar' ? 'ملفات الفنانين' : 'Artist profiles'}</h2>
-        <p className="mt-2 text-xs text-[#a0c0cb]">{locale === 'ar' ? 'تحكم في أسماء الفنانين وصورهم وملفاتهم الشخصية.' : 'Manage your public artist profiles, names and images.'}</p>
+        <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#8fc6d5]">
+          ARTIST IDENTITY / PROFILES
+        </p>
+        <h2 className="mt-2 text-2xl font-black text-white">
+          {locale === 'ar' ? 'ملفات الفنانين' : 'Artist profiles'}
+        </h2>
+        <p className="mt-2 text-xs text-[#a0c0cb]">
+          {locale === 'ar'
+            ? 'تحكم في أسماء الفنانين وصورهم وملفاتهم الشخصية.'
+            : 'Manage your public artist profiles, names and images.'}
+        </p>
       </header>
       <div className="flex justify-end">
         <ButtonLink href={`/${locale}/studio/artists/new`} size="sm">
@@ -69,7 +77,10 @@ export default async function StudioArtistsPage({
       ) : (
         <div className="divide-y divide-[#263d46] overflow-hidden rounded-xl border border-[#2e4c57] bg-[#0e1c22]">
           {artists.map((artist) => (
-            <div key={artist.id} className="flex flex-wrap items-center gap-3 p-3 transition-colors hover:bg-[#152831]">
+            <div
+              key={artist.id}
+              className="flex flex-wrap items-center gap-3 p-3 transition-colors hover:bg-[#152831]"
+            >
               <Artwork
                 title={artist.name}
                 url={artist.avatarUrl || artist.coverUrl}

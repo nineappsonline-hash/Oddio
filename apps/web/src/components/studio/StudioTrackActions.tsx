@@ -34,7 +34,12 @@ export function StudioTrackActions({
       toast(t('studio.submittedReview'), 'success');
       router.refresh();
     } catch {
-      toast(ar ? 'تعذر إرسال الأغنية للمراجعة. جرّب مرة تانية أو راجع حالة الأغنية.' : 'Could not submit track for review. Try again or check the track status.', 'error');
+      toast(
+        ar
+          ? 'تعذر إرسال الأغنية للمراجعة. جرّب مرة تانية أو راجع حالة الأغنية.'
+          : 'Could not submit track for review. Try again or check the track status.',
+        'error',
+      );
     } finally {
       setPending(false);
     }
@@ -42,17 +47,33 @@ export function StudioTrackActions({
 
   return (
     <>
-      <Button size="sm" variant="outline" onClick={() => setConfirmOpen(true)} loading={pending} disabled={pending}>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={() => setConfirmOpen(true)}
+        loading={pending}
+        disabled={pending}
+      >
         <Send className="h-3.5 w-3.5" />
         {t('studio.submitReview')}
       </Button>
       {confirmOpen ? (
-        <div className="fixed inset-0 z-[350] grid place-items-center bg-black/80 p-4 backdrop-blur-sm"
-          onMouseDown={event => { if (event.target === event.currentTarget) setConfirmOpen(false); }}>
-          <section role="alertdialog" aria-modal="true" aria-labelledby="studio-submit-title"
+        <div
+          className="fixed inset-0 z-[350] grid place-items-center bg-black/80 p-4 backdrop-blur-sm"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setConfirmOpen(false);
+          }}
+        >
+          <section
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="studio-submit-title"
             dir={ar ? 'rtl' : 'ltr'}
             className="w-full max-w-md rounded-[20px] border border-[#426c7c] bg-[#142b35] p-5 text-white shadow-2xl sm:p-6"
-            onKeyDown={event => { if (event.key === 'Escape') setConfirmOpen(false); }}>
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') setConfirmOpen(false);
+            }}
+          >
             <h2 id="studio-submit-title" className="text-lg font-black">
               {ar ? 'إرسال الأغنية للمراجعة؟' : 'Send track for review?'}
             </h2>
@@ -62,12 +83,20 @@ export function StudioTrackActions({
                 : 'This sends your track to the moderation team. Check its details and distribution rights first.'}
             </p>
             <div className="mt-6 flex flex-wrap justify-end gap-3">
-              <button type="button" autoFocus onClick={() => setConfirmOpen(false)}
-                className="min-h-11 rounded-xl border border-[#4a6571] bg-[#223a44] px-4 text-sm font-bold text-white">
+              <button
+                type="button"
+                autoFocus
+                onClick={() => setConfirmOpen(false)}
+                className="min-h-11 rounded-xl border border-[#4a6571] bg-[#223a44] px-4 text-sm font-bold text-white"
+              >
                 {ar ? 'إلغاء' : 'Cancel'}
               </button>
-              <button type="button" disabled={pending} onClick={() => void onClick()}
-                className="min-h-11 rounded-xl border border-[#5a9bae] bg-[#1b637b] px-4 text-sm font-extrabold text-white disabled:opacity-50">
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => void onClick()}
+                className="min-h-11 rounded-xl border border-[#5a9bae] bg-[#1b637b] px-4 text-sm font-extrabold text-white disabled:opacity-50"
+              >
                 {ar ? 'تأكيد الإرسال' : 'Confirm submission'}
               </button>
             </div>
@@ -96,14 +125,25 @@ export function VerificationButton({ artistId }: { artistId: string }) {
       toast(t('studio.verificationPending'), 'success');
       router.refresh();
     } catch {
-      toast(ar ? 'تعذر إرسال طلب التوثيق. جرّب مرة تانية.' : 'Could not request verification. Please try again.', 'error');
+      toast(
+        ar
+          ? 'تعذر إرسال طلب التوثيق. جرّب مرة تانية.'
+          : 'Could not request verification. Please try again.',
+        'error',
+      );
     } finally {
       setPending(false);
     }
   }
 
   return (
-    <Button size="sm" variant="outline" onClick={onClick} loading={pending} disabled={pending}>
+    <Button
+      size="sm"
+      variant="outline"
+      onClick={onClick}
+      loading={pending}
+      disabled={pending}
+    >
       {t('studio.requestVerification')}
     </Button>
   );

@@ -8,10 +8,7 @@ import { isPodcastPlayback } from '@/lib/podcast-playback';
 import { canonicalOddioShareUrl } from '@/lib/share-url';
 import { shortStorySharePath } from '@/lib/short-share-link';
 import { describeStoryVideo, selectStoryVideoType } from '@/lib/story-video-format';
-import {
-  hasStoryAudioAdvanced,
-  shouldPaintStoryFrame,
-} from '@/lib/story-clip-timing';
+import { hasStoryAudioAdvanced, shouldPaintStoryFrame } from '@/lib/story-clip-timing';
 import { parseStorySrt, storyLyricAt, type StoryLyricCue } from '@/lib/story-lyrics';
 import { useLocale } from '@/i18n/use-translator';
 import { usePlayer } from '@/lib/player-store';
@@ -397,9 +394,10 @@ export function StoryClipComposer({
   const effectiveLength = Math.min(clipLength, Math.max(1, duration - start));
   const maxStart = Math.max(0, Math.floor(Math.max(0, duration - 0.1) * 10) / 10);
   const changeClipStart = (value: number) => {
-    const next = Number.isFinite(value) && duration > 0
-      ? Math.min(Math.max(0, Math.round(value * 10) / 10), maxStart)
-      : 0;
+    const next =
+      Number.isFinite(value) && duration > 0
+        ? Math.min(Math.max(0, Math.round(value * 10) / 10), maxStart)
+        : 0;
     if (previewRef.current) stopPreview();
     setStart(next);
     setStoryVideo(null);
@@ -996,19 +994,53 @@ export function StoryClipComposer({
                   className="w-full accent-[#084c61]"
                 />
                 <div className="flex items-center gap-2 rounded-lg border border-[#285b6a] bg-[#10232b] p-2">
-                  <button type="button" disabled={working || lyricOffset <= -8}
-                    onClick={() => {const next = Math.max(-8, Number((lyricOffset - 0.1).toFixed(1))); lyricOffsetRef.current = next; setLyricOffset(next); setStoryVideo(null);}}
-                    className="min-h-9 rounded-lg bg-white/10 px-3 text-xs font-bold disabled:opacity-40">−0.1s</button>
+                  <button
+                    type="button"
+                    disabled={working || lyricOffset <= -8}
+                    onClick={() => {
+                      const next = Math.max(-8, Number((lyricOffset - 0.1).toFixed(1)));
+                      lyricOffsetRef.current = next;
+                      setLyricOffset(next);
+                      setStoryVideo(null);
+                    }}
+                    className="min-h-9 rounded-lg bg-white/10 px-3 text-xs font-bold disabled:opacity-40"
+                  >
+                    −0.1s
+                  </button>
                   <label className="flex min-w-0 flex-1 items-center justify-center gap-2 text-xs text-white/70">
                     {ar ? 'تصحيح (ثانية)' : 'Offset (sec)'}
-                    <input type="number" min={-8} max={8} step={0.1} inputMode="decimal"
-                      value={lyricOffset} disabled={working}
-                      onChange={(event) => {const raw = Number(event.currentTarget.value); if (!Number.isFinite(raw)) return; const next = Math.max(-8, Math.min(8, Math.round(raw * 10) / 10)); lyricOffsetRef.current = next; setLyricOffset(next); setStoryVideo(null);}}
-                      className="min-h-9 w-20 rounded-lg border border-[#4c7f8e] bg-[#0b171c] px-2 text-center text-sm font-bold text-white" />
+                    <input
+                      type="number"
+                      min={-8}
+                      max={8}
+                      step={0.1}
+                      inputMode="decimal"
+                      value={lyricOffset}
+                      disabled={working}
+                      onChange={(event) => {
+                        const raw = Number(event.currentTarget.value);
+                        if (!Number.isFinite(raw)) return;
+                        const next = Math.max(-8, Math.min(8, Math.round(raw * 10) / 10));
+                        lyricOffsetRef.current = next;
+                        setLyricOffset(next);
+                        setStoryVideo(null);
+                      }}
+                      className="min-h-9 w-20 rounded-lg border border-[#4c7f8e] bg-[#0b171c] px-2 text-center text-sm font-bold text-white"
+                    />
                   </label>
-                  <button type="button" disabled={working || lyricOffset >= 8}
-                    onClick={() => {const next = Math.min(8, Number((lyricOffset + 0.1).toFixed(1))); lyricOffsetRef.current = next; setLyricOffset(next); setStoryVideo(null);}}
-                    className="min-h-9 rounded-lg bg-white/10 px-3 text-xs font-bold disabled:opacity-40">+0.1s</button>
+                  <button
+                    type="button"
+                    disabled={working || lyricOffset >= 8}
+                    onClick={() => {
+                      const next = Math.min(8, Number((lyricOffset + 0.1).toFixed(1)));
+                      lyricOffsetRef.current = next;
+                      setLyricOffset(next);
+                      setStoryVideo(null);
+                    }}
+                    className="min-h-9 rounded-lg bg-white/10 px-3 text-xs font-bold disabled:opacity-40"
+                  >
+                    +0.1s
+                  </button>
                 </div>
                 <div className="flex justify-between gap-2 text-[11px] text-white/60">
                   <span>{ar ? 'قدّم الكلمات' : 'Earlier words'}</span>

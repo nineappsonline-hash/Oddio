@@ -54,7 +54,8 @@ export default async function AdminReportsPage({
   const reports = data.openReports
     .filter(
       (report) =>
-        (age !== 'overdue' || Date.now() - new Date(report.createdAt).getTime() >= 48 * 3600000) &&
+        (age !== 'overdue' ||
+          Date.now() - new Date(report.createdAt).getTime() >= 48 * 3600000) &&
         (status === 'all' || report.status === status) &&
         (!q ||
           [
@@ -65,12 +66,18 @@ export default async function AdminReportsPage({
             report.details ?? '',
           ].some((value) => value.toLocaleLowerCase().includes(q))),
     )
-    .sort((a, b) => (sort === 'newest' ? -1 : 1) * (new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()));
+    .sort(
+      (a, b) =>
+        (sort === 'newest' ? -1 : 1) *
+        (new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()),
+    );
 
   return (
     <div className="admin-workspace space-y-5">
       <header className="rounded-xl border border-[#30505d] bg-[#101e25] p-3 shadow-[0_16px_35px_rgba(0,0,0,.10)] sm:p-6">
-        <p className="mb-2 text-[10px] font-black tracking-[0.18em] text-[#84c4d4]">TRUST & SAFETY</p>
+        <p className="mb-2 text-[10px] font-black tracking-[0.18em] text-[#84c4d4]">
+          TRUST & SAFETY
+        </p>
         <h2 className="text-2xl font-extrabold tracking-tight text-white sm:text-[27px]">
           {locale === 'ar' ? 'مركز البلاغات' : 'Report queue'}
         </h2>
@@ -79,7 +86,10 @@ export default async function AdminReportsPage({
             ? 'البلاغات المفتوحة وقيد التحقيق، الأقدم أولًا.'
             : 'Open and investigating reports, oldest first.'}
         </p>
-        <form method="get" className="mt-5 flex flex-wrap items-end gap-3 rounded-xl border border-[#36505c] bg-[#101f27]/70 p-3 sm:p-4">
+        <form
+          method="get"
+          className="mt-5 flex flex-wrap items-end gap-3 rounded-xl border border-[#36505c] bg-[#101f27]/70 p-3 sm:p-4"
+        >
           <label className="min-w-48 flex-1 text-xs text-muted">
             {locale === 'ar' ? 'بحث' : 'Search'}
             <input
@@ -90,7 +100,11 @@ export default async function AdminReportsPage({
           </label>
           <label className="text-xs text-muted">
             {locale === 'ar' ? 'الحالة' : 'Status'}
-            <select name="status" defaultValue={status} className="input mt-2 min-h-11 min-w-40 rounded-xl border border-[#3a5c69] bg-[#10181c] px-3 text-white outline-none focus:border-[#84bfd0]">
+            <select
+              name="status"
+              defaultValue={status}
+              className="input mt-2 min-h-11 min-w-40 rounded-xl border border-[#3a5c69] bg-[#10181c] px-3 text-white outline-none focus:border-[#84bfd0]"
+            >
               <option value="all">All</option>
               <option value="open">Open</option>
               <option value="investigating">Investigating</option>
@@ -98,16 +112,30 @@ export default async function AdminReportsPage({
           </label>
           <label className="text-xs text-muted">
             {locale === 'ar' ? 'الأولوية' : 'Priority'}
-            <select name="age" defaultValue={age} className="input mt-2 min-h-11 rounded-xl border border-[#3a5c69] bg-[#10181c] px-3 text-white">
+            <select
+              name="age"
+              defaultValue={age}
+              className="input mt-2 min-h-11 rounded-xl border border-[#3a5c69] bg-[#10181c] px-3 text-white"
+            >
               <option value="all">{locale === 'ar' ? 'كل الطلبات' : 'All items'}</option>
-              <option value="overdue">{locale === 'ar' ? 'متأخر أكثر من 48 ساعة' : 'Overdue · 48h+'}</option>
+              <option value="overdue">
+                {locale === 'ar' ? 'متأخر أكثر من 48 ساعة' : 'Overdue · 48h+'}
+              </option>
             </select>
           </label>
           <label className="text-xs text-muted">
             {locale === 'ar' ? 'الترتيب' : 'Sort'}
-            <select name="sort" defaultValue={sort} className="input mt-2 min-h-11 rounded-xl border border-[#3a5c69] bg-[#10181c] px-3 text-white">
-              <option value="oldest">{locale === 'ar' ? 'الأقدم أولًا' : 'Oldest first'}</option>
-              <option value="newest">{locale === 'ar' ? 'الأحدث أولًا' : 'Newest first'}</option>
+            <select
+              name="sort"
+              defaultValue={sort}
+              className="input mt-2 min-h-11 rounded-xl border border-[#3a5c69] bg-[#10181c] px-3 text-white"
+            >
+              <option value="oldest">
+                {locale === 'ar' ? 'الأقدم أولًا' : 'Oldest first'}
+              </option>
+              <option value="newest">
+                {locale === 'ar' ? 'الأحدث أولًا' : 'Newest first'}
+              </option>
             </select>
           </label>
           <button
@@ -125,7 +153,10 @@ export default async function AdminReportsPage({
         <EmptyState title={t('admin.noReports')} />
       ) : (
         reports.map((report) => (
-          <article key={report.id} className="card space-y-4 rounded-xl border border-[#345461] bg-[#162831] p-5 transition-colors hover:border-[#4a7e8f]">
+          <article
+            key={report.id}
+            className="card space-y-4 rounded-xl border border-[#345461] bg-[#162831] p-5 transition-colors hover:border-[#4a7e8f]"
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-bold text-ink">

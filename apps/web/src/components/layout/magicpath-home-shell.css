@@ -1009,7 +1009,6 @@
   }
 }
 
-
 /* Premium Account Center: matte-black surfaces, petroleum accents.
    The real Oddio bottom player and signed streaming remain unchanged. */
 .ac-live-workspace {
@@ -1026,7 +1025,9 @@
   padding-inline: clamp(16px, 2.5vw, 40px);
 }
 .ac-live-workspace .oddio-settings-shell,
-.ac-live-workspace .ac-live-account { color: #eceff0; }
+.ac-live-workspace .ac-live-account {
+  color: #eceff0;
+}
 .ac-live-workspace .ac-live-account input:not([type='checkbox']),
 .ac-live-workspace .ac-live-account select {
   color: #eef2f3;
@@ -1035,7 +1036,10 @@
   min-height: 46px;
 }
 .ac-live-workspace .ac-live-account input:focus-visible,
-.ac-live-workspace .ac-live-account select:focus-visible { border-color: #5b929f; outline-color: #5b929f; }
+.ac-live-workspace .ac-live-account select:focus-visible {
+  border-color: #5b929f;
+  outline-color: #5b929f;
+}
 .ac-live-workspace .ac-live-account input:disabled {
   background: #101417;
   opacity: 1;
@@ -1047,19 +1051,30 @@
   border: 1px solid #397785;
   color: white;
 }
-.ac-live-workspace .ac-live-account button[type='submit']:hover { background: #1f6377; }
+.ac-live-workspace .ac-live-account button[type='submit']:hover {
+  background: #1f6377;
+}
 .ac-live-workspace .ac-live-account .card {
   border-color: #323b40;
   background: #13191c;
   box-shadow: none;
 }
-.ac-live-workspace .oddio-footer { background: #090b0d; }
-@media(max-width: 1023px) {
-  .ac-live-workspace { padding-inline-start: 0 !important; }
+.ac-live-workspace .oddio-footer {
+  background: #090b0d;
 }
-@media(max-width: 640px) {
-  .ac-live-workspace .ac-main-content { padding-top: 20px; padding-inline: 14px; }
-  .ac-live-workspace .ac-live-account { padding-bottom: 5px; }
+@media (max-width: 1023px) {
+  .ac-live-workspace {
+    padding-inline-start: 0 !important;
+  }
+}
+@media (max-width: 640px) {
+  .ac-live-workspace .ac-main-content {
+    padding-top: 20px;
+    padding-inline: 14px;
+  }
+  .ac-live-workspace .ac-live-account {
+    padding-bottom: 5px;
+  }
 }
 
 /* Admin console uses its own role-aware navigation instead of the consumer sidebar.
@@ -1079,7 +1094,7 @@
 .admin-live-workspace .admin-console-shell {
   background: #101416;
   border-color: #2d383e;
-  box-shadow: 0 16px 55px rgba(0,0,0,.22);
+  box-shadow: 0 16px 55px rgba(0, 0, 0, 0.22);
 }
 .admin-live-workspace .admin-console-shell .admin-console-content {
   min-width: 0;
@@ -1093,20 +1108,32 @@
 .admin-live-workspace .admin-console-shell textarea {
   max-width: 100%;
 }
-@media(max-width: 640px) {
+@media (max-width: 640px) {
   .admin-live-workspace .admin-live-content {
     padding-inline: 10px;
     padding-top: 16px;
   }
-  .admin-live-workspace .admin-console-shell { border-radius: 18px; }
+  .admin-live-workspace .admin-console-shell {
+    border-radius: 18px;
+  }
 }
 
 /* Oddio operations palette: neutral matte black with restrained deep petroleum.
    Scope exclusively to Admin so player, public music, and creator styles stay intact. */
-.admin-live-workspace { background: #090b0d; }
-.admin-live-workspace .admin-console-shell { background: #101416; border-color: #2b353a; }
-.admin-live-workspace .admin-console-content .card { background: #171c20; border-color: #333e44; }
-.admin-live-workspace .admin-console-shell input:not([type='checkbox']):not([type='radio']),
+.admin-live-workspace {
+  background: #090b0d;
+}
+.admin-live-workspace .admin-console-shell {
+  background: #101416;
+  border-color: #2b353a;
+}
+.admin-live-workspace .admin-console-content .card {
+  background: #171c20;
+  border-color: #333e44;
+}
+.admin-live-workspace
+  .admin-console-shell
+  input:not([type='checkbox']):not([type='radio']),
 .admin-live-workspace .admin-console-shell select,
 .admin-live-workspace .admin-console-shell textarea {
   background-color: #0f161a;
@@ -1129,7 +1156,9 @@
   border-color: #326574;
   color: #f2f8fa;
 }
-.admin-live-workspace .admin-console-shell [aria-current='page'] svg { color: #a0cad6; }
+.admin-live-workspace .admin-console-shell [aria-current='page'] svg {
+  color: #a0cad6;
+}
 
 /* Admin playback must never float over review actions, tables or dashboard cards.
    The same live playback controls are rendered as a compact, in-flow toolbar. */
@@ -1160,7 +1189,7 @@
   border-radius: 15px;
   background: #151b1e;
   box-shadow: none;
-  grid-template-columns: minmax(0, 1fr) minmax(225px, 1.25fr) minmax(0, .7fr);
+  grid-template-columns: minmax(0, 1fr) minmax(225px, 1.25fr) minmax(0, 0.7fr);
   gap: 14px;
 }
 .admin-live-workspace .admin-player-dock .mp2-player-controls > button.mp2-main-play {
@@ -1172,11 +1201,19 @@
   background: #164b5c;
   box-shadow: none !important;
 }
-.admin-live-workspace .admin-player-dock .mp2-player-track-name strong { color: #f0f5f6; }
-.admin-live-workspace .admin-player-dock .mp2-player-track-name small { color: #98adb5; }
-.admin-live-workspace .admin-live-content { padding-top: 20px; }
-@media(max-width: 640px) {
-  .admin-live-workspace .admin-player-dock { padding: 8px 10px 0; }
+.admin-live-workspace .admin-player-dock .mp2-player-track-name strong {
+  color: #f0f5f6;
+}
+.admin-live-workspace .admin-player-dock .mp2-player-track-name small {
+  color: #98adb5;
+}
+.admin-live-workspace .admin-live-content {
+  padding-top: 20px;
+}
+@media (max-width: 640px) {
+  .admin-live-workspace .admin-player-dock {
+    padding: 8px 10px 0;
+  }
   .admin-live-workspace .admin-player-dock .mp2-player {
     width: 100%;
     min-height: 61px;
@@ -1191,9 +1228,15 @@
     align-items: center;
     justify-content: flex-end;
   }
-  .admin-live-workspace .admin-player-dock .mp2-player-controls > .mp2-mode-button { display: none; }
-  .admin-live-workspace .admin-player-dock .mp2-player-main > :last-child { display: none; }
-  .admin-live-workspace .admin-live-content { padding-top: 14px; }
+  .admin-live-workspace .admin-player-dock .mp2-player-controls > .mp2-mode-button {
+    display: none;
+  }
+  .admin-live-workspace .admin-player-dock .mp2-player-main > :last-child {
+    display: none;
+  }
+  .admin-live-workspace .admin-live-content {
+    padding-top: 14px;
+  }
 }
 
 /* Artist Studio gets its own full-width workspace, not the public listening rail.
@@ -1213,9 +1256,11 @@
 .studio-live-workspace .studio-shell {
   background: #101416;
   border-color: #2d383e;
-  box-shadow: 0 16px 55px rgba(0,0,0,.2);
+  box-shadow: 0 16px 55px rgba(0, 0, 0, 0.2);
 }
-.studio-live-workspace .studio-shell .studio-console-content { min-width: 0; }
+.studio-live-workspace .studio-shell .studio-console-content {
+  min-width: 0;
+}
 .studio-live-workspace .studio-shell .card {
   background: #171c20;
   border-color: #333e44;
@@ -1228,7 +1273,7 @@
   border-color: #38484f;
   color: #eef4f6;
 }
-.studio-live-workspace .studio-shell :is(input,select,textarea):focus-visible {
+.studio-live-workspace .studio-shell :is(input, select, textarea):focus-visible {
   border-color: #5b919f;
   outline-color: #5b919f;
 }
@@ -1261,7 +1306,7 @@
   border-radius: 15px;
   background: #151b1e;
   box-shadow: none;
-  grid-template-columns: minmax(0, 1fr) minmax(225px, 1.25fr) minmax(0,.7fr);
+  grid-template-columns: minmax(0, 1fr) minmax(225px, 1.25fr) minmax(0, 0.7fr);
   gap: 14px;
 }
 .studio-live-workspace .studio-player-dock .mp2-player-controls > button.mp2-main-play {
@@ -1273,15 +1318,21 @@
   background: #164b5c;
   box-shadow: none !important;
 }
-@media(max-width: 640px) {
-  .studio-live-workspace .studio-live-content { padding: 14px 10px 0; }
-  .studio-live-workspace .studio-shell { border-radius: 18px; }
-  .studio-live-workspace .studio-player-dock { padding: 8px 10px 0; }
+@media (max-width: 640px) {
+  .studio-live-workspace .studio-live-content {
+    padding: 14px 10px 0;
+  }
+  .studio-live-workspace .studio-shell {
+    border-radius: 18px;
+  }
+  .studio-live-workspace .studio-player-dock {
+    padding: 8px 10px 0;
+  }
   .studio-live-workspace .studio-player-dock .mp2-player {
     width: 100%;
     min-height: 61px;
     height: 61px;
-    grid-template-columns: minmax(0,1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     gap: 6px;
     padding: 7px 9px;
     border-radius: 13px;
@@ -1291,6 +1342,10 @@
     align-items: center;
     justify-content: flex-end;
   }
-  .studio-live-workspace .studio-player-dock .mp2-player-controls > .mp2-mode-button { display: none; }
-  .studio-live-workspace .studio-player-dock .mp2-player-main > :last-child { display: none; }
+  .studio-live-workspace .studio-player-dock .mp2-player-controls > .mp2-mode-button {
+    display: none;
+  }
+  .studio-live-workspace .studio-player-dock .mp2-player-main > :last-child {
+    display: none;
+  }
 }

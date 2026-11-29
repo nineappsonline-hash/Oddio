@@ -56,7 +56,9 @@ export default async function AdminFeaturedPage({
   return (
     <div className="admin-workspace space-y-5">
       <header className="rounded-xl border border-[#305361] bg-[#101e25] p-3 sm:p-4">
-        <p className="mb-2 text-[10px] font-black tracking-[.19em] text-[#87c4d5]">CONTENT &amp; REVIEWS</p>
+        <p className="mb-2 text-[10px] font-black tracking-[.19em] text-[#87c4d5]">
+          CONTENT &amp; REVIEWS
+        </p>
         <h1 className="text-[26px] font-black tracking-tight text-white">
           {locale === 'ar' ? 'إدارة المحتوى المميز' : 'Featured & editorial content'}
         </h1>

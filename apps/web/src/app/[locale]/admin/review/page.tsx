@@ -57,19 +57,26 @@ export default async function AdminReviewPage({
   const tracks = data.pendingTracks
     .filter(
       (track) =>
-        (age !== 'overdue' || Date.now() - new Date(track.createdAt).getTime() >= 48 * 3600000) &&
+        (age !== 'overdue' ||
+          Date.now() - new Date(track.createdAt).getTime() >= 48 * 3600000) &&
         (status === 'all' || track.reviewStatus === status) &&
         (!q ||
           [track.title, track.artist?.name ?? '', track.id].some((value) =>
             value.toLocaleLowerCase().includes(q),
           )),
     )
-    .sort((a, b) => (sort === 'newest' ? -1 : 1) * (new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()));
+    .sort(
+      (a, b) =>
+        (sort === 'newest' ? -1 : 1) *
+        (new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()),
+    );
 
   return (
     <div className="admin-workspace space-y-3">
       <header className="rounded-xl border border-[#28414a] bg-[#0e1a20] p-3 sm:p-4">
-        <p className="mb-2 text-[10px] font-black tracking-[0.18em] text-[#84c4d4]">TRACK REVIEW</p>
+        <p className="mb-2 text-[10px] font-black tracking-[0.18em] text-[#84c4d4]">
+          TRACK REVIEW
+        </p>
         <h2 className="text-2xl font-extrabold tracking-tight text-white sm:text-[27px]">
           {locale === 'ar' ? 'قائمة مراجعة الأغاني' : 'Track review queue'}
         </h2>
@@ -78,7 +85,10 @@ export default async function AdminReviewPage({
             ? 'الأقدم أولًا. راجع الملف والبيانات قبل اتخاذ القرار.'
             : 'Oldest first. Check the audio and metadata before making a decision.'}
         </p>
-        <form method="get" className="mt-3 flex flex-wrap items-end gap-2 rounded-lg border border-[#28434d] bg-[#0b151a] p-2 sm:p-3">
+        <form
+          method="get"
+          className="mt-3 flex flex-wrap items-end gap-2 rounded-lg border border-[#28434d] bg-[#0b151a] p-2 sm:p-3"
+        >
           <label className="min-w-48 flex-1 text-xs text-muted">
             {locale === 'ar'
               ? 'بحث بالعنوان أو الفنان أو المعرّف'
@@ -91,7 +101,11 @@ export default async function AdminReviewPage({
           </label>
           <label className="text-xs text-muted">
             {locale === 'ar' ? 'الحالة' : 'Status'}
-            <select name="status" defaultValue={status} className="input mt-2 min-h-11 min-w-40 rounded-xl border border-[#3a5c69] bg-[#10181c] px-3 text-white outline-none focus:border-[#84bfd0]">
+            <select
+              name="status"
+              defaultValue={status}
+              className="input mt-2 min-h-11 min-w-40 rounded-xl border border-[#3a5c69] bg-[#10181c] px-3 text-white outline-none focus:border-[#84bfd0]"
+            >
               <option value="all">
                 {locale === 'ar' ? 'كل الحالات' : 'All statuses'}
               </option>
@@ -102,16 +116,30 @@ export default async function AdminReviewPage({
           </label>
           <label className="text-xs text-muted">
             {locale === 'ar' ? 'الأولوية' : 'Priority'}
-            <select name="age" defaultValue={age} className="input mt-2 min-h-11 rounded-xl border border-[#3a5c69] bg-[#10181c] px-3 text-white">
+            <select
+              name="age"
+              defaultValue={age}
+              className="input mt-2 min-h-11 rounded-xl border border-[#3a5c69] bg-[#10181c] px-3 text-white"
+            >
               <option value="all">{locale === 'ar' ? 'كل الطلبات' : 'All items'}</option>
-              <option value="overdue">{locale === 'ar' ? 'متأخر أكثر من 48 ساعة' : 'Overdue · 48h+'}</option>
+              <option value="overdue">
+                {locale === 'ar' ? 'متأخر أكثر من 48 ساعة' : 'Overdue · 48h+'}
+              </option>
             </select>
           </label>
           <label className="text-xs text-muted">
             {locale === 'ar' ? 'الترتيب' : 'Sort'}
-            <select name="sort" defaultValue={sort} className="input mt-2 min-h-11 rounded-xl border border-[#3a5c69] bg-[#10181c] px-3 text-white">
-              <option value="oldest">{locale === 'ar' ? 'الأقدم أولًا' : 'Oldest first'}</option>
-              <option value="newest">{locale === 'ar' ? 'الأحدث أولًا' : 'Newest first'}</option>
+            <select
+              name="sort"
+              defaultValue={sort}
+              className="input mt-2 min-h-11 rounded-xl border border-[#3a5c69] bg-[#10181c] px-3 text-white"
+            >
+              <option value="oldest">
+                {locale === 'ar' ? 'الأقدم أولًا' : 'Oldest first'}
+              </option>
+              <option value="newest">
+                {locale === 'ar' ? 'الأحدث أولًا' : 'Newest first'}
+              </option>
             </select>
           </label>
           <button
@@ -142,7 +170,10 @@ export default async function AdminReviewPage({
         <EmptyState title={t('admin.noTracks')} />
       ) : (
         tracks.map((track) => (
-          <article key={track.id} className="overflow-hidden rounded-xl border border-[#2a4650] bg-[#0e1d23] transition-colors hover:border-[#4a7e8f]">
+          <article
+            key={track.id}
+            className="overflow-hidden rounded-xl border border-[#2a4650] bg-[#0e1d23] transition-colors hover:border-[#4a7e8f]"
+          >
             <div className="flex flex-wrap items-center gap-3 p-3 sm:p-3.5">
               <Artwork
                 title={track.title}
@@ -168,7 +199,9 @@ export default async function AdminReviewPage({
                     ? t('track.fullyAi')
                     : t('track.aiAssisted')}
                 </p>
-                <p dir="auto" className="mt-1 max-w-2xl truncate text-[11px] text-muted">{track.description}</p>
+                <p dir="auto" className="mt-1 max-w-2xl truncate text-[11px] text-muted">
+                  {track.description}
+                </p>
                 <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] text-muted">
                   <span className="rounded-lg border border-white/10 px-2 py-1">
                     {locale === 'ar' ? 'المدة' : 'Duration'}:{' '}
@@ -207,52 +240,81 @@ export default async function AdminReviewPage({
               </div>
             </div>
             <div className="border-t border-[#2c4550] bg-[#0c191e] p-3 sm:p-3.5">
-              {canDecide ? <div className="mb-3 rounded-xl border border-[#315762] bg-[#102a32] p-3">
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <strong className="text-[11px] font-extrabold uppercase tracking-wider text-cyan-200">{locale === 'ar' ? 'اتخاذ قرار' : 'Review decision'}</strong>
-                  <span className="text-[10px] text-[#9eb8c1]">{locale === 'ar' ? 'استمع وراجع الأغنية قبل الموافقة' : 'Listen and check metadata before approval'}</span>
+              {canDecide ? (
+                <div className="mb-3 rounded-xl border border-[#315762] bg-[#102a32] p-3">
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <strong className="text-[11px] font-extrabold uppercase tracking-wider text-cyan-200">
+                      {locale === 'ar' ? 'اتخاذ قرار' : 'Review decision'}
+                    </strong>
+                    <span className="text-[10px] text-[#9eb8c1]">
+                      {locale === 'ar'
+                        ? 'استمع وراجع الأغنية قبل الموافقة'
+                        : 'Listen and check metadata before approval'}
+                    </span>
+                  </div>
+                  <AdminTrackDecision
+                    trackId={track.id}
+                    audioReady={
+                      track.audio?.processingStatus === 'ready' ||
+                      (track.audio?.format === 'mp3' && Boolean(track.audio?.sha256))
+                    }
+                  />
                 </div>
-                <AdminTrackDecision trackId={track.id} audioReady={track.audio?.processingStatus === 'ready' || (track.audio?.format === 'mp3' && Boolean(track.audio?.sha256))} />
-              </div> : <p className="mb-2 text-xs text-[#9eb8c1]">{locale === 'ar' ? 'حسابك لديه صلاحية العرض فقط.' : 'Read-only: decisions require admin access.'}</p>}
+              ) : (
+                <p className="mb-2 text-xs text-[#9eb8c1]">
+                  {locale === 'ar'
+                    ? 'حسابك لديه صلاحية العرض فقط.'
+                    : 'Read-only: decisions require admin access.'}
+                </p>
+              )}
               <details className="group rounded-lg border border-[#2d4b55] bg-[#0f2229] p-2.5">
-                <summary className="cursor-pointer text-xs font-semibold text-cyan-200">{locale === 'ar' ? 'عرض مشغل الصوت ومعلومات المراجعة' : 'Audio preview & review details'} <span className="inline-block transition-transform group-open:rotate-180">⌄</span></summary>
+                <summary className="cursor-pointer text-xs font-semibold text-cyan-200">
+                  {locale === 'ar'
+                    ? 'عرض مشغل الصوت ومعلومات المراجعة'
+                    : 'Audio preview & review details'}{' '}
+                  <span className="inline-block transition-transform group-open:rotate-180">
+                    ⌄
+                  </span>
+                </summary>
                 <div className="mt-3 space-y-2">
-              <p className="text-[10px] font-extrabold tracking-[.16em] text-[#89c2d2]">AUDIO PREVIEW</p>
-              <p className="text-xs font-semibold text-muted">
-                {locale === 'ar'
-                  ? 'استمع للأغنية قبل اتخاذ القرار'
-                  : 'Listen before making a decision'}
-              </p>
-              {track.audio ? (
-                <>
-                  {track.audio.processingStatus !== 'ready' && (
+                  <p className="text-[10px] font-extrabold tracking-[.16em] text-[#89c2d2]">
+                    AUDIO PREVIEW
+                  </p>
+                  <p className="text-xs font-semibold text-muted">
+                    {locale === 'ar'
+                      ? 'استمع للأغنية قبل اتخاذ القرار'
+                      : 'Listen before making a decision'}
+                  </p>
+                  {track.audio ? (
+                    <>
+                      {track.audio.processingStatus !== 'ready' && (
+                        <p
+                          role="status"
+                          className="rounded-lg border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-amber-200"
+                        >
+                          {locale === 'ar'
+                            ? 'الملف الأصلي موجود، لكن تجهيز نسخة البث لم يكتمل بعد. يمكنك الاستماع للملف الأصلي للمراجعة، ولن يتم نشر الأغنية قبل اكتمال المعالجة.'
+                            : 'Original audio is uploaded, but streaming processing is not complete. You can preview the original. Approval is disabled until processing finishes; you can still request changes or reject.'}
+                        </p>
+                      )}
+                      <audio
+                        controls
+                        preload="metadata"
+                        className="w-full"
+                        src={`/api/admin/tracks/${track.id}/preview`}
+                        aria-label={`Preview ${track.title}`}
+                      />
+                    </>
+                  ) : (
                     <p
-                      role="status"
+                      role="alert"
                       className="rounded-lg border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-amber-200"
                     >
                       {locale === 'ar'
-                        ? 'الملف الأصلي موجود، لكن تجهيز نسخة البث لم يكتمل بعد. يمكنك الاستماع للملف الأصلي للمراجعة، ولن يتم نشر الأغنية قبل اكتمال المعالجة.'
-                        : 'Original audio is uploaded, but streaming processing is not complete. You can preview the original. Approval is disabled until processing finishes; you can still request changes or reject.'}
+                        ? 'ملف الصوت غير موجود. لا يمكن الموافقة على الأغنية قبل إعادة رفعها.'
+                        : 'Audio file is missing. The artist must re-upload the track before approval.'}
                     </p>
                   )}
-                  <audio
-                    controls
-                    preload="metadata"
-                    className="w-full"
-                    src={`/api/admin/tracks/${track.id}/preview`}
-                    aria-label={`Preview ${track.title}`}
-                  />
-                </>
-              ) : (
-                <p
-                  role="alert"
-                  className="rounded-lg border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-amber-200"
-                >
-                  {locale === 'ar'
-                    ? 'ملف الصوت غير موجود. لا يمكن الموافقة على الأغنية قبل إعادة رفعها.'
-                    : 'Audio file is missing. The artist must re-upload the track before approval.'}
-                </p>
-              )}
                 </div>
               </details>
             </div>

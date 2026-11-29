@@ -53,7 +53,9 @@ export default async function TrackChangesPage({
   return (
     <div className="admin-workspace space-y-5">
       <header className="rounded-xl border border-[#305361] bg-[#101e25] p-3 sm:p-4">
-        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.19em] text-[#87c4d5]">CONTENT & REVIEWS</p>
+        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.19em] text-[#87c4d5]">
+          CONTENT & REVIEWS
+        </p>
         <Link
           href={`/${locale}/admin`}
           className="text-xs font-bold text-primary hover:underline"
@@ -79,7 +81,11 @@ export default async function TrackChangesPage({
           </label>
           <label className="text-xs text-muted">
             {ar ? 'نوع التعديل' : 'Change type'}
-            <select name="type" defaultValue={type} className="input mt-2 min-h-11 min-w-40 rounded-xl border border-[#3e6573] bg-[#10242d] px-3 text-white focus:border-[#8dc9d9]">
+            <select
+              name="type"
+              defaultValue={type}
+              className="input mt-2 min-h-11 min-w-40 rounded-xl border border-[#3e6573] bg-[#10242d] px-3 text-white focus:border-[#8dc9d9]"
+            >
               <option value="all">{ar ? 'كل الأنواع' : 'All types'}</option>
               <option value="srt">{labels.srt}</option>
               <option value="lyrics_text">{labels.lyrics_text}</option>
@@ -114,7 +120,10 @@ export default async function TrackChangesPage({
       {filtered.map((row) => {
         const overdue = Date.now() - new Date(row.created_at).getTime() >= 48 * 3600000;
         return (
-          <article key={row.id} className="card space-y-4 rounded-xl border border-[#344147] bg-[#171c20] p-5">
+          <article
+            key={row.id}
+            className="card space-y-4 rounded-xl border border-[#344147] bg-[#171c20] p-5"
+          >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="text-base font-bold text-ink">

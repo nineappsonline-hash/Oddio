@@ -57,7 +57,9 @@ export default async function AdminAppealsPage({
   return (
     <main className="admin-workspace space-y-3 pb-8">
       <header>
-        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.19em] text-[#87c4d5]">TRUST & SAFETY</p>
+        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.19em] text-[#87c4d5]">
+          TRUST & SAFETY
+        </p>
         <p className="text-[10px] font-black uppercase tracking-[0.19em] text-[#8cc4d3]">
           ODDIO MODERATION
         </p>

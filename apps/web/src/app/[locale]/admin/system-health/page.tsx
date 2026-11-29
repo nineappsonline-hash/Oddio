@@ -121,7 +121,9 @@ export default async function SystemHealthPage({
   return (
     <div className="admin-workspace space-y-3">
       <header className="rounded-xl border border-[#315461] bg-[#101e25] p-3 sm:p-4">
-        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.19em] text-[#87c4d5]">SYSTEM</p>
+        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.19em] text-[#87c4d5]">
+          SYSTEM
+        </p>
         <p className="text-[10px] font-black uppercase tracking-[0.19em] text-[#8cc4d3]">
           SYSTEM &amp; SECURITY
         </p>
@@ -139,7 +141,10 @@ export default async function SystemHealthPage({
       </header>
       <div className="grid gap-4 sm:grid-cols-2">
         {metrics.map((metric) => (
-          <div key={metric.en} className="card rounded-xl border border-[#345360] bg-[#171c20] p-5">
+          <div
+            key={metric.en}
+            className="card rounded-xl border border-[#345360] bg-[#171c20] p-5"
+          >
             <p className="text-sm text-muted">{ar ? metric.ar : metric.en}</p>
             <p className="mt-3 text-2xl font-bold text-ink">{metric.value ?? '—'}</p>
           </div>

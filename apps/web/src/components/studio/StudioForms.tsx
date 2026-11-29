@@ -36,19 +36,35 @@ export function ArtistProfileForm({
     if (pending) return;
     const normalizedSlug = slugify(slug || name);
     if (name.trim().length < 2 || !normalizedSlug) {
-      toast(locale === 'ar' ? 'اكتب اسم فنان صحيح واسم رابط صالح.' : 'Enter a valid artist name and URL slug.', 'error');
+      toast(
+        locale === 'ar'
+          ? 'اكتب اسم فنان صحيح واسم رابط صالح.'
+          : 'Enter a valid artist name and URL slug.',
+        'error',
+      );
       return;
     }
-    const malformedSocial = social.split('\n').map(line => line.trim()).filter(Boolean).some(line => {
-      const splitAt = line.indexOf('|');
-      if (splitAt <= 0) return true;
-      try {
-        const url = new URL(line.slice(splitAt + 1).trim());
-        return url.protocol !== 'https:' && url.protocol !== 'http:';
-      } catch { return true; }
-    });
+    const malformedSocial = social
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .some((line) => {
+        const splitAt = line.indexOf('|');
+        if (splitAt <= 0) return true;
+        try {
+          const url = new URL(line.slice(splitAt + 1).trim());
+          return url.protocol !== 'https:' && url.protocol !== 'http:';
+        } catch {
+          return true;
+        }
+      });
     if (malformedSocial) {
-      toast(locale === 'ar' ? 'تأكد إن كل رابط مكتوب بصيغة platform|https://example.com.' : 'Each social link must be platform|https://example.com.', 'error');
+      toast(
+        locale === 'ar'
+          ? 'تأكد إن كل رابط مكتوب بصيغة platform|https://example.com.'
+          : 'Each social link must be platform|https://example.com.',
+        'error',
+      );
       return;
     }
     const socialLinks = social
@@ -112,13 +128,23 @@ export function ArtistProfileForm({
           id="artist-slug"
           required
           pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
-          title={locale === 'ar' ? 'استخدم حروف إنجليزية صغيرة وأرقام وشرطات فقط' : 'Use lowercase Latin letters, numbers and hyphens only'}
+          title={
+            locale === 'ar'
+              ? 'استخدم حروف إنجليزية صغيرة وأرقام وشرطات فقط'
+              : 'Use lowercase Latin letters, numbers and hyphens only'
+          }
           className="input font-mono text-xs"
           value={slug}
-          onChange={(event) => { setCustomSlug(true); setSlug(slugify(event.target.value)); }}
+          onChange={(event) => {
+            setCustomSlug(true);
+            setSlug(slugify(event.target.value));
+          }}
         />
       </Field>
-      <p dir="ltr" className="rounded-lg border border-[#355a68] bg-[#102732] px-3 py-2 text-xs text-[#a5d8e5]">
+      <p
+        dir="ltr"
+        className="rounded-lg border border-[#355a68] bg-[#102732] px-3 py-2 text-xs text-[#a5d8e5]"
+      >
         oddio.online/{locale}/artists/{slug || 'your-artist'}
       </p>
       <Field label={t('studio.bio')} htmlFor="artist-bio">

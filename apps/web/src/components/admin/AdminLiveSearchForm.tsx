@@ -48,7 +48,11 @@ export function AdminLiveSearchForm({
     const params = new URLSearchParams();
     if (query.trim()) params.set('q', query.trim().slice(0, 120));
     if (category !== 'all') params.set('type', category);
-    startTransition(() => router.replace(`/${locale}/admin/search${params.size ? `?${params}` : ''}`, { scroll: false }));
+    startTransition(() =>
+      router.replace(`/${locale}/admin/search${params.size ? `?${params}` : ''}`, {
+        scroll: false,
+      }),
+    );
   }
 
   return (
@@ -68,9 +72,22 @@ export function AdminLiveSearchForm({
             className="min-w-0 flex-1 bg-transparent py-2.5 text-sm text-white outline-none placeholder:text-[#8299a3]"
           />
           {query ? (
-            <button type="button" onClick={() => setQuery('')} aria-label={ar ? 'مسح البحث' : 'Clear search'} className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[#b6ccd4] hover:bg-white/10"><X size={15} /></button>
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              aria-label={ar ? 'مسح البحث' : 'Clear search'}
+              className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[#b6ccd4] hover:bg-white/10"
+            >
+              <X size={15} />
+            </button>
           ) : null}
-          {isPending ? <Loader2 size={15} className="shrink-0 animate-spin text-[#91cbdc]" aria-label={ar ? 'جار البحث' : 'Searching'} /> : null}
+          {isPending ? (
+            <Loader2
+              size={15}
+              className="shrink-0 animate-spin text-[#91cbdc]"
+              aria-label={ar ? 'جار البحث' : 'Searching'}
+            />
+          ) : null}
         </div>
       </label>
       <label className="flex-1 text-xs text-[#b4cbd3]">
@@ -84,16 +101,25 @@ export function AdminLiveSearchForm({
           <option value="all">{ar ? 'الكل' : 'All categories'}</option>
           <option value="tracks">{ar ? 'الأغاني' : 'Tracks'}</option>
           <option value="artists">{ar ? 'الفنانون' : 'Artists'}</option>
-          {canSearchUsers ? <option value="users">{ar ? 'المستخدمون' : 'Users'}</option> : null}
+          {canSearchUsers ? (
+            <option value="users">{ar ? 'المستخدمون' : 'Users'}</option>
+          ) : null}
         </select>
       </label>
-      <button type="submit" className="min-h-11 rounded-xl border border-[#4c8ba0] bg-[#185b70] px-6 text-sm font-bold text-white hover:bg-[#25768c]">
+      <button
+        type="submit"
+        className="min-h-11 rounded-xl border border-[#4c8ba0] bg-[#185b70] px-6 text-sm font-bold text-white hover:bg-[#25768c]"
+      >
         {ar ? 'بحث' : 'Search'}
       </button>
       <p aria-live="polite" className="w-full text-[11px] text-[#92afbb]">
         {query.trim().length === 1
-          ? (ar ? 'اكتب حرفًا آخر لتحسين البحث.' : 'Add another character to refine your search.')
-          : (ar ? 'النتائج تتحدث تلقائيًا أثناء الكتابة.' : 'Results update automatically as you type.')}
+          ? ar
+            ? 'اكتب حرفًا آخر لتحسين البحث.'
+            : 'Add another character to refine your search.'
+          : ar
+            ? 'النتائج تتحدث تلقائيًا أثناء الكتابة.'
+            : 'Results update automatically as you type.'}
       </p>
     </form>
   );

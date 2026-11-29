@@ -47,7 +47,8 @@ export default async function AdminCommentsPage({
   if (user.roles.length === 0) redirect(`/${locale}`);
   const db = demoMode ? readDb() : await loadDbFromSupabase();
   const data = getAdminData(db, user.roles[0]!);
-  const canModerateComments = user.roles.includes('admin') || user.roles.includes('super_admin');
+  const canModerateComments =
+    user.roles.includes('admin') || user.roles.includes('super_admin');
   const trackTitle = new Map(db.tracks.map((track) => [track.id, track.title]));
   const q = (filters.q ?? '').trim().toLocaleLowerCase();
   const status = filters.status ?? 'pending';
@@ -62,15 +63,38 @@ export default async function AdminCommentsPage({
 
   return (
     <div className="admin-workspace space-y-5">
-      <header className="rounded-xl border border-[#315461] bg-[#101e25] p-3 sm:p-4"><p className="mb-2 text-[10px] font-black tracking-[.19em] text-[#87c4d5]">TRUST &amp; SAFETY</p><h2 className="text-[26px] font-black tracking-tight text-white">{locale === 'ar' ? 'مراجعة التعليقات' : 'Comment moderation'}</h2><p className="mt-2 text-xs text-[#9bb5bf]">{locale === 'ar' ? 'فرز التعليقات المعلقة والمخفية ومراجعة القرارات.' : 'Filter pending, visible and hidden comments before moderating.'}</p></header>
-      <form method="get" className="card flex flex-wrap items-end gap-3 rounded-xl border border-[#344147] bg-[linear-gradient(145deg,#193540,#13252e)] p-5">
+      <header className="rounded-xl border border-[#315461] bg-[#101e25] p-3 sm:p-4">
+        <p className="mb-2 text-[10px] font-black tracking-[.19em] text-[#87c4d5]">
+          TRUST &amp; SAFETY
+        </p>
+        <h2 className="text-[26px] font-black tracking-tight text-white">
+          {locale === 'ar' ? 'مراجعة التعليقات' : 'Comment moderation'}
+        </h2>
+        <p className="mt-2 text-xs text-[#9bb5bf]">
+          {locale === 'ar'
+            ? 'فرز التعليقات المعلقة والمخفية ومراجعة القرارات.'
+            : 'Filter pending, visible and hidden comments before moderating.'}
+        </p>
+      </header>
+      <form
+        method="get"
+        className="card flex flex-wrap items-end gap-3 rounded-xl border border-[#344147] bg-[linear-gradient(145deg,#193540,#13252e)] p-5"
+      >
         <label className="min-w-48 flex-1 text-xs text-muted">
           {locale === 'ar' ? 'بحث في التعليقات' : 'Search comments'}
-          <input name="q" defaultValue={filters.q ?? ''} className="input mt-2 min-h-11 w-full rounded-xl border border-[#3e6573] bg-[#10242d] px-3 text-white focus:border-[#8dc9d9]" />
+          <input
+            name="q"
+            defaultValue={filters.q ?? ''}
+            className="input mt-2 min-h-11 w-full rounded-xl border border-[#3e6573] bg-[#10242d] px-3 text-white focus:border-[#8dc9d9]"
+          />
         </label>
         <label className="text-xs text-muted">
           {locale === 'ar' ? 'الحالة' : 'Status'}
-          <select name="status" defaultValue={status} className="input mt-2 min-h-11 min-w-40 rounded-xl border border-[#3e6573] bg-[#10242d] px-3 text-white focus:border-[#8dc9d9]">
+          <select
+            name="status"
+            defaultValue={status}
+            className="input mt-2 min-h-11 min-w-40 rounded-xl border border-[#3e6573] bg-[#10242d] px-3 text-white focus:border-[#8dc9d9]"
+          >
             <option value="all">All</option>
             <option value="pending">Pending approval</option>
             <option value="visible">Approved</option>
@@ -91,7 +115,10 @@ export default async function AdminCommentsPage({
         <EmptyState title={t('admin.commentsEmpty')} />
       ) : (
         comments.map((comment) => (
-          <article key={comment.id} className="card flex flex-wrap items-start gap-4 rounded-xl border border-[#345664] bg-[#171c20] p-5">
+          <article
+            key={comment.id}
+            className="card flex flex-wrap items-start gap-4 rounded-xl border border-[#345664] bg-[#171c20] p-5"
+          >
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-semibold text-ink">{comment.userName}</span>
@@ -116,7 +143,9 @@ export default async function AdminCommentsPage({
               <AdminCommentToggle commentId={comment.id} status={comment.status} />
             ) : (
               <p className="rounded-lg border border-[#3b5662] bg-[#151c20] px-3 py-2 text-xs text-[#a9c5ce]">
-                {locale === 'ar' ? 'عرض فقط — القرارات تتطلب صلاحية أدمن.' : 'Read only — decisions require admin access.'}
+                {locale === 'ar'
+                  ? 'عرض فقط — القرارات تتطلب صلاحية أدمن.'
+                  : 'Read only — decisions require admin access.'}
               </p>
             )}
           </article>

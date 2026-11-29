@@ -63,19 +63,19 @@ export default async function UploadTrackPage({
     <div className="studio-workspace space-y-3">
       <PageHeader title={t('studio.uploadTrack')} subtitle={t('studio.uploadSubtitle')} />
       <div className="oddio-ui-surface min-w-0 p-3 sm:p-4">
-      <UploadForm
-        artists={data.artists}
-        albums={data.albums.map((album) => ({
-          id: album.id,
-          artistId: album.artistId,
-          title: album.title,
-        }))}
-        genres={data.genres}
-        moods={data.moods}
-        quotaRemaining={data.quota.remaining}
-        locale={locale}
-        production={!demoMode}
-      />
+        <UploadForm
+          artists={data.artists}
+          albums={data.albums.map((album) => ({
+            id: album.id,
+            artistId: album.artistId,
+            title: album.title,
+          }))}
+          genres={data.genres}
+          moods={data.moods}
+          quotaRemaining={data.quota.remaining}
+          locale={locale}
+          production={!demoMode}
+        />
       </div>
     </div>
   );

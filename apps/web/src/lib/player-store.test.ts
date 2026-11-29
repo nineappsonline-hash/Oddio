@@ -114,7 +114,6 @@ describe('player volume state', () => {
   });
 });
 
-
 describe('automatic skip for unplayable songs', () => {
   beforeEach(() => {
     usePlayer.setState({
@@ -134,7 +133,7 @@ describe('automatic skip for unplayable songs', () => {
     expect(usePlayer.getState().track?.id).toBe('b');
     expect(ids()).toEqual(['c']);
     expect(usePlayer.getState().isPlaying).toBe(true);
-    expect(usePlayer.getState().history.map(item => item.id)).toEqual(['a']);
+    expect(usePlayer.getState().history.map((item) => item.id)).toEqual(['a']);
   });
 
   it('bypasses consecutive broken songs without replaying them', () => {

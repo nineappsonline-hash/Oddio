@@ -81,17 +81,22 @@ export function PlayerProvider({
   // Keep failures scoped to one uninterrupted skip run. A successfully playing
   // track clears the list, so a later listener selection may play it again.
   const failedTrackIdsRef = useRef<Set<string>>(new Set());
-  const skipFailedPlayback = useCallback((failedTrackId: string) => {
-    const state = usePlayer.getState();
-    if (state.track?.id !== failedTrackId || isPodcastPlayback(state.track)) return;
-    failedTrackIdsRef.current.add(failedTrackId);
-    const advanced = state.skipFailed(failedTrackIdsRef.current);
-    if (advanced) {
-      toast('Unable to play this song. Skipping to the next track.', 'error');
-    } else {
-      usePlayer.getState().setError('Unable to play the queued songs. Please try another track.');
-    }
-  }, [toast]);
+  const skipFailedPlayback = useCallback(
+    (failedTrackId: string) => {
+      const state = usePlayer.getState();
+      if (state.track?.id !== failedTrackId || isPodcastPlayback(state.track)) return;
+      failedTrackIdsRef.current.add(failedTrackId);
+      const advanced = state.skipFailed(failedTrackIdsRef.current);
+      if (advanced) {
+        toast('Unable to play this song. Skipping to the next track.', 'error');
+      } else {
+        usePlayer
+          .getState()
+          .setError('Unable to play the queued songs. Please try another track.');
+      }
+    },
+    [toast],
+  );
   const track = usePlayer((state) => state.track);
   const trackId = track?.id;
   const playbackRequestId = usePlayer((state) => state.playbackRequestId);

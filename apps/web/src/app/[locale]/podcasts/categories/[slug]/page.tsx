@@ -78,10 +78,7 @@ export default async function PodcastCategoryPage({
           </div>
         </section>
       ) : (
-        <section
-          className="oddio-ui-surface p-3 sm:p-4"
-          aria-live="polite"
-        >
+        <section className="oddio-ui-surface p-3 sm:p-4" aria-live="polite">
           <h2 className="text-xl font-bold text-white">
             {locale === 'ar'
               ? 'لسه مفيش برامج في التصنيف ده'

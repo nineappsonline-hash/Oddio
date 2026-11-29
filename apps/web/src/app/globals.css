@@ -3512,71 +3512,126 @@ body {
   }
 }
 
-
 /* Oddio Compact UI: unified dark petroleum density for staff and creator surfaces. */
-.oddio-compact-workspace { --oddio-compact-surface:#101e25; --oddio-compact-border:#2c4650; --oddio-compact-accent:#176478; }
-.oddio-compact-workspace :is(.admin-workspace,.studio-workspace) > header {
-  border-radius:12px; border-color:var(--oddio-compact-border);
-  background:var(--oddio-compact-surface); padding:14px;
+.oddio-compact-workspace {
+  --oddio-compact-surface: #101e25;
+  --oddio-compact-border: #2c4650;
+  --oddio-compact-accent: #176478;
 }
-.oddio-compact-workspace :is(.admin-workspace,.studio-workspace) > header :is(h1,h2) { line-height:1.25; }
-.oddio-compact-workspace :is(.admin-workspace,.studio-workspace) > header p { margin-top:6px; }
-.oddio-compact-workspace :is(.admin-workspace,.studio-workspace) > header form { margin-top:12px; }
-.oddio-compact-workspace :is(.admin-workspace,.studio-workspace) :is(input,select,textarea):focus-visible,
-.oddio-compact-workspace :is(.admin-workspace,.studio-workspace) :is(button,a):focus-visible { outline:2px solid #69b9c9; outline-offset:2px; }
-@media (max-width:639px) { .oddio-compact-workspace :is(.admin-workspace,.studio-workspace) > header { padding:12px; } }
+.oddio-compact-workspace :is(.admin-workspace, .studio-workspace) > header {
+  border-radius: 12px;
+  border-color: var(--oddio-compact-border);
+  background: var(--oddio-compact-surface);
+  padding: 14px;
+}
+.oddio-compact-workspace :is(.admin-workspace, .studio-workspace) > header :is(h1, h2) {
+  line-height: 1.25;
+}
+.oddio-compact-workspace :is(.admin-workspace, .studio-workspace) > header p {
+  margin-top: 6px;
+}
+.oddio-compact-workspace :is(.admin-workspace, .studio-workspace) > header form {
+  margin-top: 12px;
+}
+.oddio-compact-workspace
+  :is(.admin-workspace, .studio-workspace)
+  :is(input, select, textarea):focus-visible,
+.oddio-compact-workspace
+  :is(.admin-workspace, .studio-workspace)
+  :is(button, a):focus-visible {
+  outline: 2px solid #69b9c9;
+  outline-offset: 2px;
+}
+@media (max-width: 639px) {
+  .oddio-compact-workspace :is(.admin-workspace, .studio-workspace) > header {
+    padding: 12px;
+  }
+}
 
 /* Shared matte-black + petroleum compact density tokens, used by artist,
    account, podcast and admin workspaces. Interactive targets remain >= 40px. */
 :root {
-  --oddio-matte:#0e1417;
-  --oddio-panel:#111e24;
-  --oddio-panel-raised:#172a31;
-  --oddio-petroleum:#176276;
-  --oddio-line:#2d4650;
-  --oddio-muted:#9eb7c1;
-  --oddio-density-row:56px;
-  --oddio-density-gap:12px;
-  --oddio-density-radius:12px;
+  --oddio-matte: #0e1417;
+  --oddio-panel: #111e24;
+  --oddio-panel-raised: #172a31;
+  --oddio-petroleum: #176276;
+  --oddio-line: #2d4650;
+  --oddio-muted: #9eb7c1;
+  --oddio-density-row: 56px;
+  --oddio-density-gap: 12px;
+  --oddio-density-radius: 12px;
 }
 .oddio-ui-surface {
-  border:1px solid var(--oddio-line);
-  border-radius:var(--oddio-density-radius);
-  background:var(--oddio-panel);
+  border: 1px solid var(--oddio-line);
+  border-radius: var(--oddio-density-radius);
+  background: var(--oddio-panel);
 }
 .oddio-ui-toolbar {
-  display:flex;flex-wrap:wrap;align-items:center;gap:10px;
-  padding:10px 12px;border:1px solid var(--oddio-line);
-  border-radius:var(--oddio-density-radius);background:var(--oddio-panel);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--oddio-line);
+  border-radius: var(--oddio-density-radius);
+  background: var(--oddio-panel);
 }
 .oddio-ui-list-row {
-  min-height:var(--oddio-density-row);
-  display:flex;align-items:center;gap:12px;padding:8px 12px;
-  border-bottom:1px solid var(--oddio-line);
+  min-height: var(--oddio-density-row);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--oddio-line);
 }
-.oddio-ui-list-row:last-child { border-bottom:0; }
+.oddio-ui-list-row:last-child {
+  border-bottom: 0;
+}
 .oddio-ui-stat {
-  border:1px solid var(--oddio-line);
-  border-radius:var(--oddio-density-radius);
-  padding:12px;background:var(--oddio-panel);
+  border: 1px solid var(--oddio-line);
+  border-radius: var(--oddio-density-radius);
+  padding: 12px;
+  background: var(--oddio-panel);
 }
 .oddio-ui-icon {
-  display:grid;place-items:center;flex-shrink:0;
-  width:36px;height:36px;border-radius:9px;
-  color:#aadbe7;background:var(--oddio-panel-raised);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  color: #aadbe7;
+  background: var(--oddio-panel-raised);
 }
 .oddio-ui-action {
-  display:inline-flex;align-items:center;justify-content:center;
-  gap:8px;min-height:40px;padding:0 14px;
-  border:1px solid #398497;border-radius:10px;
-  color:#ecfcff;background:#155568;
-  font-size:12px;font-weight:700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #398497;
+  border-radius: 10px;
+  color: #ecfcff;
+  background: #155568;
+  font-size: 12px;
+  font-weight: 700;
 }
-.oddio-ui-action:hover {background:#1b6c81;}
-.oddio-ui-action:focus-visible, .oddio-ui-list-row a:focus-visible {
-  outline:2px solid #85d9ea;outline-offset:2px;
+.oddio-ui-action:hover {
+  background: #1b6c81;
 }
-@media (max-width:639px) {
-  .oddio-ui-toolbar {gap:8px;padding:9px;}
-  .oddio-ui-list-row {gap:9px;padding:8px 10px;}
+.oddio-ui-action:focus-visible,
+.oddio-ui-list-row a:focus-visible {
+  outline: 2px solid #85d9ea;
+  outline-offset: 2px;
+}
+@media (max-width: 639px) {
+  .oddio-ui-toolbar {
+    gap: 8px;
+    padding: 9px;
+  }
+  .oddio-ui-list-row {
+    gap: 9px;
+    padding: 8px 10px;
+  }
 }

@@ -96,8 +96,10 @@ export function AppShell({
   const podcastMode =
     pathname === `/${locale}/podcasts` || pathname.startsWith(`/${locale}/podcasts/`);
   const accountMode = pathname === `/${locale}/settings`;
-  const adminMode = pathname === `/${locale}/admin` || pathname.startsWith(`/${locale}/admin/`);
-  const studioMode = pathname === `/${locale}/studio` || pathname.startsWith(`/${locale}/studio/`);
+  const adminMode =
+    pathname === `/${locale}/admin` || pathname.startsWith(`/${locale}/admin/`);
+  const studioMode =
+    pathname === `/${locale}/studio` || pathname.startsWith(`/${locale}/studio/`);
   const useMagicPathShell =
     accountMode ||
     adminMode ||
@@ -138,11 +140,25 @@ export function AppShell({
             className={`oddio-workspace relative z-10 w-full min-w-0 max-w-full overflow-x-clip ${adminMode ? 'admin-live-workspace' : studioMode ? 'studio-live-workspace' : accountMode ? 'ac-live-workspace' : useMagicPathShell ? 'mp2-workspace' : `lg:ps-[244px] ${podcastMode ? 'oddio-podcast-workspace 2xl:pe-0' : '2xl:pe-[300px]'}`}`}
           >
             {studioMode ? (
-              <AccountHeader locale={locale} user={user} contentLanguage={contentLanguage} workspace="studio" />
+              <AccountHeader
+                locale={locale}
+                user={user}
+                contentLanguage={contentLanguage}
+                workspace="studio"
+              />
             ) : adminMode ? (
-              <AccountHeader locale={locale} user={user} contentLanguage={contentLanguage} workspace="admin" />
+              <AccountHeader
+                locale={locale}
+                user={user}
+                contentLanguage={contentLanguage}
+                workspace="admin"
+              />
             ) : accountMode ? (
-              <AccountHeader locale={locale} user={user} contentLanguage={contentLanguage} />
+              <AccountHeader
+                locale={locale}
+                user={user}
+                contentLanguage={contentLanguage}
+              />
             ) : useMagicPathShell ? (
               <MagicPathHomeHeader
                 locale={locale}
@@ -157,7 +173,18 @@ export function AppShell({
               </>
             )}
             {studioMode || adminMode ? (
-              <div className={studioMode ? 'studio-player-dock' : 'admin-player-dock'} aria-label={locale === 'ar' ? (studioMode ? 'مشغل Oddio في استوديو الفنان' : 'مشغل Oddio في لوحة الإدارة') : (studioMode ? 'Oddio player in artist studio' : 'Oddio player in admin console')}>
+              <div
+                className={studioMode ? 'studio-player-dock' : 'admin-player-dock'}
+                aria-label={
+                  locale === 'ar'
+                    ? studioMode
+                      ? 'مشغل Oddio في استوديو الفنان'
+                      : 'مشغل Oddio في لوحة الإدارة'
+                    : studioMode
+                      ? 'Oddio player in artist studio'
+                      : 'Oddio player in admin console'
+                }
+              >
                 <MagicPathHomeBottomPlayer locale={locale} podcastMode={false} />
               </div>
             ) : null}

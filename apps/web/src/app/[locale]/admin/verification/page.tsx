@@ -52,7 +52,9 @@ export default async function AdminVerificationPage({
   return (
     <div className="admin-workspace space-y-5">
       <header className="card rounded-xl border border-[#345360] bg-[#171c20] p-5">
-        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.19em] text-[#87c4d5]">TRUST & SAFETY</p>
+        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.19em] text-[#87c4d5]">
+          TRUST & SAFETY
+        </p>
         <h2 className="text-xl font-bold text-ink">
           {locale === 'ar' ? 'طلبات توثيق الفنانين' : 'Artist verification queue'}
         </h2>
@@ -69,7 +71,10 @@ export default async function AdminVerificationPage({
         <EmptyState title={t('admin.noVerification')} />
       ) : (
         requests.map((request) => (
-          <article key={request.id} className="card space-y-4 rounded-xl border border-[#355664] bg-[#171c20] p-5">
+          <article
+            key={request.id}
+            className="card space-y-4 rounded-xl border border-[#355664] bg-[#171c20] p-5"
+          >
             <div>
               <h2 className="text-sm font-bold text-ink">
                 {artistName.get(request.artistId) ?? request.artistId}

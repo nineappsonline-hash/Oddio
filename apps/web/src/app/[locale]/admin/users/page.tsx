@@ -65,7 +65,9 @@ export default async function AdminUsersPage({
   return (
     <div className="admin-workspace space-y-5">
       <header className="rounded-xl border border-[#30505d] bg-[#101e25] p-3 shadow-[0_16px_35px_rgba(0,0,0,.10)] sm:p-6">
-        <p className="mb-2 text-[10px] font-black tracking-[0.18em] text-[#84c4d4]">PEOPLE & ACCESS</p>
+        <p className="mb-2 text-[10px] font-black tracking-[0.18em] text-[#84c4d4]">
+          PEOPLE & ACCESS
+        </p>
         <h2 className="text-2xl font-extrabold tracking-tight text-white sm:text-[27px]">
           {locale === 'ar' ? 'المستخدمون والصلاحيات' : 'Users & access'}
         </h2>
@@ -74,7 +76,10 @@ export default async function AdminUsersPage({
             ? 'إدارة حصص الرفع، وصلاحيات الموظفين للسوبر أدمن فقط.'
             : 'Manage upload quotas. Only super admins can change staff roles.'}
         </p>
-        <form method="get" className="mt-5 flex flex-wrap items-end gap-3 rounded-xl border border-[#36505c] bg-[#101f27]/70 p-3 sm:p-4">
+        <form
+          method="get"
+          className="mt-5 flex flex-wrap items-end gap-3 rounded-xl border border-[#36505c] bg-[#101f27]/70 p-3 sm:p-4"
+        >
           <label className="min-w-48 flex-1 text-xs text-muted">
             {locale === 'ar' ? 'بحث عن مستخدم' : 'Search users'}
             <input
@@ -85,7 +90,11 @@ export default async function AdminUsersPage({
           </label>
           <label className="text-xs text-muted">
             {locale === 'ar' ? 'الدور' : 'Role'}
-            <select name="role" defaultValue={role} className="input mt-2 min-h-11 min-w-40 rounded-xl border border-[#3a5c69] bg-[#10181c] px-3 text-white outline-none focus:border-[#84bfd0]">
+            <select
+              name="role"
+              defaultValue={role}
+              className="input mt-2 min-h-11 min-w-40 rounded-xl border border-[#3a5c69] bg-[#10181c] px-3 text-white outline-none focus:border-[#84bfd0]"
+            >
               <option value="all">All</option>
               <option value="listener">Listener</option>
               <option value="moderator">Moderator</option>
@@ -111,9 +120,15 @@ export default async function AdminUsersPage({
           <table className="w-full min-w-[760px] border-separate border-spacing-0 text-start text-sm">
             <thead>
               <tr className="border-b border-white/10 text-xs uppercase tracking-wide text-muted">
-                <th className="border-b border-[#36505b] bg-[#1b3440] p-4 text-start">{t('admin.user')}</th>
-                <th className="border-b border-[#36505b] bg-[#1b3440] p-4 text-start">{t('admin.role')}</th>
-                <th className="border-b border-[#36505b] bg-[#1b3440] p-4 text-start">{t('admin.quota')}</th>
+                <th className="border-b border-[#36505b] bg-[#1b3440] p-4 text-start">
+                  {t('admin.user')}
+                </th>
+                <th className="border-b border-[#36505b] bg-[#1b3440] p-4 text-start">
+                  {t('admin.role')}
+                </th>
+                <th className="border-b border-[#36505b] bg-[#1b3440] p-4 text-start">
+                  {t('admin.quota')}
+                </th>
               </tr>
             </thead>
             <tbody>

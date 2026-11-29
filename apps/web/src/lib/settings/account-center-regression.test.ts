@@ -1,15 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 
-const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+const read = (path: string) =>
+  readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 describe('Oddio Account Center production integration', () => {
   it('replaces legacy layout for account settings without replacing the live player', () => {
     const shell = read('components/layout/AppShell.tsx');
-    expect(shell).toContain("pathname === `/${locale}/settings`");
+    expect(shell).toContain('pathname === `/${locale}/settings`');
     expect(shell).toContain('<AccountSidebar locale={locale} user={user} />');
-    expect(shell).toContain('<AccountHeader locale={locale} user={user} contentLanguage={contentLanguage} />');
-    expect(shell).toContain('<MagicPathHomeBottomPlayer locale={locale} podcastMode={podcastMode} />');
+    expect(shell).toContain(
+      '<AccountHeader locale={locale} user={user} contentLanguage={contentLanguage} />',
+    );
+    expect(shell).toContain(
+      '<MagicPathHomeBottomPlayer locale={locale} podcastMode={podcastMode} />',
+    );
     expect(shell).toContain('<DeferredFullPlayer />');
   });
 

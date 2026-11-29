@@ -9,7 +9,7 @@ describe('Creator workspace visual shell integration', () => {
     const shell = fromSource('components/layout/AppShell.tsx');
     const css = fromSource('components/layout/magicpath-home-shell.css');
     const studio = fromSource('app/[locale]/studio/layout.tsx');
-    expect(shell).toContain("pathname.startsWith(`/${locale}/studio/`)");
+    expect(shell).toContain('pathname.startsWith(`/${locale}/studio/`)');
     expect(shell).toContain('adminMode || studioMode ? null');
     expect(shell).toContain('studio-live-workspace');
     expect(shell).toContain('workspace="studio"');
@@ -33,7 +33,9 @@ describe('Artist Studio access, data and navigation regressions', () => {
     (page) => {
       const source = fromSource(`app/[locale]/studio/${page}/page.tsx`);
       expect(source).toContain('loadDbFromSupabase');
-      expect(source).toMatch(/demoMode\s*\?\s*readDb\(\)\s*:\s*await loadDbFromSupabase\(\)/);
+      expect(source).toMatch(
+        /demoMode\s*\?\s*readDb\(\)\s*:\s*await loadDbFromSupabase\(\)/,
+      );
     },
   );
 
@@ -107,7 +109,7 @@ describe('Artist Studio access, data and navigation regressions', () => {
 
   it('requires explicit confirmation before sending music for review', () => {
     const actions = fromSource('components/studio/StudioTrackActions.tsx');
-    expect(actions).toContain("role=\"alertdialog\"");
+    expect(actions).toContain('role="alertdialog"');
     expect(actions).toContain('Confirm submission');
     expect(actions).toContain('setConfirmOpen(true)');
   });
@@ -133,5 +135,4 @@ describe('Artist Studio access, data and navigation regressions', () => {
     expect(publisher).toContain('#16586e');
     expect(publisher).not.toContain('#7c4dff');
   });
-
 });

@@ -287,13 +287,21 @@ export function UploadForm({
     event.preventDefault();
     if (pending) return;
     if (isOffline) {
-      toast(locale === 'ar' ? 'الاتصال بالإنترنت مقطوع. احتفظ بالملف وجرّب بعد رجوع الاتصال.' : 'You are offline. Keep your audio file selected and retry when connected.', 'error');
+      toast(
+        locale === 'ar'
+          ? 'الاتصال بالإنترنت مقطوع. احتفظ بالملف وجرّب بعد رجوع الاتصال.'
+          : 'You are offline. Keep your audio file selected and retry when connected.',
+        'error',
+      );
       return;
     }
     // Enter in an early wizard field must never skip the remaining review steps.
     if (step === 1) {
       if (!artistId) {
-        toast(locale === 'ar' ? 'اختار الفنان أولًا.' : 'Choose an artist first.', 'error');
+        toast(
+          locale === 'ar' ? 'اختار الفنان أولًا.' : 'Choose an artist first.',
+          'error',
+        );
         return;
       }
       setStep(2);
@@ -301,19 +309,34 @@ export function UploadForm({
     }
     if (step === 2) {
       if (!title.trim() || !selectedGenres.length) {
-        toast(locale === 'ar' ? 'اكتب اسم الأغنية وحدد نوعًا موسيقيًا.' : 'Enter a title and choose a genre.', 'error');
+        toast(
+          locale === 'ar'
+            ? 'اكتب اسم الأغنية وحدد نوعًا موسيقيًا.'
+            : 'Enter a title and choose a genre.',
+          'error',
+        );
         return;
       }
       setStep(3);
       return;
     }
     if (!artistId || !title.trim()) {
-      toast(locale === 'ar' ? 'راجع اسم الفنان واسم الأغنية.' : 'Review the artist and track title.', 'error');
+      toast(
+        locale === 'ar'
+          ? 'راجع اسم الفنان واسم الأغنية.'
+          : 'Review the artist and track title.',
+        'error',
+      );
       setStep(!artistId ? 1 : 2);
       return;
     }
     if (quotaRemaining <= 0) {
-      toast(locale === 'ar' ? 'استهلكت حد الرفع اليومي. ارجع بعد تجديد الحصة.' : 'Your daily upload quota is exhausted. Please try again after it resets.', 'error');
+      toast(
+        locale === 'ar'
+          ? 'استهلكت حد الرفع اليومي. ارجع بعد تجديد الحصة.'
+          : 'Your daily upload quota is exhausted. Please try again after it resets.',
+        'error',
+      );
       return;
     }
     if (!rightsConfirmed || !voiceConfirmed) {
@@ -333,7 +356,10 @@ export function UploadForm({
       !/\.mp3$/i.test(audioFile.name) ||
       !['audio/mpeg', 'audio/mp3', ''].includes(audioFile.type)
     ) {
-      toast(locale === 'ar' ? 'مسموح بملفات MP3 فقط.' : 'Only MP3 audio files are allowed.', 'error');
+      toast(
+        locale === 'ar' ? 'مسموح بملفات MP3 فقط.' : 'Only MP3 audio files are allowed.',
+        'error',
+      );
       return;
     }
     if (audioFile.size > maxUploadBytes) {
@@ -515,14 +541,34 @@ export function UploadForm({
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-[#a8c7d2]">
           <span>{step} / 3</span>
-          <span className={quotaRemaining > 0 ? 'rounded-full border border-[#377262] bg-[#183c36] px-3 py-1 text-[#9bdac8]' : 'rounded-full border border-[#865754] bg-[#3a2727] px-3 py-1 text-[#edb5af]'}>
-            {locale === 'ar' ? `متاح ${quotaRemaining} رفع اليوم` : `${quotaRemaining} uploads available today`}
+          <span
+            className={
+              quotaRemaining > 0
+                ? 'rounded-full border border-[#377262] bg-[#183c36] px-3 py-1 text-[#9bdac8]'
+                : 'rounded-full border border-[#865754] bg-[#3a2727] px-3 py-1 text-[#edb5af]'
+            }
+          >
+            {locale === 'ar'
+              ? `متاح ${quotaRemaining} رفع اليوم`
+              : `${quotaRemaining} uploads available today`}
           </span>
         </div>
-        {quotaRemaining <= 0 ? <p role="alert" className="mt-3 rounded-lg border border-[#8d5a53] bg-[#392a28] px-3 py-2 text-xs text-[#f5c3bd]">{locale === 'ar' ? 'وصلت للحد اليومي. تقدر تراجع التفاصيل، لكن مش هتقدر ترفع قبل تجديد الحصة.' : 'Daily upload limit reached. You can review the form but cannot submit until your quota renews.'}</p> : null}
+        {quotaRemaining <= 0 ? (
+          <p
+            role="alert"
+            className="mt-3 rounded-lg border border-[#8d5a53] bg-[#392a28] px-3 py-2 text-xs text-[#f5c3bd]"
+          >
+            {locale === 'ar'
+              ? 'وصلت للحد اليومي. تقدر تراجع التفاصيل، لكن مش هتقدر ترفع قبل تجديد الحصة.'
+              : 'Daily upload limit reached. You can review the form but cannot submit until your quota renews.'}
+          </p>
+        ) : null}
       </div>
       {isOffline ? (
-        <div role="alert" className="rounded-xl border border-[#93674e] bg-[#3c3028] p-4 text-sm leading-6 text-[#f4cbab]">
+        <div
+          role="alert"
+          className="rounded-xl border border-[#93674e] bg-[#3c3028] p-4 text-sm leading-6 text-[#f4cbab]"
+        >
           {locale === 'ar'
             ? 'أنت غير متصل بالإنترنت حاليًا. مسودتك المكتوبة محفوظة على الجهاز. بعد رجوع الاتصال، اختار ملف MP3 مرة تانية لو الصفحة اتحدثت.'
             : 'You are offline. Text details are saved locally. After reconnecting, reselect your MP3 if this page was reloaded.'}
@@ -769,9 +815,11 @@ export function UploadForm({
           </h2>
           <Field
             label={t('studio.audioFile')}
-            hint={locale === 'ar'
-              ? `MP3 فقط · حتى ${Math.floor(maxUploadBytes / 1024 / 1024)} ميجابايت · المدة القصوى 15 دقيقة`
-              : `MP3 only · up to ${Math.floor(maxUploadBytes / 1024 / 1024)} MB · max 15 min`}
+            hint={
+              locale === 'ar'
+                ? `MP3 فقط · حتى ${Math.floor(maxUploadBytes / 1024 / 1024)} ميجابايت · المدة القصوى 15 دقيقة`
+                : `MP3 only · up to ${Math.floor(maxUploadBytes / 1024 / 1024)} MB · max 15 min`
+            }
           >
             <FileDropzone
               kind="audio"
@@ -935,7 +983,6 @@ export function UploadForm({
               ) : null}
             </div>
           ) : null}
-
         </div>
       </fieldset>
       <p className="text-xs leading-relaxed text-muted">
@@ -958,9 +1005,25 @@ export function UploadForm({
           </button>
         )}
         {step === 3 ? (
-          <button type="submit" disabled={pending || isOffline || quotaRemaining <= 0 || !audioFile || !rightsConfirmed || !voiceConfirmed}
-            className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#579aaf] bg-[#1a6077] px-5 py-3 text-sm font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-50">
-            {pending ? (locale === 'ar' ? 'جار الرفع...' : 'Uploading...') : (locale === 'ar' ? 'تأكيد رفع الأغنية' : 'Confirm & upload track')}
+          <button
+            type="submit"
+            disabled={
+              pending ||
+              isOffline ||
+              quotaRemaining <= 0 ||
+              !audioFile ||
+              !rightsConfirmed ||
+              !voiceConfirmed
+            }
+            className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#579aaf] bg-[#1a6077] px-5 py-3 text-sm font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {pending
+              ? locale === 'ar'
+                ? 'جار الرفع...'
+                : 'Uploading...'
+              : locale === 'ar'
+                ? 'تأكيد رفع الأغنية'
+                : 'Confirm & upload track'}
           </button>
         ) : null}
         {step < 3 && (
@@ -976,7 +1039,9 @@ export function UploadForm({
               }
               if (step === 2 && (!title.trim() || !genreId)) {
                 toast(
-                  locale === 'ar' ? 'اكتب اسم الأغنية واختار نوع موسيقي واحد على الأقل.' : 'Enter a track title and choose at least one genre.',
+                  locale === 'ar'
+                    ? 'اكتب اسم الأغنية واختار نوع موسيقي واحد على الأقل.'
+                    : 'Enter a track title and choose at least one genre.',
                   'error',
                 );
                 return;

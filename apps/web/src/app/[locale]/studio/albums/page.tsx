@@ -48,37 +48,57 @@ export default async function StudioAlbumsPage({
   return (
     <div className="studio-workspace space-y-5">
       <header className="rounded-xl border border-[#3a5f6d] bg-[#101e25] p-3 sm:p-4">
-        <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#8fc6d5]">YOUR CONTENT / RELEASES</p>
-        <h2 className="mt-2 text-2xl font-black text-white">{locale === 'ar' ? 'الألبومات والإصدارات' : 'Albums & releases'}</h2>
-        <p className="mt-2 text-xs text-[#a0c0cb]">{locale === 'ar' ? 'نظّم إصداراتك وأنشئ ألبومات جديدة.' : 'Organize your releases and create albums.'}</p>
+        <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#8fc6d5]">
+          YOUR CONTENT / RELEASES
+        </p>
+        <h2 className="mt-2 text-2xl font-black text-white">
+          {locale === 'ar' ? 'الألبومات والإصدارات' : 'Albums & releases'}
+        </h2>
+        <p className="mt-2 text-xs text-[#a0c0cb]">
+          {locale === 'ar'
+            ? 'نظّم إصداراتك وأنشئ ألبومات جديدة.'
+            : 'Organize your releases and create albums.'}
+        </p>
       </header>
       <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(270px,.7fr)]">
-      <div>
-        {albums.length === 0 ? (
-          <EmptyState title={t('studio.noAlbums')} />
-        ) : (
-          <div className="card divide-y divide-white/[.08] overflow-hidden rounded-xl border border-[#345665] bg-[#172d37]">
-            {albums.map((album) => {
-              const artist = artists.find((item) => item.id === album.artistId);
-              return (
-                <div
-                  key={album.id}
-                  className="flex items-center justify-between gap-3 p-3"
-                >
-                  <div>
-                    <p className="text-sm font-semibold text-ink">{album.title}</p>
-                    <p className="text-xs text-muted">
-                      {artist?.name} · {formatDate(album.releaseAt, locale)} ·{' '}
-                      {album.status}
-                    </p>
+        <div>
+          {albums.length === 0 ? (
+            <EmptyState title={t('studio.noAlbums')} />
+          ) : (
+            <div className="card divide-y divide-white/[.08] overflow-hidden rounded-xl border border-[#345665] bg-[#172d37]">
+              {albums.map((album) => {
+                const artist = artists.find((item) => item.id === album.artistId);
+                return (
+                  <div
+                    key={album.id}
+                    className="flex items-center justify-between gap-3 p-3"
+                  >
+                    <div>
+                      <p className="text-sm font-semibold text-ink">{album.title}</p>
+                      <p className="text-xs text-muted">
+                        {artist?.name} · {formatDate(album.releaseAt, locale)} ·{' '}
+                        {album.status}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-      {artists.length > 0 ? <details className="rounded-xl border border-[#2f515b] bg-[#101d23] p-3" open={albums.length === 0}><summary className="cursor-pointer text-sm font-bold text-[#a9dce8]">{locale === 'ar' ? 'إنشاء ألبوم جديد +' : '+ Create a new album'}</summary><div className="mt-3"><AlbumCreateForm artists={artists}/></div></details> : null}
+                );
+              })}
+            </div>
+          )}
+        </div>
+        {artists.length > 0 ? (
+          <details
+            className="rounded-xl border border-[#2f515b] bg-[#101d23] p-3"
+            open={albums.length === 0}
+          >
+            <summary className="cursor-pointer text-sm font-bold text-[#a9dce8]">
+              {locale === 'ar' ? 'إنشاء ألبوم جديد +' : '+ Create a new album'}
+            </summary>
+            <div className="mt-3">
+              <AlbumCreateForm artists={artists} />
+            </div>
+          </details>
+        ) : null}
       </div>
     </div>
   );
