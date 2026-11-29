@@ -82,12 +82,12 @@ export default async function AdminApplicationsPage({
             <input
               name="q"
               defaultValue={filters.q ?? ''}
-              className="input mt-2 min-h-11 w-full rounded-xl border border-[#3a5c69] bg-[#10232c] px-3 text-white outline-none focus:border-[#84bfd0]"
+              className="input mt-2 min-h-11 w-full rounded-xl border border-[#3a5c69] bg-[#10181c] px-3 text-white outline-none focus:border-[#84bfd0]"
             />
           </label>
           <label className="text-xs text-muted">
             {locale === 'ar' ? 'الحالة' : 'Status'}
-            <select name="status" defaultValue={status} className="input mt-2 min-h-11 min-w-40 rounded-xl border border-[#3a5c69] bg-[#10232c] px-3 text-white outline-none focus:border-[#84bfd0]">
+            <select name="status" defaultValue={status} className="input mt-2 min-h-11 min-w-40 rounded-xl border border-[#3a5c69] bg-[#10181c] px-3 text-white outline-none focus:border-[#84bfd0]">
               <option value="all">
                 {locale === 'ar' ? 'كل الحالات' : 'All statuses'}
               </option>
@@ -98,14 +98,14 @@ export default async function AdminApplicationsPage({
           </label>
           <label className="text-xs text-muted">
             {locale === 'ar' ? 'الأولوية' : 'Priority'}
-            <select name="age" defaultValue={age} className="input mt-2 min-h-11 rounded-xl border border-[#3a5c69] bg-[#10232c] px-3 text-white">
+            <select name="age" defaultValue={age} className="input mt-2 min-h-11 rounded-xl border border-[#3a5c69] bg-[#10181c] px-3 text-white">
               <option value="all">{locale === 'ar' ? 'كل الطلبات' : 'All items'}</option>
               <option value="overdue">{locale === 'ar' ? 'متأخر أكثر من 48 ساعة' : 'Overdue · 48h+'}</option>
             </select>
           </label>
           <label className="text-xs text-muted">
             {locale === 'ar' ? 'الترتيب' : 'Sort'}
-            <select name="sort" defaultValue={sort} className="input mt-2 min-h-11 rounded-xl border border-[#3a5c69] bg-[#10232c] px-3 text-white">
+            <select name="sort" defaultValue={sort} className="input mt-2 min-h-11 rounded-xl border border-[#3a5c69] bg-[#10181c] px-3 text-white">
               <option value="oldest">{locale === 'ar' ? 'الأقدم أولًا' : 'Oldest first'}</option>
               <option value="newest">{locale === 'ar' ? 'الأحدث أولًا' : 'Newest first'}</option>
             </select>
