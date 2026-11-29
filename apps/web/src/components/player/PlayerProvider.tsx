@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { PlaybackEventInput } from '@ai-music/contracts';
+import { qualifiedPlayThresholdMs, type PlaybackEventInput } from '@ai-music/contracts';
 import { apiRequest } from '@/lib/client-api';
 import { usePlayer } from '@/lib/player-store';
 import {
@@ -519,12 +519,36 @@ export function PlayerProvider({
         audibleMs: Math.round(audibleMs),
         requestId: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
       };
-      void apiRequest('/api/playback/events', {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      }).catch(() => undefined);
+      // Retries use the SAME request ID so a delayed response cannot double
+      // count. Only show the success toast after the server confirms storage.
+      const deliver = async (attempt: number): Promise<void> => {
+        try {
+          const result = await apiRequest<{ qualified: boolean; alreadyQualified?: boolean }>(
+            '/api/playback/events',
+            { method: 'POST', body: JSON.stringify(payload) },
+          );
+          if (
+            eventType === 'qualified' &&
+            (result.qualified || result.alreadyQualified) &&
+            usePlayer.getState().track?.id === payload.trackId
+          ) {
+            toast('Qualified play recorded.', 'success');
+          }
+        } catch (error) {
+          if (eventType !== 'qualified') return;
+          if (attempt < 2) {
+            window.setTimeout(() => void deliver(attempt + 1), 1500 * (attempt + 1));
+            return;
+          }
+          console.warn('Qualified playback event could not be recorded', error);
+          if (usePlayer.getState().track?.id === payload.trackId) {
+            toast('Could not count this play. Please check your connection.', 'error');
+          }
+        }
+      };
+      void deliver(0);
     },
-    [],
+    [toast],
   );
 
   useEffect(() => {
@@ -899,7 +923,7 @@ export function PlayerProvider({
         lastUiTimeUpdateRef.current = now;
         state.setCurrentTime(time);
       }
-      const threshold = Math.min(30_000, state.track?.durationMs ?? 30_000);
+      const threshold = qualifiedPlayThresholdMs(state.track?.durationMs ?? 0);
       if (
         !isPodcastPlayback(state.track) &&
         !audible.qualified &&
@@ -908,7 +932,7 @@ export function PlayerProvider({
       ) {
         audible.qualified = true;
         sendEvent('qualified', audible.accumulated);
-        toast('Play counted after 30 seconds of listening.', 'success');
+        // Wait for server confirmation in sendEvent before showing success.
       }
       if (audible.accumulated - audible.lastSent >= 15000) {
         audible.lastSent = audible.accumulated;
