@@ -61,7 +61,7 @@ export default async function StudioDashboard({
 
   return (
     <div className="studio-dashboard space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4 rounded-[22px] border border-[#355869] bg-[linear-gradient(125deg,#1b3946,#11252f_75%)] p-5 sm:p-6">
+      <header className="flex flex-wrap items-end justify-between gap-4 rounded-[22px] border border-[#323e44] bg-[#171d21] p-5 sm:p-6">
         <div>
           <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#93cedd]">CREATOR COMMAND CENTER / YOUR MUSIC</p>
           <h2 className="mt-2 text-[24px] font-black tracking-tight text-white sm:text-[30px]">
@@ -73,7 +73,7 @@ export default async function StudioDashboard({
               : 'Track releases, reviews and your audience. Start any creator task in one click.'}
           </p>
         </div>
-        <Link href={`/${locale}/studio/tracks/new`} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#5a99ae] bg-[#1b6077] px-4 text-xs font-extrabold text-white hover:bg-[#267991]">
+        <Link href={`/${locale}/studio/tracks/new`} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#427e90] bg-[#164b5c] px-4 text-xs font-extrabold text-white hover:bg-[#1e6074]">
           <ArrowUpRight size={17}/>{t('studio.uploadTrack')}
         </Link>
       </header>
@@ -94,8 +94,8 @@ export default async function StudioDashboard({
           {href:`/${locale}/studio/albums`,icon:Disc3,title:locale==='ar'?'الألبومات':'Albums',detail:locale==='ar'?'إدارة إصداراتك':'Manage releases'},
           {href:`/${locale}/studio/verification`,icon:ClipboardCheck,title:locale==='ar'?'التوثيق':'Verification',detail:locale==='ar'?'حالة التوثيق':'Identity status'},
         ].map(item=>{const Icon=item.icon;return (
-          <Link key={item.href} href={item.href} className="group flex min-h-[94px] items-center gap-3 rounded-[16px] border border-[#315360] bg-[linear-gradient(135deg,#1a333e,#142832)] p-4 transition hover:border-[#6da6b8] hover:bg-[#224451]">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[#3d7283] bg-[#235568] text-[#a9e4ef]"><Icon size={21}/></span>
+          <Link key={item.href} href={item.href} className="group flex min-h-[94px] items-center gap-3 rounded-[16px] border border-[#344147] bg-[#171d21] p-4 transition hover:border-[#467684] hover:bg-[#1c3038]">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[#365965] bg-[#1c3b46] text-[#a9e4ef]"><Icon size={21}/></span>
             <span className="min-w-0 flex-1"><strong className="block text-sm font-bold text-[#effaff]">{item.title}</strong><small className="mt-1.5 block text-[10px] text-[#90b1bd]">{item.detail}</small></span>
             <ArrowUpRight className="shrink-0 text-[#7da8b9] group-hover:text-[#b5e4ef]" size={16}/>
           </Link>
@@ -125,7 +125,7 @@ export default async function StudioDashboard({
         />
       </div>
 
-      <div className="card flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-[#345768] bg-[#172e39] p-5">
+      <div className="card flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-[#344147] bg-[#171d21] p-5">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-muted">
             {t('studio.quota')}
