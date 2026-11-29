@@ -337,17 +337,20 @@ values ('aa000000-0000-4000-8000-000000000001', '50000000-0000-4000-8000-0000000
 select tests.eq((select qualified_plays from public.tracks where id = '50000000-0000-4000-8000-000000000001'), 1, 'qualified play counter');
 select tests.eq((select qualified_plays from public.track_daily_stats where track_id = '50000000-0000-4000-8000-000000000001'), 1, 'daily stats counter');
 
-do $$
-begin
-  begin
-    insert into public.playback_events (session_id, track_id, event_type, audible_ms, qualified, request_id)
-    values ('aa000000-0000-4000-8000-000000000001', '50000000-0000-4000-8000-000000000001', 'qualified', 31000, true, 'req-2');
-    raise exception 'FAIL duplicate qualified play was accepted';
-  exception when unique_violation then
-    null;
-  end;
-end;
-$$;
+-- The auto-qualification trigger preserves duplicate progress events but
+-- ensures only the first event per track and session increments the counter.
+insert into public.playback_events (session_id, track_id, event_type, audible_ms, qualified, request_id)
+values ('aa000000-0000-4000-8000-000000000001', '50000000-0000-4000-8000-000000000001', 'qualified', 31000, true, 'req-2');
+select tests.eq(
+  (select qualified from public.playback_events where request_id = 'req-2'),
+  false,
+  'repeated playback event is not qualified'
+);
+select tests.eq(
+  (select qualified_plays from public.tracks where id = '50000000-0000-4000-8000-000000000001'),
+  1,
+  'repeated event does not increment the play counter'
+);
 
 update public.tracks set release_at = now() - interval '1 minute'
  where id = '50000000-0000-4000-8000-000000000003';
