@@ -13,6 +13,7 @@ import { LogoutButton } from '@/components/layout/LogoutButton';
 
 export function SettingsForm({ user, locale }: { user: SessionUser; locale: Locale }) {
   const t = useT();
+  const ar = locale === 'ar';
   const router = useRouter();
   const { toast } = useToast();
   const [displayName, setDisplayName] = useState(user.displayName);
@@ -22,6 +23,7 @@ export function SettingsForm({ user, locale }: { user: SessionUser; locale: Loca
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (pending || !displayName.trim()) return;
     setPending(true);
     try {
       await apiRequest('/api/settings/profile', {
@@ -34,20 +36,22 @@ export function SettingsForm({ user, locale }: { user: SessionUser; locale: Loca
       }
       router.refresh();
     } catch {
-      toast('Could not save settings.', 'error');
+      toast(ar ? 'تعذر حفظ الإعدادات. جرّب مرة تانية.' : 'Could not save settings. Please try again.', 'error');
     } finally {
       setPending(false);
     }
   }
 
   return (
-    <form onSubmit={onSubmit} className="card max-w-xl space-y-4 p-5">
+    <form onSubmit={onSubmit} className="min-w-0 space-y-5">
       <Field label={t('settings.displayName')} htmlFor="settings-name">
         <input
           id="settings-name"
-          className="input"
+          className="input min-h-11 w-full rounded-xl border border-[#456977] bg-[#102630] px-3 text-white outline-none focus:border-[#8dc9dc]"
           value={displayName}
           maxLength={80}
+          minLength={2}
+          required
           onChange={(event) => setDisplayName(event.target.value)}
         />
       </Field>
@@ -73,19 +77,19 @@ export function SettingsForm({ user, locale }: { user: SessionUser; locale: Loca
       </Field>
       <Field
         label={t('settings.country')}
-        hint="ISO 3166-1 alpha-2, optional"
+        hint={ar ? 'اختياري: رمز البلد من حرفين بالإنجليزي' : 'Optional: two-letter country code'}
         htmlFor="settings-country"
       >
         <input
           id="settings-country"
-          className="input uppercase"
+          className="input min-h-11 w-full rounded-xl border border-[#456977] bg-[#102630] px-3 uppercase text-white outline-none focus:border-[#8dc9dc]"
           maxLength={2}
           value={country}
           onChange={(event) => setCountry(event.target.value.toUpperCase())}
         />
       </Field>
-      <div className="flex items-center justify-between gap-3 border-t border-white/10 pt-4">
-        <Button type="submit" loading={pending}>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#345766] pt-5">
+        <Button type="submit" loading={pending} disabled={pending || displayName.trim().length < 2}>
           {t('common.save')}
         </Button>
         <LogoutButton />
