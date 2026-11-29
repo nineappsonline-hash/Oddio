@@ -41,7 +41,7 @@ export default async function AdminGlobalSearch({
   const selectedUsers=type==='all'||type==='users'?users:[];
   const total=selectedTracks.length+selectedArtists.length+selectedUsers.length;
   return <div className="admin-workspace space-y-5">
-    <header className="rounded-[20px] border border-[#355663] bg-[linear-gradient(135deg,#1c3540,#11232b)] p-5 sm:p-6">
+    <header className="rounded-xl border border-[#355663] bg-[#101e25] p-3 sm:p-4">
       <p className="mb-2 text-[10px] font-extrabold tracking-[.19em] text-[#9bcedd]">DISCOVER / GLOBAL SEARCH</p>
       <h2 className="text-2xl font-black text-white">{ar?'البحث الشامل':'Search across Oddio'}<span className="text-[#75b7ca]">.</span></h2>
       <p className="mt-2 text-xs text-[#a3b9c3]">{ar?'ابحث في الأغاني والفنانين والمستخدمين بحسب صلاحيتك.':'Find songs, artists and users within your staff permissions.'}</p>
@@ -50,17 +50,17 @@ export default async function AdminGlobalSearch({
     </header>
     {!q?<div className="rounded-2xl border border-[#35505a] bg-[#152931] p-8 text-center text-sm text-[#a8c0c9]">{ar?'ابدأ بكتابة اسم الأغنية أو الفنان أو المستخدم للعثور على النتائج.':'Start typing a track, artist or user name to explore the platform.'}</div>:null}
     {q&&total===0?<div className="rounded-2xl border border-[#35505a] bg-[#152931] p-8 text-center text-sm text-[#a8c0c9]">{ar?'لا توجد نتائج مطابقة.':'No matching records found.'}</div>:null}
-    {selectedTracks.length>0?<section className="overflow-hidden rounded-[18px] border border-[#345463] bg-[#162b35]">
+    {selectedTracks.length>0?<section className="overflow-hidden rounded-xl border border-[#345463] bg-[#162b35]">
       <h3 className="border-b border-white/10 px-5 py-4 text-sm font-bold text-white">{ar?'الأغاني':'Tracks'} <span className="ms-2 text-[#9dc7d3]">({selectedTracks.length})</span></h3>
       {selectedTracks.map(track=><div key={track.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[.07] px-5 py-3 last:border-0">
         <div className="min-w-0"><strong dir="auto" className="block truncate text-sm text-white">{track.title}</strong><span className="mt-1 block text-xs text-[#91acb8]">{artistNames.get(track.artistId)??'—'} · {track.publishStatus}</span></div>
         <div className="flex gap-2"><Link className="rounded-lg border border-[#466879] px-3 py-2 text-xs font-bold text-[#c0e3ec]" href={`/${locale}/admin/review?q=${encodeURIComponent(track.id)}`}>{ar?'المراجعة':'Review'}</Link><Link className="rounded-lg border border-[#466879] px-3 py-2 text-xs font-bold text-[#c0e3ec]" href={`/${locale}/tracks/${track.id}-${track.slug}`}>{ar?'الأغنية':'View track'}</Link></div>
       </div>)}
     </section>:null}
-    {selectedArtists.length>0?<section className="overflow-hidden rounded-[18px] border border-[#345463] bg-[#162b35]"><h3 className="border-b border-white/10 px-5 py-4 text-sm font-bold text-white">{ar?'الفنانون':'Artists'} ({selectedArtists.length})</h3>
+    {selectedArtists.length>0?<section className="overflow-hidden rounded-xl border border-[#345463] bg-[#162b35]"><h3 className="border-b border-white/10 px-5 py-4 text-sm font-bold text-white">{ar?'الفنانون':'Artists'} ({selectedArtists.length})</h3>
       {selectedArtists.map(artist=><div key={artist.id} className="flex items-center justify-between gap-3 border-b border-white/[.07] px-5 py-3 last:border-0"><strong dir="auto" className="min-w-0 truncate text-sm">{artist.name}</strong><Link href={`/${locale}/admin/review?q=${encodeURIComponent(artist.name)}`} className="shrink-0 rounded-lg border border-[#466879] px-3 py-2 text-xs text-[#c0e3ec]">{ar?'أغاني الفنان':'Artist tracks'}</Link></div>)}
     </section>:null}
-    {selectedUsers.length>0?<section className="overflow-hidden rounded-[18px] border border-[#345463] bg-[#162b35]"><h3 className="border-b border-white/10 px-5 py-4 text-sm font-bold text-white">{ar?'المستخدمون':'Users'} ({selectedUsers.length})</h3>
+    {selectedUsers.length>0?<section className="overflow-hidden rounded-xl border border-[#345463] bg-[#162b35]"><h3 className="border-b border-white/10 px-5 py-4 text-sm font-bold text-white">{ar?'المستخدمون':'Users'} ({selectedUsers.length})</h3>
       {selectedUsers.map(u=><div key={u.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[.07] px-5 py-3 last:border-0"><div className="min-w-0"><strong className="block truncate text-sm">{u.displayName}</strong><span className="block truncate text-xs text-[#9cb7c1]">@{u.handle} · {u.email??''}</span></div><Link href={`/${locale}/admin/users?q=${encodeURIComponent(u.id)}`} className="shrink-0 rounded-lg border border-[#466879] px-3 py-2 text-xs text-[#c0e3ec]">{ar?'إدارة المستخدم':'Manage user'}</Link></div>)}
     </section>:null}
     {q?<p className="text-xs text-[#809ba6]">{ar?'تُحدّث النتائج بعد توقف قصير عن الكتابة.':'Results refresh after a short typing pause.'}</p>:null}

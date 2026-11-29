@@ -31,8 +31,8 @@ export default async function PodcastReviewQueue({
     : { data: [] };
   const showMap = new Map((shows ?? []).map((s) => [s.id, s]));
   return (
-    <div className="admin-workspace space-y-6 pb-8">
-      <header className="space-y-3 rounded-[20px] border border-[#315461] bg-[linear-gradient(135deg,#1b3540,#12232a)] p-5 sm:p-6">
+    <div className="admin-workspace space-y-3 pb-8">
+      <header className="space-y-3 rounded-xl border border-[#315461] bg-[#101e25] p-3 sm:p-4">
         <p className="mb-2 text-[10px] font-black uppercase tracking-[0.19em] text-[#87c4d5]">CONTENT & REVIEWS</p>
         <Link
           href={`/${locale}/admin/review`}
@@ -59,7 +59,7 @@ export default async function PodcastReviewQueue({
         </p>
       ) : null}
       {!error && episodes?.length === 0 ? (
-        <p className="rounded-[18px] border border-[#35505e] bg-[#182b34] p-8 text-sm text-[#b0c4cd]">
+        <p className="rounded-xl border border-[#35505e] bg-[#182b34] p-8 text-sm text-[#b0c4cd]">
           {ar
             ? 'لا توجد حلقات تحتاج مراجعة حاليًا.'
             : 'No podcast episodes are waiting for review.'}
@@ -69,7 +69,7 @@ export default async function PodcastReviewQueue({
         {(episodes ?? []).map((e) => (
           <article
             key={e.id}
-            className="rounded-[18px] border border-[#344147] bg-[linear-gradient(145deg,#1a303a,#141a1e)] p-5 transition-colors hover:border-[#548a9a]"
+            className="rounded-xl border border-[#344147] bg-[linear-gradient(145deg,#1a303a,#141a1e)] p-5 transition-colors hover:border-[#548a9a]"
           >
             <p className="text-xs font-bold text-[#9bc9d7]">
               {showMap.get(e.show_id)?.title ?? ''} ·{' '}

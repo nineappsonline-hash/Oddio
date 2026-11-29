@@ -52,7 +52,7 @@ export default async function TrackChangesPage({
   };
   return (
     <div className="admin-workspace space-y-5">
-      <header className="rounded-[20px] border border-[#305361] bg-[linear-gradient(135deg,#1b3540,#12232a)] p-5 sm:p-6">
+      <header className="rounded-xl border border-[#305361] bg-[#101e25] p-3 sm:p-4">
         <p className="mb-2 text-[10px] font-black uppercase tracking-[0.19em] text-[#87c4d5]">CONTENT & REVIEWS</p>
         <Link
           href={`/${locale}/admin`}
@@ -107,14 +107,14 @@ export default async function TrackChangesPage({
         </p>
       </header>
       {!filtered.length && (
-        <p className="card rounded-[18px] border border-[#344147] bg-[#171c20] p-6 text-sm text-muted">
+        <p className="card rounded-xl border border-[#344147] bg-[#171c20] p-6 text-sm text-muted">
           {ar ? 'لا توجد طلبات مطابقة.' : 'No matching requests.'}
         </p>
       )}
       {filtered.map((row) => {
         const overdue = Date.now() - new Date(row.created_at).getTime() >= 48 * 3600000;
         return (
-          <article key={row.id} className="card space-y-4 rounded-[18px] border border-[#344147] bg-[#171c20] p-5">
+          <article key={row.id} className="card space-y-4 rounded-xl border border-[#344147] bg-[#171c20] p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="text-base font-bold text-ink">

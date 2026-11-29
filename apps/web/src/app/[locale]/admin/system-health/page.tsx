@@ -119,8 +119,8 @@ export default async function SystemHealthPage({
     { en: 'Not yet published tracks', ar: 'أغانٍ لم تُنشر بعد', value: queuedTracks },
   ];
   return (
-    <div className="admin-workspace space-y-6">
-      <header className="rounded-[20px] border border-[#315461] bg-[linear-gradient(135deg,#1b3540,#12232a)] p-5 sm:p-6">
+    <div className="admin-workspace space-y-3">
+      <header className="rounded-xl border border-[#315461] bg-[#101e25] p-3 sm:p-4">
         <p className="mb-2 text-[10px] font-black uppercase tracking-[0.19em] text-[#87c4d5]">SYSTEM</p>
         <p className="text-[10px] font-black uppercase tracking-[0.19em] text-[#8cc4d3]">
           SYSTEM &amp; SECURITY
@@ -139,7 +139,7 @@ export default async function SystemHealthPage({
       </header>
       <div className="grid gap-4 sm:grid-cols-2">
         {metrics.map((metric) => (
-          <div key={metric.en} className="card rounded-[18px] border border-[#345360] bg-[#171c20] p-5">
+          <div key={metric.en} className="card rounded-xl border border-[#345360] bg-[#171c20] p-5">
             <p className="text-sm text-muted">{ar ? metric.ar : metric.en}</p>
             <p className="mt-3 text-2xl font-bold text-ink">{metric.value ?? '—'}</p>
           </div>
@@ -211,7 +211,7 @@ export default async function SystemHealthPage({
               : 'No problem jobs in the latest results.'}
           </p>
         ) : (
-          <div className="overflow-x-auto rounded-[18px] border border-[#365663] bg-[#141a1e]">
+          <div className="overflow-x-auto rounded-xl border border-[#365663] bg-[#141a1e]">
             <table className="w-full min-w-[640px] text-start text-sm">
               <thead className="bg-white/5 text-muted">
                 <tr>
