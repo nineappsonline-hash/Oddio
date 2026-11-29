@@ -88,8 +88,28 @@ export function UploadForm({
   const [artworkFile, setArtworkFile] = useState<File | null>(null);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [pending, setPending] = useState(false);
+  const [isOffline, setIsOffline] = useState(false);
   const [uploadPercent, setUploadPercent] = useState<number | null>(null);
   const uploadRequest = useRef<XMLHttpRequest | null>(null);
+  useEffect(() => {
+    const syncNetwork = () => setIsOffline(!navigator.onLine);
+    syncNetwork();
+    window.addEventListener('online', syncNetwork);
+    window.addEventListener('offline', syncNetwork);
+    return () => {
+      window.removeEventListener('online', syncNetwork);
+      window.removeEventListener('offline', syncNetwork);
+    };
+  }, []);
+  useEffect(() => {
+    if (!pending) return;
+    const warnBeforeLeaving = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warnBeforeLeaving);
+    return () => window.removeEventListener('beforeunload', warnBeforeLeaving);
+  }, [pending]);
   const [rightsConfirmed, setRightsConfirmed] = useState(false);
   const [voiceConfirmed, setVoiceConfirmed] = useState(false);
 
@@ -267,6 +287,10 @@ export function UploadForm({
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (pending) return;
+    if (isOffline) {
+      toast(locale === 'ar' ? 'الاتصال بالإنترنت مقطوع. احتفظ بالملف وجرّب بعد رجوع الاتصال.' : 'You are offline. Keep your audio file selected and retry when connected.', 'error');
+      return;
+    }
     // Enter in an early wizard field must never skip the remaining review steps.
     if (step === 1) {
       if (!artistId) {
@@ -498,6 +522,13 @@ export function UploadForm({
         </div>
         {quotaRemaining <= 0 ? <p role="alert" className="mt-3 rounded-lg border border-[#8d5a53] bg-[#392a28] px-3 py-2 text-xs text-[#f5c3bd]">{locale === 'ar' ? 'وصلت للحد اليومي. تقدر تراجع التفاصيل، لكن مش هتقدر ترفع قبل تجديد الحصة.' : 'Daily upload limit reached. You can review the form but cannot submit until your quota renews.'}</p> : null}
       </div>
+      {isOffline ? (
+        <div role="alert" className="rounded-xl border border-[#93674e] bg-[#3c3028] p-4 text-sm leading-6 text-[#f4cbab]">
+          {locale === 'ar'
+            ? 'أنت غير متصل بالإنترنت حاليًا. مسودتك المكتوبة محفوظة على الجهاز. بعد رجوع الاتصال، اختار ملف MP3 مرة تانية لو الصفحة اتحدثت.'
+            : 'You are offline. Text details are saved locally. After reconnecting, reselect your MP3 if this page was reloaded.'}
+        </div>
+      ) : null}
       <fieldset disabled={step !== 1} className={step === 1 ? 'space-y-5' : 'hidden'}>
         <div className="card relative space-y-4 p-5 has-[button[aria-expanded=true]]:z-50">
           <h2 className="text-sm font-bold uppercase tracking-wide text-muted">
@@ -739,7 +770,9 @@ export function UploadForm({
           </h2>
           <Field
             label={t('studio.audioFile')}
-            hint="MP3 only · max 25 MB · max 15 min · 256 kbps or higher"
+            hint={locale === 'ar'
+              ? `MP3 فقط · حتى ${Math.floor(maxUploadBytes / 1024 / 1024)} ميجابايت · المدة القصوى 15 دقيقة`
+              : `MP3 only · up to ${Math.floor(maxUploadBytes / 1024 / 1024)} MB · max 15 min`}
           >
             <FileDropzone
               kind="audio"
@@ -903,21 +936,13 @@ export function UploadForm({
               ) : null}
             </div>
           ) : null}
-          <Button
-            type="submit"
-            disabled={!rightsConfirmed || !voiceConfirmed}
-            loading={pending}
-            size="lg"
-            className="w-full sm:w-auto"
-          >
-            {t('studio.upload')}
-          </Button>
+
         </div>
       </fieldset>
       <p className="text-xs leading-relaxed text-muted">
         {locale === 'ar'
-          ? 'التفاصيل بتتحفظ على الجهاز. لو رفع ملف MP3 من 8 إلى 100 ميجابايت اتقطع، اختار نفس الملف تاني عشان يكمل الأجزاء الناقصة. الغلاف لازم تختاره من جديد.'
-          : 'Details save on this device. For interrupted uploads of 8–25 MB, reselect the exact same MP3 to resume the remaining R2 parts. Artwork must be selected again.'}
+          ? 'التفاصيل بتتحفظ على الجهاز. لو رفع ملف MP3 بحجم 8 ميجابايت أو أكثر اتقطع، اختار نفس الملف تاني لاستكمال الأجزاء الناقصة لو جلسة الرفع لسه صالحة. الملفات الأقل من 8 ميجابايت بتبدأ من الأول. الغلاف لازم تختاره تاني.'
+          : 'Details save on this device. For interrupted uploads of 8 MB or more, reselect the exact same MP3 to resume remaining R2 parts (if the session is still valid). Files under 8 MB restart from the beginning. Artwork must be selected again.'}
       </p>
       <div className="sticky bottom-3 z-20 flex flex-wrap gap-3 rounded-2xl border border-[#3c6e80]/60 bg-[#142a33]/95 p-3 shadow-xl backdrop-blur">
         {step > 1 && (
@@ -934,8 +959,8 @@ export function UploadForm({
           </button>
         )}
         {step === 3 ? (
-          <button type="submit" disabled={pending || quotaRemaining <= 0 || !audioFile || !rightsConfirmed || !voiceConfirmed}
-            className="min-h-11 flex-1 rounded-xl border border-[#579aaf] bg-[#1a6077] px-5 py-3 text-sm font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-50">
+          <button type="submit" disabled={pending || isOffline || quotaRemaining <= 0 || !audioFile || !rightsConfirmed || !voiceConfirmed}
+            className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#579aaf] bg-[#1a6077] px-5 py-3 text-sm font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-50">
             {pending ? (locale === 'ar' ? 'جار الرفع...' : 'Uploading...') : (locale === 'ar' ? 'تأكيد رفع الأغنية' : 'Confirm & upload track')}
           </button>
         ) : null}
