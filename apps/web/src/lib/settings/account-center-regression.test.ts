@@ -24,6 +24,16 @@ describe('Oddio Account Center production integration', () => {
     expect(settings).toContain("apiRequest('/api/settings/profile'");
   });
 
+  it('offers bilingual sign-out from the account header and mobile navigation', () => {
+    const chrome = read('components/settings/AccountChrome.tsx');
+    const logout = read('components/layout/LogoutButton.tsx');
+    expect(chrome).toContain('<LogoutButton variant="account-menu" />');
+    expect(logout).toContain("apiRequest('/api/auth/logout'");
+    expect(logout).toContain("'Sign out'");
+    expect(logout).toContain("'تسجيل الخروج'");
+    expect(logout).toContain('window.location.assign');
+  });
+
   it('keeps shortcuts permission-aware and palette matte black', () => {
     const tabs = read('components/settings/AccountSections.tsx');
     const sidebar = read('components/settings/AccountChrome.tsx');
