@@ -78,6 +78,7 @@ try {
           const rect = button.getBoundingClientRect();
           return {
             background: style.backgroundImage,
+            backgroundColor: style.backgroundColor,
             color: style.color,
             width: rect.width,
             height: rect.height,
@@ -85,7 +86,8 @@ try {
         });
       const size = width <= 640 ? 44 : 46;
       if (
-        !playerButton.background.includes('rgb(8, 76, 97)') ||
+        !(playerButton.background.includes('rgb(8, 76, 97)') ||
+          playerButton.backgroundColor === 'rgb(8, 76, 97)') ||
         playerButton.color !== 'rgb(255, 255, 255)' ||
         playerButton.width !== size ||
         playerButton.height !== size
