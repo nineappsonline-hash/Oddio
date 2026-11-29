@@ -434,5 +434,8 @@ export type ChartQuery = z.infer<typeof chartQuery>;
 export const QUALIFIED_PLAY_MS = 30_000;
 
 export function qualifiedPlayThresholdMs(durationMs: number): number {
-  return Math.min(QUALIFIED_PLAY_MS, Math.max(0, durationMs));
+  // Imported songs can have unknown/zero duration before audio metadata has
+  // been finalized. Never make their listening threshold zero (unreachable).
+  if (!Number.isFinite(durationMs) || durationMs <= 0) return QUALIFIED_PLAY_MS;
+  return Math.min(QUALIFIED_PLAY_MS, durationMs);
 }
