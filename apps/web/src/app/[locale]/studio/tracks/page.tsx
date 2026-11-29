@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { AlertCircle, CheckCircle2, Clock3, EyeOff, Music2, ChevronDown, UploadCloud } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import type { Locale } from '@ai-music/contracts';
 import { getSessionUser } from '@/lib/auth/session';
@@ -11,7 +12,6 @@ import { env } from '@/lib/env';
 import { createTranslator } from '@/i18n/dictionaries';
 import { isLocale } from '@/i18n/config';
 import { buildMetadata } from '@/lib/seo';
-import { Badge } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ButtonLink } from '@/components/ui/Button';
 import { StudioTrackActions } from '@/components/studio/StudioTrackActions';
@@ -133,76 +133,47 @@ export default async function StudioTracksPage({
   const pendingCount = data.tracks.filter((track) =>
     ['pending_review', 'ready_for_review'].includes(track.reviewStatus),
   ).length;
+  const needsActionCount = data.tracks.filter(track => ['changes_requested', 'rejected'].includes(track.reviewStatus)).length;
+  const unpublishedCount = data.tracks.filter(track => track.publishStatus !== 'published').length;
   const rejectedCount = data.tracks.filter(
     (track) => track.reviewStatus === 'rejected',
   ).length;
 
   return (
     <div className="studio-workspace space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[20px] border border-[#396170] bg-[linear-gradient(115deg,#1c3e4c,#132730)] p-5 sm:p-6">
-        <div>
-          <p className="text-[10px] font-black uppercase tracking-[.19em] text-[#8ac8d9]">
-            {locale === 'ar' ? 'استوديو الفنان' : 'ARTIST STUDIO'}
-          </p>
-          <h1 className="mt-1 text-2xl font-extrabold text-white">
-            {locale === 'ar' ? 'أغانيك' : 'Your tracks'}
-          </h1>
-          <p className="mt-1 text-xs text-muted">
-            {locale === 'ar'
-              ? 'تابع حالة المراجعة والنشر وعدّل تفاصيل كل أغنية بسهولة.'
-              : 'Track review, publishing and updates in one place.'}
-          </p>
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#28434c] bg-[#0b171c] p-5 sm:p-6">
+        <div className="flex items-center gap-4">
+          <div className="grid h-12 w-12 place-items-center rounded-xl border border-[#176977] bg-[#07333d] text-[#32d4e0]"><Music2 size={25}/></div>
+          <div>
+            <h1 className="text-2xl font-black text-white sm:text-3xl">{locale === 'ar' ? 'أغانيك' : 'Your Tracks'}</h1>
+            <p className="mt-1 text-xs text-[#a2b9c2]">{locale === 'ar' ? 'تابع أغانيك وحالة المراجعة والنشر.' : 'Manage your music, reviews, and publishing status.'}</p>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <p className="text-sm text-muted">
-            {t('studio.quotaRemaining', {
-              remaining: String(data.quota.remaining),
-              limit: String(data.quota.dailyLimit),
-            })}
-          </p>
-          <ButtonLink href={`/${locale}/studio/tracks/new`} size="sm">
-            {t('studio.uploadTrack')}
-          </ButtonLink>
+          <span className="text-xs text-[#8caeba]">{t('studio.quotaRemaining', {remaining: String(data.quota.remaining), limit: String(data.quota.dailyLimit)})}</span>
+          <Link href={`/${locale}/studio/tracks/new`} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#128a9e] bg-[#086779] px-4 text-sm font-bold text-white transition hover:bg-[#087f90]"><UploadCloud size={17}/>{t('studio.uploadTrack')}</Link>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         {[
-          {
-            label: locale === 'ar' ? 'كل الأغاني' : 'All tracks',
-            count: data.tracks.length,
-            color: 'text-white',
-          },
-          {
-            label: locale === 'ar' ? 'مقبولة' : 'Approved',
-            count: approvedCount,
-            color: 'text-emerald-300',
-          },
-          {
-            label: locale === 'ar' ? 'قيد المراجعة' : 'In review',
-            count: pendingCount,
-            color: 'text-amber-300',
-          },
-          {
-            label: locale === 'ar' ? 'مرفوضة' : 'Rejected',
-            count: rejectedCount,
-            color: 'text-rose-300',
-          },
-        ].map((stat) => (
-          <div
-            key={stat.label}
-            className="rounded-[18px] border border-[#355563] bg-[linear-gradient(140deg,#1b3641,#142932)] p-4"
-          >
-            <p className="text-xs text-muted">{stat.label}</p>
-            <p className={`mt-2 text-3xl font-extrabold ${stat.color}`}>{stat.count}</p>
-          </div>
+          {key: 'all', label: locale === 'ar' ? 'كل الأغاني' : 'Total tracks', count: data.tracks.length, icon: <Music2 size={21}/>,color:'text-cyan-300 border-[#315363] bg-[#10252d]'},
+          {key: 'approved', label: locale === 'ar' ? 'مقبولة' : 'Approved', count: approvedCount, icon: <CheckCircle2 size={21}/>,color:'text-emerald-400 border-emerald-900 bg-emerald-950/30'},
+          {key: 'pending', label: locale === 'ar' ? 'قيد المراجعة' : 'Pending review', count: pendingCount, icon: <Clock3 size={21}/>,color:'text-amber-400 border-amber-900 bg-amber-950/30'},
+          {key: 'changes', label: locale === 'ar' ? 'تحتاج إجراء' : 'Needs action', count: needsActionCount, icon: <AlertCircle size={21}/>,color:'text-rose-400 border-rose-900 bg-rose-950/30'},
+          {key: 'all', label: locale === 'ar' ? 'غير منشورة' : 'Unpublished', count: unpublishedCount, icon: <EyeOff size={21}/>,color:'text-slate-300 border-[#344652] bg-[#172027]'},
+        ].map((stat,index) => (
+          <Link key={index} href={`/${locale}/studio/tracks?status=${stat.key}`} className={`flex items-center gap-3 rounded-xl border p-3.5 transition hover:brightness-125 ${stat.color} ${status===stat.key && stat.key!=='all'?'ring-1 ring-current':''}`}>
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-black/20">{stat.icon}</span>
+            <span className="min-w-0"><strong className="block text-2xl leading-none text-white">{stat.count}</strong><span className="mt-1 block text-xs leading-tight">{stat.label}</span></span>
+          </Link>
         ))}
       </div>
-      <form method="get" role="search" className="flex flex-wrap items-end gap-3 rounded-[18px] border border-[#345665] bg-[#152b35] p-4">
+      <form method="get" role="search" className="flex flex-wrap items-end gap-3 rounded-xl border border-[#29444e] bg-[#101d23] p-3">
         <label className="min-w-0 flex-[2_1_190px] text-xs font-semibold text-[#a4c3ce]">{locale === 'ar' ? 'ابحث عن أغنية' : 'Find a track'}
-          <input name="q" type="search" maxLength={100} defaultValue={q} placeholder={locale === 'ar' ? 'اسم الأغنية أو الفنان...' : 'Title, artist or ID...'} className="mt-2 min-h-11 w-full rounded-xl border border-[#456b7a] bg-[#10232c] px-3 text-sm text-white outline-none focus:border-[#8cc9d9]"/>
+          <input name="q" type="search" maxLength={100} defaultValue={q} placeholder={locale === 'ar' ? 'اسم الأغنية أو الفنان...' : 'Title, artist or ID...'} className="mt-2 min-h-11 w-full rounded-xl border border-[#35515c] bg-[#091418] px-3 text-sm text-white outline-none focus:border-[#8cc9d9]"/>
         </label>
         <label className="min-w-[125px] flex-1 text-xs font-semibold text-[#a4c3ce]">{locale === 'ar' ? 'حالة المراجعة' : 'Review status'}
-          <select name="status" defaultValue={status} className="mt-2 min-h-11 w-full rounded-xl border border-[#456b7a] bg-[#10232c] px-3 text-sm text-white">
+          <select name="status" defaultValue={status} className="mt-2 min-h-11 w-full rounded-xl border border-[#35515c] bg-[#091418] px-3 text-sm text-white">
             <option value="all">{locale === 'ar' ? 'كل الحالات' : 'All statuses'}</option>
             <option value="approved">{locale === 'ar' ? 'مقبولة' : 'Approved'}</option>
             <option value="pending">{locale === 'ar' ? 'قيد المراجعة' : 'In review'}</option>
@@ -212,12 +183,12 @@ export default async function StudioTracksPage({
           </select>
         </label>
         <label className="min-w-[125px] flex-1 text-xs font-semibold text-[#a4c3ce]">{locale === 'ar' ? 'الترتيب' : 'Sort'}
-          <select name="sort" defaultValue={sort} className="mt-2 min-h-11 w-full rounded-xl border border-[#456b7a] bg-[#10232c] px-3 text-sm text-white">
+          <select name="sort" defaultValue={sort} className="mt-2 min-h-11 w-full rounded-xl border border-[#35515c] bg-[#091418] px-3 text-sm text-white">
             <option value="newest">{locale === 'ar' ? 'الأحدث أولًا' : 'Newest first'}</option>
             <option value="oldest">{locale === 'ar' ? 'الأقدم أولًا' : 'Oldest first'}</option>
           </select>
         </label>
-        <button type="submit" className="min-h-11 rounded-xl border border-[#5593a6] bg-[#1b5c73] px-5 text-sm font-bold text-white hover:bg-[#26788f]">{locale === 'ar' ? 'تطبيق' : 'Apply'}</button>
+        <button type="submit" className="min-h-11 rounded-xl border border-[#128a9e] bg-[#086779] px-5 text-sm font-bold text-white hover:bg-[#26788f]">{locale === 'ar' ? 'تطبيق' : 'Apply'}</button>
       </form>
       {data.tracks.length > 0 ? <p className="text-xs text-[#8caebb]">{locale === 'ar' ? `عرض ${filteredTracks.length} من ${data.tracks.length} أغنية` : `Showing ${filteredTracks.length} of ${data.tracks.length} tracks`}</p> : null}
       {data.tracks.length === 0 ? (
@@ -230,15 +201,19 @@ export default async function StudioTracksPage({
           }
         />
       ) : (
-        <div className="space-y-3">
+        <div className="overflow-hidden rounded-2xl border border-[#28424c] bg-[#0b161b]">
           {filteredTracks.length === 0 ? <div className="rounded-xl border border-[#385866] bg-[#142b34] p-6 text-center text-sm text-[#a4bfca]">{locale === 'ar' ? 'لا توجد أغاني مطابقة. غيّر الفلاتر وجرب مرة أخرى.' : 'No tracks match these filters. Try a different search.'}</div> : null}
           {filteredTracks.map((track) => (
             <article
               key={track.id}
-              className="flex flex-wrap items-center gap-3 rounded-[18px] border border-[#355563] bg-[#182e38] p-4 transition-colors hover:border-[#69a9bb]"
+              className="border-b border-[#253d46] transition-colors last:border-b-0 hover:bg-[#11242b]"
             >
-              <Link href={`/${locale}/tracks/${track.id}-${track.slug}`} className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-ink hover:underline">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-3 sm:px-4">
+                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-[#32535f] bg-[#142c36]">
+                  {track.artwork?.url ? <img src={track.artwork.url} alt="" loading="lazy" className="h-full w-full object-cover" /> : <span className="grid h-full w-full place-items-center text-cyan-300"><Music2 size={20}/></span>}
+                </div>
+              <Link href={`/${locale}/tracks/${track.id}-${track.slug}`} className="min-w-[130px] flex-[1_1_180px]">
+                <p dir="auto" className="truncate text-sm font-semibold text-white hover:text-cyan-300 hover:underline">
                   {track.title}
                 </p>
                 <p className="text-xs text-muted">
@@ -246,36 +221,16 @@ export default async function StudioTracksPage({
                   {track.visibility}
                 </p>
               </Link>
-              <span className="text-[10px] font-bold uppercase tracking-wide text-muted">
-                {locale === 'ar' ? 'حالة المراجعة' : 'Review'}
-              </span>
-              <Badge
-                tone={
-                  track.reviewStatus === 'approved'
-                    ? 'success'
-                    : track.reviewStatus === 'rejected'
-                      ? 'danger'
-                      : track.reviewStatus === 'changes_requested'
-                        ? 'warning'
-                        : 'neutral'
-                }
-              >
-                {t(`studio.status.${track.reviewStatus}`)}
-              </Badge>
-              <Badge
-                tone={
-                  track.publishStatus === 'published'
-                    ? 'cyan'
-                    : track.publishStatus === 'scheduled'
-                      ? 'warning'
-                      : 'neutral'
-                }
-              >
-                {t(`studio.publish.${track.publishStatus}`)}
-              </Badge>
-              <span className="text-xs tabular-nums text-muted">
-                {formatNumber(track.qualifiedPlays, locale)} {t('common.plays')}
-              </span>
+
+              <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-bold ${track.reviewStatus === 'approved' ? 'border-emerald-700 bg-emerald-950/50 text-emerald-300' : track.reviewStatus === 'rejected' || track.reviewStatus === 'changes_requested' ? 'border-rose-700 bg-rose-950/50 text-rose-300' : ['pending_review','ready_for_review'].includes(track.reviewStatus) ? 'border-amber-700 bg-amber-950/50 text-amber-300' : 'border-[#475866] bg-[#1c2a31] text-slate-300'}`}><span aria-hidden="true">{track.reviewStatus === 'approved' ? '✓' : ['rejected','changes_requested'].includes(track.reviewStatus) ? '!' : '◷'}</span>{t(`studio.status.${track.reviewStatus}`)}</span>
+              <span className="whitespace-nowrap rounded-full border border-[#2e4b56] bg-[#152932] px-2.5 py-1 text-[10px] font-medium text-[#92b5c1]">{t(`studio.publish.${track.publishStatus}`)}</span>
+              <span className="whitespace-nowrap text-xs tabular-nums text-[#9fb5bf]">{formatNumber(track.qualifiedPlays, locale)} {t('common.plays')}</span>
+              </div>
+              <details className="group/details px-3 pb-3 sm:px-4">
+                <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between rounded-lg px-3 text-xs font-bold text-[#8ed3e2] transition hover:bg-[#1b343d] [&::-webkit-details-marker]:hidden">
+                  <span>{locale === 'ar' ? 'التفاصيل والإجراءات' : 'Details & actions'}</span><ChevronDown size={16} className="transition-transform group-open/details:rotate-180" />
+                </summary>
+                <div className="mt-2 space-y-3 rounded-xl border border-[#244e5b] bg-[#10252d] p-3">
               <div className={`w-full rounded-xl border px-4 py-3 text-xs leading-6 ${
                 track.reviewStatus === 'changes_requested' || track.reviewStatus === 'rejected'
                   ? 'border-[#755345] bg-[#342b27] text-[#f0c9ae]'
@@ -427,6 +382,8 @@ export default async function StudioTracksPage({
                   track.reviewStatus,
                 )}
               />
+                </div>
+              </details>
             </article>
           ))}
         </div>
