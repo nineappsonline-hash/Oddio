@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 // Compare source snippets without depending on Prettier's whitespace choices.
 // Regex assertions still run against the original source text.
-function expect(actual: string) {
+function expectCode(actual: string) {
   const condensed = (value: string) => value.replace(/\s+/g, '');
   return {
     toContain(fragment: string) {
