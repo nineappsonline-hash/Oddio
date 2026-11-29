@@ -60,11 +60,11 @@ export default async function StudioDashboard({
   const data = getStudioData(db, user, { demoDailyLimit: env.uploadDailyLimit });
 
   return (
-    <div className="studio-dashboard space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4 rounded-[22px] border border-[#323e44] bg-[#171d21] p-5 sm:p-6">
+    <div className="studio-dashboard space-y-3">
+      <header className="oddio-ui-surface flex flex-wrap items-center justify-between gap-3 p-3 sm:p-4">
         <div>
           <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#93cedd]">CREATOR COMMAND CENTER / YOUR MUSIC</p>
-          <h2 className="mt-2 text-[24px] font-black tracking-tight text-white sm:text-[30px]">
+          <h2 className="mt-1 text-xl font-black tracking-tight text-white sm:text-2xl">
             {locale === 'ar' ? 'موسيقاك، كلها في مكان واحد' : 'Your music, all in one place'}<span className="text-[#78bfd0]">.</span>
           </h2>
           <p className="mt-2 max-w-2xl text-xs leading-relaxed text-[#9dbbc6]">
@@ -85,7 +85,7 @@ export default async function StudioDashboard({
         </Link>
       ) : null}
 
-      <section aria-label={locale === 'ar' ? 'الوصول السريع' : 'Creator quick actions'} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <section aria-label={locale === 'ar' ? 'الوصول السريع' : 'Creator quick actions'} className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {[
           {href:`/${locale}/studio/tracks`,icon:Disc3,title:locale==='ar'?'إدارة الأغاني':'Manage tracks',detail:`${data.tracks.length} ${locale==='ar'?'أغنية':'tracks'}`},
           {href:`/${locale}/podcasts/manage`,icon:Mic2,title:locale==='ar'?'سلاسل البودكاست':'Podcast series',detail:locale==='ar'?'السلاسل والحلقات':'Series & episodes'},
@@ -94,8 +94,8 @@ export default async function StudioDashboard({
           {href:`/${locale}/studio/albums`,icon:Disc3,title:locale==='ar'?'الألبومات':'Albums',detail:locale==='ar'?'إدارة إصداراتك':'Manage releases'},
           {href:`/${locale}/studio/verification`,icon:ClipboardCheck,title:locale==='ar'?'التوثيق':'Verification',detail:locale==='ar'?'حالة التوثيق':'Identity status'},
         ].map(item=>{const Icon=item.icon;return (
-          <Link key={item.href} href={item.href} className="group flex min-h-[94px] items-center gap-3 rounded-[16px] border border-[#344147] bg-[#171d21] p-4 transition hover:border-[#467684] hover:bg-[#1c3038]">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[#365965] bg-[#1c3b46] text-[#a9e4ef]"><Icon size={21}/></span>
+          <Link key={item.href} href={item.href} className="group oddio-ui-surface flex min-h-[66px] items-center gap-2 p-2.5 transition hover:border-[#467684] hover:bg-[#1c3038]">
+            <span className="oddio-ui-icon"><Icon size={21}/></span>
             <span className="min-w-0 flex-1"><strong className="block text-sm font-bold text-[#effaff]">{item.title}</strong><small className="mt-1.5 block text-[10px] text-[#90b1bd]">{item.detail}</small></span>
             <ArrowUpRight className="shrink-0 text-[#7da8b9] group-hover:text-[#b5e4ef]" size={16}/>
           </Link>
@@ -125,7 +125,7 @@ export default async function StudioDashboard({
         />
       </div>
 
-      <div className="card flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-[#344147] bg-[#171d21] p-5">
+      <div className="oddio-ui-surface flex flex-wrap items-center justify-between gap-3 p-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-muted">
             {t('studio.quota')}
@@ -182,9 +182,9 @@ export default async function StudioDashboard({
         {data.tracks.length === 0 ? (
           <EmptyState title={t('studio.noTracks')} />
         ) : (
-          <div className="card divide-y divide-white/[.08] overflow-hidden rounded-[20px] border border-[#345564] bg-[#162e38]">
+          <div className="oddio-ui-surface divide-y divide-white/[.08] overflow-hidden">
             {data.tracks.slice(0, 6).map((track) => (
-              <div key={track.id} className="flex flex-wrap items-center gap-3 p-4 sm:p-5">
+              <div key={track.id} className="oddio-ui-list-row flex-wrap">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-ink">{track.title}</p>
                   <p className="text-xs text-muted">

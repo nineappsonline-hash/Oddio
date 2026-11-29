@@ -77,54 +77,54 @@ export default async function PodcastCreatorProfile({
   if (!published.length && !owner) notFound();
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8 pb-10">
+    <div className="mx-auto max-w-6xl space-y-4 pb-8">
       <Link
         href={`/${locale}/podcasts/creators`}
-        className="inline-flex min-h-10 items-center text-sm font-semibold text-[#ae8be9] hover:underline"
+        className="inline-flex min-h-10 items-center text-sm font-semibold text-[#a4d5e0] hover:underline"
       >
         {ar ? '← فنانو البودكاست' : '← Podcast creators'}
       </Link>
-      <header className="flex flex-col gap-5 rounded-3xl border border-[#493950] bg-gradient-to-br from-[#2a1e39] to-[#111924] p-6 sm:flex-row sm:items-center sm:p-8">
+      <header className="oddio-ui-surface flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
         <div
-          className="grid h-24 w-24 shrink-0 place-items-center rounded-2xl border border-[#72588b] bg-[#463257] text-[#d2b6f8]"
+          className="grid h-16 w-16 shrink-0 place-items-center rounded-xl border border-[#346775] bg-[#143540] text-[#a7dce9]"
           aria-hidden="true"
         >
-          <Mic2 className="h-11 w-11" />
+          <Mic2 className="h-8 w-8" />
         </div>
-        <div className="min-w-0 flex-1 space-y-2">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#ae8be9]">
+        <div className="min-w-0 flex-1 space-y-1">
+          <p className="text-xs font-bold uppercase tracking-widest text-[#a4d5e0]">
             {ar ? 'فنان بودكاست' : 'PODCAST CREATOR'}
           </p>
-          <h1 className="break-words text-3xl font-black text-white sm:text-4xl">
+          <h1 className="break-words text-2xl font-black text-white sm:text-3xl">
             {artist.name}
           </h1>
           {artist.bio ? (
-            <p className="max-w-3xl text-sm leading-7 text-[#ccc1d6]">{artist.bio}</p>
+            <p className="max-w-3xl text-sm leading-6 text-[#b9cad0]">{artist.bio}</p>
           ) : null}
         </div>
         {owner ? (
           <Link
             href={`/${locale}/podcasts/manage#create-series`}
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-[#49345d] px-4 text-xs font-semibold text-white hover:bg-[#634779]"
+            className="oddio-ui-action shrink-0"
           >
             {ar ? '+ إنشاء سلسلة' : '+ Create a series'}{' '}
             <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" />
           </Link>
         ) : null}
       </header>
-      <section className="space-y-5" aria-labelledby="creator-series">
+      <section className="space-y-3" aria-labelledby="creator-series">
         <h2 id="creator-series" className="text-2xl font-bold text-white">
           {ar ? 'سلاسل البودكاست' : 'Podcast series'}{' '}
-          <span className="text-base text-[#b8adbf]">({published.length})</span>
+          <span className="text-base text-[#a3b8c1]">({published.length})</span>
         </h2>
         {published.length ? (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {published.map((show) => (
               <PodcastShowCard key={show.id} show={show} locale={locale} />
             ))}
           </div>
         ) : (
-          <div className="rounded-2xl border border-dashed border-[#54475c] bg-[#241b2d] p-6 text-sm leading-7 text-[#b8adbf]">
+          <div className="oddio-ui-surface border-dashed p-4 text-sm leading-6 text-[#a3b8c1]">
             {ar
               ? 'لسه ما نشرتش أي سلسلة بودكاست. اضغط على إنشاء سلسلة وابدأ أول برنامج ليك.'
               : 'You have not published any podcast series yet. Create a series to start your first podcast.'}
@@ -133,7 +133,7 @@ export default async function PodcastCreatorProfile({
       </section>
       <Link
         href={`/${locale}/artists/${artist.slug}`}
-        className="inline-flex items-center gap-2 text-sm text-[#ae8be9] hover:underline"
+        className="inline-flex items-center gap-2 text-sm text-[#a4d5e0] hover:underline"
       >
         {ar ? 'الملف الشخصي الموسيقي للفنان' : 'View music artist profile'}{' '}
         <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" />
