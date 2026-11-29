@@ -71,12 +71,12 @@ export function AccountSidebar({locale,user}:{locale:Locale;user:SessionUser|nul
   </>;
 }
 
-export function AccountHeader({locale,user,contentLanguage}:{locale:Locale;user:SessionUser|null;contentLanguage:ContentLanguagePreference}) {
+export function AccountHeader({locale,user,contentLanguage,workspace='account'}:{locale:Locale;user:SessionUser|null;contentLanguage:ContentLanguagePreference;workspace?:'account'|'admin'}) {
  const ar=locale==='ar';
  const [expanded,setExpanded]=useState(false);
  return <header className="ac-live-header relative z-40 flex min-h-[68px] items-center justify-between gap-3 border-b border-[#262f33] bg-[#0d1012]/95 px-4 ps-16 backdrop-blur-lg sm:px-7 lg:ps-7">
-    <div className="hidden items-center gap-2 text-[11px] text-[#85939a] sm:flex"><Link href={`/${locale}`} className="hover:text-white">Oddio</Link><ChevronRight size={14}/><strong className="text-[#e3eaed]">{ar?'مركز الحساب':'Account center'}</strong></div>
-    <strong className="text-sm font-bold text-white sm:hidden">{ar?'مركز الحساب':'Account center'}</strong>
+    <div className="hidden items-center gap-2 text-[11px] text-[#85939a] sm:flex"><Link href={`/${locale}`} className="hover:text-white">Oddio</Link><ChevronRight size={14}/><strong className="text-[#e3eaed]">{workspace==='admin' ? (ar?'لوحة إدارة Oddio':'Admin Console') : (ar?'مركز الحساب':'Account center')}</strong></div>
+    <strong className="text-sm font-bold text-white sm:hidden">{workspace==='admin' ? (ar?'لوحة الإدارة':'Admin Console') : (ar?'مركز الحساب':'Account center')}</strong>
     <div className="flex min-w-0 items-center gap-2 sm:gap-3">
       <form action={`/${locale}/search`} role="search" className="hidden h-10 items-center gap-2 rounded-xl border border-[#303a40] bg-[#151b1f] px-3 md:flex">
         <Search size={16} className="text-[#869ca4]"/><input name="q" type="search" aria-label={ar?'بحث':'Search Oddio'} placeholder={ar?'ابحث في Oddio...':'Search Oddio...'} className="w-[110px] bg-transparent text-xs text-white outline-none placeholder:text-[#71858f] xl:w-[210px]"/>
