@@ -139,7 +139,7 @@ export default async function SystemHealthPage({
       </header>
       <div className="grid gap-4 sm:grid-cols-2">
         {metrics.map((metric) => (
-          <div key={metric.en} className="card rounded-[18px] border border-[#345360] bg-[#172b34] p-5">
+          <div key={metric.en} className="card rounded-[18px] border border-[#345360] bg-[#171c20] p-5">
             <p className="text-sm text-muted">{ar ? metric.ar : metric.en}</p>
             <p className="mt-3 text-2xl font-bold text-ink">{metric.value ?? '—'}</p>
           </div>
@@ -211,7 +211,7 @@ export default async function SystemHealthPage({
               : 'No problem jobs in the latest results.'}
           </p>
         ) : (
-          <div className="overflow-x-auto rounded-[18px] border border-[#365663] bg-[#14252d]">
+          <div className="overflow-x-auto rounded-[18px] border border-[#365663] bg-[#141a1e]">
             <table className="w-full min-w-[640px] text-start text-sm">
               <thead className="bg-white/5 text-muted">
                 <tr>
