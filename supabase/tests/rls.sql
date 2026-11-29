@@ -342,8 +342,8 @@ select tests.eq((select qualified_plays from public.track_daily_stats where trac
 insert into public.playback_events (session_id, track_id, event_type, audible_ms, qualified, request_id)
 values ('aa000000-0000-4000-8000-000000000001', '50000000-0000-4000-8000-000000000001', 'qualified', 31000, true, 'req-2');
 select tests.eq(
-  (select qualified from public.playback_events where request_id = 'req-2'),
-  false,
+  (select qualified::integer from public.playback_events where request_id = 'req-2'),
+  0,
   'repeated playback event is not qualified'
 );
 select tests.eq(
