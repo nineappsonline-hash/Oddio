@@ -611,10 +611,8 @@ export function PlayerProvider({
           setStream(result.streamUrl);
           usePlayer.getState().setDuration(result.durationMs / 1000);
         })
-        .catch((error: unknown) => {
+        .catch(() => {
           if (cancelled) return;
-          const message =
-            error instanceof Error ? error.message : 'Playback is not available.';
           // Signed stream authorization may fail before the audio element
           // receives a source. Treat this as a failed song, not a stopped queue.
           skipFailedPlayback(trackId);
@@ -641,10 +639,19 @@ export function PlayerProvider({
       void audio.play().catch((error: unknown) => {
         if (playbackEpochRef.current !== epoch) return;
         if (error instanceof DOMException && error.name === 'AbortError') return;
+        // NotAllowedError is a browser gesture restriction, not a broken song.
+        // Unsupported media should move to the next queued track.
+        if (error instanceof DOMException && error.name === 'NotSupportedError') {
+          const failed = usePlayer.getState().track;
+          if (failed && !isPodcastPlayback(failed)) {
+            skipFailedPlayback(failed.id);
+            return;
+          }
+        }
         usePlayer.getState().setPlaying(false);
       });
     }
-  }, [stream]);
+  }, [stream, skipFailedPlayback]);
 
   // Apply speed directly to media elements; Spotify-like music remains at 1x.
   useEffect(() => {
@@ -682,6 +689,15 @@ export function PlayerProvider({
       void audio.play().catch((error: unknown) => {
         if (playbackEpochRef.current !== epoch) return;
         if (error instanceof DOMException && error.name === 'AbortError') return;
+        // NotAllowedError is a browser gesture restriction, not a broken song.
+        // Unsupported media should move to the next queued track.
+        if (error instanceof DOMException && error.name === 'NotSupportedError') {
+          const failed = usePlayer.getState().track;
+          if (failed && !isPodcastPlayback(failed)) {
+            skipFailedPlayback(failed.id);
+            return;
+          }
+        }
         usePlayer.getState().setPlaying(false);
       });
       if (crossfadingRef.current) void standbyRef.current?.play().catch(() => undefined);
@@ -689,7 +705,7 @@ export function PlayerProvider({
       audio.pause();
       standbyRef.current?.pause();
     }
-  }, [isPlaying, stream]);
+  }, [isPlaying, stream, skipFailedPlayback]);
 
   useEffect(() => {
     const audio = audioRef.current;
