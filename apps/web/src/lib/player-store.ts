@@ -44,6 +44,7 @@ interface PlayerState {
   toggle: () => void;
   setPlaying: (playing: boolean) => void;
   next: (automatic?: boolean) => boolean;
+  skipFailed: (failedTrackIds: ReadonlySet<string>) => boolean;
   previous: () => boolean;
   advance: () => boolean;
   seek: (seconds: number) => void;
@@ -275,6 +276,29 @@ export const usePlayer = create<PlayerState>((set, get) => ({
       currentTime: 0,
       duration: first.durationMs / 1000,
       isPlaying: true,
+      error: null,
+    });
+    return true;
+  },
+
+  // Failure recovery must never loop through repeat-all or retry a broken track.
+  skipFailed: (failedTrackIds) => {
+    const state = get();
+    const available = state.queue.filter((item) => !failedTrackIds.has(item.id));
+    const [first, ...rest] = available;
+    if (!first) {
+      set({ queue: [], buffering: false, isPlaying: false });
+      return false;
+    }
+    set({
+      track: first,
+      queue: rest,
+      queueUndo: null,
+      history: state.track ? [...state.history, state.track].slice(-100) : state.history,
+      currentTime: 0,
+      duration: first.durationMs / 1000,
+      isPlaying: true,
+      buffering: true,
       error: null,
     });
     return true;
