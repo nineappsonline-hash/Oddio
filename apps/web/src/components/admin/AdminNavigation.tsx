@@ -112,8 +112,8 @@ const groups: Group[] = [
     items: [
       {
         href: '/users',
-        en: 'Users & quotas',
-        ar: 'المستخدمون والحصص',
+        en: 'Registered users',
+        ar: 'المستخدمون المسجلون',
         icon: UsersRound,
         roles: managerRoles,
       },
