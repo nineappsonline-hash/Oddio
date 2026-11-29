@@ -79,6 +79,23 @@ describe('Artist Studio access, data and navigation regressions', () => {
     expect(page).toContain('href={`/${locale}/tracks/${track.id}-${track.slug}`}');
   });
 
+  it('explains resumable upload limits and avoids duplicate submit buttons', () => {
+    const form = fromSource('components/studio/UploadForm.tsx');
+    expect(form).toContain('beforeunload');
+    expect(form).toContain("window.addEventListener('offline', syncNetwork)");
+    expect(form).toContain('Files under 8 MB restart from the beginning');
+    expect(form).toContain('isOffline || quotaRemaining <= 0');
+    expect(form).toContain('Confirm & upload track');
+    expect(form).not.toContain("{t('studio.upload')}");
+  });
+
+  it('requires explicit confirmation before sending music for review', () => {
+    const actions = fromSource('components/studio/StudioTrackActions.tsx');
+    expect(actions).toContain("role=\"alertdialog\"");
+    expect(actions).toContain('Confirm submission');
+    expect(actions).toContain('setConfirmOpen(true)');
+  });
+
   it('keeps podcast publisher in petroleum palette', () => {
     const publisher = fromSource('components/podcasts/PodcastPublisher.tsx');
     expect(publisher).toContain('#16586e');
