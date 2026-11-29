@@ -4,6 +4,22 @@ import { readFileSync } from 'node:fs';
 const fromSource = (path: string) =>
   readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
+describe('Creator workspace visual shell integration', () => {
+  it('replaces the legacy site chrome and listening rail on every studio route', () => {
+    const shell = fromSource('components/layout/AppShell.tsx');
+    const css = fromSource('components/layout/magicpath-home-shell.css');
+    const studio = fromSource('app/[locale]/studio/layout.tsx');
+    expect(shell).toContain("pathname.startsWith(`/${locale}/studio/`)");
+    expect(shell).toContain('adminMode || studioMode ? null');
+    expect(shell).toContain('studio-live-workspace');
+    expect(shell).toContain('workspace="studio"');
+    expect(shell).toContain('studio-player-dock');
+    expect(shell).toContain('!adminMode && !studioMode');
+    expect(css).toContain('.studio-live-workspace .studio-player-dock .mp2-player');
+    expect(studio).toContain('<StudioNavigation locale={locale}/>');
+  });
+});
+
 describe('Artist Studio access, data and navigation regressions', () => {
   it('requires artist manager role to access Studio content', () => {
     const shell = fromSource('app/[locale]/studio/layout.tsx');
