@@ -60,9 +60,9 @@ export default async function UploadTrackPage({
   }
 
   return (
-    <div className="studio-workspace space-y-5">
+    <div className="studio-workspace space-y-3">
       <PageHeader title={t('studio.uploadTrack')} subtitle={t('studio.uploadSubtitle')} />
-      <div className="min-w-0 rounded-[20px] border border-[#365c69] bg-[#162d37] p-3 sm:p-5">
+      <div className="oddio-ui-surface min-w-0 p-3 sm:p-4">
       <UploadForm
         artists={data.artists}
         albums={data.albums.map((album) => ({

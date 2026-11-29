@@ -316,7 +316,7 @@ export function PodcastPublisher({
 
   const label = 'block space-y-2 text-sm font-medium text-[#d6edf2]';
   const panel =
-    'rounded-3xl border border-white/10 bg-[#152b34] p-5 shadow-[0_24px_70px_rgba(0,0,0,.18)] sm:p-4';
+    'oddio-ui-surface p-3 sm:p-4';
   return (
     <div className="mx-auto max-w-4xl space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -534,7 +534,7 @@ export function PodcastPublisher({
                 onChange={(e) => setShowTitle(e.target.value)}
               />
             </label>
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-2">
               <label className={label}>
                 {ar ? 'التصنيف' : 'Category'}
                 <select

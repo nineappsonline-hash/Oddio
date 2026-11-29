@@ -486,12 +486,12 @@ export function UploadForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="mx-auto max-w-5xl space-y-5">
-      <div className="rounded-3xl border border-[#3c6e80]/60 bg-gradient-to-r from-[#173440] to-[#102d36] p-5 sm:p-7">
+    <form onSubmit={onSubmit} className="mx-auto max-w-5xl space-y-3">
+      <div className="oddio-ui-surface p-3 sm:p-4">
         <p className="text-xs font-bold tracking-[.2em] text-[#a5d9e5]">
           ODDIO / CREATOR STUDIO
         </p>
-        <h2 className="mt-2 text-2xl font-black text-white">
+        <h2 className="mt-1 text-xl font-black text-white">
           {locale === 'ar'
             ? ['اختار الفنان', 'تفاصيل الأغنية', 'ارفع وراجع'][step - 1]
             : ['Choose your artist', 'Track details', 'Upload & review'][step - 1]}
@@ -501,7 +501,7 @@ export function UploadForm({
             ? '3 خطوات بسيطة لإرسال أغنيتك للمراجعة'
             : 'Three simple steps to send your track for review.'}
         </p>
-        <div className="mt-5 flex gap-2">
+        <div className="mt-3 flex gap-2">
           {[1, 2, 3].map((n) => (
             <span
               key={n}

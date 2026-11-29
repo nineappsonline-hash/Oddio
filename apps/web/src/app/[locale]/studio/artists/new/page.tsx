@@ -38,9 +38,9 @@ export default async function NewArtistPage({
   if (!user.isArtistManager) redirect(`/${locale}/apply/artist`);
 
   return (
-    <div className="studio-workspace space-y-5">
+    <div className="studio-workspace space-y-3">
       <PageHeader title={t('studio.newArtist')} subtitle={t('studio.applyFirst')} />
-      <div className="rounded-[20px] border border-[#365c69] bg-[#162d37] p-3 sm:p-5">
+      <div className="oddio-ui-surface p-3 sm:p-4">
         <ArtistProfileForm locale={locale} />
       </div>
     </div>
