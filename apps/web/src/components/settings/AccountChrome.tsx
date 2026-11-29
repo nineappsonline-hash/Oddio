@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { AudioLines, Bell, ChevronDown, ChevronRight, Compass, Disc3, Heart, Home, Library, Menu, Mic2, PanelLeftClose, PanelLeftOpen, Search, ShieldCheck, UserRound, X } from 'lucide-react';
 import type { Locale, SessionUser } from '@ai-music/contracts';
 import { Logo } from '@/components/layout/BrandLogo';
+import { LogoutButton } from '@/components/layout/LogoutButton';
 import { ExperienceSwitcher } from '@/components/layout/ExperienceSwitcher';
 import type { ContentLanguagePreference } from '@/lib/content-language';
 
@@ -90,6 +91,8 @@ export function AccountHeader({locale,user,contentLanguage,workspace='account'}:
         {expanded?<div className="absolute end-0 top-12 z-50 w-48 rounded-xl border border-[#35474e] bg-[#171d21] p-2 shadow-2xl">
           <Link onClick={()=>setExpanded(false)} href={`/${locale}/settings`} className="flex items-center gap-2 rounded-lg p-3 text-xs text-white hover:bg-[#23343b]"><UserRound size={16}/>{ar?'حسابي':'My account'}</Link>
           <Link onClick={()=>setExpanded(false)} href={`/${locale}/library`} className="flex items-center gap-2 rounded-lg p-3 text-xs text-white hover:bg-[#23343b]"><Library size={16}/>{ar?'مكتبتي':'Your library'}</Link>
+          <div className="my-1 border-t border-[#36434a]" />
+          <LogoutButton variant="account-menu" />
         </div>:null}
       </div>:null}
     </div>
