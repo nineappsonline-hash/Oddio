@@ -143,7 +143,7 @@ export default async function AdminDashboard({
         </div>
         <Link
           href={`/${locale}/admin/review`}
-          className="rounded-xl border border-[#44859a] bg-[#185368] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#246a80]"
+          className="rounded-xl border border-[#397789] bg-[#164b5c] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#205e71]"
         >
           {ar ? 'افتح قائمة المراجعة ←' : 'Open review queue →'}
         </Link>
@@ -164,7 +164,7 @@ export default async function AdminDashboard({
           <Link
             key={tile.href}
             href={`/${locale}/admin/${tile.href}`}
-            className="group rounded-2xl border border-[#31505e] bg-[linear-gradient(150deg,#1b333d,#14252d)] p-5 transition hover:border-[#6facbf] hover:bg-[#22414d]"
+            className="group rounded-2xl border border-[#303c42] bg-[#171c20] p-5 transition hover:border-[#609da9] hover:bg-[#243940]"
           >
             <p className="text-xs font-semibold text-muted">{tile.label}</p>
             <p className="mt-3 text-3xl font-black tabular-nums text-ink">
@@ -178,7 +178,7 @@ export default async function AdminDashboard({
       </section>
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(280px,1fr)]">
-        <section className="min-w-0 overflow-hidden rounded-[20px] border border-[#31505e] bg-[linear-gradient(150deg,#1b3039,#13232b)]">
+        <section className="min-w-0 overflow-hidden rounded-[20px] border border-[#303c42] bg-[linear-gradient(150deg,#192126,#151a1e)]">
           <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
             <div>
               <h3 className="font-bold text-ink">
@@ -233,7 +233,7 @@ export default async function AdminDashboard({
           )}
         </section>
         <div className="space-y-5">
-          <section className="rounded-[20px] border border-[#31505e] bg-[linear-gradient(150deg,#192e37,#13232b)] p-5">
+          <section className="rounded-[20px] border border-[#303c42] bg-[#171c20] p-5">
             <h3 className="font-bold text-ink">
               {ar ? 'مؤشرات المنصة' : 'Platform at a glance'}
             </h3>
@@ -282,7 +282,7 @@ export default async function AdminDashboard({
           {canManage && (
             <Link
               href={`/${locale}/admin/audit`}
-              className="block rounded-xl border border-[#31505e] bg-[#19323e] px-5 py-4 text-sm font-bold text-[#9ed5e4] hover:bg-[#204453]"
+              className="block rounded-xl border border-[#303c42] bg-[#19262c] px-5 py-4 text-sm font-bold text-[#9ed5e4] hover:bg-[#1d3b46]"
             >
               {ar ? 'عرض سجل العمليات الإدارية ←' : 'View staff audit log →'}
             </Link>
@@ -303,7 +303,7 @@ export default async function AdminDashboard({
         ].map((group) => (
           <section
             key={group.title}
-            className="rounded-[20px] border border-[#31505e] bg-[linear-gradient(150deg,#192e37,#13232b)] p-5"
+            className="rounded-[20px] border border-[#303c42] bg-[linear-gradient(150deg,#1a2024,#151a1e)] p-5"
           >
             <h3 className="mb-4 font-bold text-ink">{group.title}</h3>
             {group.entries.length ? (
@@ -327,7 +327,7 @@ export default async function AdminDashboard({
         ))}
       </div>
       {canManage && (
-        <section className="rounded-[20px] border border-[#31505e] bg-[linear-gradient(150deg,#192e37,#13232b)] p-5">
+        <section className="rounded-[20px] border border-[#303c42] bg-[linear-gradient(150deg,#1a2024,#151a1e)] p-5">
           <div className="flex items-center justify-between gap-3">
             <h3 className="font-bold text-ink">
               {ar ? 'آخر إجراءات الفريق' : 'Recent staff activity'}
