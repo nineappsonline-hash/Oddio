@@ -193,7 +193,13 @@ try {
         ),
         navItems: document.querySelectorAll('.mp2-sidebar a[aria-current="page"]').length,
       }));
-      if (geometry.overflow > 2 || Math.abs(geometry.playerBottom) > 2) {
+      // The redesigned player is intentionally a floating card: 13px off
+      // the desktop edge and 8px off mobile (before safe-area padding).
+      const expectedBottom = width > 640 ? 13 : 8;
+      if (
+        geometry.overflow > 2 ||
+        Math.abs(geometry.playerBottom - expectedBottom) > 3
+      ) {
         throw new Error(
           `Layout regression on ${locale}/${route}: ${JSON.stringify(geometry)}`,
         );
