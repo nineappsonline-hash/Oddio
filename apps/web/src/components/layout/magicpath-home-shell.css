@@ -1130,3 +1130,68 @@
   color: #f2f8fa;
 }
 .admin-live-workspace .admin-console-shell [aria-current='page'] svg { color: #a0cad6; }
+
+/* Admin playback must never float over review actions, tables or dashboard cards.
+   The same live playback controls are rendered as a compact, in-flow toolbar. */
+.admin-live-workspace {
+  padding-bottom: 24px;
+}
+.admin-live-workspace .admin-player-dock {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  padding: 10px clamp(14px, 2.1vw, 38px) 0;
+  background: #090b0d;
+}
+.admin-live-workspace .admin-player-dock .mp2-player {
+  position: relative;
+  inset: auto;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  transform: none;
+  width: min(100%, 1190px);
+  max-width: 100%;
+  height: 66px;
+  min-height: 66px;
+  margin-inline: auto;
+  padding: 7px 16px;
+  border: 1px solid #303f45;
+  border-radius: 15px;
+  background: #151b1e;
+  box-shadow: none;
+  grid-template-columns: minmax(0, 1fr) minmax(225px, 1.25fr) minmax(0, .7fr);
+  gap: 14px;
+}
+.admin-live-workspace .admin-player-dock .mp2-player-controls > button.mp2-main-play {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  border-color: #427c8c;
+  background: #164b5c;
+  box-shadow: none !important;
+}
+.admin-live-workspace .admin-player-dock .mp2-player-track-name strong { color: #f0f5f6; }
+.admin-live-workspace .admin-player-dock .mp2-player-track-name small { color: #98adb5; }
+.admin-live-workspace .admin-live-content { padding-top: 20px; }
+@media(max-width: 640px) {
+  .admin-live-workspace .admin-player-dock { padding: 8px 10px 0; }
+  .admin-live-workspace .admin-player-dock .mp2-player {
+    width: 100%;
+    min-height: 61px;
+    height: 61px;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 6px;
+    padding: 7px 9px;
+    border-radius: 13px;
+  }
+  .admin-live-workspace .admin-player-dock .mp2-player-main {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .admin-live-workspace .admin-player-dock .mp2-player-controls > .mp2-mode-button { display: none; }
+  .admin-live-workspace .admin-player-dock .mp2-player-main > :last-child { display: none; }
+  .admin-live-workspace .admin-live-content { padding-top: 14px; }
+}
