@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { AudioLines, Bell, ChevronDown, ChevronRight, Compass, Disc3, Globe2, Heart, Home, Library, Menu, Mic2, PanelLeftClose, PanelLeftOpen, Search, ShieldCheck, UserRound, X } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { AudioLines, Bell, ChevronDown, ChevronRight, Compass, Disc3, Heart, Home, Library, Menu, Mic2, PanelLeftClose, PanelLeftOpen, Search, ShieldCheck, UserRound, X } from 'lucide-react';
 import type { Locale, SessionUser } from '@ai-music/contracts';
 import { Logo } from '@/components/layout/BrandLogo';
 import { ExperienceSwitcher } from '@/components/layout/ExperienceSwitcher';
@@ -34,7 +34,7 @@ export function AccountSidebar({locale,user}:{locale:Locale;user:SessionUser|nul
   const content = <>
     <div className="flex min-h-[76px] items-center justify-between gap-2 border-b border-white/[.07] px-4">
       <Link href={`/${locale}`} className="flex min-w-0 items-center" aria-label="Oddio">
-        <Logo />
+        <Logo locale={locale} />
       </Link>
       <button type="button" aria-label={ar?'إغلاق القائمة':'Close menu'} onClick={()=>setOpen(false)} className="rounded-lg p-2 text-[#a3afb4] lg:hidden"><X size={18}/></button>
       <button type="button" title={ar?'تصغير القائمة':'Collapse sidebar'} aria-label={ar?'تصغير القائمة':'Collapse sidebar'} onClick={()=>setCompact(v=>!v)} className="hidden rounded-lg p-2 text-[#7f8e95] hover:bg-white/5 lg:block">{compact?<PanelLeftOpen size={17}/>:<PanelLeftClose size={17}/>}</button>
@@ -73,7 +73,6 @@ export function AccountSidebar({locale,user}:{locale:Locale;user:SessionUser|nul
 
 export function AccountHeader({locale,user,contentLanguage}:{locale:Locale;user:SessionUser|null;contentLanguage:ContentLanguagePreference}) {
  const ar=locale==='ar';
- const router=useRouter();
  const [expanded,setExpanded]=useState(false);
  return <header className="ac-live-header relative z-40 flex min-h-[68px] items-center justify-between gap-3 border-b border-[#262f33] bg-[#0d1012]/95 px-4 ps-16 backdrop-blur-lg sm:px-7 lg:ps-7">
     <div className="hidden items-center gap-2 text-[11px] text-[#85939a] sm:flex"><Link href={`/${locale}`} className="hover:text-white">Oddio</Link><ChevronRight size={14}/><strong className="text-[#e3eaed]">{ar?'مركز الحساب':'Account center'}</strong></div>
