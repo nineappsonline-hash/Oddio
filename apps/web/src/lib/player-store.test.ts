@@ -113,3 +113,48 @@ describe('player volume state', () => {
     expect(usePlayer.getState().muted).toBe(true);
   });
 });
+
+
+describe('automatic skip for unplayable songs', () => {
+  beforeEach(() => {
+    usePlayer.setState({
+      track: a,
+      queue: [b, c],
+      history: [],
+      queueUndo: null,
+      isPlaying: true,
+      repeat: 'all',
+      buffering: true,
+      error: null,
+    });
+  });
+
+  it('continues playing the next song even with repeat-all enabled', () => {
+    expect(usePlayer.getState().skipFailed(new Set(['a']))).toBe(true);
+    expect(usePlayer.getState().track?.id).toBe('b');
+    expect(ids()).toEqual(['c']);
+    expect(usePlayer.getState().isPlaying).toBe(true);
+    expect(usePlayer.getState().history.map(item => item.id)).toEqual(['a']);
+  });
+
+  it('bypasses consecutive broken songs without replaying them', () => {
+    expect(usePlayer.getState().skipFailed(new Set(['a', 'b']))).toBe(true);
+    expect(usePlayer.getState().track?.id).toBe('c');
+    expect(ids()).toEqual([]);
+    expect(usePlayer.getState().isPlaying).toBe(true);
+  });
+
+  it('stops safely if the remaining queue is entirely broken', () => {
+    expect(usePlayer.getState().skipFailed(new Set(['a', 'b', 'c']))).toBe(false);
+    expect(usePlayer.getState().track?.id).toBe('a');
+    expect(usePlayer.getState().isPlaying).toBe(false);
+    expect(usePlayer.getState().buffering).toBe(false);
+    expect(ids()).toEqual([]);
+  });
+
+  it('does not restart failed songs just because repeat-one is on', () => {
+    usePlayer.setState({ repeat: 'one' });
+    expect(usePlayer.getState().skipFailed(new Set(['a']))).toBe(true);
+    expect(usePlayer.getState().track?.id).toBe('b');
+  });
+});
