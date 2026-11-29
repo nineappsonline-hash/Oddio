@@ -37,15 +37,15 @@ export function StudioNavigation({locale}:{locale:Locale}) {
   useEffect(()=>{if(!mobileOpen)return;const onKey=(event:KeyboardEvent)=>{if(event.key==='Escape')setMobileOpen(false)};document.addEventListener('keydown',onKey);return()=>document.removeEventListener('keydown',onKey)},[mobileOpen]);
   const visible=useMemo(()=>sections.map(group=>({...group,items:group.items.filter(item=>(item.en+' '+item.ar+' '+group.en+' '+group.ar).toLocaleLowerCase().includes(filter.toLocaleLowerCase()))})).filter(group=>group.items.length),[filter]);
   const nav=<>
-    <Link href={`/${locale}`} aria-label="Oddio" className="mb-4 flex items-center rounded-xl border border-[#2d4b58] bg-[#102731] px-3 py-2">
+    <Link href={`/${locale}`} aria-label="Oddio" className="mb-4 flex items-center rounded-xl border border-[#303e44] bg-[#12191c] px-3 py-2">
       <Image src="/oddio-gradient-play-logo.png" alt="Oddio" width={140} height={47} className="h-10 w-auto max-w-full object-contain object-left" />
     </Link>
-    <div className="mb-4 flex items-center gap-3 rounded-xl border border-[#396171] bg-[linear-gradient(115deg,#1d4251,#152c36)] px-3 py-3">
-      <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#20566a] text-[#b9e8f4]"><Music2 size={18}/></span>
+    <div className="mb-4 flex items-center gap-3 rounded-xl border border-[#35474e] bg-[#19242a] px-3 py-3">
+      <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#164b5c] text-[#b9e8f4]"><Music2 size={18}/></span>
       <div className="min-w-0"><strong className="block text-xs font-extrabold text-white">{ar?'استوديو الفنان':'Artist Studio'}</strong>
       <span className="mt-1 block text-[9px] font-bold uppercase tracking-[0.14em] text-[#8dbdcb]">{ar?'مساحة المبدعين':'CREATOR WORKSPACE'}</span></div>
     </div>
-    <label className="mb-5 flex h-10 items-center gap-2 rounded-xl border border-[#385663] bg-[#0e2028] px-3 text-[#88b8c6] focus-within:border-[#78baca]">
+    <label className="mb-5 flex h-10 items-center gap-2 rounded-xl border border-[#344149] bg-[#10171b] px-3 text-[#88b8c6] focus-within:border-[#78baca]">
       <Search size={15}/><span className="sr-only">{ar?'ابحث عن قسم':'Find a studio section'}</span>
       <input value={filter} onChange={event=>setFilter(event.target.value)} type="search" placeholder={ar?'ابحث عن قسم...':'Find a section...'} className="min-w-0 flex-1 bg-transparent text-xs text-white outline-none placeholder:text-[#7b9aa6]"/>
       {filter?<button type="button" onClick={()=>setFilter('')} aria-label={ar?'مسح البحث':'Clear search'}><X size={14}/></button>:null}
@@ -59,7 +59,7 @@ export function StudioNavigation({locale}:{locale:Locale}) {
           const href=`/${locale}${item.href}`;
           const active=pathname===href||(pathname.startsWith(href+'/')&&item.id!=='overview'&&item.id!=='tracks'&&item.id!=='artists');
           const Icon=item.icon;
-          return <Link key={item.id} href={href} aria-current={active?'page':undefined} className={`group relative flex min-h-10 items-center gap-3 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${active?'border-[#376d81] bg-[linear-gradient(100deg,#225166,#153642)] text-[#e9f9fd]':'border-transparent text-[#a2bdc7] hover:border-[#3c5b67] hover:bg-[#1d3540] hover:text-white'}`}>
+          return <Link key={item.id} href={href} aria-current={active?'page':undefined} className={`group relative flex min-h-10 items-center gap-3 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${active?'border-[#356575] bg-[#193540] text-[#e9f9fd]':'border-transparent text-[#a2bdc7] hover:border-[#384c55] hover:bg-[#1a262c] hover:text-white'}`}>
             <Icon size={17} strokeWidth={1.9} className={active?'text-[#a0d9e6]':'text-[#81aab9]'}/><span className="min-w-0 flex-1">{ar?item.ar:item.en}</span>
             {active?<span className="absolute inset-y-2 start-0 w-[3px] rounded-full bg-[#8cd2e4]"/>:<ChevronRight size={13} className="opacity-0 group-hover:opacity-60"/>}
           </Link>;
@@ -67,15 +67,15 @@ export function StudioNavigation({locale}:{locale:Locale}) {
       </section>)}
       {!visible.length?<p className="px-3 py-4 text-xs text-[#a2bdc7]">{ar?'لا توجد أقسام مطابقة':'No matching sections'}</p>:null}
     </nav>
-    <p className="mt-6 rounded-xl border border-[#2c4b58] bg-[#11262e] px-3 py-3 text-[10px] leading-relaxed text-[#95b9c6]">{ar?'أدواتك الفنية وإصداراتك وتحليلاتك في مكان واحد.':'Your music, releases and insights in one place.'}</p>
+    <p className="mt-6 rounded-xl border border-[#303e44] bg-[#151e23] px-3 py-3 text-[10px] leading-relaxed text-[#95b9c6]">{ar?'أدواتك الفنية وإصداراتك وتحليلاتك في مكان واحد.':'Your music, releases and insights in one place.'}</p>
   </>;
   return <>
-    <button type="button" onClick={()=>setMobileOpen(true)} aria-expanded={mobileOpen} className="flex min-h-11 w-full items-center justify-between rounded-xl border border-[#3a5d6d] bg-[#17323e] px-4 text-sm font-bold text-white lg:hidden">
+    <button type="button" onClick={()=>setMobileOpen(true)} aria-expanded={mobileOpen} className="flex min-h-11 w-full items-center justify-between rounded-xl border border-[#344a53] bg-[#17282f] px-4 text-sm font-bold text-white lg:hidden">
       <span className="flex items-center gap-2"><Menu size={18}/>{ar?'أقسام استوديو الفنان':'Studio sections'}</span><ChevronDown size={17}/>
     </button>
-    <aside className="hidden max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-[22px] border border-[#2c4854] bg-[linear-gradient(155deg,#162b35,#101e25)] p-3 lg:block">{nav}</aside>
+    <aside className="hidden max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-[22px] border border-[#303b41] bg-[#111619] p-3 lg:block">{nav}</aside>
     {mobileOpen?<div className="fixed inset-0 z-[300] bg-black/75 backdrop-blur-sm lg:hidden" onMouseDown={event=>{if(event.target===event.currentTarget)setMobileOpen(false)}}>
-      <aside role="dialog" aria-modal="true" aria-label={ar?'أقسام الاستوديو':'Studio sections'} className="absolute inset-y-0 start-0 w-[min(325px,90vw)] overflow-y-auto border-e border-[#345866] bg-[#101f27] p-4 shadow-2xl">
+      <aside role="dialog" aria-modal="true" aria-label={ar?'أقسام الاستوديو':'Studio sections'} className="absolute inset-y-0 start-0 w-[min(325px,90vw)] overflow-y-auto border-e border-[#334248] bg-[#101416] p-4 shadow-2xl">
         <div className="mb-3 flex justify-end"><button type="button" aria-label={ar?'إغلاق':'Close'} onClick={()=>setMobileOpen(false)} className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white"><X size={18}/></button></div>{nav}
       </aside>
     </div>:null}
