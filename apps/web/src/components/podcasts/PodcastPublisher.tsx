@@ -316,9 +316,9 @@ export function PodcastPublisher({
 
   const label = 'block space-y-2 text-sm font-medium text-[#d6edf2]';
   const panel =
-    'rounded-3xl border border-white/10 bg-[#152b34] p-5 shadow-[0_24px_70px_rgba(0,0,0,.18)] sm:p-8';
+    'rounded-3xl border border-white/10 bg-[#152b34] p-5 shadow-[0_24px_70px_rgba(0,0,0,.18)] sm:p-4';
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[.2em] text-[#9ecddd]">
@@ -705,7 +705,7 @@ export function PodcastPublisher({
             </p>
           </div>
           {localShows.length === 0 ? (
-            <div className="rounded-2xl border border-[#3f7184] bg-[#1b3c4b] p-6 text-center">
+            <div className="rounded-2xl border border-[#3f7184] bg-[#1b3c4b] p-4 text-center">
               <p className="text-sm text-white">
                 {ar
                   ? 'لسه معندكش سلسلة. اعمل أول سلسلة عشان تنشر حلقاتك.'

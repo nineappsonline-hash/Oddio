@@ -24,7 +24,7 @@ const sections:{en:string; ar:string; items:NavigationItem[]}[] = [
     {id:'verification',href:'/studio/verification',en:'Verification',ar:'التوثيق',icon:ShieldCheck},
   ]},
   {en:'PERFORMANCE',ar:'الأداء',items:[
-    {id:'analytics',href:'/studio/analytics',en:'Catalog analytics',ar:'تحليلات المحتوى',icon:BarChart3},
+    {id:'analytics',href:'/studio/analytics',en:'Catalog performance',ar:'أداء المحتوى',icon:BarChart3},
   ]},
 ];
 export function StudioNavigation({locale}:{locale:Locale}) {

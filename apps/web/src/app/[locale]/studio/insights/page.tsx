@@ -54,7 +54,7 @@ export default async function ArtistInsightsPage({
   ];
   const max = Math.max(1, ...report.daily.map((entry) => entry.qualifiedPlays));
   return (
-    <main className="studio-workspace space-y-6 pb-8">
+    <main className="studio-workspace space-y-3 pb-8">
       <header className="space-y-2">
         <p className="text-[10px] font-black uppercase tracking-[.19em] text-[#8fc8d8]">
           ODDIO ARTIST STUDIO
@@ -76,7 +76,7 @@ export default async function ArtistInsightsPage({
         {cards.map(({ label, value }) => (
           <div
             key={label}
-            className="rounded-[18px] border border-[#355563] bg-[linear-gradient(140deg,#1b3641,#142932)] p-4"
+            className="rounded-xl border border-[#355563] bg-[#101e25] p-4"
           >
             <p className="text-xs text-muted">{label}</p>
             <p className="mt-2 text-2xl font-extrabold tabular-nums text-ink">
@@ -86,7 +86,7 @@ export default async function ArtistInsightsPage({
         ))}
       </section>
 
-      <section className="rounded-[18px] border border-[#355563] bg-[linear-gradient(140deg,#1b3641,#142932)] p-5">
+      <section className="rounded-xl border border-[#355563] bg-[#101e25] p-3">
         <div className="mb-5">
           <h2 className="text-xl font-bold">
             {ar ? 'الاستماعات اليومية · آخر 30 يوم' : 'Daily listens · last 30 days'}
@@ -128,7 +128,7 @@ export default async function ArtistInsightsPage({
         </p>
       </section>
 
-      <section className="rounded-[18px] border border-[#355563] bg-[linear-gradient(140deg,#1b3641,#142932)] p-5">
+      <section className="rounded-xl border border-[#355563] bg-[#101e25] p-3">
         <div className="mb-5 flex flex-wrap justify-between gap-3">
           <h2 className="text-xl font-bold">
             {ar ? 'أداء كل أغنية' : 'Track performance'}

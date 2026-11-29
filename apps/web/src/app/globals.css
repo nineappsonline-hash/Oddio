@@ -3511,3 +3511,17 @@ body {
     height: 52px;
   }
 }
+
+
+/* Oddio Compact UI: unified dark petroleum density for staff and creator surfaces. */
+.oddio-compact-workspace { --oddio-compact-surface:#101e25; --oddio-compact-border:#2c4650; --oddio-compact-accent:#176478; }
+.oddio-compact-workspace :is(.admin-workspace,.studio-workspace) > header {
+  border-radius:12px; border-color:var(--oddio-compact-border);
+  background:var(--oddio-compact-surface); padding:14px;
+}
+.oddio-compact-workspace :is(.admin-workspace,.studio-workspace) > header :is(h1,h2) { line-height:1.25; }
+.oddio-compact-workspace :is(.admin-workspace,.studio-workspace) > header p { margin-top:6px; }
+.oddio-compact-workspace :is(.admin-workspace,.studio-workspace) > header form { margin-top:12px; }
+.oddio-compact-workspace :is(.admin-workspace,.studio-workspace) :is(input,select,textarea):focus-visible,
+.oddio-compact-workspace :is(.admin-workspace,.studio-workspace) :is(button,a):focus-visible { outline:2px solid #69b9c9; outline-offset:2px; }
+@media (max-width:639px) { .oddio-compact-workspace :is(.admin-workspace,.studio-workspace) > header { padding:12px; } }

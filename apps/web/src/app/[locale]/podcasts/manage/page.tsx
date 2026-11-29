@@ -101,15 +101,15 @@ export default async function PodcastManagement({
     reason: e.rejection_reason,
   }));
   return (
-    <div className="studio-podcasts-workspace space-y-6 rounded-[24px] border border-[#305360] bg-[radial-gradient(ellipse_at_80%_0%,rgba(23,80,97,.18),transparent_50%),#0d1920] p-4 pb-9 text-white sm:p-6">
-      <header className="space-y-3 rounded-[20px] border border-[#386171] bg-[linear-gradient(120deg,#1e4351,#142a34)] p-5 sm:p-6">
+    <div className="oddio-compact-workspace studio-podcasts-workspace space-y-3 rounded-xl border border-[#305360] bg-[#0d1920] p-4 pb-9 text-white sm:p-4">
+      <header className="space-y-2 rounded-xl border border-[#30515c] bg-[#101e25] p-3 sm:p-4">
         <Link href={`/${locale}/studio`} className="inline-flex items-center gap-2 rounded-lg border border-[#4c7585] bg-[#1a3540] px-3 py-2 text-xs font-bold text-[#b5e3ee] hover:bg-[#255567]">
           ← {ar ? 'استوديو الفنان' : 'Artist Studio'}
         </Link>
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#94cddd]">
           {ar ? 'ODDIO FOR CREATORS' : 'ODDIO FOR CREATORS'}
         </p>
-        <h1 className="text-3xl font-bold text-white">
+        <h1 className="text-xl font-extrabold text-white sm:text-2xl">
           {ar ? 'انشر بودكاستك بسهولة' : 'Make your podcast heard'}
         </h1>
         <p className="max-w-2xl text-sm leading-6 text-[#a5c0cb]">
@@ -119,7 +119,7 @@ export default async function PodcastManagement({
         </p>
       </header>
       {ready && !artistProfiles.length ? (
-        <div className="space-y-3 rounded-2xl border border-[#416a7b] bg-[#193641] p-6">
+        <div className="space-y-3 rounded-2xl border border-[#416a7b] bg-[#193641] p-4">
           <h2 className="text-lg font-bold text-white">
             {ar ? 'أنشئ ملف فنان أولًا' : 'Create your artist profile first'}
           </h2>
@@ -148,7 +148,7 @@ export default async function PodcastManagement({
       ) : !ready ? (
         <div
           role="alert"
-          className="rounded-2xl border border-amber-500/30 bg-amber-950/30 p-6 text-sm leading-8 text-amber-100"
+          className="rounded-2xl border border-amber-500/30 bg-amber-950/30 p-4 text-sm leading-8 text-amber-100"
         >
           {ar
             ? 'قاعدة بيانات البودكاست لسه محتاجة Migration: supabase/migrations/20261116010000_podcast_catalog.sql. التصنيفات ظاهرة للزوار، لكن النشر مش متاح قبل تنفيذها.'
