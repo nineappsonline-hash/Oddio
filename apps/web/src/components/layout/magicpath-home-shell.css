@@ -1100,3 +1100,33 @@
   }
   .admin-live-workspace .admin-console-shell { border-radius: 18px; }
 }
+
+/* Oddio operations palette: neutral matte black with restrained deep petroleum.
+   Scope exclusively to Admin so player, public music, and creator styles stay intact. */
+.admin-live-workspace { background: #090b0d; }
+.admin-live-workspace .admin-console-shell { background: #101416; border-color: #2b353a; }
+.admin-live-workspace .admin-console-content .card { background: #171c20; border-color: #333e44; }
+.admin-live-workspace .admin-console-shell input:not([type='checkbox']):not([type='radio']),
+.admin-live-workspace .admin-console-shell select,
+.admin-live-workspace .admin-console-shell textarea {
+  background-color: #0f161a;
+  border-color: #37464d;
+  color: #eef3f5;
+}
+.admin-live-workspace .admin-console-shell input:focus-visible,
+.admin-live-workspace .admin-console-shell select:focus-visible,
+.admin-live-workspace .admin-console-shell textarea:focus-visible {
+  outline-color: #538b9b;
+  border-color: #538b9b;
+}
+.admin-live-workspace .admin-console-shell a:focus-visible,
+.admin-live-workspace .admin-console-shell button:focus-visible {
+  outline: 2px solid #669fad;
+  outline-offset: 2px;
+}
+.admin-live-workspace .admin-console-shell [aria-current='page'] {
+  background: #193540;
+  border-color: #326574;
+  color: #f2f8fa;
+}
+.admin-live-workspace .admin-console-shell [aria-current='page'] svg { color: #a0cad6; }
