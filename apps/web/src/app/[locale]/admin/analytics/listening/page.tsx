@@ -68,8 +68,8 @@ export default async function ListeningAnalytics({
   ] as const;
 
   return (
-    <div className="admin-workspace space-y-6">
-      <header className="rounded-[20px] border border-[#305361] bg-[linear-gradient(135deg,#1b3540,#12232a)] p-5 sm:p-6">
+    <div className="admin-workspace space-y-3">
+      <header className="rounded-xl border border-[#305361] bg-[#101e25] p-3 sm:p-4">
         <p className="mb-2 text-[10px] font-black uppercase tracking-[0.19em] text-[#87c4d5]">INSIGHTS</p>
         <Link
           href={`/${locale}/admin/analytics`}
@@ -100,7 +100,7 @@ export default async function ListeningAnalytics({
       </header>
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {metrics.map(([label, value]) => (
-          <div key={label} className="card rounded-[18px] border border-[#345360] bg-[#171c20] p-5">
+          <div key={label} className="card rounded-xl border border-[#345360] bg-[#171c20] p-5">
             <p className="text-xs text-muted">{label}</p>
             <p className="mt-3 text-3xl font-black tabular-nums text-ink">
               {formatNumber(value, locale)}
@@ -108,7 +108,7 @@ export default async function ListeningAnalytics({
           </div>
         ))}
       </section>
-      <section className="card overflow-x-auto rounded-[18px] border border-[#344147] bg-[#171c20] p-5">
+      <section className="card overflow-x-auto rounded-xl border border-[#344147] bg-[#171c20] p-5">
         <h2 className="mb-4 text-lg font-bold text-ink">
           {ar ? 'الأحداث حسب اليوم' : 'Daily event breakdown'}
         </h2>
@@ -142,7 +142,7 @@ export default async function ListeningAnalytics({
           </tbody>
         </table>
       </section>
-      <section className="card rounded-[18px] border border-[#345360] bg-[#171c20] p-5">
+      <section className="card rounded-xl border border-[#345360] bg-[#171c20] p-5">
         <h2 className="mb-4 text-lg font-bold text-ink">
           {ar
             ? 'أكثر الأغاني بأحداث مؤهلة خلال الفترة'
@@ -170,7 +170,7 @@ export default async function ListeningAnalytics({
           ))
         )}
       </section>
-      <aside className="rounded-[18px] border border-amber-400/20 bg-[#272a24] p-5 text-sm text-[#c6c7ba]">
+      <aside className="rounded-xl border border-amber-400/20 bg-[#272a24] p-5 text-sm text-[#c6c7ba]">
         {ar
           ? 'الأحداث ليست بالضرورة استماعات فريدة؛ قد تسجل الجلسة عدة أحداث. لا يتم عرض معدل الإكمال أو الاحتفاظ لأن تعريفهما والتحقق من تغطية البيانات لم يكتمل بعد. النتائج تعتمد على سجلات الأحداث المتاحة في قاعدة البيانات.'
           : 'Events are not unique plays: one session can produce multiple events. Completion and retention are omitted until definitions and event coverage are validated. Results reflect events currently available in the database.'}

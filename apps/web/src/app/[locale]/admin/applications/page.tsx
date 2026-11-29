@@ -66,7 +66,7 @@ export default async function AdminApplicationsPage({
 
   return (
     <div className="admin-workspace space-y-5">
-      <header className="rounded-[20px] border border-[#30505d] bg-[linear-gradient(135deg,#1c3642,#12232b_65%)] p-5 shadow-[0_16px_35px_rgba(0,0,0,.10)] sm:p-6">
+      <header className="rounded-xl border border-[#30505d] bg-[#101e25] p-3 shadow-[0_16px_35px_rgba(0,0,0,.10)] sm:p-6">
         <p className="mb-2 text-[10px] font-black tracking-[0.18em] text-[#84c4d4]">ARTIST ONBOARDING</p>
         <h2 className="text-2xl font-extrabold tracking-tight text-white sm:text-[27px]">
           {locale === 'ar' ? 'طلبات انضمام الفنانين' : 'Artist application queue'}
@@ -132,7 +132,7 @@ export default async function AdminApplicationsPage({
         <EmptyState title={t('admin.noApplications')} />
       ) : (
         applications.map((application) => (
-          <article key={application.id} className="card space-y-4 rounded-[18px] border border-[#345461] bg-[#162831] p-5 transition-colors hover:border-[#4a7e8f]">
+          <article key={application.id} className="card space-y-4 rounded-xl border border-[#345461] bg-[#162831] p-5 transition-colors hover:border-[#4a7e8f]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-base font-bold text-ink">

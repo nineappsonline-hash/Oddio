@@ -55,7 +55,7 @@ export default async function AdminAppealsPage({
   if (trackError) throw new Error(trackError.message);
   const names = new Map((tracks ?? []).map((item) => [item.id, item.title]));
   return (
-    <main className="admin-workspace space-y-6 pb-8">
+    <main className="admin-workspace space-y-3 pb-8">
       <header>
         <p className="mb-2 text-[10px] font-black uppercase tracking-[0.19em] text-[#87c4d5]">TRUST & SAFETY</p>
         <p className="text-[10px] font-black uppercase tracking-[0.19em] text-[#8cc4d3]">
@@ -74,7 +74,7 @@ export default async function AdminAppealsPage({
         (appeals ?? []).map((appeal) => (
           <article
             key={appeal.id}
-            className="rounded-[20px] border border-[#305361] bg-[linear-gradient(135deg,#1b3540,#12232a)] p-5 sm:p-6"
+            className="rounded-xl border border-[#305361] bg-[#101e25] p-3 sm:p-4"
           >
             <h2 className="font-bold">{names.get(appeal.track_id) ?? appeal.track_id}</h2>
             <p className="mt-1 text-xs text-amber-200">
@@ -85,7 +85,7 @@ export default async function AdminAppealsPage({
           </article>
         ))
       ) : (
-        <div className="rounded-[18px] border border-[#35505e] bg-[#182b34] p-6 text-sm text-muted">
+        <div className="rounded-xl border border-[#35505e] bg-[#182b34] p-6 text-sm text-muted">
           {ar ? 'مفيش اعتراضات مفتوحة دلوقتي.' : 'No open appeals.'}
         </div>
       )}

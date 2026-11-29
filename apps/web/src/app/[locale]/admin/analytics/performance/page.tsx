@@ -66,7 +66,7 @@ export default async function MobilePerformancePage({
   const count = rows.reduce((sum, row) => sum + Number(row.sample_count || 0), 0);
   return (
     <div className="admin-workspace space-y-5">
-      <header className="rounded-[20px] border border-[#305361] bg-[linear-gradient(135deg,#1b3540,#12232a)] p-5 sm:p-6">
+      <header className="rounded-xl border border-[#305361] bg-[#101e25] p-3 sm:p-4">
         <p className="mb-2 text-[10px] font-black uppercase tracking-[0.19em] text-[#87c4d5]">INSIGHTS</p>
         <Link
           href={`/${locale}/admin/analytics`}
@@ -119,7 +119,7 @@ export default async function MobilePerformancePage({
             : 'No measurements collected in this window yet. Results will appear after real visitor traffic.'}
         </div>
       ) : (
-        <section className="card overflow-x-auto rounded-[18px] border border-[#344147] bg-[#171c20] p-5">
+        <section className="card overflow-x-auto rounded-xl border border-[#344147] bg-[#171c20] p-5">
           <h2 className="mb-4 text-lg font-bold text-ink">
             {ar
               ? 'القياسات حسب الجهاز والمتصفح والصفحة'

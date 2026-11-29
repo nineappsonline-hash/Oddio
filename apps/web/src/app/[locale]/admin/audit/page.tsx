@@ -65,12 +65,12 @@ export default async function AdminAuditPage({
 
   return (
     <div className="admin-workspace space-y-5">
-      <header className="rounded-[20px] border border-[#365865] bg-[linear-gradient(135deg,#1b3540,#12232b)] p-5 sm:p-6">
+      <header className="rounded-xl border border-[#365865] bg-[#101e25] p-3 sm:p-4">
         <p className="text-[10px] font-black tracking-[.19em] text-[#8cc7d8]">SYSTEM / ACTIVITY CENTER</p>
         <h2 className="mt-2 text-2xl font-black text-white">{locale === 'ar' ? 'مركز نشاط الإدارة' : 'Admin activity center'}<span className="text-[#77b9cb]">.</span></h2>
         <p className="mt-2 text-xs text-[#a7bdc7]">{locale === 'ar' ? 'راجع إجراءات الفريق وابحث حسب المستخدم أو العنصر أو نوع الإجراء.' : 'Review staff actions by operator, target record and action type.'}</p>
       </header>
-      <form method="get" className="card flex flex-wrap items-end gap-3 rounded-[18px] border border-[#344147] bg-[linear-gradient(145deg,#193540,#13252e)] p-5">
+      <form method="get" className="card flex flex-wrap items-end gap-3 rounded-xl border border-[#344147] bg-[linear-gradient(145deg,#193540,#13252e)] p-5">
         <label className="min-w-48 flex-1 text-xs text-muted">
           {locale === 'ar' ? 'بحث في سجل الإجراءات' : 'Search audit events'}
           <input name="q" defaultValue={filters.q ?? ''} className="input mt-2 min-h-11 w-full rounded-xl border border-[#3e6573] bg-[#10242d] px-3 text-white focus:border-[#8dc9d9]" />
@@ -108,7 +108,7 @@ export default async function AdminAuditPage({
           </article>
         ))}
       </section>
-      <div className="card hidden overflow-x-auto rounded-[18px] border border-[#344147] bg-[#171c20] sm:block">
+      <div className="card hidden overflow-x-auto rounded-xl border border-[#344147] bg-[#171c20] sm:block">
         <table className="w-full min-w-[640px] text-sm">
           <thead>
             <tr className="border-b border-white/10 text-xs uppercase tracking-wide text-muted">

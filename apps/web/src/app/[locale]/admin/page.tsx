@@ -126,7 +126,7 @@ export default async function AdminDashboard({
   const canManage = user.roles.includes('admin') || user.roles.includes('super_admin');
 
   return (
-    <div className="admin-dashboard space-y-6">
+    <div className="admin-dashboard space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#86c4d5]">
@@ -178,7 +178,7 @@ export default async function AdminDashboard({
       </section>
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(280px,1fr)]">
-        <section className="min-w-0 overflow-hidden rounded-[20px] border border-[#303c42] bg-[linear-gradient(150deg,#192126,#151a1e)]">
+        <section className="min-w-0 overflow-hidden rounded-xl border border-[#303c42] bg-[linear-gradient(150deg,#192126,#151a1e)]">
           <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
             <div>
               <h3 className="font-bold text-ink">
@@ -233,7 +233,7 @@ export default async function AdminDashboard({
           )}
         </section>
         <div className="space-y-5">
-          <section className="rounded-[20px] border border-[#303c42] bg-[#171c20] p-5">
+          <section className="rounded-xl border border-[#303c42] bg-[#171c20] p-5">
             <h3 className="font-bold text-ink">
               {ar ? 'مؤشرات المنصة' : 'Platform at a glance'}
             </h3>
@@ -269,7 +269,7 @@ export default async function AdminDashboard({
               ))}
             </dl>
           </section>
-          <section className="rounded-[20px] border border-amber-400/20 bg-[#26271f] p-5">
+          <section className="rounded-xl border border-amber-400/20 bg-[#26271f] p-5">
             <h3 className="font-bold text-ink">
               {ar ? 'حالة الخدمات' : 'Service health'}
             </h3>
@@ -303,7 +303,7 @@ export default async function AdminDashboard({
         ].map((group) => (
           <section
             key={group.title}
-            className="rounded-[20px] border border-[#303c42] bg-[linear-gradient(150deg,#1a2024,#151a1e)] p-5"
+            className="rounded-xl border border-[#303c42] bg-[linear-gradient(150deg,#1a2024,#151a1e)] p-5"
           >
             <h3 className="mb-4 font-bold text-ink">{group.title}</h3>
             {group.entries.length ? (
@@ -327,7 +327,7 @@ export default async function AdminDashboard({
         ))}
       </div>
       {canManage && (
-        <section className="rounded-[20px] border border-[#303c42] bg-[linear-gradient(150deg,#1a2024,#151a1e)] p-5">
+        <section className="rounded-xl border border-[#303c42] bg-[linear-gradient(150deg,#1a2024,#151a1e)] p-5">
           <div className="flex items-center justify-between gap-3">
             <h3 className="font-bold text-ink">
               {ar ? 'آخر إجراءات الفريق' : 'Recent staff activity'}
