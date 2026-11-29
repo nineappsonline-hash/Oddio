@@ -67,8 +67,8 @@ export default async function AdminReviewPage({
     .sort((a, b) => (sort === 'newest' ? -1 : 1) * (new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()));
 
   return (
-    <div className="admin-workspace space-y-5">
-      <header className="rounded-[20px] border border-[#30505d] bg-[linear-gradient(135deg,#1c3642,#12232b_65%)] p-5 shadow-[0_16px_35px_rgba(0,0,0,.10)] sm:p-6">
+    <div className="admin-workspace space-y-3">
+      <header className="rounded-xl border border-[#28414a] bg-[#0e1a20] p-3 sm:p-4">
         <p className="mb-2 text-[10px] font-black tracking-[0.18em] text-[#84c4d4]">TRACK REVIEW</p>
         <h2 className="text-2xl font-extrabold tracking-tight text-white sm:text-[27px]">
           {locale === 'ar' ? 'قائمة مراجعة الأغاني' : 'Track review queue'}
@@ -78,7 +78,7 @@ export default async function AdminReviewPage({
             ? 'الأقدم أولًا. راجع الملف والبيانات قبل اتخاذ القرار.'
             : 'Oldest first. Check the audio and metadata before making a decision.'}
         </p>
-        <form method="get" className="mt-5 flex flex-wrap items-end gap-3 rounded-xl border border-[#36505c] bg-[#101f27]/70 p-3 sm:p-4">
+        <form method="get" className="mt-3 flex flex-wrap items-end gap-2 rounded-lg border border-[#28434d] bg-[#0b151a] p-2 sm:p-3">
           <label className="min-w-48 flex-1 text-xs text-muted">
             {locale === 'ar'
               ? 'بحث بالعنوان أو الفنان أو المعرّف'
@@ -134,7 +134,7 @@ export default async function AdminReviewPage({
       </header>
       <Link
         href={`/${locale}/admin/podcasts`}
-        className="inline-flex rounded-xl border border-[#8755b3] bg-[#362444] px-5 py-3 text-sm font-bold text-[#e6d2ff] hover:bg-[#493257]"
+        className="inline-flex rounded-lg border border-[#25515b] bg-[#102932] px-3 py-2 text-xs font-bold text-[#b4dce4] hover:bg-[#163c47]"
       >
         {locale === 'ar' ? 'مراجعة حلقات البودكاست ←' : 'Review podcast episodes →'}
       </Link>
@@ -142,20 +142,20 @@ export default async function AdminReviewPage({
         <EmptyState title={t('admin.noTracks')} />
       ) : (
         tracks.map((track) => (
-          <article key={track.id} className="card overflow-hidden rounded-[20px] border border-[#345461] bg-[#162831] transition-colors hover:border-[#4a7e8f]">
-            <div className="flex flex-wrap items-start gap-4 p-5 sm:p-6">
+          <article key={track.id} className="overflow-hidden rounded-xl border border-[#2a4650] bg-[#0e1d23] transition-colors hover:border-[#4a7e8f]">
+            <div className="flex flex-wrap items-center gap-3 p-3 sm:p-3.5">
               <Artwork
                 title={track.title}
                 url={track.artwork.url}
                 accent={track.artwork.accent}
-                className="h-20 w-20"
+                className="h-12 w-12"
                 rounded="rounded-xl"
               />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <Link
                     href={`/${locale}/tracks/${track.id}-${track.slug}`}
-                    className="text-base font-bold text-ink hover:underline"
+                    className="text-sm font-bold text-white hover:text-cyan-300 hover:underline"
                   >
                     {track.title}
                   </Link>
@@ -168,8 +168,8 @@ export default async function AdminReviewPage({
                     ? t('track.fullyAi')
                     : t('track.aiAssisted')}
                 </p>
-                <p dir="auto" className="mt-2 max-w-2xl whitespace-pre-wrap text-xs leading-relaxed text-muted">{track.description}</p>
-                <div className="mt-3 flex flex-wrap gap-2 text-xs text-muted">
+                <p dir="auto" className="mt-1 max-w-2xl truncate text-[11px] text-muted">{track.description}</p>
+                <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] text-muted">
                   <span className="rounded-lg border border-white/10 px-2 py-1">
                     {locale === 'ar' ? 'المدة' : 'Duration'}:{' '}
                     {track.durationMs
@@ -196,7 +196,7 @@ export default async function AdminReviewPage({
                     </span>
                   )}
                 </div>
-                <p className="mt-2 text-[11px] text-muted">
+                <p className="mt-1 text-[10px] text-muted">
                   {t('track.aiTools')}: {track.aiTools || '—'} · {t('track.genre')}:{' '}
                   {track.genre
                     ? locale === 'ar'
@@ -206,7 +206,17 @@ export default async function AdminReviewPage({
                 </p>
               </div>
             </div>
-            <div className="space-y-3 border-t border-[#375663] bg-[#12232b] p-5 sm:p-6">
+            <div className="border-t border-[#2c4550] bg-[#0c191e] p-3 sm:p-3.5">
+              {canDecide ? <div className="mb-3 rounded-xl border border-[#315762] bg-[#102a32] p-3">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <strong className="text-[11px] font-extrabold uppercase tracking-wider text-cyan-200">{locale === 'ar' ? 'اتخاذ قرار' : 'Review decision'}</strong>
+                  <span className="text-[10px] text-[#9eb8c1]">{locale === 'ar' ? 'استمع وراجع الأغنية قبل الموافقة' : 'Listen and check metadata before approval'}</span>
+                </div>
+                <AdminTrackDecision trackId={track.id} audioReady={track.audio?.processingStatus === 'ready' || (track.audio?.format === 'mp3' && Boolean(track.audio?.sha256))} />
+              </div> : <p className="mb-2 text-xs text-[#9eb8c1]">{locale === 'ar' ? 'حسابك لديه صلاحية العرض فقط.' : 'Read-only: decisions require admin access.'}</p>}
+              <details className="group rounded-lg border border-[#2d4b55] bg-[#0f2229] p-2.5">
+                <summary className="cursor-pointer text-xs font-semibold text-cyan-200">{locale === 'ar' ? 'عرض مشغل الصوت ومعلومات المراجعة' : 'Audio preview & review details'} <span className="inline-block transition-transform group-open:rotate-180">⌄</span></summary>
+                <div className="mt-3 space-y-2">
               <p className="text-[10px] font-extrabold tracking-[.16em] text-[#89c2d2]">AUDIO PREVIEW</p>
               <p className="text-xs font-semibold text-muted">
                 {locale === 'ar'
@@ -243,29 +253,8 @@ export default async function AdminReviewPage({
                     : 'Audio file is missing. The artist must re-upload the track before approval.'}
                 </p>
               )}
-              {canDecide ? (
-                <div className="mt-4 rounded-[15px] border border-[#416676] bg-[#193540] p-4">
-                  <p className="mb-2 text-[10px] font-black tracking-[.16em] text-[#9ed4e2]">REVIEW DECISION</p>
-                  <p className="mb-4 text-xs leading-5 text-[#adc8d2]">
-                    {locale === 'ar'
-                      ? 'تأكد من الاستماع ومراجعة بيانات الأغنية قبل الموافقة أو طلب التعديل أو الرفض.'
-                      : 'Review the audio and metadata before approving, requesting changes, or rejecting.'}
-                  </p>
-                  <AdminTrackDecision
-                  trackId={track.id}
-                  audioReady={
-                    track.audio?.processingStatus === 'ready' ||
-                    (track.audio?.format === 'mp3' && Boolean(track.audio?.sha256))
-                  }
-                />
                 </div>
-              ) : (
-                <p className="rounded-lg border border-white/10 p-3 text-xs text-muted">
-                  {locale === 'ar'
-                    ? 'حسابك لديه صلاحية العرض فقط. قرارات الأغاني تتطلب Admin.'
-                    : 'Read-only: track decisions require an admin role.'}
-                </p>
-              )}
+              </details>
             </div>
           </article>
         ))
