@@ -111,7 +111,7 @@ export default async function AdminAnalyticsPage({
         {metrics.map((metric) => (
           <div
             key={metric.label}
-            className="rounded-[18px] border border-[#31525f] bg-[linear-gradient(145deg,#1b303a,#14252d)] p-5"
+            className="rounded-[18px] border border-[#31525f] bg-[linear-gradient(145deg,#1b303a,#141a1e)] p-5"
           >
             <p className="text-xs text-muted">{metric.label}</p>
             <p className="mt-3 text-3xl font-black tabular-nums text-ink">
