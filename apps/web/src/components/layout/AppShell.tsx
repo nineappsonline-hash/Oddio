@@ -21,6 +21,7 @@ import { MobileHeader, MobileNav } from '@/components/layout/MobileNav';
 import { Footer } from '@/components/layout/Footer';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { AmbientBackground } from '@/components/visuals/AmbientBackground';
+import { AccountSidebar, AccountHeader } from '@/components/settings/AccountChrome';
 import type { Locale } from '@ai-music/contracts';
 import type { ContentLanguagePreference } from '@/lib/content-language';
 
@@ -94,7 +95,9 @@ export function AppShell({
   ];
   const podcastMode =
     pathname === `/${locale}/podcasts` || pathname.startsWith(`/${locale}/podcasts/`);
+  const accountMode = pathname === `/${locale}/settings`;
   const useMagicPathShell =
+    accountMode ||
     podcastMode ||
     musicBrowseRoutes.has(pathname) ||
     pathname === `/${locale}/library` ||
@@ -113,7 +116,9 @@ export function AppShell({
             {locale === 'ar' ? 'تخطَّ إلى المحتوى الرئيسي' : 'Skip to main content'}
           </a>
           <AmbientBackground />
-          {useMagicPathShell ? (
+          {accountMode ? (
+            <AccountSidebar locale={locale} user={user} />
+          ) : useMagicPathShell ? (
             <>
               <MagicPathHomeSidebar
                 locale={locale}
@@ -126,9 +131,11 @@ export function AppShell({
             <DesktopChrome user={user} podcastMode={false} />
           )}
           <div
-            className={`oddio-workspace relative z-10 w-full min-w-0 max-w-full overflow-x-clip ${useMagicPathShell ? 'mp2-workspace' : `lg:ps-[244px] ${podcastMode ? 'oddio-podcast-workspace 2xl:pe-0' : '2xl:pe-[300px]'}`}`}
+            className={`oddio-workspace relative z-10 w-full min-w-0 max-w-full overflow-x-clip ${accountMode ? 'ac-live-workspace' : useMagicPathShell ? 'mp2-workspace' : `lg:ps-[244px] ${podcastMode ? 'oddio-podcast-workspace 2xl:pe-0' : '2xl:pe-[300px]'}`}`}
           >
-            {useMagicPathShell ? (
+            {accountMode ? (
+              <AccountHeader locale={locale} user={user} contentLanguage={contentLanguage} />
+            ) : useMagicPathShell ? (
               <MagicPathHomeHeader
                 locale={locale}
                 user={user}
@@ -144,7 +151,7 @@ export function AppShell({
             <main
               id="main"
               tabIndex={-1}
-              className={`oddio-main-content mx-auto w-full max-w-[1720px] px-4 pt-6 sm:px-6 lg:px-7 2xl:px-8 pb-6 lg:pb-10`}
+              className={`oddio-main-content mx-auto w-full max-w-[1720px] px-4 pt-6 sm:px-6 lg:px-7 2xl:px-8 pb-6 lg:pb-10 ${accountMode ? 'ac-main-content' : ''}`}
             >
               {children}
             </main>
