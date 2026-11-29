@@ -267,6 +267,28 @@ export function UploadForm({
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (pending) return;
+    // Enter in an early wizard field must never skip the remaining review steps.
+    if (step === 1) {
+      if (!artistId) {
+        toast(locale === 'ar' ? 'اختار الفنان أولًا.' : 'Choose an artist first.', 'error');
+        return;
+      }
+      setStep(2);
+      return;
+    }
+    if (step === 2) {
+      if (!title.trim() || !selectedGenres.length) {
+        toast(locale === 'ar' ? 'اكتب اسم الأغنية وحدد نوعًا موسيقيًا.' : 'Enter a title and choose a genre.', 'error');
+        return;
+      }
+      setStep(3);
+      return;
+    }
+    if (!artistId || !title.trim()) {
+      toast(locale === 'ar' ? 'راجع اسم الفنان واسم الأغنية.' : 'Review the artist and track title.', 'error');
+      setStep(!artistId ? 1 : 2);
+      return;
+    }
     if (quotaRemaining <= 0) {
       toast(locale === 'ar' ? 'استهلكت حد الرفع اليومي. ارجع بعد تجديد الحصة.' : 'Your daily upload quota is exhausted. Please try again after it resets.', 'error');
       return;
@@ -288,7 +310,7 @@ export function UploadForm({
       !/\.mp3$/i.test(audioFile.name) ||
       !['audio/mpeg', 'audio/mp3', ''].includes(audioFile.type)
     ) {
-      toast('Only MP3 audio files are allowed.', 'error');
+      toast(locale === 'ar' ? 'مسموح بملفات MP3 فقط.' : 'Only MP3 audio files are allowed.', 'error');
       return;
     }
     if (audioFile.size > maxUploadBytes) {
