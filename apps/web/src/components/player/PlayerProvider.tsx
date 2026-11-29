@@ -78,6 +78,20 @@ export function PlayerProvider({
   const recoveryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const recoveryGenerationRef = useRef(0);
   const { toast } = useToast();
+  // Keep failures scoped to one uninterrupted skip run. A successfully playing
+  // track clears the list, so a later listener selection may play it again.
+  const failedTrackIdsRef = useRef<Set<string>>(new Set());
+  const skipFailedPlayback = useCallback((failedTrackId: string) => {
+    const state = usePlayer.getState();
+    if (state.track?.id !== failedTrackId || isPodcastPlayback(state.track)) return;
+    failedTrackIdsRef.current.add(failedTrackId);
+    const advanced = state.skipFailed(failedTrackIdsRef.current);
+    if (advanced) {
+      toast('Unable to play this song. Skipping to the next track.', 'error');
+    } else {
+      usePlayer.getState().setError('Unable to play the queued songs. Please try another track.');
+    }
+  }, [toast]);
   const track = usePlayer((state) => state.track);
   const trackId = track?.id;
   const playbackRequestId = usePlayer((state) => state.playbackRequestId);
@@ -601,14 +615,15 @@ export function PlayerProvider({
           if (cancelled) return;
           const message =
             error instanceof Error ? error.message : 'Playback is not available.';
-          usePlayer.getState().setError(message);
-          usePlayer.getState().setBuffering(false);
+          // Signed stream authorization may fail before the audio element
+          // receives a source. Treat this as a failed song, not a stopped queue.
+          skipFailedPlayback(trackId);
         });
 
     return () => {
       cancelled = true;
     };
-  }, [trackId, playbackRequestId, sendEvent]);
+  }, [trackId, playbackRequestId, sendEvent, skipFailedPlayback]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -949,6 +964,8 @@ export function PlayerProvider({
         audio.volume = usePlayer.getState().muted ? 0 : usePlayer.getState().volume;
       }
       usePlayer.getState().setBuffering(false);
+      // The next successfully playing song ends the bounded failure chain.
+      failedTrackIdsRef.current.clear();
       if (playbackStartRef.current !== null) {
         const delay = performance.now() - playbackStartRef.current;
         if (delay >= 0 && delay < 120000) {
@@ -1001,7 +1018,7 @@ export function PlayerProvider({
       const delay = streamRecoveryDelayMs(attempt);
       if (delay === null) {
         state.setBuffering(false);
-        state.setError('Playback failed. Try again.');
+        skipFailedPlayback(currentTrackId);
         return;
       }
 
@@ -1043,8 +1060,7 @@ export function PlayerProvider({
             )
               return;
             recoveryPendingRef.current = false;
-            usePlayer.getState().setBuffering(false);
-            usePlayer.getState().setError('Playback failed. Try again.');
+            skipFailedPlayback(currentTrackId);
           });
       }, delay);
     };
@@ -1161,7 +1177,7 @@ export function PlayerProvider({
       document.removeEventListener('visibilitychange', onReturnToForeground);
       clearStallTimer();
     };
-  }, [sendEvent, toast, viewerId]);
+  }, [sendEvent, toast, viewerId, skipFailedPlayback]);
 
   useEffect(() => {
     if (!track || typeof navigator === 'undefined' || !('mediaSession' in navigator))
