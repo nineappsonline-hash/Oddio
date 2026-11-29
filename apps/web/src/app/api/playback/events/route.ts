@@ -110,6 +110,11 @@ export async function POST(request: Request) {
     if (countError || !track) {
       throw new Error(`Playback count lookup failed: ${countError?.message ?? 'Missing track'}`);
     }
+    // Detect a missing or misconfigured production trigger explicitly:
+    // do not tell listeners a play counted if the stored counter remains 0.
+    if (qualifiedEvent && Number(track.qualified_plays ?? 0) < 1) {
+      throw new Error('Qualified event was stored, but the database counter was not incremented');
+    }
     return jsonOk({
       qualified: shouldQualify && !insertError,
       alreadyQualified: Boolean(qualifiedEvent) && (!shouldQualify || Boolean(insertError)),
