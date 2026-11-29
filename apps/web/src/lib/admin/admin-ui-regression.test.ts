@@ -21,6 +21,15 @@ describe('Oddio admin interface safety regressions', () => {
     expect(css).toContain('.admin-live-workspace');
   });
 
+  it('docks the live player inside admin workspace instead of overlaying reviews', () => {
+    const shell = source('components/layout/AppShell.tsx');
+    const css = source('components/layout/magicpath-home-shell.css');
+    expect(shell).toContain('className="admin-player-dock"');
+    expect(shell).toContain('useMagicPathShell && !adminMode');
+    expect(css).toContain('.admin-live-workspace .admin-player-dock .mp2-player');
+    expect(css).toContain('position: relative');
+  });
+
   it('keeps track decisions server restricted to admins', () => {
     const route = source('app/api/admin/tracks/[id]/decision/route.ts');
     expect(route).toContain("requireRole(['admin', 'super_admin'])");
