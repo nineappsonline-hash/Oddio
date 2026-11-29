@@ -63,6 +63,14 @@ describe('Artist Studio access, data and navigation regressions', () => {
     expect(form).toContain('normalizedSlug');
   });
 
+  it('does not bypass upload steps when Enter submits the form', () => {
+    const upload = fromSource('components/studio/UploadForm.tsx');
+    expect(upload).toContain('if (step === 1) {');
+    expect(upload).toContain('if (step === 2) {');
+    expect(upload).toContain('if (!title.trim() || !selectedGenres.length)');
+    expect(upload).toContain('setStep(3)');
+  });
+
   it('filters music library by review status and preserves localized track links', () => {
     const page = fromSource('app/[locale]/studio/tracks/page.tsx');
     expect(page).toContain('filteredTracks');
