@@ -6,6 +6,13 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Cancel superseded runs so formatting-only pushes cannot leave multiple
+# expensive production-build / browser jobs running at the same time.
+concurrency:
+  group: oddio-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+
 jobs:
   verify:
     runs-on: ubuntu-latest
