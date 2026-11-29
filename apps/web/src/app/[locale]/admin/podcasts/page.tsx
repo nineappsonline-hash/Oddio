@@ -69,7 +69,7 @@ export default async function PodcastReviewQueue({
         {(episodes ?? []).map((e) => (
           <article
             key={e.id}
-            className="rounded-[18px] border border-[#355765] bg-[linear-gradient(145deg,#1a303a,#14252d)] p-5 transition-colors hover:border-[#548a9a]"
+            className="rounded-[18px] border border-[#344147] bg-[linear-gradient(145deg,#1a303a,#141a1e)] p-5 transition-colors hover:border-[#548a9a]"
           >
             <p className="text-xs font-bold text-[#9bc9d7]">
               {showMap.get(e.show_id)?.title ?? ''} ·{' '}
