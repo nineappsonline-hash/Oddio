@@ -1008,3 +1008,56 @@
     padding-inline: 12px;
   }
 }
+
+
+/* Premium Account Center: matte-black surfaces, petroleum accents.
+   The real Oddio bottom player and signed streaming remain unchanged. */
+.ac-live-workspace {
+  min-height: 100vh;
+  padding-inline-start: 224px !important;
+  padding-inline-end: 0 !important;
+  padding-bottom: 105px;
+  background: #090b0d;
+  color: #edf1f3;
+}
+.ac-live-workspace .ac-main-content {
+  max-width: 1370px;
+  padding-top: 29px;
+  padding-inline: clamp(16px, 2.5vw, 40px);
+}
+.ac-live-workspace .oddio-settings-shell,
+.ac-live-workspace .ac-live-account { color: #eceff0; }
+.ac-live-workspace .ac-live-account input:not([type='checkbox']),
+.ac-live-workspace .ac-live-account select {
+  color: #eef2f3;
+  background: #0e1215;
+  border-color: #343f45;
+  min-height: 46px;
+}
+.ac-live-workspace .ac-live-account input:focus-visible,
+.ac-live-workspace .ac-live-account select:focus-visible { border-color: #5b929f; outline-color: #5b929f; }
+.ac-live-workspace .ac-live-account input:disabled {
+  background: #101417;
+  opacity: 1;
+  color: #829199;
+  -webkit-text-fill-color: #829199;
+}
+.ac-live-workspace .ac-live-account button[type='submit'] {
+  background: #164b5c;
+  border: 1px solid #397785;
+  color: white;
+}
+.ac-live-workspace .ac-live-account button[type='submit']:hover { background: #1f6377; }
+.ac-live-workspace .ac-live-account .card {
+  border-color: #323b40;
+  background: #13191c;
+  box-shadow: none;
+}
+.ac-live-workspace .oddio-footer { background: #090b0d; }
+@media(max-width: 1023px) {
+  .ac-live-workspace { padding-inline-start: 0 !important; }
+}
+@media(max-width: 640px) {
+  .ac-live-workspace .ac-main-content { padding-top: 20px; padding-inline: 14px; }
+  .ac-live-workspace .ac-live-account { padding-bottom: 5px; }
+}
