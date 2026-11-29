@@ -96,6 +96,22 @@ describe('Artist Studio access, data and navigation regressions', () => {
     expect(actions).toContain('setConfirmOpen(true)');
   });
 
+  it('persists artist review submissions to Supabase outside demo mode', () => {
+    const route = fromSource('app/api/studio/tracks/[id]/submit/route.ts');
+    expect(route).toContain('if (demoMode)');
+    expect(route).toContain('submitTrackForReview(after, user, id)');
+    expect(route).toContain('await persistChanges(before, after)');
+    expect(route).toContain('assertSameOrigin(request)');
+  });
+
+  it('shows artist-specific next steps for review decisions', () => {
+    const tracks = fromSource('app/[locale]/studio/tracks/page.tsx');
+    expect(tracks).toContain('Next step');
+    expect(tracks).toContain("track.reviewStatus === 'changes_requested'");
+    expect(tracks).toContain("track.reviewStatus === 'pending_review'");
+    expect(tracks).toContain("track.reviewStatus === 'rejected'");
+  });
+
   it('keeps podcast publisher in petroleum palette', () => {
     const publisher = fromSource('components/podcasts/PodcastPublisher.tsx');
     expect(publisher).toContain('#16586e');
