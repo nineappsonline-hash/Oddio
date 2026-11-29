@@ -112,7 +112,7 @@ export default async function SettingsPage({
             <p className="text-[10px] font-extrabold uppercase tracking-[.17em] text-[#8fc5d4]">DISCOVER</p>
             <h2 className="mt-2 text-sm font-bold text-white">{ar ? 'موسيقى على ذوقك' : 'Your listening taste'}</h2>
             <p className="mb-4 mt-2 text-xs leading-relaxed text-[#9fbcc6]">{ar ? 'اختار الأنواع اللي بتحبها عشان نحسّن اقتراحات Oddio.' : 'Choose your favorite genres to improve Oddio recommendations.'}</p>
-            <FavoriteGenresSelector locale={locale} />
+            <FavoriteGenresSelector userId={user.id} locale={locale} />
           </section>
         </aside>
       </div>
