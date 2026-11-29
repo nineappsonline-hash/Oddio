@@ -80,12 +80,12 @@ export default async function AdminUsersPage({
             <input
               name="q"
               defaultValue={filters.q ?? ''}
-              className="input mt-2 min-h-11 w-full rounded-xl border border-[#3a5c69] bg-[#10232c] px-3 text-white outline-none focus:border-[#84bfd0]"
+              className="input mt-2 min-h-11 w-full rounded-xl border border-[#3a5c69] bg-[#10181c] px-3 text-white outline-none focus:border-[#84bfd0]"
             />
           </label>
           <label className="text-xs text-muted">
             {locale === 'ar' ? 'الدور' : 'Role'}
-            <select name="role" defaultValue={role} className="input mt-2 min-h-11 min-w-40 rounded-xl border border-[#3a5c69] bg-[#10232c] px-3 text-white outline-none focus:border-[#84bfd0]">
+            <select name="role" defaultValue={role} className="input mt-2 min-h-11 min-w-40 rounded-xl border border-[#3a5c69] bg-[#10181c] px-3 text-white outline-none focus:border-[#84bfd0]">
               <option value="all">All</option>
               <option value="listener">Listener</option>
               <option value="moderator">Moderator</option>
