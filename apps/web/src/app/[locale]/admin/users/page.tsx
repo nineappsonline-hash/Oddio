@@ -3,9 +3,9 @@ import { redirect } from 'next/navigation';
 import type { Locale } from '@ai-music/contracts';
 import { getSessionUser } from '@/lib/auth/session';
 import { readDb } from '@/lib/data/db';
-import { loadDbFromSupabase, serviceClient } from '@/lib/data/supabase-store';
+import { loadDbFromSupabase } from '@/lib/data/supabase-store';
+import { getRegisteredUsers, type RegisteredUser } from '@/lib/data/admin-registered-users';
 import { demoMode } from '@/lib/env';
-import { getAdminData } from '@/lib/data/queries';
 import { createTranslator } from '@/i18n/dictionaries';
 import { isLocale } from '@/i18n/config';
 import { buildMetadata } from '@/lib/seo';
@@ -13,22 +13,7 @@ import { AdminQuotaForm, AdminRoleForm } from '@/components/admin/AdminActions';
 
 export const dynamic = 'force-dynamic';
 
-type RegisteredUser = {
-  id: string;
-  displayName: string;
-  handle: string;
-  email: string;
-  roles: ('admin' | 'super_admin' | 'moderator')[];
-  createdAt: string;
-  lastSignInAt: string | null;
-  hasProfile: boolean;
-  isArtist: boolean;
-};
-
 const PAGE_SIZE = 25;
-const staffRole = (role: string): role is RegisteredUser['roles'][number] =>
-  role === 'admin' || role === 'super_admin' || role === 'moderator';
-
 function dateLabel(value: string | null, locale: Locale): string {
   if (!value) return locale === 'ar' ? 'لم يسجل الدخول بعد' : 'Never signed in';
   const date = new Date(value);
@@ -74,64 +59,15 @@ export default async function AdminUsersPage({
   }
 
   const db = demoMode ? readDb() : await loadDbFromSupabase();
-  const { users: profiles } = getAdminData(db, admin.roles[0]!);
   const isSuperAdmin = admin.roles.includes('super_admin');
-  const artistOwners = new Set(db.artists.map((artist) => artist.ownerUserId));
-  const profilesById = new Map(profiles.map((profile) => [profile.id, profile]));
   let authUnavailable = false;
-  let registered: RegisteredUser[] = profiles.map((profile) => ({
-    id: profile.id,
-    displayName: profile.displayName || profile.handle,
-    handle: profile.handle,
-    email: profile.email || '',
-    roles: profile.roles.filter(staffRole),
-    createdAt: profile.createdAt,
-    lastSignInAt: null,
-    hasProfile: true,
-    isArtist: artistOwners.has(profile.id),
-  }));
-
-  if (!demoMode) {
-    try {
-      // Auth is authoritative for registered accounts: some recently signed-up
-      // users may not have a public profile yet. Server-side, admin-only call.
-      const authUsers: RegisteredUser[] = [];
-      for (let page = 1; ; page += 1) {
-        const { data, error } = await serviceClient().auth.admin.listUsers({
-          page,
-          perPage: 1000,
-        });
-        if (error) throw error;
-        const batch = data.users ?? [];
-        for (const account of batch) {
-          const profile = profilesById.get(account.id);
-          const display = profile?.displayName ||
-            (typeof account.user_metadata?.display_name === 'string'
-              ? account.user_metadata.display_name
-              : '') ||
-            profile?.handle ||
-            account.email?.split('@')[0] ||
-            (ar ? 'مستخدم جديد' : 'New account');
-          authUsers.push({
-            id: account.id,
-            displayName: display,
-            handle: profile?.handle ?? '',
-            email: account.email ?? '',
-            roles: (profile?.roles ?? []).filter(staffRole),
-            createdAt: account.created_at || profile?.createdAt || '',
-            lastSignInAt: account.last_sign_in_at ?? null,
-            hasProfile: Boolean(profile),
-            isArtist: artistOwners.has(account.id),
-          });
-        }
-        if (batch.length < 1000) break;
-      }
-      registered = authUsers;
-    } catch (error) {
-      authUnavailable = true;
-      console.error('Admin registered users: auth listing unavailable', error);
-      // Preserve a useful profile list instead of displaying zero accounts.
-    }
+  let registered: RegisteredUser[];
+  try {
+    registered = await getRegisteredUsers(db, demoMode);
+  } catch (error) {
+    authUnavailable = true;
+    console.error('Admin registered users: auth listing unavailable', error);
+    registered = await getRegisteredUsers(db, true);
   }
 
   registered.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
