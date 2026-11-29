@@ -1,0 +1,58 @@
+name: Normalize Oddio compact UI formatting
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/format-compact-ui.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: oddio-compact-format-main
+  cancel-in-progress: false
+jobs:
+  normalize:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Format repository and push safely
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            npm run format
+            if git diff --quiet; then
+              echo 'Formatting already clean'
+              break
+            fi
+            git add -u
+            git commit -m 'style: normalize Oddio compact UI with Prettier'
+            if git push origin HEAD:main; then
+              echo 'Formatting committed on main'
+              break
+            fi
+            if [ "$attempt" = 3 ]; then
+              echo 'Formatting push conflicted; no force push used' >&2
+              exit 1
+            fi
+          done
+      - name: Verify formatting
+        run: npm run format:check
+      - name: Verify types
+        run: npm run typecheck
+      - name: Verify unit tests
+        run: npm test
