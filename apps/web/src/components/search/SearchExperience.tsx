@@ -245,6 +245,7 @@ export function SearchExperience({
       dir={ar ? 'rtl' : 'ltr'}
       className="relative mb-8 min-w-0 space-y-3"
     >
+      <div className="relative">
       <form
         ref={formRef}
         role="search"
@@ -323,7 +324,7 @@ export function SearchExperience({
             }, 180);
           }}
           aria-label={ar ? 'اقتراحات البحث' : 'Search suggestions'}
-          className="absolute inset-x-0 top-[60px] !mt-0 z-[70] min-w-0 overflow-y-auto overscroll-contain rounded-2xl border border-white/15 bg-[#141d22] p-2 shadow-[0_22px_50px_rgba(0,0,0,0.55)] sm:p-3"
+          className="absolute inset-x-0 top-[calc(100%+12px)] !mt-0 z-[70] min-w-0 overflow-y-auto overscroll-contain rounded-2xl border border-white/15 bg-[#141d22] p-2 shadow-[0_22px_50px_rgba(0,0,0,0.55)] sm:p-3"
         >
           {suggestionLoading ? (
             <p role="status" className="px-2 py-3 text-xs text-muted">
@@ -478,6 +479,7 @@ export function SearchExperience({
           </button>
         </div>
       ) : null}
+      </div>
       <p className="text-xs text-muted">
         {ar
           ? 'اضغط / أو Ctrl+K للبحث، واستخدم الأسهم للتنقل بين الاقتراحات.'
