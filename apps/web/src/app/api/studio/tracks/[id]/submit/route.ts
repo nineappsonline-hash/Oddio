@@ -1,4 +1,6 @@
 import { mutateDb } from '@/lib/data/db';
+import { demoMode } from '@/lib/env';
+import { loadDbFromSupabase, persistChanges } from '@/lib/data/supabase-store';
 import { submitTrackForReview } from '@/lib/data/mutations';
 import { assertSameOrigin, jsonError, jsonOk, requireUser } from '@/lib/api-helpers';
 
@@ -12,7 +14,15 @@ export async function POST(
     assertSameOrigin(request);
     const user = await requireUser();
     const { id } = await context.params;
-    const track = mutateDb((db) => submitTrackForReview(db, user, id));
+    let track;
+    if (demoMode) {
+      track = mutateDb((db) => submitTrackForReview(db, user, id));
+    } else {
+      const before = await loadDbFromSupabase();
+      const after = structuredClone(before);
+      track = submitTrackForReview(after, user, id);
+      await persistChanges(before, after);
+    }
     return jsonOk({ track });
   } catch (error) {
     return jsonError(error);
