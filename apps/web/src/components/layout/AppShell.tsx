@@ -152,6 +152,11 @@ export function AppShell({
                 <PlayerBar />
               </>
             )}
+            {adminMode ? (
+              <div className="admin-player-dock" aria-label={locale === 'ar' ? 'مشغل Oddio في لوحة الإدارة' : 'Oddio player in admin console'}>
+                <MagicPathHomeBottomPlayer locale={locale} podcastMode={false} />
+              </div>
+            ) : null}
             <main
               id="main"
               tabIndex={-1}
@@ -161,7 +166,7 @@ export function AppShell({
             </main>
             <Footer locale={locale} />
           </div>
-          {useMagicPathShell ? (
+          {useMagicPathShell && !adminMode ? (
             <MagicPathHomeBottomPlayer locale={locale} podcastMode={podcastMode} />
           ) : null}
           <DeferredFullPlayer />
