@@ -1195,3 +1195,102 @@
   .admin-live-workspace .admin-player-dock .mp2-player-main > :last-child { display: none; }
   .admin-live-workspace .admin-live-content { padding-top: 14px; }
 }
+
+/* Artist Studio gets its own full-width workspace, not the public listening rail.
+   The same real Oddio player is docked above content and never overlaps controls. */
+.studio-live-workspace {
+  min-height: 100vh;
+  padding-inline: 0 !important;
+  padding-bottom: 24px;
+  background: #090b0d;
+  color: #edf2f4;
+}
+.studio-live-workspace .studio-live-content {
+  max-width: 1740px;
+  padding-top: 20px;
+  padding-inline: clamp(14px, 2.1vw, 38px);
+}
+.studio-live-workspace .studio-shell {
+  background: #101416;
+  border-color: #2d383e;
+  box-shadow: 0 16px 55px rgba(0,0,0,.2);
+}
+.studio-live-workspace .studio-shell .studio-console-content { min-width: 0; }
+.studio-live-workspace .studio-shell .card {
+  background: #171c20;
+  border-color: #333e44;
+}
+.studio-live-workspace .studio-shell input:not([type='checkbox']):not([type='radio']),
+.studio-live-workspace .studio-shell select,
+.studio-live-workspace .studio-shell textarea {
+  max-width: 100%;
+  background-color: #10171b;
+  border-color: #38484f;
+  color: #eef4f6;
+}
+.studio-live-workspace .studio-shell :is(input,select,textarea):focus-visible {
+  border-color: #5b919f;
+  outline-color: #5b919f;
+}
+.studio-live-workspace .studio-shell [aria-current='page'] {
+  background: #193540;
+  border-color: #326574;
+  color: #f2f8fa;
+}
+.studio-live-workspace .studio-player-dock {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  padding: 10px clamp(14px, 2.1vw, 38px) 0;
+  background: #090b0d;
+}
+.studio-live-workspace .studio-player-dock .mp2-player {
+  position: relative;
+  inset: auto;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  transform: none;
+  width: min(100%, 1190px);
+  max-width: 100%;
+  height: 66px;
+  min-height: 66px;
+  margin-inline: auto;
+  padding: 7px 16px;
+  border: 1px solid #303f45;
+  border-radius: 15px;
+  background: #151b1e;
+  box-shadow: none;
+  grid-template-columns: minmax(0, 1fr) minmax(225px, 1.25fr) minmax(0,.7fr);
+  gap: 14px;
+}
+.studio-live-workspace .studio-player-dock .mp2-player-controls > button.mp2-main-play {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  border-color: #427c8c;
+  background: #164b5c;
+  box-shadow: none !important;
+}
+@media(max-width: 640px) {
+  .studio-live-workspace .studio-live-content { padding: 14px 10px 0; }
+  .studio-live-workspace .studio-shell { border-radius: 18px; }
+  .studio-live-workspace .studio-player-dock { padding: 8px 10px 0; }
+  .studio-live-workspace .studio-player-dock .mp2-player {
+    width: 100%;
+    min-height: 61px;
+    height: 61px;
+    grid-template-columns: minmax(0,1fr) auto auto;
+    gap: 6px;
+    padding: 7px 9px;
+    border-radius: 13px;
+  }
+  .studio-live-workspace .studio-player-dock .mp2-player-main {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .studio-live-workspace .studio-player-dock .mp2-player-controls > .mp2-mode-button { display: none; }
+  .studio-live-workspace .studio-player-dock .mp2-player-main > :last-child { display: none; }
+}
