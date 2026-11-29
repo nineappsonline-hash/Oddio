@@ -49,7 +49,9 @@ describe('Oddio admin interface safety regressions', () => {
   it('docks the live player inside admin workspace instead of overlaying reviews', () => {
     const shell = source('components/layout/AppShell.tsx');
     const css = source('components/layout/magicpath-home-shell.css');
-    expectCode(shell).toContain("studioMode ? 'studio-player-dock' : 'admin-player-dock'");
+    expectCode(shell).toContain(
+      "studioMode ? 'studio-player-dock' : 'admin-player-dock'",
+    );
     expectCode(shell).toContain('useMagicPathShell && !adminMode && !studioMode');
     expectCode(css).toContain('.admin-live-workspace .admin-player-dock .mp2-player');
     expectCode(css).toContain('position: relative');

@@ -246,239 +246,239 @@ export function SearchExperience({
       className="relative mb-8 min-w-0 space-y-3"
     >
       <div className="relative">
-      <form
-        ref={formRef}
-        role="search"
-        method="get"
-        action={`/${locale}/search`}
-        onSubmit={submit}
-        className="oddio-search-form flex min-w-0 gap-2"
-      >
-        <input
-          ref={inputRef}
-          type="search"
-          dir="auto"
-          name="q"
-          maxLength={MAX_MUSIC_QUERY_LENGTH}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          onFocus={() => setFocused(true)}
-          onBlur={(event) => {
-            const next = event.relatedTarget as Node | null;
-            if (suggestionRef.current?.contains(next)) return;
-            // On mobile, focusing an anchor may briefly report relatedTarget=null.
-            // Give taps time to activate before dismissing the suggestions.
-            window.setTimeout(() => {
-              const active = document.activeElement;
-              if (
-                active !== inputRef.current &&
-                !suggestionRef.current?.contains(active)
-              ) {
-                setFocused(false);
-              }
-            }, 180);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') {
-              setFocused(false);
-              inputRef.current?.blur();
-            }
-            if (event.key === 'ArrowDown' && suggestionLinks().length > 0) {
-              event.preventDefault();
-              suggestionLinks()[0]?.focus();
-            }
-          }}
-          placeholder={placeholder}
-          autoComplete="off"
-          enterKeyHint="search"
-          aria-label={searchLabel}
-          aria-controls="oddio-search-suggestions"
-          aria-expanded={focused && query.trim().length >= 2}
-          className="input oddio-search-input h-12 min-w-0 flex-1 text-base"
-        />
-        <button
-          type="submit"
-          disabled={!query.trim()}
-          className="oddio-search-submit flex h-12 shrink-0 items-center gap-2 rounded-lg bg-primary px-3 text-sm font-semibold text-white hover:bg-primary-strong disabled:cursor-not-allowed disabled:opacity-40 sm:px-6"
+        <form
+          ref={formRef}
+          role="search"
+          method="get"
+          action={`/${locale}/search`}
+          onSubmit={submit}
+          className="oddio-search-form flex min-w-0 gap-2"
         >
-          <Search className="h-4 w-4" aria-hidden="true" />
-          {ar ? 'بحث' : 'Search'}
-        </button>
-      </form>
-      {focused && query.trim().length >= 2 ? (
-        <div
-          id="oddio-search-suggestions"
-          ref={suggestionRef}
-          onKeyDown={onSuggestionKeys}
-          onBlurCapture={(event) => {
-            const next = event.relatedTarget as Node | null;
-            if (event.currentTarget.contains(next) || next === inputRef.current) return;
-            window.setTimeout(() => {
-              const active = document.activeElement;
-              if (
-                active !== inputRef.current &&
-                !suggestionRef.current?.contains(active)
-              ) {
+          <input
+            ref={inputRef}
+            type="search"
+            dir="auto"
+            name="q"
+            maxLength={MAX_MUSIC_QUERY_LENGTH}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onFocus={() => setFocused(true)}
+            onBlur={(event) => {
+              const next = event.relatedTarget as Node | null;
+              if (suggestionRef.current?.contains(next)) return;
+              // On mobile, focusing an anchor may briefly report relatedTarget=null.
+              // Give taps time to activate before dismissing the suggestions.
+              window.setTimeout(() => {
+                const active = document.activeElement;
+                if (
+                  active !== inputRef.current &&
+                  !suggestionRef.current?.contains(active)
+                ) {
+                  setFocused(false);
+                }
+              }, 180);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
                 setFocused(false);
+                inputRef.current?.blur();
               }
-            }, 180);
-          }}
-          aria-label={ar ? 'اقتراحات البحث' : 'Search suggestions'}
-          className="absolute inset-x-0 top-[calc(100%+12px)] !mt-0 z-[70] min-w-0 overflow-y-auto overscroll-contain rounded-2xl border border-white/15 bg-[#141d22] p-2 shadow-[0_22px_50px_rgba(0,0,0,0.55)] sm:p-3"
-        >
-          {suggestionLoading ? (
-            <p role="status" className="px-2 py-3 text-xs text-muted">
-              {ar ? 'بندور على نتائج…' : 'Finding matches…'}
-            </p>
-          ) : suggestionError ? (
-            <p role="status" className="px-2 py-3 text-xs text-muted">
-              {ar
-                ? 'الاقتراحات مش متاحة حاليًا. تقدر تبحث بالطريقة العادية.'
-                : 'Suggestions unavailable. You can still search normally.'}
-            </p>
-          ) : suggestions.tracks.length === 0 &&
-            suggestions.artists.length === 0 &&
-            suggestions.shows.length === 0 &&
-            suggestions.episodes.length === 0 ? (
-            <p role="status" className="px-2 py-3 text-xs text-muted">
-              {ar ? 'مفيش اقتراحات مطابقة.' : 'No matching suggestions.'}
-            </p>
-          ) : (
-            <div className="space-y-3">
-              {suggestions.tracks.length > 0 ? (
-                <div>
-                  <h2 className="mb-1 px-2 text-xs font-semibold text-muted">
-                    {ar ? 'أغاني' : 'Tracks'}
-                  </h2>
-                  <ul>
-                    {suggestions.tracks.map((track) => (
-                      <li key={track.id}>
-                        <Link
-                          href={`/${locale}/tracks/${track.id}-${track.slug}`}
-                          data-suggestion-link
-                          onClick={() => {
-                            saveRecent(query);
-                            setFocused(false);
-                          }}
-                          className="flex min-h-11 min-w-0 items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm text-ink hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-                        >
-                          <span dir="auto" className="min-w-0 truncate font-semibold">
-                            {track.title}
-                          </span>
-                          <span
-                            dir="auto"
-                            className="max-w-[35%] shrink-0 truncate text-xs text-muted"
-                          >
-                            {track.artistName}
-                          </span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-              {suggestions.shows.length > 0 ? (
-                <div>
-                  <h2 className="mb-1 px-2 text-xs font-semibold text-muted">
-                    {ar ? 'سلاسل البودكاست' : 'Podcast shows'}
-                  </h2>
-                  <ul>
-                    {suggestions.shows.map((show) => (
-                      <li key={show.id}>
-                        <Link
-                          href={`/${locale}/podcasts/shows/${show.slug}`}
-                          data-suggestion-link
-                          onClick={() => {
-                            saveRecent(query);
-                            setFocused(false);
-                          }}
-                          className="flex min-h-11 min-w-0 items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm text-ink hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-                        >
-                          <span dir="auto" className="min-w-0 truncate font-semibold">
-                            {show.title}
-                          </span>
-                          <span
-                            dir="auto"
-                            className="max-w-[35%] shrink-0 truncate text-xs text-muted"
-                          >
-                            {show.author}
-                          </span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-              {suggestions.episodes.length > 0 ? (
-                <div>
-                  <h2 className="mb-1 px-2 text-xs font-semibold text-muted">
-                    {ar ? 'حلقات البودكاست' : 'Podcast episodes'}
-                  </h2>
-                  <ul>
-                    {suggestions.episodes.map((episode) => (
-                      <li key={episode.id}>
-                        <Link
-                          href={`/${locale}/podcasts/episodes/${episode.id}`}
-                          data-suggestion-link
-                          onClick={() => {
-                            saveRecent(query);
-                            setFocused(false);
-                          }}
-                          className="flex min-h-11 min-w-0 items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm text-ink hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-                        >
-                          <span dir="auto" className="min-w-0 truncate font-semibold">
-                            {episode.title}
-                          </span>
-                          <span
-                            dir="auto"
-                            className="max-w-[35%] shrink-0 truncate text-xs text-muted"
-                          >
-                            {episode.showTitle}
-                          </span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-              {suggestions.artists.length > 0 ? (
-                <div>
-                  <h2 className="mb-1 px-2 text-xs font-semibold text-muted">
-                    {ar ? 'فنانين' : 'Artists'}
-                  </h2>
-                  <ul>
-                    {suggestions.artists.map((artist) => (
-                      <li key={artist.id}>
-                        <Link
-                          href={`/${locale}/artists/${artist.slug}`}
-                          data-suggestion-link
-                          onClick={() => {
-                            saveRecent(query);
-                            setFocused(false);
-                          }}
-                          className="block min-h-11 rounded-lg px-3 py-2 text-sm text-ink hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-                        >
-                          {artist.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-            </div>
-          )}
+              if (event.key === 'ArrowDown' && suggestionLinks().length > 0) {
+                event.preventDefault();
+                suggestionLinks()[0]?.focus();
+              }
+            }}
+            placeholder={placeholder}
+            autoComplete="off"
+            enterKeyHint="search"
+            aria-label={searchLabel}
+            aria-controls="oddio-search-suggestions"
+            aria-expanded={focused && query.trim().length >= 2}
+            className="input oddio-search-input h-12 min-w-0 flex-1 text-base"
+          />
           <button
-            type="button"
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => openSearch(query)}
-            className="mt-2 min-h-11 w-full rounded-xl border border-primary/30 px-3 text-start text-xs font-semibold text-primary hover:bg-primary/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+            type="submit"
+            disabled={!query.trim()}
+            className="oddio-search-submit flex h-12 shrink-0 items-center gap-2 rounded-lg bg-primary px-3 text-sm font-semibold text-white hover:bg-primary-strong disabled:cursor-not-allowed disabled:opacity-40 sm:px-6"
           >
-            {ar
-              ? `عرض كل نتائج «${query.trim()}»`
-              : `See all results for “${query.trim()}”`}
+            <Search className="h-4 w-4" aria-hidden="true" />
+            {ar ? 'بحث' : 'Search'}
           </button>
-        </div>
-      ) : null}
+        </form>
+        {focused && query.trim().length >= 2 ? (
+          <div
+            id="oddio-search-suggestions"
+            ref={suggestionRef}
+            onKeyDown={onSuggestionKeys}
+            onBlurCapture={(event) => {
+              const next = event.relatedTarget as Node | null;
+              if (event.currentTarget.contains(next) || next === inputRef.current) return;
+              window.setTimeout(() => {
+                const active = document.activeElement;
+                if (
+                  active !== inputRef.current &&
+                  !suggestionRef.current?.contains(active)
+                ) {
+                  setFocused(false);
+                }
+              }, 180);
+            }}
+            aria-label={ar ? 'اقتراحات البحث' : 'Search suggestions'}
+            className="absolute inset-x-0 top-[calc(100%+12px)] !mt-0 z-[70] min-w-0 overflow-y-auto overscroll-contain rounded-2xl border border-white/15 bg-[#141d22] p-2 shadow-[0_22px_50px_rgba(0,0,0,0.55)] sm:p-3"
+          >
+            {suggestionLoading ? (
+              <p role="status" className="px-2 py-3 text-xs text-muted">
+                {ar ? 'بندور على نتائج…' : 'Finding matches…'}
+              </p>
+            ) : suggestionError ? (
+              <p role="status" className="px-2 py-3 text-xs text-muted">
+                {ar
+                  ? 'الاقتراحات مش متاحة حاليًا. تقدر تبحث بالطريقة العادية.'
+                  : 'Suggestions unavailable. You can still search normally.'}
+              </p>
+            ) : suggestions.tracks.length === 0 &&
+              suggestions.artists.length === 0 &&
+              suggestions.shows.length === 0 &&
+              suggestions.episodes.length === 0 ? (
+              <p role="status" className="px-2 py-3 text-xs text-muted">
+                {ar ? 'مفيش اقتراحات مطابقة.' : 'No matching suggestions.'}
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {suggestions.tracks.length > 0 ? (
+                  <div>
+                    <h2 className="mb-1 px-2 text-xs font-semibold text-muted">
+                      {ar ? 'أغاني' : 'Tracks'}
+                    </h2>
+                    <ul>
+                      {suggestions.tracks.map((track) => (
+                        <li key={track.id}>
+                          <Link
+                            href={`/${locale}/tracks/${track.id}-${track.slug}`}
+                            data-suggestion-link
+                            onClick={() => {
+                              saveRecent(query);
+                              setFocused(false);
+                            }}
+                            className="flex min-h-11 min-w-0 items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm text-ink hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                          >
+                            <span dir="auto" className="min-w-0 truncate font-semibold">
+                              {track.title}
+                            </span>
+                            <span
+                              dir="auto"
+                              className="max-w-[35%] shrink-0 truncate text-xs text-muted"
+                            >
+                              {track.artistName}
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+                {suggestions.shows.length > 0 ? (
+                  <div>
+                    <h2 className="mb-1 px-2 text-xs font-semibold text-muted">
+                      {ar ? 'سلاسل البودكاست' : 'Podcast shows'}
+                    </h2>
+                    <ul>
+                      {suggestions.shows.map((show) => (
+                        <li key={show.id}>
+                          <Link
+                            href={`/${locale}/podcasts/shows/${show.slug}`}
+                            data-suggestion-link
+                            onClick={() => {
+                              saveRecent(query);
+                              setFocused(false);
+                            }}
+                            className="flex min-h-11 min-w-0 items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm text-ink hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                          >
+                            <span dir="auto" className="min-w-0 truncate font-semibold">
+                              {show.title}
+                            </span>
+                            <span
+                              dir="auto"
+                              className="max-w-[35%] shrink-0 truncate text-xs text-muted"
+                            >
+                              {show.author}
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+                {suggestions.episodes.length > 0 ? (
+                  <div>
+                    <h2 className="mb-1 px-2 text-xs font-semibold text-muted">
+                      {ar ? 'حلقات البودكاست' : 'Podcast episodes'}
+                    </h2>
+                    <ul>
+                      {suggestions.episodes.map((episode) => (
+                        <li key={episode.id}>
+                          <Link
+                            href={`/${locale}/podcasts/episodes/${episode.id}`}
+                            data-suggestion-link
+                            onClick={() => {
+                              saveRecent(query);
+                              setFocused(false);
+                            }}
+                            className="flex min-h-11 min-w-0 items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm text-ink hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                          >
+                            <span dir="auto" className="min-w-0 truncate font-semibold">
+                              {episode.title}
+                            </span>
+                            <span
+                              dir="auto"
+                              className="max-w-[35%] shrink-0 truncate text-xs text-muted"
+                            >
+                              {episode.showTitle}
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+                {suggestions.artists.length > 0 ? (
+                  <div>
+                    <h2 className="mb-1 px-2 text-xs font-semibold text-muted">
+                      {ar ? 'فنانين' : 'Artists'}
+                    </h2>
+                    <ul>
+                      {suggestions.artists.map((artist) => (
+                        <li key={artist.id}>
+                          <Link
+                            href={`/${locale}/artists/${artist.slug}`}
+                            data-suggestion-link
+                            onClick={() => {
+                              saveRecent(query);
+                              setFocused(false);
+                            }}
+                            className="block min-h-11 rounded-lg px-3 py-2 text-sm text-ink hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                          >
+                            {artist.name}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+              </div>
+            )}
+            <button
+              type="button"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => openSearch(query)}
+              className="mt-2 min-h-11 w-full rounded-xl border border-primary/30 px-3 text-start text-xs font-semibold text-primary hover:bg-primary/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              {ar
+                ? `عرض كل نتائج «${query.trim()}»`
+                : `See all results for “${query.trim()}”`}
+            </button>
+          </div>
+        ) : null}
       </div>
       <p className="text-xs text-muted">
         {ar

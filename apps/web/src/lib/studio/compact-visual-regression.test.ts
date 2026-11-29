@@ -45,8 +45,12 @@ describe('Oddio compact visual system', () => {
   });
 
   it('applies compact workspaces to both protected dashboards and podcast publishing', () => {
-    expectCode(source('app/[locale]/admin/layout.tsx')).toContain('oddio-compact-workspace');
-    expectCode(source('app/[locale]/studio/layout.tsx')).toContain('oddio-compact-workspace');
+    expectCode(source('app/[locale]/admin/layout.tsx')).toContain(
+      'oddio-compact-workspace',
+    );
+    expectCode(source('app/[locale]/studio/layout.tsx')).toContain(
+      'oddio-compact-workspace',
+    );
     expectCode(source('app/[locale]/podcasts/manage/page.tsx')).toContain(
       'oddio-compact-workspace',
     );

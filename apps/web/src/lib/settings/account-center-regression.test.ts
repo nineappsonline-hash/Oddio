@@ -48,7 +48,9 @@ describe('Oddio Account Center production integration', () => {
     expectCode(page).toContain('getSessionUser()');
     expectCode(page).toContain('if(!user) redirect');
     expectCode(tabs).toContain('<SettingsForm user={user} locale={locale} />');
-    expectCode(tabs).toContain('<FavoriteGenresSelector userId={user.id} locale={locale} />');
+    expectCode(tabs).toContain(
+      '<FavoriteGenresSelector userId={user.id} locale={locale} />',
+    );
     expectCode(settings).toContain("apiRequest('/api/settings/profile'");
   });
 
