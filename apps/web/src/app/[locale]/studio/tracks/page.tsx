@@ -140,12 +140,12 @@ export default async function StudioTracksPage({
   ).length;
 
   return (
-    <div className="studio-workspace space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#28434c] bg-[#0b171c] p-5 sm:p-6">
+    <div className="studio-workspace space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#28434c] bg-[#0b171c] p-3 sm:p-4">
         <div className="flex items-center gap-4">
-          <div className="grid h-12 w-12 place-items-center rounded-xl border border-[#176977] bg-[#07333d] text-[#32d4e0]"><Music2 size={25}/></div>
+          <div className="grid h-10 w-10 place-items-center rounded-lg border border-[#176977] bg-[#07333d] text-[#32d4e0]"><Music2 size={25}/></div>
           <div>
-            <h1 className="text-2xl font-black text-white sm:text-3xl">{locale === 'ar' ? 'أغانيك' : 'Your Tracks'}</h1>
+            <h1 className="text-xl font-black text-white sm:text-2xl">{locale === 'ar' ? 'أغانيك' : 'Your Tracks'}</h1>
             <p className="mt-1 text-xs text-[#a2b9c2]">{locale === 'ar' ? 'تابع أغانيك وحالة المراجعة والنشر.' : 'Manage your music, reviews, and publishing status.'}</p>
           </div>
         </div>
@@ -154,7 +154,7 @@ export default async function StudioTracksPage({
           <Link href={`/${locale}/studio/tracks/new`} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#128a9e] bg-[#086779] px-4 text-sm font-bold text-white transition hover:bg-[#087f90]"><UploadCloud size={17}/>{t('studio.uploadTrack')}</Link>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
         {[
           {key: 'all', label: locale === 'ar' ? 'كل الأغاني' : 'Total tracks', count: data.tracks.length, icon: <Music2 size={21}/>,color:'text-cyan-300 border-[#315363] bg-[#10252d]'},
           {key: 'approved', label: locale === 'ar' ? 'مقبولة' : 'Approved', count: approvedCount, icon: <CheckCircle2 size={21}/>,color:'text-emerald-400 border-emerald-900 bg-emerald-950/30'},
@@ -162,13 +162,13 @@ export default async function StudioTracksPage({
           {key: 'changes', label: locale === 'ar' ? 'تحتاج إجراء' : 'Needs action', count: needsActionCount, icon: <AlertCircle size={21}/>,color:'text-rose-400 border-rose-900 bg-rose-950/30'},
           {key: 'all', label: locale === 'ar' ? 'غير منشورة' : 'Unpublished', count: unpublishedCount, icon: <EyeOff size={21}/>,color:'text-slate-300 border-[#344652] bg-[#172027]'},
         ].map((stat,index) => (
-          <Link key={index} href={`/${locale}/studio/tracks?status=${stat.key}`} className={`flex items-center gap-3 rounded-xl border p-3.5 transition hover:brightness-125 ${stat.color} ${status===stat.key && stat.key!=='all'?'ring-1 ring-current':''}`}>
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-black/20">{stat.icon}</span>
-            <span className="min-w-0"><strong className="block text-2xl leading-none text-white">{stat.count}</strong><span className="mt-1 block text-xs leading-tight">{stat.label}</span></span>
+          <Link key={index} href={`/${locale}/studio/tracks?status=${stat.key}`} className={`flex items-center gap-2 rounded-lg border p-2.5 transition hover:brightness-125 ${stat.color} ${status===stat.key && stat.key!=='all'?'ring-1 ring-current':''}`}>
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-black/20">{stat.icon}</span>
+            <span className="min-w-0"><strong className="block text-xl leading-none text-white">{stat.count}</strong><span className="mt-1 block text-[11px] leading-tight">{stat.label}</span></span>
           </Link>
         ))}
       </div>
-      <form method="get" role="search" className="flex flex-wrap items-end gap-3 rounded-xl border border-[#29444e] bg-[#101d23] p-3">
+      <form method="get" role="search" className="flex flex-wrap items-end gap-2 rounded-xl border border-[#29444e] bg-[#101d23] p-2.5">
         <label className="min-w-0 flex-[2_1_190px] text-xs font-semibold text-[#a4c3ce]">{locale === 'ar' ? 'ابحث عن أغنية' : 'Find a track'}
           <input name="q" type="search" maxLength={100} defaultValue={q} placeholder={locale === 'ar' ? 'اسم الأغنية أو الفنان...' : 'Title, artist or ID...'} className="mt-2 min-h-11 w-full rounded-xl border border-[#35515c] bg-[#091418] px-3 text-sm text-white outline-none focus:border-[#8cc9d9]"/>
         </label>
@@ -208,8 +208,8 @@ export default async function StudioTracksPage({
               key={track.id}
               className="border-b border-[#253d46] transition-colors last:border-b-0 hover:bg-[#11242b]"
             >
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-3 sm:px-4">
-                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-[#32535f] bg-[#142c36]">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 sm:px-3">
+                <div className="h-10 w-10 shrink-0 overflow-hidden rounded-md border border-[#32535f] bg-[#142c36]">
                   {track.artwork?.url ? <img src={track.artwork.url} alt="" loading="lazy" className="h-full w-full object-cover" /> : <span className="grid h-full w-full place-items-center text-cyan-300"><Music2 size={20}/></span>}
                 </div>
               <Link href={`/${locale}/tracks/${track.id}-${track.slug}`} className="min-w-[130px] flex-[1_1_180px]">
@@ -226,8 +226,8 @@ export default async function StudioTracksPage({
               <span className="whitespace-nowrap rounded-full border border-[#2e4b56] bg-[#152932] px-2.5 py-1 text-[10px] font-medium text-[#92b5c1]">{t(`studio.publish.${track.publishStatus}`)}</span>
               <span className="whitespace-nowrap text-xs tabular-nums text-[#9fb5bf]">{formatNumber(track.qualifiedPlays, locale)} {t('common.plays')}</span>
               </div>
-              <details className="group/details px-3 pb-3 sm:px-4">
-                <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between rounded-lg px-3 text-xs font-bold text-[#8ed3e2] transition hover:bg-[#1b343d] [&::-webkit-details-marker]:hidden">
+              <details className="group/details px-3 pb-1.5 sm:px-3">
+                <summary className="flex min-h-7 cursor-pointer list-none items-center justify-between rounded-md px-2 text-xs font-bold text-[#8ed3e2] transition hover:bg-[#1b343d] [&::-webkit-details-marker]:hidden">
                   <span>{locale === 'ar' ? 'التفاصيل والإجراءات' : 'Details & actions'}</span><ChevronDown size={16} className="transition-transform group-open/details:rotate-180" />
                 </summary>
                 <div className="mt-2 space-y-3 rounded-xl border border-[#244e5b] bg-[#10252d] p-3">
