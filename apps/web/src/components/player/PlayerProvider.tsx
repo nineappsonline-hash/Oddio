@@ -64,6 +64,7 @@ export function PlayerProvider({
   const handoffTargetRef = useRef<string | null>(null);
 
   const sessionRef = useRef<string | null>(null);
+  const podcastCountRef = useRef({ episodeId: '', sessionId: '', submitted: false });
   const audibleRef = useRef({
     accumulated: 0,
     lastTime: 0,
@@ -590,6 +591,7 @@ export function PlayerProvider({
         }
       }
       audibleRef.current = { accumulated: 0, lastTime: 0, qualified: false, lastSent: 0 };
+      podcastCountRef.current = { episodeId: '', sessionId: '', submitted: false };
       startSentRef.current = false;
     }
     previousAuthorizedTrackRef.current = trackId;
@@ -924,6 +926,35 @@ export function PlayerProvider({
         state.setCurrentTime(time);
       }
       const threshold = qualifiedPlayThresholdMs(state.track?.durationMs ?? 0);
+      if (state.track && isPodcastPlayback(state.track) && audible.accumulated >= threshold) {
+        const podcastCount = podcastCountRef.current;
+        if (podcastCount.episodeId !== state.track.id) {
+          podcastCountRef.current = {
+            episodeId: state.track.id,
+            sessionId: crypto.randomUUID(),
+            submitted: false,
+          };
+        }
+        const currentCount = podcastCountRef.current;
+        if (!currentCount.submitted && !audio.paused) {
+          currentCount.submitted = true;
+          const payload = {
+            episodeId: currentCount.episodeId,
+            sessionId: currentCount.sessionId,
+            audibleMs: Math.round(audible.accumulated),
+          };
+          void apiRequest('/api/podcasts/listens', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+          }).catch((error) => {
+            console.warn('Unable to record podcast listen', error);
+            // Retry with the same idempotent session ID on the next timeupdate.
+            if (podcastCountRef.current.sessionId === payload.sessionId) {
+              podcastCountRef.current.submitted = false;
+            }
+          });
+        }
+      }
       if (
         !isPodcastPlayback(state.track) &&
         !audible.qualified &&

@@ -12,6 +12,7 @@ import { Equalizer } from '@/components/visuals/Equalizer';
 import { TrackDuration } from '@/components/music/TrackDuration';
 import { ScrollingTrackTitle } from '@/components/music/ScrollingTrackTitle';
 import { cn, formatNumber } from '@/lib/utils';
+import { ListenCount } from '@/components/ui/ListenCount';
 import type { Locale } from '@ai-music/contracts';
 
 export function TrackRow({
@@ -136,6 +137,7 @@ export function TrackRow({
             {track.artist.name}
           </Link>
         ) : null}
+        <ListenCount count={track.qualifiedPlays} locale={locale} className="mt-1 sm:hidden" />
       </div>
       <span className="hidden text-xs text-muted sm:block">
         {formatNumber(track.qualifiedPlays, locale)} {t('common.plays')}

@@ -10,6 +10,7 @@ import { Equalizer } from '@/components/visuals/Equalizer';
 import { usePlayer } from '@/lib/player-store';
 import { useLocale, useT } from '@/i18n/use-translator';
 import { cn } from '@/lib/utils';
+import { ListenCount } from '@/components/ui/ListenCount';
 
 export function TrackCard({
   track,
@@ -31,7 +32,7 @@ export function TrackCard({
       className={cn(
         'group card card-hover relative min-w-0 overflow-hidden p-3 transition-colors duration-200 focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/20',
         isCurrent &&
-          'border-[#bd73f0] bg-[#a953e7]/[0.12] ring-2 ring-[#ab60e2]/50 shadow-[0_12px_36px_rgba(119,57,174,0.2)]',
+          'border-[#38798a] bg-[#125064]/[0.12] ring-2 ring-[#26768a]/40 shadow-[0_12px_36px_rgba(8,76,97,0.22)]',
       )}
     >
       <div className="art-frame relative rounded-xl">
@@ -53,7 +54,7 @@ export function TrackCard({
           </Badge>
         ) : null}
         {isCurrent ? (
-          <span className="glass-pill absolute start-2 top-2 z-20 inline-flex items-center gap-1.5 rounded-full border border-[#c78bf4]/70 bg-[#22142d]/95 px-2.5 py-1.5 text-[10px] font-bold text-white shadow-lg backdrop-blur-md">
+          <span className="glass-pill absolute start-2 top-2 z-20 inline-flex items-center gap-1.5 rounded-full border border-[#3d8797]/70 bg-[#10262f]/95 px-2.5 py-1.5 text-[10px] font-bold text-white shadow-lg backdrop-blur-md">
             <Equalizer bars={3} paused={!isPlaying} className="h-2.5 text-primary" />
             {isPlaying ? t('player.live') : t('player.paused')}
           </span>
@@ -84,6 +85,7 @@ export function TrackCard({
             {track.artist.name}
           </Link>
         ) : null}
+        <ListenCount count={track.qualifiedPlays} locale={locale} className="mt-2" />
       </div>
     </article>
   );

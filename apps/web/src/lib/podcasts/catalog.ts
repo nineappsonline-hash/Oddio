@@ -22,6 +22,8 @@ export interface PodcastShow {
   categoryId: string;
   coverUrl: string | null;
   explicit: boolean;
+  /** Total qualified listens across published episodes. */
+  playCount?: number;
 }
 export interface PodcastEpisode {
   id: string;
@@ -34,6 +36,8 @@ export interface PodcastEpisode {
   episodeNumber: number | null;
   seasonNumber: number | null;
   explicit: boolean;
+  /** Server-recorded qualified listens, never a fabricated popularity score. */
+  playCount?: number;
 }
 export interface PodcastCatalog {
   categories: PodcastCategory[];
@@ -166,7 +170,7 @@ export const getPodcastCatalog = cache(async (): Promise<PodcastCatalog> => {
       client
         .from('podcast_episodes')
         .select(
-          'id,show_id,slug,title,description,duration_seconds,published_at,episode_number,season_number,explicit',
+          'id,show_id,slug,title,description,duration_seconds,published_at,episode_number,season_number,explicit,qualified_plays',
         )
         .eq('status', 'published')
         .lte('published_at', new Date().toISOString())
@@ -214,10 +218,15 @@ export const getPodcastCatalog = cache(async (): Promise<PodcastCatalog> => {
         episodeNumber: maybeInt(r.episode_number),
         seasonNumber: maybeInt(r.season_number),
         explicit: r.explicit === true,
+        playCount: Math.max(0, Number(r.qualified_plays) || 0),
       }));
+    const showCounts = new Map<string, number>();
+    for (const episode of episodes) {
+      showCounts.set(episode.showId, (showCounts.get(episode.showId) ?? 0) + (episode.playCount ?? 0));
+    }
     return {
       categories: categories.length ? categories : DEFAULT_PODCAST_CATEGORIES,
-      shows,
+      shows: shows.map((show) => ({ ...show, playCount: showCounts.get(show.id) ?? 0 })),
       episodes,
     };
   } catch (error) {

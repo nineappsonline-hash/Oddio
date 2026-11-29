@@ -9,6 +9,7 @@ import type {
   PodcastEpisode,
 } from '@/lib/podcasts/catalog';
 import { formatPodcastTime, podcastCategoryLabel } from '@/lib/podcasts/catalog';
+import { ListenCount } from '@/components/ui/ListenCount';
 
 export function PodcastArtwork({
   title,
@@ -149,6 +150,7 @@ export function PodcastShowCard({
       >
         {show.author}
       </p>
+      <ListenCount count={show.playCount ?? 0} locale={locale} className="mt-2" />
     </Link>
   );
 }
@@ -228,6 +230,7 @@ export function PodcastEpisodeCard({
               ? 'حلقة صوتية'
               : 'Audio episode'}
         </span>
+        <ListenCount count={episode.playCount ?? 0} locale={locale} className="mt-1" />
       </PodcastPlaySurface>
       <PodcastEpisodeDetails episode={episode} locale={locale} />
     </article>
@@ -299,6 +302,7 @@ export function PodcastEpisodeRow({
             </span>
             <span className="text-[#dddddd]">{ar ? 'استمع الآن' : 'Listen now'}</span>
           </span>
+          <ListenCount count={episode.playCount ?? 0} locale={locale} className="mt-1" />
         </span>
       </PodcastPlaySurface>
       <PodcastEpisodeDetails episode={episode} locale={locale} />
