@@ -119,7 +119,7 @@ export default async function MobilePerformancePage({
             : 'No measurements collected in this window yet. Results will appear after real visitor traffic.'}
         </div>
       ) : (
-        <section className="card overflow-x-auto rounded-[18px] border border-[#355765] bg-[#172b34] p-5">
+        <section className="card overflow-x-auto rounded-[18px] border border-[#344147] bg-[#171c20] p-5">
           <h2 className="mb-4 text-lg font-bold text-ink">
             {ar
               ? 'القياسات حسب الجهاز والمتصفح والصفحة'
