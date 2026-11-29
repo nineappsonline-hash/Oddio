@@ -59,6 +59,7 @@ export function AccountSidebar({locale,user}:{locale:Locale;user:SessionUser|nul
       {!compact?<span className="min-w-0 flex-1"><strong dir="auto" className="block truncate text-xs">{user.displayName}</strong><small className="mt-1 block text-[10px] text-[#8ea9b2]">{ar?'حسابي':'My account'}</small></span>:null}
       {!compact?<ChevronRight size={15} className="text-[#88a2ab]"/>:null}
     </Link>:null}
+    {user ? <div className="mx-3 mb-4 rounded-xl border border-[#29363c] bg-[#12191d] p-1"><LogoutButton variant="account-menu" /></div> : null}
   </>;
   return <>
     <button type="button" onClick={()=>setOpen(true)} aria-label={ar?'فتح القائمة':'Open navigation'} className="ac-mobile-menu fixed start-3 top-3 z-[65] grid h-10 w-10 place-items-center rounded-xl border border-[#344249] bg-[#161c20] text-white lg:hidden"><Menu size={19}/></button>
