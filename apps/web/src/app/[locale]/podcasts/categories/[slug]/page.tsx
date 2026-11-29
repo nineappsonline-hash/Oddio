@@ -50,18 +50,18 @@ export default async function PodcastCategoryPage({
   const episodes = cat.episodes.filter((e) => ids.has(e.showId)),
     byId = new Map(shows.map((s) => [s.id, s]));
   return (
-    <div className="space-y-9 pb-8">
+    <div className="space-y-4 pb-8">
       <Link
         href={`/${locale}/podcasts/categories`}
         className="text-sm font-semibold text-[#e9e9e9] hover:underline"
       >
         {locale === 'ar' ? '← كل التصنيفات' : '← All podcast categories'}
       </Link>
-      <header className="space-y-3 rounded-3xl border border-white/10 bg-gradient-to-br from-[#382444] to-[#18303c] p-7">
+      <header className="oddio-ui-surface space-y-2 p-3 sm:p-4">
         <p className="text-xs font-bold uppercase tracking-widest text-[#e9e9e9]">
           {locale === 'ar' ? 'بودكاست حسب التصنيف' : 'PODCAST CATEGORY'}
         </p>
-        <h1 className="text-3xl font-black text-white sm:text-5xl">{name}</h1>
+        <h1 className="text-2xl font-black text-white sm:text-3xl">{name}</h1>
         <p className="text-sm leading-7 text-[#d1d1d1]">
           {locale === 'ar' ? category.descriptionAr : category.descriptionEn}
         </p>
@@ -71,7 +71,7 @@ export default async function PodcastCategoryPage({
           <h2 className="text-2xl font-bold text-white">
             {locale === 'ar' ? 'البرامج' : 'Shows'}
           </h2>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {shows.map((s) => (
               <PodcastShowCard key={s.id} show={s} locale={locale} />
             ))}
@@ -79,7 +79,7 @@ export default async function PodcastCategoryPage({
         </section>
       ) : (
         <section
-          className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-8"
+          className="oddio-ui-surface p-3 sm:p-4"
           aria-live="polite"
         >
           <h2 className="text-xl font-bold text-white">

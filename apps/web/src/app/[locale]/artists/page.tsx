@@ -54,12 +54,12 @@ export default async function ArtistsPage({
   const artists = await publicArtists();
   const number = new Intl.NumberFormat(ar ? 'ar-EG' : 'en');
   return (
-    <section className="oddio-v2-artists mx-auto max-w-6xl space-y-7 pb-12">
-      <header className="oddio-v2-artists-hero rounded-3xl p-6 sm:p-9">
+    <section className="oddio-v2-artists mx-auto max-w-6xl space-y-4 pb-8">
+      <header className="oddio-v2-artists-hero rounded-xl p-3 sm:p-4">
         <p className="oddio-v2-artists-kicker text-xs font-bold uppercase tracking-widest">
           Oddio / {ar ? 'الفنانون' : 'Artists'}
         </p>
-        <h1 className="mt-3 text-3xl font-bold text-white sm:text-5xl">
+        <h1 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
           {ar ? 'فنانو الموسيقى بالذكاء الاصطناعي' : 'Discover AI music artists'}
         </h1>
         <p className="oddio-v2-artists-description mt-3 max-w-2xl text-sm leading-7 sm:text-base">
@@ -91,7 +91,7 @@ export default async function ArtistsPage({
               <Link
                 prefetch={false}
                 href={`/${locale}/artists/${artist.slug}`}
-                className="oddio-v2-artist-card flex h-full items-center gap-4 rounded-2xl p-4"
+                className="oddio-v2-artist-card flex h-full items-center gap-3 rounded-xl p-3"
               >
                 <Artwork
                   title={artist.name}

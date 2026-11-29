@@ -28,4 +28,14 @@ describe('Oddio compact visual system', () => {
     const account = source('components/settings/AccountChrome.tsx');
     expect(account).toContain("{href:'/library#liked',en:'Liked tracks'");
   });
+  it('uses shared compact tokens and keeps public podcast discovery on the petroleum palette', () => {
+    const css = source('app/globals.css');
+    const creators = source('app/[locale]/podcasts/creators/page.tsx');
+    const category = source('app/[locale]/podcasts/categories/[slug]/page.tsx');
+    expect(css).toContain('--oddio-density-row:56px');
+    expect(css).toContain('.oddio-ui-surface');
+    expect(creators).not.toContain('#241b2d');
+    expect(category).not.toContain('#382444');
+    expect(source('app/[locale]/studio/page.tsx')).toContain('oddio-ui-list-row');
+  });
 });

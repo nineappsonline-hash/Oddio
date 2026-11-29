@@ -75,7 +75,7 @@ export default async function FollowingPodcasts({
     .slice(0, 18);
 
   return (
-    <main className="space-y-9 bg-[#0a0b0d] pb-10 text-white">
+    <main className="space-y-4 bg-[#0a0b0d] pb-8 text-white">
       <Link
         href={`/${locale}/podcasts`}
         className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white/70 hover:text-white"
@@ -97,7 +97,7 @@ export default async function FollowingPodcasts({
         </p>
       </header>
       {!user ? (
-        <div className="rounded-2xl border border-white/15 bg-white/[0.055] p-6">
+        <div className="oddio-ui-surface p-3 sm:p-4">
           <Headphones className="mb-3 h-8 w-8 text-white/70" />
           <h2 className="text-lg font-bold">
             {ar ? 'سجّل دخول عشان تتابع البرامج' : 'Sign in to follow shows'}
@@ -110,7 +110,7 @@ export default async function FollowingPodcasts({
           </Link>
         </div>
       ) : demoMode ? (
-        <p className="rounded-xl border border-white/15 p-5 text-sm text-white/70">
+        <p className="oddio-ui-surface p-3 text-sm text-white/70">
           {ar
             ? 'المتابعة غير متاحة في وضع العرض التجريبي.'
             : 'Following is not available in demo mode.'}

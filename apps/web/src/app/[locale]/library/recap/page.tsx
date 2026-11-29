@@ -61,7 +61,7 @@ export default async function RecapPage({
   const number = (value: number) =>
     new Intl.NumberFormat(ar ? 'ar-EG' : 'en-US').format(value);
   return (
-    <main className="space-y-8 pb-20">
+    <main className="space-y-4 pb-12">
       <header className="space-y-2">
         <p className="text-xs font-bold uppercase tracking-[.2em] text-primary">
           YOUR ODDIO RECAP
@@ -101,7 +101,7 @@ export default async function RecapPage({
       </section>
       {summary.qualifiedListens ? (
         <>
-          <section className="rounded-2xl border border-white/10 bg-white/[.035] p-5">
+          <section className="rounded-xl border border-[#2d4650] bg-[#111e24] p-3 sm:p-4">
             <h2 className="mb-4 text-xl font-bold">
               {ar ? 'الأغاني الأكثر استماعًا' : 'Your top tracks'}
             </h2>
@@ -123,7 +123,7 @@ export default async function RecapPage({
               ))}
             </ol>
           </section>
-          <section className="rounded-2xl border border-white/10 bg-white/[.035] p-5">
+          <section className="rounded-xl border border-[#2d4650] bg-[#111e24] p-3 sm:p-4">
             <h2 className="mb-4 text-xl font-bold">
               {ar ? 'الفنانين المفضلين' : 'Top artists'}
             </h2>
@@ -147,7 +147,7 @@ export default async function RecapPage({
           />
         </>
       ) : (
-        <section className="rounded-2xl border border-white/10 bg-white/[.035] p-6">
+        <section className="rounded-xl border border-[#2d4650] bg-[#111e24] p-3 sm:p-4">
           <p className="text-sm text-muted">
             {ar
               ? 'لسه مفيش استماعات مؤهلة مسجلة للشهر ده.'
