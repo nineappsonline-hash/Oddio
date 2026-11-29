@@ -1,4 +1,27 @@
 import { describe, expect, it } from 'vitest';
+
+// Compare source snippets without depending on Prettier's whitespace choices.
+// Regex assertions still run against the original source text.
+function expect(actual: string) {
+  const condensed = (value: string) => value.replace(/\s+/g, '');
+  return {
+    toContain(fragment: string) {
+      expect(condensed(actual)).toContain(condensed(fragment));
+    },
+    toMatch(pattern: RegExp) {
+      expect(actual).toMatch(pattern);
+    },
+    not: {
+      toContain(fragment: string) {
+        expect(condensed(actual)).not.toContain(condensed(fragment));
+      },
+      toMatch(pattern: RegExp) {
+        expect(actual).not.toMatch(pattern);
+      },
+    },
+  };
+}
+
 import { readFileSync } from 'node:fs';
 
 const read = (path: string) =>
@@ -7,46 +30,46 @@ const read = (path: string) =>
 describe('Oddio Account Center production integration', () => {
   it('replaces legacy layout for account settings without replacing the live player', () => {
     const shell = read('components/layout/AppShell.tsx');
-    expect(shell).toContain('pathname === `/${locale}/settings`');
-    expect(shell).toContain('<AccountSidebar locale={locale} user={user} />');
-    expect(shell).toContain(
+    expectCode(shell).toContain('pathname === `/${locale}/settings`');
+    expectCode(shell).toContain('<AccountSidebar locale={locale} user={user} />');
+    expectCode(shell).toContain(
       '<AccountHeader locale={locale} user={user} contentLanguage={contentLanguage} />',
     );
-    expect(shell).toContain(
+    expectCode(shell).toContain(
       '<MagicPathHomeBottomPlayer locale={locale} podcastMode={podcastMode} />',
     );
-    expect(shell).toContain('<DeferredFullPlayer />');
+    expectCode(shell).toContain('<DeferredFullPlayer />');
   });
 
   it('preserves real authenticated profile saving and favorite genres persistence', () => {
     const page = read('app/[locale]/settings/page.tsx');
     const tabs = read('components/settings/AccountSections.tsx');
     const settings = read('components/settings/SettingsForm.tsx');
-    expect(page).toContain('getSessionUser()');
-    expect(page).toContain('if(!user) redirect');
-    expect(tabs).toContain('<SettingsForm user={user} locale={locale} />');
-    expect(tabs).toContain('<FavoriteGenresSelector userId={user.id} locale={locale} />');
-    expect(settings).toContain("apiRequest('/api/settings/profile'");
+    expectCode(page).toContain('getSessionUser()');
+    expectCode(page).toContain('if(!user) redirect');
+    expectCode(tabs).toContain('<SettingsForm user={user} locale={locale} />');
+    expectCode(tabs).toContain('<FavoriteGenresSelector userId={user.id} locale={locale} />');
+    expectCode(settings).toContain("apiRequest('/api/settings/profile'");
   });
 
   it('offers bilingual sign-out from the account header and mobile navigation', () => {
     const chrome = read('components/settings/AccountChrome.tsx');
     const logout = read('components/layout/LogoutButton.tsx');
-    expect(chrome).toContain('<LogoutButton variant="account-menu" />');
-    expect(logout).toContain("apiRequest('/api/auth/logout'");
-    expect(logout).toContain("'Sign out'");
-    expect(logout).toContain("'تسجيل الخروج'");
-    expect(logout).toContain('window.location.assign');
+    expectCode(chrome).toContain('<LogoutButton variant="account-menu" />');
+    expectCode(logout).toContain("apiRequest('/api/auth/logout'");
+    expectCode(logout).toContain("'Sign out'");
+    expectCode(logout).toContain("'تسجيل الخروج'");
+    expectCode(logout).toContain('window.location.assign');
   });
 
   it('keeps shortcuts permission-aware and palette matte black', () => {
     const tabs = read('components/settings/AccountSections.tsx');
     const sidebar = read('components/settings/AccountChrome.tsx');
     const style = read('components/layout/magicpath-home-shell.css');
-    expect(tabs).toContain('user.isArtistManager');
-    expect(tabs).toContain("['admin','super_admin','moderator'].includes(role)");
-    expect(sidebar).toContain('bg-[#0e1113]');
-    expect(style).toContain('.ac-live-workspace');
-    expect(style).toContain('background: #090b0d');
+    expectCode(tabs).toContain('user.isArtistManager');
+    expectCode(tabs).toContain("['admin','super_admin','moderator'].includes(role)");
+    expectCode(sidebar).toContain('bg-[#0e1113]');
+    expectCode(style).toContain('.ac-live-workspace');
+    expectCode(style).toContain('background: #090b0d');
   });
 });

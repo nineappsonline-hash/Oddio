@@ -1,4 +1,27 @@
 import { describe, expect, it } from 'vitest';
+
+// Compare source snippets without depending on Prettier's whitespace choices.
+// Regex assertions still run against the original source text.
+function expect(actual: string) {
+  const condensed = (value: string) => value.replace(/\s+/g, '');
+  return {
+    toContain(fragment: string) {
+      expect(condensed(actual)).toContain(condensed(fragment));
+    },
+    toMatch(pattern: RegExp) {
+      expect(actual).toMatch(pattern);
+    },
+    not: {
+      toContain(fragment: string) {
+        expect(condensed(actual)).not.toContain(condensed(fragment));
+      },
+      toMatch(pattern: RegExp) {
+        expect(actual).not.toMatch(pattern);
+      },
+    },
+  };
+}
+
 import { readFileSync } from 'node:fs';
 
 const fromSource = (path: string) =>
@@ -9,31 +32,31 @@ describe('Creator workspace visual shell integration', () => {
     const shell = fromSource('components/layout/AppShell.tsx');
     const css = fromSource('components/layout/magicpath-home-shell.css');
     const studio = fromSource('app/[locale]/studio/layout.tsx');
-    expect(shell).toContain('pathname.startsWith(`/${locale}/studio/`)');
-    expect(shell).toContain('adminMode || studioMode ? null');
-    expect(shell).toContain('studio-live-workspace');
-    expect(shell).toContain('workspace="studio"');
-    expect(shell).toContain('studio-player-dock');
-    expect(shell).toContain('!adminMode && !studioMode');
-    expect(css).toContain('.studio-live-workspace .studio-player-dock .mp2-player');
-    expect(studio).toContain('<StudioNavigation locale={locale}/>');
+    expectCode(shell).toContain('pathname.startsWith(`/${locale}/studio/`)');
+    expectCode(shell).toContain('adminMode || studioMode ? null');
+    expectCode(shell).toContain('studio-live-workspace');
+    expectCode(shell).toContain('workspace="studio"');
+    expectCode(shell).toContain('studio-player-dock');
+    expectCode(shell).toContain('!adminMode && !studioMode');
+    expectCode(css).toContain('.studio-live-workspace .studio-player-dock .mp2-player');
+    expectCode(studio).toContain('<StudioNavigation locale={locale}/>');
   });
 });
 
 describe('Artist Studio access, data and navigation regressions', () => {
   it('requires artist manager role to access Studio content', () => {
     const shell = fromSource('app/[locale]/studio/layout.tsx');
-    expect(shell).toContain('if(!user.isArtistManager)');
+    expectCode(shell).toContain('if(!user.isArtistManager)');
     const dashboard = fromSource('app/[locale]/studio/page.tsx');
-    expect(dashboard).toContain('if (!user.isArtistManager) redirect');
+    expectCode(dashboard).toContain('if (!user.isArtistManager) redirect');
   });
 
   it.each(['artists', 'albums', 'analytics', 'verification'])(
     '%s uses Supabase rather than demo JSON in production',
     (page) => {
       const source = fromSource(`app/[locale]/studio/${page}/page.tsx`);
-      expect(source).toContain('loadDbFromSupabase');
-      expect(source).toMatch(
+      expectCode(source).toContain('loadDbFromSupabase');
+      expectCode(source).toMatch(
         /demoMode\s*\?\s*readDb\(\)\s*:\s*await loadDbFromSupabase\(\)/,
       );
     },
@@ -41,98 +64,98 @@ describe('Artist Studio access, data and navigation regressions', () => {
 
   it('makes upload, podcasts, artist insights and verification discoverable', () => {
     const navigation = fromSource('components/studio/StudioNavigation.tsx');
-    expect(navigation).toContain("href:'/studio/tracks/new'");
-    expect(navigation).toContain("href:'/podcasts/manage'");
-    expect(navigation).toContain("href:'/studio/insights'");
-    expect(navigation).toContain("href:'/studio/verification'");
+    expectCode(navigation).toContain("href:'/studio/tracks/new'");
+    expectCode(navigation).toContain("href:'/podcasts/manage'");
+    expectCode(navigation).toContain("href:'/studio/insights'");
+    expectCode(navigation).toContain("href:'/studio/verification'");
   });
 
   it('preserves preview and submission controls for real tracks', () => {
     const dashboard = fromSource('app/[locale]/studio/page.tsx');
-    expect(dashboard).toContain('StudioTrackActions');
-    expect(dashboard).toContain('/api/studio/tracks/${track.id}/preview');
+    expectCode(dashboard).toContain('StudioTrackActions');
+    expectCode(dashboard).toContain('/api/studio/tracks/${track.id}/preview');
   });
 
   it('does not display migration failure when only the artist profile is missing', () => {
     const podcast = fromSource('app/[locale]/podcasts/manage/page.tsx');
-    expect(podcast).toContain(') : !ready ? (');
+    expectCode(podcast).toContain(') : !ready ? (');
   });
 
   it('uses the official Oddio logo and no purple defaults in new artist uploads', () => {
     const navigation = fromSource('components/studio/StudioNavigation.tsx');
     const form = fromSource('components/studio/StudioForms.tsx');
     const upload = fromSource('components/studio/UploadForm.tsx');
-    expect(navigation).toContain('/oddio-gradient-play-logo.png');
-    expect(form).toContain('#084C61');
-    expect(upload).toContain('#084C61');
+    expectCode(navigation).toContain('/oddio-gradient-play-logo.png');
+    expectCode(form).toContain('#084C61');
+    expectCode(upload).toContain('#084C61');
   });
   it('keeps the final upload action accessible with a daily quota guard', () => {
     const upload = fromSource('components/studio/UploadForm.tsx');
-    expect(upload).toContain('quotaRemaining <= 0');
-    expect(upload).toContain('Confirm & upload track');
-    expect(upload).toContain('step === 3 ? (');
+    expectCode(upload).toContain('quotaRemaining <= 0');
+    expectCode(upload).toContain('Confirm & upload track');
+    expectCode(upload).toContain('step === 3 ? (');
   });
 
   it('validates creator profile links before saving', () => {
     const form = fromSource('components/studio/StudioForms.tsx');
-    expect(form).toContain('customSlug');
-    expect(form).toContain('setSlug(slugify(event.target.value))');
-    expect(form).toContain('malformedSocial');
-    expect(form).toContain('normalizedSlug');
+    expectCode(form).toContain('customSlug');
+    expectCode(form).toContain('setSlug(slugify(event.target.value))');
+    expectCode(form).toContain('malformedSocial');
+    expectCode(form).toContain('normalizedSlug');
   });
 
   it('does not bypass upload steps when Enter submits the form', () => {
     const upload = fromSource('components/studio/UploadForm.tsx');
-    expect(upload).toContain('if (step === 1) {');
-    expect(upload).toContain('if (step === 2) {');
-    expect(upload).toContain('if (!title.trim() || !selectedGenres.length)');
-    expect(upload).toContain('setStep(3)');
+    expectCode(upload).toContain('if (step === 1) {');
+    expectCode(upload).toContain('if (step === 2) {');
+    expectCode(upload).toContain('if (!title.trim() || !selectedGenres.length)');
+    expectCode(upload).toContain('setStep(3)');
   });
 
   it('filters music library by review status and preserves localized track links', () => {
     const page = fromSource('app/[locale]/studio/tracks/page.tsx');
-    expect(page).toContain('filteredTracks');
-    expect(page).toContain('name="status"');
-    expect(page).toContain('name="sort"');
-    expect(page).toContain('href={`/${locale}/tracks/${track.id}-${track.slug}`}');
+    expectCode(page).toContain('filteredTracks');
+    expectCode(page).toContain('name="status"');
+    expectCode(page).toContain('name="sort"');
+    expectCode(page).toContain('href={`/${locale}/tracks/${track.id}-${track.slug}`}');
   });
 
   it('explains resumable upload limits and avoids duplicate submit buttons', () => {
     const form = fromSource('components/studio/UploadForm.tsx');
-    expect(form).toContain('beforeunload');
-    expect(form).toContain("window.addEventListener('offline', syncNetwork)");
-    expect(form).toContain('Files under 8 MB restart from the beginning');
-    expect(form).toContain('isOffline || quotaRemaining <= 0');
-    expect(form).toContain('Confirm & upload track');
-    expect(form).not.toContain("{t('studio.upload')}");
+    expectCode(form).toContain('beforeunload');
+    expectCode(form).toContain("window.addEventListener('offline', syncNetwork)");
+    expectCode(form).toContain('Files under 8 MB restart from the beginning');
+    expectCode(form).toContain('isOffline || quotaRemaining <= 0');
+    expectCode(form).toContain('Confirm & upload track');
+    expectCode(form).not.toContain("{t('studio.upload')}");
   });
 
   it('requires explicit confirmation before sending music for review', () => {
     const actions = fromSource('components/studio/StudioTrackActions.tsx');
-    expect(actions).toContain('role="alertdialog"');
-    expect(actions).toContain('Confirm submission');
-    expect(actions).toContain('setConfirmOpen(true)');
+    expectCode(actions).toContain('role="alertdialog"');
+    expectCode(actions).toContain('Confirm submission');
+    expectCode(actions).toContain('setConfirmOpen(true)');
   });
 
   it('persists artist review submissions to Supabase outside demo mode', () => {
     const route = fromSource('app/api/studio/tracks/[id]/submit/route.ts');
-    expect(route).toContain('if (demoMode)');
-    expect(route).toContain('submitTrackForReview(after, user, id)');
-    expect(route).toContain('await persistChanges(before, after)');
-    expect(route).toContain('assertSameOrigin(request)');
+    expectCode(route).toContain('if (demoMode)');
+    expectCode(route).toContain('submitTrackForReview(after, user, id)');
+    expectCode(route).toContain('await persistChanges(before, after)');
+    expectCode(route).toContain('assertSameOrigin(request)');
   });
 
   it('shows artist-specific next steps for review decisions', () => {
     const tracks = fromSource('app/[locale]/studio/tracks/page.tsx');
-    expect(tracks).toContain('Next step');
-    expect(tracks).toContain("track.reviewStatus === 'changes_requested'");
-    expect(tracks).toContain("track.reviewStatus === 'pending_review'");
-    expect(tracks).toContain("track.reviewStatus === 'rejected'");
+    expectCode(tracks).toContain('Next step');
+    expectCode(tracks).toContain("track.reviewStatus === 'changes_requested'");
+    expectCode(tracks).toContain("track.reviewStatus === 'pending_review'");
+    expectCode(tracks).toContain("track.reviewStatus === 'rejected'");
   });
 
   it('keeps podcast publisher in petroleum palette', () => {
     const publisher = fromSource('components/podcasts/PodcastPublisher.tsx');
-    expect(publisher).toContain('#16586e');
-    expect(publisher).not.toContain('#7c4dff');
+    expectCode(publisher).toContain('#16586e');
+    expectCode(publisher).not.toContain('#7c4dff');
   });
 });
