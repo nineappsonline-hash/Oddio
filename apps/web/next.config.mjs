@@ -1,6 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Keep compilation within Vercel and CI memory limits as the App Router grows.
+  experimental: {
+    webpackMemoryOptimizations: true,
+    cpus: 2,
+  },
   transpilePackages: [
     '@ai-music/contracts',
     '@ai-music/db',
