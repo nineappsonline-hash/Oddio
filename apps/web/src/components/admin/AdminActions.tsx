@@ -118,16 +118,17 @@ export function AdminTrackDecision({
         aria-label={t('admin.reason')}
       />
       <div className="flex flex-wrap gap-2">
-        <Button
-          size="sm"
+        <button
+          type="button"
           onClick={() => setConfirmation({title:(ar ? 'الموافقة على الأغنية؟' : 'Approve track?'), body:(ar ? 'سيتم نشر الأغنية بعد الموافقة. تأكد من مراجعة الصوت والبيانات.' : 'This publishes the reviewed song. Confirm that the audio and metadata have been checked.'), confirmLabel:(ar ? 'تأكيد الموافقة' : 'Approve track'), onConfirm:() => void decide('approve')})}
-          loading={pending === 'approve'}
           disabled={pending !== null || !audioReady}
-          title={!audioReady ? 'Audio processing must finish before approval' : undefined}
+          aria-label={ar ? 'الموافقة على الأغنية' : 'Approve track'}
+          title={!audioReady ? (ar ? 'يجب اكتمال معالجة الصوت أولًا' : 'Audio processing must finish before approval') : undefined}
+          className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-emerald-500 bg-emerald-700 px-5 text-sm font-extrabold text-white shadow-[0_0_0_1px_rgba(16,185,129,.2)] transition hover:bg-emerald-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 disabled:cursor-not-allowed disabled:border-slate-600 disabled:bg-slate-700 disabled:text-slate-300"
         >
           <CheckCircle2 className="h-4 w-4" />
-          {t('admin.approve')}
-        </Button>
+          {pending === 'approve' ? (ar ? 'جارٍ التنفيذ...' : 'Approving...') : t('admin.approve')}
+        </button>
         <Button
           size="sm"
           variant="outline"
