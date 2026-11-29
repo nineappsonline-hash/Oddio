@@ -1,6 +1,6 @@
 'use client';
 
-import { useT } from '@/i18n/use-translator';
+import { useT, useLocale } from '@/i18n/use-translator';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -17,13 +17,17 @@ export function StudioTrackActions({
   canSubmit: boolean;
 }) {
   const t = useT();
+  const ar = useLocale() === 'ar';
   const router = useRouter();
   const { toast } = useToast();
   const [pending, setPending] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   if (!canSubmit) return null;
 
   async function onClick() {
+    if (pending) return;
+    setConfirmOpen(false);
     setPending(true);
     try {
       await apiRequest(`/api/studio/tracks/${trackId}/submit`, { method: 'POST' });
@@ -37,10 +41,40 @@ export function StudioTrackActions({
   }
 
   return (
-    <Button size="sm" variant="outline" onClick={onClick} loading={pending}>
-      <Send className="h-3.5 w-3.5" />
-      {t('studio.submitReview')}
-    </Button>
+    <>
+      <Button size="sm" variant="outline" onClick={() => setConfirmOpen(true)} loading={pending} disabled={pending}>
+        <Send className="h-3.5 w-3.5" />
+        {t('studio.submitReview')}
+      </Button>
+      {confirmOpen ? (
+        <div className="fixed inset-0 z-[350] grid place-items-center bg-black/80 p-4 backdrop-blur-sm"
+          onMouseDown={event => { if (event.target === event.currentTarget) setConfirmOpen(false); }}>
+          <section role="alertdialog" aria-modal="true" aria-labelledby="studio-submit-title"
+            dir={ar ? 'rtl' : 'ltr'}
+            className="w-full max-w-md rounded-[20px] border border-[#426c7c] bg-[#142b35] p-5 text-white shadow-2xl sm:p-6"
+            onKeyDown={event => { if (event.key === 'Escape') setConfirmOpen(false); }}>
+            <h2 id="studio-submit-title" className="text-lg font-black">
+              {ar ? 'إرسال الأغنية للمراجعة؟' : 'Send track for review?'}
+            </h2>
+            <p className="mt-3 text-sm leading-6 text-[#b2ccd5]">
+              {ar
+                ? 'هيتم إرسال الأغنية لفريق المراجعة. تأكد من بياناتها وحقوق استخدامها قبل التأكيد.'
+                : 'This sends your track to the moderation team. Check its details and distribution rights first.'}
+            </p>
+            <div className="mt-6 flex flex-wrap justify-end gap-3">
+              <button type="button" autoFocus onClick={() => setConfirmOpen(false)}
+                className="min-h-11 rounded-xl border border-[#4a6571] bg-[#223a44] px-4 text-sm font-bold text-white">
+                {ar ? 'إلغاء' : 'Cancel'}
+              </button>
+              <button type="button" disabled={pending} onClick={() => void onClick()}
+                className="min-h-11 rounded-xl border border-[#5a9bae] bg-[#1b637b] px-4 text-sm font-extrabold text-white disabled:opacity-50">
+                {ar ? 'تأكيد الإرسال' : 'Confirm submission'}
+              </button>
+            </div>
+          </section>
+        </div>
+      ) : null}
+    </>
   );
 }
 
