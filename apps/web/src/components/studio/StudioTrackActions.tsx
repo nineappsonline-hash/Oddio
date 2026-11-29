@@ -34,7 +34,7 @@ export function StudioTrackActions({
       toast(t('studio.submittedReview'), 'success');
       router.refresh();
     } catch {
-      toast('Could not submit the track.', 'error');
+      toast(ar ? 'تعذر إرسال الأغنية للمراجعة. جرّب مرة تانية أو راجع حالة الأغنية.' : 'Could not submit track for review. Try again or check the track status.', 'error');
     } finally {
       setPending(false);
     }
@@ -80,11 +80,13 @@ export function StudioTrackActions({
 
 export function VerificationButton({ artistId }: { artistId: string }) {
   const t = useT();
+  const ar = useLocale() === 'ar';
   const router = useRouter();
   const { toast } = useToast();
   const [pending, setPending] = useState(false);
 
   async function onClick() {
+    if (pending) return;
     setPending(true);
     try {
       await apiRequest('/api/studio/verification', {
@@ -94,14 +96,14 @@ export function VerificationButton({ artistId }: { artistId: string }) {
       toast(t('studio.verificationPending'), 'success');
       router.refresh();
     } catch {
-      toast('Could not request verification.', 'error');
+      toast(ar ? 'تعذر إرسال طلب التوثيق. جرّب مرة تانية.' : 'Could not request verification. Please try again.', 'error');
     } finally {
       setPending(false);
     }
   }
 
   return (
-    <Button size="sm" variant="outline" onClick={onClick} loading={pending}>
+    <Button size="sm" variant="outline" onClick={onClick} loading={pending} disabled={pending}>
       {t('studio.requestVerification')}
     </Button>
   );
