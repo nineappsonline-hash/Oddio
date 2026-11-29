@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { qualifiedPlayThresholdMs } from '@ai-music/contracts';
 
 const read = (path: string) =>
-  readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+  readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
 describe('Oddio production qualified playback', () => {
   it('qualifies normal songs after 30s and short songs after their full duration', () => {
