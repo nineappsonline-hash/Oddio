@@ -639,14 +639,16 @@ export function PlayerProvider({
       void audio.play().catch((error: unknown) => {
         if (playbackEpochRef.current !== epoch) return;
         if (error instanceof DOMException && error.name === 'AbortError') return;
-        // NotAllowedError is a browser gesture restriction, not a broken song.
-        // Unsupported media should move to the next queued track.
-        if (error instanceof DOMException && error.name === 'NotSupportedError') {
-          const failed = usePlayer.getState().track;
-          if (failed && !isPodcastPlayback(failed)) {
-            skipFailedPlayback(failed.id);
-            return;
-          }
+        // Gesture restrictions are not broken songs; leave Play available.
+        // All other play() failures should advance the queue for music.
+        if (error instanceof DOMException && error.name === 'NotAllowedError') {
+          usePlayer.getState().setPlaying(false);
+          return;
+        }
+        const failed = usePlayer.getState().track;
+        if (failed && !isPodcastPlayback(failed)) {
+          skipFailedPlayback(failed.id);
+          return;
         }
         usePlayer.getState().setPlaying(false);
       });
@@ -689,14 +691,16 @@ export function PlayerProvider({
       void audio.play().catch((error: unknown) => {
         if (playbackEpochRef.current !== epoch) return;
         if (error instanceof DOMException && error.name === 'AbortError') return;
-        // NotAllowedError is a browser gesture restriction, not a broken song.
-        // Unsupported media should move to the next queued track.
-        if (error instanceof DOMException && error.name === 'NotSupportedError') {
-          const failed = usePlayer.getState().track;
-          if (failed && !isPodcastPlayback(failed)) {
-            skipFailedPlayback(failed.id);
-            return;
-          }
+        // Gesture restrictions are not broken songs; leave Play available.
+        // All other play() failures should advance the queue for music.
+        if (error instanceof DOMException && error.name === 'NotAllowedError') {
+          usePlayer.getState().setPlaying(false);
+          return;
+        }
+        const failed = usePlayer.getState().track;
+        if (failed && !isPodcastPlayback(failed)) {
+          skipFailedPlayback(failed.id);
+          return;
         }
         usePlayer.getState().setPlaying(false);
       });
