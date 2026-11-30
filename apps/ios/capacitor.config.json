@@ -1,0 +1,8 @@
+{
+  "appId": "online.oddio.app",
+  "appName": "Oddio",
+  "webDir": "www",
+  "ios": {
+    "backgroundColor": "#101214"
+  }
+}
