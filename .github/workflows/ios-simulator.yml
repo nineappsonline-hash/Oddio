@@ -24,6 +24,7 @@ jobs:
           npm run build
           npx cap add ios --packagemanager SPM
           npx cap sync ios
+          python3 native/configure.py
       - name: Build unsigned simulator application
         run: |
           cd "$RUNNER_TEMP/oddio-ios"
