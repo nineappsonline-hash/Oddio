@@ -1,4 +1,5 @@
 import { request, assetUrl } from './api.mjs';
+import { shareButton } from './native.mjs';
 import { playTrack } from './player.mjs';
 export function createDiscovery({root,status,section,node}){
  let active=false,rev=0;
@@ -19,11 +20,11 @@ export function createDiscovery({root,status,section,node}){
     collection('Artists',data.artists,a=>a.name,a=>view('artist',{id:a.slug}));
     collection('Albums',data.albums,a=>a.title,a=>view('album',{id:a.id}));
    } else if(kind==='artist'){
-    root.append(node('h2',data.artist.name),node('p',data.artist.bio),node('p',data.followerCount+' followers'));
+    root.append(node('h2',data.artist.name),node('p',data.artist.bio),node('p',data.followerCount+' followers'),shareButton(node,'artist',data.artist.slug,message=>{status.textContent=message;}));
     const follow=button(data.isFollowing?'Unfollow':'Follow',async()=>{const result=await request('/api/artists/'+encodeURIComponent(data.artist.id)+'/follow','POST');follow.textContent=result.following?'Unfollow':'Follow';});root.append(follow);
     section('Tracks',data.tracks);collection('Albums',data.albums,a=>a.title,a=>view('album',{id:a.id}));
    } else if(kind==='album'){
-    root.append(node('h2',data.album.title),button(data.artist.name,()=>view('artist',{id:data.artist.slug})),node('p',data.album.description));
+    root.append(node('h2',data.album.title),button(data.artist.name,()=>view('artist',{id:data.artist.slug})),node('p',data.album.description),shareButton(node,'album',data.album.id,message=>{status.textContent=message;}));
     try{const src=assetUrl(data.album.artworkUrl);if(src){const img=node('img');img.src=src;img.alt='';img.className='collection-cover';root.append(img);}}catch{}
     section('Tracks',data.tracks);
    } else if(kind==='soundspace'){
