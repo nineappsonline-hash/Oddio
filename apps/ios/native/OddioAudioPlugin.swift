@@ -31,6 +31,9 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         let title: String
         let artist: String
         let artwork: URL?
+        var podcast = false
+        var durationMs = 0
+        var resume = 0.0
     }
     private var queue: [Track] = []
     private var originalQueue: [Track] = []
@@ -42,6 +45,9 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
     private var wantsPlayback = false
     private let telemetry = OddioPlaybackTelemetry()
     private var seeking = false
+    private var lastPodcastSave = 0.0
+    private var podcastFinished = false
+    private var activeTrack: Track?
     private var trackId = ""
     private var generation = 0
     private var resumeAfterInterruption = false
@@ -115,6 +121,8 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
     }
     @objc func resetPlayback(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
+            self.savePodcastProgress()
+            self.activeTrack = nil
             self.telemetry.finish("pause")
             self.generation += 1
             self.request?.cancel()
@@ -142,7 +150,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         let tracks: [Track] = rows.prefix(100).compactMap { row in
             guard let id = row["id"] as? String, !id.isEmpty else { return nil }
             let art = (row["artwork"] as? String).flatMap(URL.init(string:))
-            return Track(id: id, title: row["title"] as? String ?? "", artist: row["artist"] as? String ?? "", artwork: art?.scheme == "https" ? art : nil)
+            return Track(id: id, title: row["title"] as? String ?? "", artist: row["artist"] as? String ?? "", artwork: art?.scheme == "https" ? art : nil, podcast: row["podcast"] as? Bool ?? false, durationMs: max(0, min(86_400_000, (row["durationMs"] as? NSNumber)?.intValue ?? 0)), resume: max(0, min(86400, (row["resume"] as? NSNumber)?.doubleValue ?? 0)))
         }
         guard let startIndex = tracks.firstIndex(where: { $0.id == startId }) else { call.reject("Track not in queue"); return }
         DispatchQueue.main.async {
@@ -201,6 +209,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
     }
     private func loadTrack(_ target: Int) {
         guard queue.indices.contains(target) else { return }
+        savePodcastProgress()
         telemetry.finish("pause")
         seeking = false
         generation += 1
@@ -213,11 +222,19 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         player.replaceCurrentItem(with: nil)
         index = target
         let track = queue[target]
+        activeTrack = track
+        lastPodcastSave = 0
+        podcastFinished = false
         trackId = track.id
         wantsPlayback = true
         metadata = [MPMediaItemPropertyTitle: track.title, MPMediaItemPropertyArtist: track.artist]
         publish()
         fetchArtwork(track, current)
+        if track.podcast {
+            guard UUID(uuidString: track.id) != nil, let url = URL(string: "https://oddio.online/api/podcasts/episodes/\(track.id)/audio") else { fail(current, "Invalid episode"); return }
+            install(track, url: url, sessionId: UUID().uuidString, durationMs: track.durationMs, current: current)
+            return
+        }
         var endpoint = URL(string: "https://oddio.online/api/tracks")!
         endpoint.appendPathComponent(track.id)
         endpoint.appendPathComponent("playback")
@@ -235,29 +252,42 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
                       url.scheme == "https", url.host == "oddio.online" else {
                     self.fail(current, "Playback authorization failed"); return
                 }
-                do {
-                    try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
-                    if self.wantsPlayback { try AVAudioSession.sharedInstance().setActive(true) }
-                    self.telemetry.begin(sessionId: sessionId, trackId: track.id, durationMs: (payload["durationMs"] as? NSNumber)?.intValue ?? 0)
-                    let item = AVPlayerItem(url: url)
-                    self.endObserver = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main) { [weak self] _ in
-                        guard let self = self, self.generation == current else { return }
-                        self.telemetry.finish("complete")
-                        self.notifyListeners("ended", data: ["id": track.id])
-                        if self.repeatMode == "one" || (self.repeatMode == "all" && self.queue.count == 1) { self.loadTrack(self.index) }
-                        else if self.canAdvance(1) { self.advance(1) }
-                        else { self.wantsPlayback = false; self.publish() }
-                    }
-                    self.failureObserver = item.observe(\.status, options: [.initial, .new]) { [weak self] item, _ in
-                        DispatchQueue.main.async { if item.status == .failed { self?.fail(current, "Track unavailable") } }
-                    }
-                    self.player.replaceCurrentItem(with: item)
-                    if self.wantsPlayback { self.player.play() }
-                    self.publish()
-                } catch { self.fail(current, "Audio session unavailable") }
+                self.install(track, url: url, sessionId: sessionId, durationMs: (payload["durationMs"] as? NSNumber)?.intValue ?? 0, current: current)
             }
         }
         request?.resume()
+    }
+    private func install(_ track: Track, url: URL, sessionId: String, durationMs: Int, current: Int) {
+    do {
+        try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
+        if self.wantsPlayback { try AVAudioSession.sharedInstance().setActive(true) }
+        self.telemetry.begin(sessionId: sessionId, trackId: track.id, durationMs: durationMs, podcast: track.podcast)
+        let item = AVPlayerItem(url: url)
+        self.endObserver = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main) { [weak self] _ in
+            guard let self = self, self.generation == current else { return }
+            self.savePodcastProgress(completed: true)
+            self.telemetry.finish("complete")
+            self.notifyListeners("ended", data: ["id": track.id])
+            if self.repeatMode == "one" || (self.repeatMode == "all" && self.queue.count == 1) { self.loadTrack(self.index) }
+            else if self.canAdvance(1) { self.advance(1) }
+            else { self.wantsPlayback = false; self.publish() }
+        }
+        self.failureObserver = item.observe(\.status, options: [.initial, .new]) { [weak self] item, _ in
+            DispatchQueue.main.async { if item.status == .failed { self?.fail(current, "Track unavailable") } }
+        }
+        self.player.replaceCurrentItem(with: item)
+        if track.podcast && track.resume > 0 {
+            self.seeking = true
+            self.player.seek(to: CMTime(seconds: track.resume, preferredTimescale: 600)) { [weak self] _ in
+                DispatchQueue.main.async {
+                    guard let self = self, self.generation == current else { return }
+                    self.seeking = false
+                    if self.wantsPlayback { self.player.play() }
+                }
+            }
+        } else if self.wantsPlayback { self.player.play() }
+        self.publish()
+    } catch { self.fail(current, "Audio session unavailable") }
     }
     private func fail(_ current: Int, _ message: String) {
         guard generation == current else { return }
@@ -279,6 +309,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         artworkRequest?.resume()
     }
     private func stopIntent() {
+        savePodcastProgress()
         telemetry.pause()
         wantsPlayback = false
         resumeAfterInterruption = false
@@ -311,7 +342,23 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             }
         }
     }
+    private func savePodcastProgress(completed: Bool = false) {
+        guard let track = activeTrack, track.podcast, !podcastFinished else { return }
+        let duration = player.currentItem?.duration.seconds ?? 0
+        let seconds = player.currentTime().seconds
+        guard duration.isFinite, duration > 0, duration <= 86400, seconds.isFinite, seconds >= 0 else { return }
+        if completed { podcastFinished = true }
+        lastPodcastSave = ProcessInfo.processInfo.systemUptime
+        let entry: [String: Any] = ["episodeId": track.id, "seconds": min(seconds,duration), "duration": duration, "updatedAt": Int64(Date().timeIntervalSince1970 * 1000), "completed": completed]
+        var req = URLRequest(url: URL(string: "https://oddio.online/api/podcasts/progress")!, timeoutInterval: 15)
+        req.httpMethod = "PUT"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.setValue(OddioPlaybackTelemetry.userAgent, forHTTPHeaderField: "User-Agent")
+        req.httpBody = try? JSONSerialization.data(withJSONObject: ["entries": [entry]])
+        URLSession.shared.dataTask(with: req).resume()
+    }
     private func samplePlayback() {
+        if player.timeControlStatus == .playing && !seeking && ProcessInfo.processInfo.systemUptime - lastPodcastSave >= 15 { savePodcastProgress() }
         telemetry.sample(position: player.currentTime().seconds,
                          playing: !seeking && player.timeControlStatus == .playing && !player.isMuted && player.volume > 0 && AVAudioSession.sharedInstance().outputVolume > 0)
     }
@@ -329,7 +376,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         let remote = MPRemoteCommandCenter.shared()
         remote.nextTrackCommand.isEnabled = canAdvance(1)
         remote.previousTrackCommand.isEnabled = canAdvance(-1)
-        notifyListeners("state", data: ["id": trackId, "position": position, "duration": total, "playing": playing, "title": metadata[MPMediaItemPropertyTitle] as? String ?? "", "artist": metadata[MPMediaItemPropertyArtist] as? String ?? "", "index": index, "count": queue.count, "shuffle": shuffleEnabled, "repeatMode": repeatMode, "canNext": canAdvance(1), "canPrevious": canAdvance(-1), "artwork": queue.indices.contains(index) ? (queue[index].artwork?.absoluteString ?? "") : "", "intent": wantsPlayback])
+        notifyListeners("state", data: ["id": trackId, "position": position, "duration": total, "playing": playing, "title": metadata[MPMediaItemPropertyTitle] as? String ?? "", "artist": metadata[MPMediaItemPropertyArtist] as? String ?? "", "index": index, "count": queue.count, "shuffle": shuffleEnabled, "repeatMode": repeatMode, "canNext": canAdvance(1), "canPrevious": canAdvance(-1), "artwork": queue.indices.contains(index) ? (queue[index].artwork?.absoluteString ?? "") : "", "intent": wantsPlayback, "podcast": activeTrack?.podcast ?? false])
     }
 }
 class OddioViewController: CAPBridgeViewController {
