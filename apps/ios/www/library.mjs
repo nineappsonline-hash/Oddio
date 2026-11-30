@@ -1,3 +1,4 @@
+import { shareButton } from './native.mjs';
 import { request } from './api.mjs';
 const path = id => '/api/playlists/'+encodeURIComponent(id);
 export function createLibrary({root,status,section,node}) {
@@ -44,6 +45,7 @@ export function createLibrary({root,status,section,node}) {
       const data=await request(path(id));
       if(!active||token!==revision)return;
       status.textContent='';root.append(button('Back to library',open),node('h2',data.playlist.title));
+      if(data.playlist.visibility==='public')root.append(shareButton(node,'playlist',id,message=>{status.textContent=message;}));
       section('Tracks',data.tracks);
       if(!data.tracks.length)root.append(node('p','This playlist is empty.'));
       if(data.canEdit){
@@ -51,7 +53,7 @@ export function createLibrary({root,status,section,node}) {
       }
     }catch(e){if(active&&token===revision)status.textContent=e.message||'Unable to load playlist';}
   }
-  return {open,leave,isActive:()=>active};
+  return {open,openPlaylist,leave,isActive:()=>active};
 }
 export function trackActions(track,node,onChange,onError){
   const box=node('div','','track-actions');
