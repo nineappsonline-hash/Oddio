@@ -15,7 +15,9 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "seek", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setQueue", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "skip", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "setModes", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "setModes", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "resetPlayback", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "apiRequest", returnType: CAPPluginReturnPromise)
     ]
     private let player = AVPlayer()
     private var timer: Any?
@@ -85,6 +87,56 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    @objc func apiRequest(_ call: CAPPluginCall) {
+        guard let path = call.getString("path"), path.hasPrefix("/api/"),
+              let url = URL(string: path, relativeTo: URL(string: "https://oddio.online"))?.absoluteURL,
+              url.scheme == "https", url.host == "oddio.online", url.path.hasPrefix("/api/") else { call.reject("Invalid API path"); return }
+        let method = call.getString("method") ?? "GET"
+        guard ["GET", "POST", "DELETE", "PATCH", "PUT"].contains(method) else { call.reject("Invalid method"); return }
+        var req = URLRequest(url: url, timeoutInterval: 20)
+        req.httpMethod = method
+        req.setValue("application/json", forHTTPHeaderField: "Accept")
+        req.setValue(OddioPlaybackTelemetry.userAgent, forHTTPHeaderField: "User-Agent")
+        if let body = call.getString("body"), method != "GET" {
+            req.httpBody = body.data(using: .utf8)
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        }
+        URLSession.shared.dataTask(with: req) { data, response, error in
+            guard error == nil, let http = response as? HTTPURLResponse,
+                  let data = data, let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                call.reject("Unable to connect to Oddio"); return
+            }
+            guard (200..<300).contains(http.statusCode), json["error"] is NSNull else {
+                let message = (json["error"] as? [String: Any])?["message"] as? String ?? "Request failed"
+                call.reject(message); return
+            }
+            call.resolve(["data": json["data"] ?? NSNull()])
+        }.resume()
+    }
+    @objc func resetPlayback(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            self.telemetry.finish("pause")
+            self.generation += 1
+            self.request?.cancel()
+            self.artworkRequest?.cancel()
+            self.failureObserver = nil
+            if let old = self.endObserver { NotificationCenter.default.removeObserver(old); self.endObserver = nil }
+            self.player.pause()
+            self.player.replaceCurrentItem(with: nil)
+            self.queue = []
+            self.originalQueue = []
+            self.index = -1
+            self.trackId = ""
+            self.wantsPlayback = false
+            self.resumeAfterInterruption = false
+            self.metadata = [:]
+            MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+            MPRemoteCommandCenter.shared().nextTrackCommand.isEnabled = false
+            MPRemoteCommandCenter.shared().previousTrackCommand.isEnabled = false
+            self.notifyListeners("reset", data: [:])
+            call.resolve()
+        }
+    }
     @objc func setQueue(_ call: CAPPluginCall) {
         guard let rows = call.getArray("tracks", JSObject.self), let startId = call.getString("startId") else { call.reject("Invalid queue"); return }
         let tracks: [Track] = rows.prefix(100).compactMap { row in
