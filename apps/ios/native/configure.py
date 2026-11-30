@@ -1,14 +1,23 @@
-import pathlib, plistlib, shutil, re
+import pathlib, plistlib
+import xml.etree.ElementTree as ET
 root = pathlib.Path("ios/App")
 app = root / "App"
 # Append to an existing compiled source, avoiding assumptions about Xcode groups.
 delegate = app / "AppDelegate.swift"
 delegate.write_text(delegate.read_text() + "\n" + "\n".join(p.read_text() for p in sorted(pathlib.Path("native").glob("*.swift"))))
 story = app / "Base.lproj/Main.storyboard"
-s = story.read_text()
-s, count = re.subn(r'customClass="CAPBridgeViewController"[^>]*', 'customClass="OddioViewController" customModule="App" customModuleProvider="target"', s, count=1)
-if count != 1: raise RuntimeError("Cannot locate Capacitor controller")
-story.write_text(s)
+tree = ET.parse(story)
+controllers = [element for element in tree.iter("viewController")
+               if element.get("customClass") == "CAPBridgeViewController"]
+if len(controllers) != 1:
+    raise RuntimeError("Expected exactly one Capacitor controller")
+controller = controllers[0]
+controller.set("customClass", "OddioViewController")
+controller.set("customModule", "App")
+controller.set("customModuleProvider", "target")
+tree.write(story, encoding="utf-8", xml_declaration=True)
+# Fail before Xcode if generated storyboard is not well-formed.
+ET.parse(story)
 plist = app / "Info.plist"
 with plist.open("rb") as f: data = plistlib.load(f)
 data["UIBackgroundModes"] = sorted(set(data.get("UIBackgroundModes", []) + ["audio"]))
