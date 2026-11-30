@@ -1,4 +1,6 @@
-import { home, search, assetUrl } from './api.mjs';
+import { App } from '@capacitor/app';
+import { parseLink } from './links.mjs';
+import { home, search, assetUrl, request } from './api.mjs';
 import { playTrack, initPlayer } from './player.mjs';
 import { initAccount } from './account.mjs';
 import { createLibrary, trackActions } from './library.mjs';
@@ -48,4 +50,23 @@ async function load(query) {
 }
 form.addEventListener('submit',e=>{e.preventDefault();load(form.elements.q.value.trim());});
 document.querySelector('#home').addEventListener('click',()=>{form.reset();document.getElementById('playlist-picker').close();load('');});
-Promise.all([initPlayer(),initAccount(()=>{form.reset();load('');})]).then(()=>load('')).catch(()=>{status.textContent='Native player unavailable';load('');});
+async function openLink(raw){
+  const target=parseLink(raw);if(!target)return false;
+  revision++;library.leave();podcasts.leave();discovery.leave();
+  if(target.kind==='artists')await discovery.artist(target.id);
+  else if(target.kind==='albums')await discovery.album(target.id);
+  else if(target.kind==='playlists')await library.openPlaylist(target.id);
+  else if(target.kind==='shows'||target.kind==='episodes')await podcasts.open(target);
+  else if(target.kind==='tracks'){
+    const token=revision;root.replaceChildren();status.textContent='Loading track…';
+    try{const track=await request('/api/tracks/'+encodeURIComponent(target.id));if(token!==revision)return true;status.textContent='';section('Track',[track]);}catch(e){if(token===revision)status.textContent=e.message;}
+  }
+  return true;
+}
+async function start(){
+  await Promise.all([initPlayer(),initAccount(()=>{form.reset();load('');})]);
+  await App.addListener('appUrlOpen',event=>{void openLink(event.url);});
+  const launch=await App.getLaunchUrl();
+  if(!launch?.url||!await openLink(launch.url))await load('');
+}
+start().catch(()=>{status.textContent='Native player unavailable';load('');});
