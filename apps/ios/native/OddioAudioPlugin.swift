@@ -17,7 +17,9 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "skip", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setModes", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "resetPlayback", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "apiRequest", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "apiRequest", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "share", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "haptic", returnType: CAPPluginReturnPromise)
     ]
     private let player = AVPlayer()
     private var timer: Any?
@@ -93,6 +95,33 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    @objc func share(_ call: CAPPluginCall) {
+        guard let raw = call.getString("url"), let url = URL(string: raw),
+              url.scheme == "https", url.host == "oddio.online", url.user == nil,
+              url.password == nil else { call.reject("Invalid share link"); return }
+        DispatchQueue.main.async {
+            guard let controller = self.bridge?.viewController, controller.presentedViewController == nil else {
+                call.reject("Share sheet unavailable"); return
+            }
+            let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+            if let popover = sheet.popoverPresentationController {
+                popover.sourceView = controller.view
+                popover.sourceRect = CGRect(x: controller.view.bounds.midX, y: controller.view.bounds.midY, width: 1, height: 1)
+                popover.permittedArrowDirections = []
+            }
+            sheet.completionWithItemsHandler = { _, completed, _, error in
+                if let error = error { call.reject(error.localizedDescription) }
+                else { call.resolve(["completed": completed]) }
+            }
+            controller.present(sheet, animated: true)
+        }
+    }
+    @objc func haptic(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            UISelectionFeedbackGenerator().selectionChanged()
+            call.resolve()
+        }
+    }
     @objc func apiRequest(_ call: CAPPluginCall) {
         guard let path = call.getString("path"), path.hasPrefix("/api/"),
               let url = URL(string: path, relativeTo: URL(string: "https://oddio.online"))?.absoluteURL,
