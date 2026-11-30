@@ -34,13 +34,15 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
     private var request: URLSessionDataTask?
     private var artworkRequest: URLSessionDataTask?
     private var wantsPlayback = false
+    private let telemetry = OddioPlaybackTelemetry()
+    private var seeking = false
     private var trackId = ""
     private var generation = 0
     private var resumeAfterInterruption = false
 
     public override func load() {
         DispatchQueue.main.async {
-            self.timer = self.player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.5, preferredTimescale: 600), queue: .main) { [weak self] _ in self?.publish() }
+            self.timer = self.player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.5, preferredTimescale: 600), queue: .main) { [weak self] _ in self?.samplePlayback(); self?.publish() }
             let remote = MPRemoteCommandCenter.shared()
             remote.playCommand.addTarget { [weak self] _ in
                 DispatchQueue.main.async { self?.start() }; return .success
@@ -64,7 +66,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
                 guard let self = self, let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt, let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
                 if type == .began {
                     self.resumeAfterInterruption = self.wantsPlayback
-                    self.player.pause(); self.publish()
+                    self.telemetry.pause(); self.player.pause(); self.publish()
                 } else {
                     let options = AVAudioSession.InterruptionOptions(rawValue: note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0)
                     if self.resumeAfterInterruption && options.contains(.shouldResume) { self.start() }
@@ -114,6 +116,8 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
     }
     private func loadTrack(_ target: Int) {
         guard queue.indices.contains(target) else { return }
+        telemetry.finish("pause")
+        seeking = false
         generation += 1
         let current = generation
         request?.cancel()
@@ -135,12 +139,13 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         var auth = URLRequest(url: endpoint, timeoutInterval: 20)
         auth.httpMethod = "POST"
         auth.setValue("application/json", forHTTPHeaderField: "Accept")
+        auth.setValue(OddioPlaybackTelemetry.userAgent, forHTTPHeaderField: "User-Agent")
         request = URLSession.shared.dataTask(with: auth) { [weak self] data, response, _ in
             DispatchQueue.main.async {
                 guard let self = self, self.generation == current else { return }
                 guard let response = response as? HTTPURLResponse, (200..<300).contains(response.statusCode),
                       let data = data, let envelope = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                      let payload = envelope["data"] as? [String: Any], let raw = payload["streamUrl"] as? String,
+                      let payload = envelope["data"] as? [String: Any], let sessionId = payload["sessionId"] as? String, let raw = payload["streamUrl"] as? String,
                       let url = URL(string: raw, relativeTo: URL(string: "https://oddio.online"))?.absoluteURL,
                       url.scheme == "https", url.host == "oddio.online" else {
                     self.fail(current, "Playback authorization failed"); return
@@ -148,9 +153,11 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
                 do {
                     try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
                     if self.wantsPlayback { try AVAudioSession.sharedInstance().setActive(true) }
+                    self.telemetry.begin(sessionId: sessionId, trackId: track.id, durationMs: (payload["durationMs"] as? NSNumber)?.intValue ?? 0)
                     let item = AVPlayerItem(url: url)
                     self.endObserver = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main) { [weak self] _ in
                         guard let self = self, self.generation == current else { return }
+                        self.telemetry.finish("complete")
                         self.notifyListeners("ended", data: ["id": track.id])
                         if self.queue.indices.contains(self.index + 1) { self.advance(1) }
                         else { self.wantsPlayback = false; self.publish() }
@@ -168,6 +175,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
     }
     private func fail(_ current: Int, _ message: String) {
         guard generation == current else { return }
+        telemetry.finish("error")
         notifyListeners("failed", data: ["id": trackId, "message": message])
         if wantsPlayback && queue.indices.contains(index + 1) { advance(1) }
         else { stopIntent() }
@@ -185,6 +193,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         artworkRequest?.resume()
     }
     private func stopIntent() {
+        telemetry.pause()
         wantsPlayback = false
         resumeAfterInterruption = false
         player.pause()
@@ -204,7 +213,21 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
     private func move(_ seconds: Double) {
         let duration = player.currentItem?.duration.seconds ?? 0
         let target = duration.isFinite && duration > 0 ? min(seconds, duration) : seconds
-        player.seek(to: CMTime(seconds: max(0, target), preferredTimescale: 600)) { [weak self] _ in DispatchQueue.main.async { self?.publish() } }
+        seeking = true
+        telemetry.discontinuity()
+        let current = generation
+        player.seek(to: CMTime(seconds: max(0, target), preferredTimescale: 600)) { [weak self] _ in
+            DispatchQueue.main.async {
+                guard let self = self, self.generation == current else { return }
+                self.seeking = false
+                self.telemetry.discontinuity()
+                self.publish()
+            }
+        }
+    }
+    private func samplePlayback() {
+        telemetry.sample(position: player.currentTime().seconds,
+                         playing: !seeking && player.timeControlStatus == .playing && !player.isMuted && player.volume > 0 && AVAudioSession.sharedInstance().outputVolume > 0)
     }
     private func publish() {
         guard !trackId.isEmpty else { return }
