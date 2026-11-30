@@ -1,6 +1,7 @@
 import { registerPlugin } from '@capacitor/core';
 import { parseSrt, activeLine } from './lyrics.mjs';
 import { assetUrl, request } from './api.mjs';
+import { haptic } from './native.mjs';
 const audio = registerPlugin('OddioAudio');
 let playing = false;
 let currentId = '', cues = [], lyricState = 'idle', lyricsVisible = false, position = 0;
@@ -27,7 +28,7 @@ function time(seconds) {
   return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 }
 export async function playTrack(track, tracks) {
-  error('');
+  void haptic();error('');
   try {
     const unique = [...new Map([track,...tracks].map(t=>[t.id,t])).values()];
     // Preserve shelf order when the selected track already belongs to it.
@@ -37,7 +38,7 @@ export async function playTrack(track, tracks) {
     await audio.setQueue({startId:track.id,tracks:window.map(t=>({id:t.id,title:t.title,artist:t.artist?.name || '',artwork:assetUrl(t.artwork?.url),podcast:!!t.podcast,durationMs:t.durationMs||0,resume:t.resume||0}))});
   } catch(e) {error(e.message || 'Playback unavailable');}
 }
-async function action(fn) {try{await fn();}catch(e){error(e.message || 'Playback unavailable');}}
+async function action(fn) {void haptic();try{await fn();}catch(e){error(e.message || 'Playback unavailable');}}
 export async function initPlayer() {
   await audio.addListener('state', s=>{
     playing=s.intent ?? s.playing;
