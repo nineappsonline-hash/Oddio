@@ -1,0 +1,35 @@
+import { home, search, assetUrl } from './api.mjs';
+const root = document.querySelector('#content');
+const status = document.querySelector('#status');
+const form = document.querySelector('#search');
+let revision = 0;
+function node(tag, text, className) {
+  const el = document.createElement(tag); if(text) el.textContent=text; if(className)el.className=className; return el;
+}
+function section(title, tracks) {
+  if (!Array.isArray(tracks) || !tracks.length) return;
+  const group=node('section');group.append(node('h2',title));
+  const grid=node('div','','grid');
+  for (const track of tracks) {
+    const card=node('article','','card');
+    const art=node('div','','art');
+    try { const url=assetUrl(track.artwork?.url);if(url){const img=node('img');img.src=url;img.alt='';img.loading='lazy';art.append(img);} } catch {}
+    card.append(art,node('strong',track.title || 'Untitled'),node('small',track.artist?.name || ''));
+    if(Number.isFinite(track.qualifiedPlays)) card.append(node('small',track.qualifiedPlays.toLocaleString()+' plays'));
+    grid.append(card);
+  }
+  group.append(grid);root.append(group);
+}
+async function load(query) {
+  const current=++revision; status.textContent='Loading…';root.replaceChildren();
+  try {
+    const data=query?await search(query):await home();
+    if(current!==revision)return;
+    if(query) section('Search results',data.tracks);
+    else {section('Featured',data.hero?[data.hero]:[]);section('Trending',data.trending);section('Fresh AI releases',data.latest);}
+    status.textContent=root.children.length?'':'No tracks found.';
+  } catch(e) {if(current===revision)status.textContent='Unable to load music. Please try again.';}
+}
+form.addEventListener('submit',e=>{e.preventDefault();load(form.elements.q.value.trim());});
+document.querySelector('#home').addEventListener('click',()=>{form.reset();load('');});
+load('');
