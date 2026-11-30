@@ -14,7 +14,8 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "resume", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "seek", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setQueue", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "skip", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "skip", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setModes", returnType: CAPPluginReturnPromise)
     ]
     private let player = AVPlayer()
     private var timer: Any?
@@ -30,6 +31,9 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         let artwork: URL?
     }
     private var queue: [Track] = []
+    private var originalQueue: [Track] = []
+    private var shuffleEnabled = false
+    private var repeatMode = "off"
     private var index = -1
     private var request: URLSessionDataTask?
     private var artworkRequest: URLSessionDataTask?
@@ -90,8 +94,12 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         guard let startIndex = tracks.firstIndex(where: { $0.id == startId }) else { call.reject("Track not in queue"); return }
         DispatchQueue.main.async {
+            self.originalQueue = tracks
             self.queue = tracks
-            self.loadTrack(startIndex)
+            if self.shuffleEnabled {
+                self.queue = [tracks[startIndex]] + tracks.enumerated().filter { $0.offset != startIndex }.map { $0.element }.shuffled()
+            }
+            self.loadTrack(self.shuffleEnabled ? 0 : startIndex)
             call.resolve()
         }
     }
@@ -105,14 +113,39 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         guard let id = call.getString("id"), !id.isEmpty else { call.reject("Invalid track"); return }
         DispatchQueue.main.async {
             self.queue = [Track(id: id, title: call.getString("title") ?? "", artist: call.getString("artist") ?? "", artwork: nil)]
+            self.originalQueue = self.queue
             self.loadTrack(0)
             call.resolve()
         }
     }
+    @objc func setModes(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            let mode = call.getString("repeatMode") ?? self.repeatMode
+            guard ["off", "all", "one"].contains(mode) else { call.reject("Invalid repeat mode"); return }
+            let shuffle = call.getBool("shuffle") ?? self.shuffleEnabled
+            if shuffle != self.shuffleEnabled, self.queue.indices.contains(self.index) {
+                let current = self.queue[self.index]
+                if shuffle {
+                    self.queue = [current] + self.originalQueue.filter { $0.id != current.id }.shuffled()
+                    self.index = 0
+                } else {
+                    self.queue = self.originalQueue
+                    self.index = self.queue.firstIndex(where: { $0.id == current.id }) ?? 0
+                }
+            }
+            self.shuffleEnabled = shuffle
+            self.repeatMode = mode
+            self.publish()
+            call.resolve()
+        }
+    }
+    private func canAdvance(_ offset: Int) -> Bool {
+        queue.indices.contains(index + offset) || (repeatMode == "all" && queue.count > 1)
+    }
     private func advance(_ offset: Int) {
         let target = index + offset
-        guard queue.indices.contains(target) else { return }
-        loadTrack(target)
+        if queue.indices.contains(target) { loadTrack(target) }
+        else if repeatMode == "all", queue.count > 1 { loadTrack(offset > 0 ? 0 : queue.count - 1) }
     }
     private func loadTrack(_ target: Int) {
         guard queue.indices.contains(target) else { return }
@@ -159,7 +192,8 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
                         guard let self = self, self.generation == current else { return }
                         self.telemetry.finish("complete")
                         self.notifyListeners("ended", data: ["id": track.id])
-                        if self.queue.indices.contains(self.index + 1) { self.advance(1) }
+                        if self.repeatMode == "one" || (self.repeatMode == "all" && self.queue.count == 1) { self.loadTrack(self.index) }
+                        else if self.canAdvance(1) { self.advance(1) }
                         else { self.wantsPlayback = false; self.publish() }
                     }
                     self.failureObserver = item.observe(\.status, options: [.initial, .new]) { [weak self] item, _ in
@@ -241,9 +275,9 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         metadata[MPNowPlayingInfoPropertyPlaybackRate] = playing ? 1.0 : 0.0
         MPNowPlayingInfoCenter.default().nowPlayingInfo = metadata
         let remote = MPRemoteCommandCenter.shared()
-        remote.nextTrackCommand.isEnabled = queue.indices.contains(index + 1)
-        remote.previousTrackCommand.isEnabled = queue.indices.contains(index - 1)
-        notifyListeners("state", data: ["id": trackId, "position": position, "duration": total, "playing": playing, "title": metadata[MPMediaItemPropertyTitle] as? String ?? "", "artist": metadata[MPMediaItemPropertyArtist] as? String ?? "", "index": index, "count": queue.count])
+        remote.nextTrackCommand.isEnabled = canAdvance(1)
+        remote.previousTrackCommand.isEnabled = canAdvance(-1)
+        notifyListeners("state", data: ["id": trackId, "position": position, "duration": total, "playing": playing, "title": metadata[MPMediaItemPropertyTitle] as? String ?? "", "artist": metadata[MPMediaItemPropertyArtist] as? String ?? "", "index": index, "count": queue.count, "shuffle": shuffleEnabled, "repeatMode": repeatMode, "canNext": canAdvance(1), "canPrevious": canAdvance(-1), "artwork": queue.indices.contains(index) ? (queue[index].artwork?.absoluteString ?? "") : "", "intent": wantsPlayback])
     }
 }
 class OddioViewController: CAPBridgeViewController {
