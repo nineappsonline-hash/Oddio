@@ -1,4 +1,5 @@
 import { home, search, assetUrl } from './api.mjs';
+import { playTrack, initPlayer } from './player.mjs';
 const root = document.querySelector('#content');
 const status = document.querySelector('#status');
 const form = document.querySelector('#search');
@@ -16,6 +17,7 @@ function section(title, tracks) {
     try { const url=assetUrl(track.artwork?.url);if(url){const img=node('img');img.src=url;img.alt='';img.loading='lazy';art.append(img);} } catch {}
     card.append(art,node('strong',track.title || 'Untitled'),node('small',track.artist?.name || ''));
     if(Number.isFinite(track.qualifiedPlays)) card.append(node('small',track.qualifiedPlays.toLocaleString()+' plays'));
+    const play=node('button','Play');play.type='button';play.addEventListener('click',()=>playTrack(track,tracks));card.append(play);
     grid.append(card);
   }
   group.append(grid);root.append(group);
@@ -32,4 +34,4 @@ async function load(query) {
 }
 form.addEventListener('submit',e=>{e.preventDefault();load(form.elements.q.value.trim());});
 document.querySelector('#home').addEventListener('click',()=>{form.reset();load('');});
-load('');
+initPlayer().then(()=>load('')).catch(()=>{status.textContent='Native player unavailable';load('');});
