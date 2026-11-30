@@ -1,0 +1,35 @@
+name: Oddio iOS simulator
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: oddio-ios-simulator
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare isolated app
+        run: |
+          mkdir -p "$RUNNER_TEMP/oddio-ios"
+          cp -R apps/ios/. "$RUNNER_TEMP/oddio-ios/"
+          cd "$RUNNER_TEMP/oddio-ios"
+          npm install --no-audit --no-fund
+          npx cap add ios --packagemanager SPM
+          npx cap sync ios
+      - name: Build unsigned simulator application
+        run: |
+          cd "$RUNNER_TEMP/oddio-ios"
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/oddio-build" CODE_SIGNING_ALLOWED=NO build
+          ditto -c -k --keepParent "$RUNNER_TEMP/oddio-build/Build/Products/Debug-iphonesimulator/App.app" "$RUNNER_TEMP/Oddio-simulator.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Oddio-unsigned-simulator
+          path: ${{ runner.temp }}/Oddio-simulator.zip
+          retention-days: 3
