@@ -1,0 +1,90 @@
+import Foundation
+
+// All sampling and state transitions run on the main queue.
+final class OddioPlaybackTelemetry {
+    static let userAgent = "Oddio-iOS/0.1"
+    private var sessionId: String?
+    private var trackId: String?
+    private var threshold = 30_000
+    private var accumulated = 0.0
+    private var lastPosition: Double?
+    private var lastClock: TimeInterval?
+    private var lastSent = 0
+    private var qualifiedSent = false
+    private var started = false
+
+    func begin(sessionId: String, trackId: String, durationMs: Int) {
+        self.sessionId = sessionId
+        self.trackId = trackId
+        threshold = durationMs > 0 ? min(30_000, durationMs) : 30_000
+        accumulated = 0
+        lastSent = 0
+        qualifiedSent = false
+        started = false
+        discontinuity()
+    }
+    func discontinuity() {
+        lastPosition = nil
+        lastClock = nil
+    }
+    func sample(position: Double, playing: Bool) {
+        guard sessionId != nil, position.isFinite, playing else { discontinuity(); return }
+        let now = ProcessInfo.processInfo.systemUptime
+        if !started { started = true; send("start") }
+        if let previous = lastPosition, let clock = lastClock {
+            let delta = position - previous
+            let elapsed = now - clock
+            // Reject large jumps, stalls and seeks; never count faster than wall time.
+            if elapsed > 0 && elapsed <= 2 && delta > 0 && delta <= elapsed + 0.15 {
+                accumulated += min(delta, elapsed) * 1000
+            }
+        }
+        lastPosition = position
+        lastClock = now
+        let audible = Int(accumulated.rounded(.down))
+        if !qualifiedSent && audible >= threshold {
+            qualifiedSent = true
+            send("qualified")
+        }
+        if audible - lastSent >= 15_000 {
+            lastSent = audible
+            send("progress")
+        }
+    }
+    func pause() {
+        if started { send("pause") }
+        discontinuity()
+    }
+    func finish(_ event: String) {
+        if started { send(event) }
+        sessionId = nil
+        trackId = nil
+        discontinuity()
+        started = false
+    }
+    private func send(_ event: String) {
+        guard let sessionId = sessionId, let trackId = trackId else { return }
+        let payload: [String: Any] = [
+            "sessionId": sessionId, "trackId": trackId,
+            "eventType": event, "audibleMs": min(86_400_000, Int(accumulated.rounded(.down))),
+            "requestId": UUID().uuidString
+        ]
+        guard let body = try? JSONSerialization.data(withJSONObject: payload) else { return }
+        var request = URLRequest(url: URL(string: "https://oddio.online/api/playback/events")!, timeoutInterval: 15)
+        request.httpMethod = "POST"
+        request.httpBody = body
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
+        Self.deliver(request, attempt: 0)
+    }
+    private static func deliver(_ request: URLRequest, attempt: Int) {
+        URLSession.shared.dataTask(with: request) { _, response, error in
+            let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+            guard attempt < 2, error != nil || status == 429 || status >= 500 else { return }
+            DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + Double(attempt + 1) * 1.5) {
+                deliver(request, attempt: attempt + 1)
+            }
+        }.resume()
+    }
+}
