@@ -1,5 +1,6 @@
 import { home, search, assetUrl } from './api.mjs';
 import { playTrack, initPlayer } from './player.mjs';
+import { initAccount } from './account.mjs';
 const root = document.querySelector('#content');
 const status = document.querySelector('#status');
 const form = document.querySelector('#search');
@@ -34,4 +35,4 @@ async function load(query) {
 }
 form.addEventListener('submit',e=>{e.preventDefault();load(form.elements.q.value.trim());});
 document.querySelector('#home').addEventListener('click',()=>{form.reset();load('');});
-initPlayer().then(()=>load('')).catch(()=>{status.textContent='Native player unavailable';load('');});
+Promise.all([initPlayer(),initAccount(()=>{form.reset();load('');})]).then(()=>load('')).catch(()=>{status.textContent='Native player unavailable';load('');});
