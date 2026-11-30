@@ -21,6 +21,7 @@ jobs:
           cp -R apps/ios/. "$RUNNER_TEMP/oddio-ios/"
           cd "$RUNNER_TEMP/oddio-ios"
           npm install --no-audit --no-fund
+          npm run build
           npx cap add ios --packagemanager SPM
           npx cap sync ios
       - name: Build unsigned simulator application
