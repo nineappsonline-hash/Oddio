@@ -12,7 +12,9 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "play", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "pause", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "resume", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "seek", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "seek", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setQueue", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "skip", returnType: CAPPluginReturnPromise)
     ]
     private let player = AVPlayer()
     private var timer: Any?
@@ -21,6 +23,17 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
     private var interruptionObserver: NSObjectProtocol?
     private var routeObserver: NSObjectProtocol?
     private var metadata: [String: Any] = [:]
+    private struct Track {
+        let id: String
+        let title: String
+        let artist: String
+        let artwork: URL?
+    }
+    private var queue: [Track] = []
+    private var index = -1
+    private var request: URLSessionDataTask?
+    private var artworkRequest: URLSessionDataTask?
+    private var wantsPlayback = false
     private var trackId = ""
     private var generation = 0
     private var resumeAfterInterruption = false
@@ -33,7 +46,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
                 DispatchQueue.main.async { self?.start() }; return .success
             }
             remote.pauseCommand.addTarget { [weak self] _ in
-                DispatchQueue.main.async { self?.player.pause(); self?.publish() }; return .success
+                DispatchQueue.main.async { self?.stopIntent() }; return .success
             }
             remote.changePlaybackPositionCommand.addTarget { [weak self] event in
                 guard let event = event as? MPChangePlaybackPositionCommandEvent else { return .commandFailed }
@@ -41,10 +54,16 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             }
             remote.nextTrackCommand.isEnabled = false
             remote.previousTrackCommand.isEnabled = false
+            remote.nextTrackCommand.addTarget { [weak self] _ in
+                DispatchQueue.main.async { self?.advance(1) }; return .success
+            }
+            remote.previousTrackCommand.addTarget { [weak self] _ in
+                DispatchQueue.main.async { self?.advance(-1) }; return .success
+            }
             self.interruptionObserver = NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
                 guard let self = self, let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt, let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
                 if type == .began {
-                    self.resumeAfterInterruption = self.player.rate > 0
+                    self.resumeAfterInterruption = self.wantsPlayback
                     self.player.pause(); self.publish()
                 } else {
                     let options = AVAudioSession.InterruptionOptions(rawValue: note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0)
@@ -54,44 +73,124 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             }
             self.routeObserver = NotificationCenter.default.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] note in
                 if note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue {
-                    self?.player.pause(); self?.publish()
+                    self?.stopIntent()
                 }
             }
         }
     }
 
-    @objc func play(_ call: CAPPluginCall) {
-        guard let raw = call.getString("url"), let url = URL(string: raw), url.scheme == "https", url.host == "oddio.online", let id = call.getString("id") else { call.reject("Invalid stream"); return }
+    @objc func setQueue(_ call: CAPPluginCall) {
+        guard let rows = call.getArray("tracks", JSObject.self), let startId = call.getString("startId") else { call.reject("Invalid queue"); return }
+        let tracks: [Track] = rows.prefix(100).compactMap { row in
+            guard let id = row["id"] as? String, !id.isEmpty else { return nil }
+            let art = (row["artwork"] as? String).flatMap(URL.init(string:))
+            return Track(id: id, title: row["title"] as? String ?? "", artist: row["artist"] as? String ?? "", artwork: art?.scheme == "https" ? art : nil)
+        }
+        guard let startIndex = tracks.firstIndex(where: { $0.id == startId }) else { call.reject("Track not in queue"); return }
         DispatchQueue.main.async {
-            do {
-                try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
-                try AVAudioSession.sharedInstance().setActive(true)
-                self.player.pause()
-                self.generation += 1
-                let current = self.generation
-                self.trackId = id
-                self.metadata = [MPMediaItemPropertyTitle: call.getString("title") ?? "", MPMediaItemPropertyArtist: call.getString("artist") ?? ""]
-                let item = AVPlayerItem(url: url)
-                if let old = self.endObserver { NotificationCenter.default.removeObserver(old) }
-                self.endObserver = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main) { [weak self] _ in
-                    guard let self = self, self.generation == current else { return }
-                    self.publish()
-                    self.notifyListeners("ended", data: ["id": id])
-                }
-                self.failureObserver = item.observe(\.status, options: [.new]) { [weak self] item, _ in
-                    DispatchQueue.main.async {
-                        guard let self = self, self.generation == current else { return }
-                        if item.status == .failed { self.notifyListeners("failed", data: ["id": id, "message": item.error?.localizedDescription ?? "Playback failed"]) }
-                    }
-                }
-                self.player.replaceCurrentItem(with: item)
-                self.player.play()
-                self.publish()
-                call.resolve()
-            } catch { call.reject(error.localizedDescription) }
+            self.queue = tracks
+            self.loadTrack(startIndex)
+            call.resolve()
         }
     }
-    @objc func pause(_ call: CAPPluginCall) { DispatchQueue.main.async { self.resumeAfterInterruption = false; self.player.pause(); self.publish(); call.resolve() } }
+    @objc func skip(_ call: CAPPluginCall) {
+        let offset = call.getInt("offset") ?? 0
+        guard offset == 1 || offset == -1 else { call.reject("Invalid direction"); return }
+        DispatchQueue.main.async { self.advance(offset); call.resolve() }
+    }
+    @objc func play(_ call: CAPPluginCall) {
+        // Legacy single-track entry point uses the same fresh authorization path.
+        guard let id = call.getString("id"), !id.isEmpty else { call.reject("Invalid track"); return }
+        DispatchQueue.main.async {
+            self.queue = [Track(id: id, title: call.getString("title") ?? "", artist: call.getString("artist") ?? "", artwork: nil)]
+            self.loadTrack(0)
+            call.resolve()
+        }
+    }
+    private func advance(_ offset: Int) {
+        let target = index + offset
+        guard queue.indices.contains(target) else { return }
+        loadTrack(target)
+    }
+    private func loadTrack(_ target: Int) {
+        guard queue.indices.contains(target) else { return }
+        generation += 1
+        let current = generation
+        request?.cancel()
+        artworkRequest?.cancel()
+        failureObserver = nil
+        if let old = endObserver { NotificationCenter.default.removeObserver(old); endObserver = nil }
+        player.pause()
+        player.replaceCurrentItem(with: nil)
+        index = target
+        let track = queue[target]
+        trackId = track.id
+        wantsPlayback = true
+        metadata = [MPMediaItemPropertyTitle: track.title, MPMediaItemPropertyArtist: track.artist]
+        publish()
+        fetchArtwork(track, current)
+        var endpoint = URL(string: "https://oddio.online/api/tracks")!
+        endpoint.appendPathComponent(track.id)
+        endpoint.appendPathComponent("playback")
+        var auth = URLRequest(url: endpoint, timeoutInterval: 20)
+        auth.httpMethod = "POST"
+        auth.setValue("application/json", forHTTPHeaderField: "Accept")
+        request = URLSession.shared.dataTask(with: auth) { [weak self] data, response, _ in
+            DispatchQueue.main.async {
+                guard let self = self, self.generation == current else { return }
+                guard let response = response as? HTTPURLResponse, (200..<300).contains(response.statusCode),
+                      let data = data, let envelope = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                      let payload = envelope["data"] as? [String: Any], let raw = payload["streamUrl"] as? String,
+                      let url = URL(string: raw, relativeTo: URL(string: "https://oddio.online"))?.absoluteURL,
+                      url.scheme == "https", url.host == "oddio.online" else {
+                    self.fail(current, "Playback authorization failed"); return
+                }
+                do {
+                    try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
+                    if self.wantsPlayback { try AVAudioSession.sharedInstance().setActive(true) }
+                    let item = AVPlayerItem(url: url)
+                    self.endObserver = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main) { [weak self] _ in
+                        guard let self = self, self.generation == current else { return }
+                        self.notifyListeners("ended", data: ["id": track.id])
+                        if self.queue.indices.contains(self.index + 1) { self.advance(1) }
+                        else { self.wantsPlayback = false; self.publish() }
+                    }
+                    self.failureObserver = item.observe(\.status, options: [.initial, .new]) { [weak self] item, _ in
+                        DispatchQueue.main.async { if item.status == .failed { self?.fail(current, "Track unavailable") } }
+                    }
+                    self.player.replaceCurrentItem(with: item)
+                    if self.wantsPlayback { self.player.play() }
+                    self.publish()
+                } catch { self.fail(current, "Audio session unavailable") }
+            }
+        }
+        request?.resume()
+    }
+    private func fail(_ current: Int, _ message: String) {
+        guard generation == current else { return }
+        notifyListeners("failed", data: ["id": trackId, "message": message])
+        if wantsPlayback && queue.indices.contains(index + 1) { advance(1) }
+        else { stopIntent() }
+    }
+    private func fetchArtwork(_ track: Track, _ current: Int) {
+        guard let url = track.artwork else { return }
+        artworkRequest = URLSession.shared.dataTask(with: url) { [weak self] data, _, _ in
+            guard let data = data, data.count <= 8_000_000, let image = UIImage(data: data) else { return }
+            DispatchQueue.main.async {
+                guard let self = self, self.generation == current else { return }
+                self.metadata[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+                self.publish()
+            }
+        }
+        artworkRequest?.resume()
+    }
+    private func stopIntent() {
+        wantsPlayback = false
+        resumeAfterInterruption = false
+        player.pause()
+        publish()
+    }
+    @objc func pause(_ call: CAPPluginCall) { DispatchQueue.main.async { self.stopIntent(); call.resolve() } }
     @objc func resume(_ call: CAPPluginCall) { DispatchQueue.main.async { if self.start() { call.resolve() } else { call.reject("Cannot resume playback") } } }
     @objc func seek(_ call: CAPPluginCall) {
         guard let seconds = call.getDouble("seconds"), seconds.isFinite, seconds >= 0 else { call.reject("Invalid position"); return }
@@ -99,6 +198,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
     }
     @discardableResult private func start() -> Bool {
         guard player.currentItem != nil else { return false }
+        wantsPlayback = true
         do { try AVAudioSession.sharedInstance().setActive(true); player.play(); publish(); return true } catch { return false }
     }
     private func move(_ seconds: Double) {
@@ -117,7 +217,10 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         metadata[MPMediaItemPropertyPlaybackDuration] = total
         metadata[MPNowPlayingInfoPropertyPlaybackRate] = playing ? 1.0 : 0.0
         MPNowPlayingInfoCenter.default().nowPlayingInfo = metadata
-        notifyListeners("state", data: ["id": trackId, "position": position, "duration": total, "playing": playing])
+        let remote = MPRemoteCommandCenter.shared()
+        remote.nextTrackCommand.isEnabled = queue.indices.contains(index + 1)
+        remote.previousTrackCommand.isEnabled = queue.indices.contains(index - 1)
+        notifyListeners("state", data: ["id": trackId, "position": position, "duration": total, "playing": playing, "title": metadata[MPMediaItemPropertyTitle] as? String ?? "", "artist": metadata[MPMediaItemPropertyArtist] as? String ?? "", "index": index, "count": queue.count])
     }
 }
 class OddioViewController: CAPBridgeViewController {
