@@ -12,11 +12,14 @@ final class OddioPlaybackTelemetry {
     private var lastSent = 0
     private var qualifiedSent = false
     private var started = false
+    private var podcast = false
 
-    func begin(sessionId: String, trackId: String, durationMs: Int) {
+    func begin(sessionId: String, trackId: String, durationMs: Int, podcast: Bool = false) {
+        self.podcast = podcast
         self.sessionId = sessionId
         self.trackId = trackId
         threshold = durationMs > 0 ? min(30_000, durationMs) : 30_000
+        if podcast { threshold = max(1000, threshold) }
         accumulated = 0
         lastSent = 0
         qualifiedSent = false
@@ -64,13 +67,14 @@ final class OddioPlaybackTelemetry {
     }
     private func send(_ event: String) {
         guard let sessionId = sessionId, let trackId = trackId else { return }
-        let payload: [String: Any] = [
+        if podcast && event != "qualified" { return }
+        let payload: [String: Any] = podcast ? ["episodeId": trackId, "sessionId": sessionId, "audibleMs": min(86_400_000, Int(accumulated.rounded(.down)))] : [
             "sessionId": sessionId, "trackId": trackId,
             "eventType": event, "audibleMs": min(86_400_000, Int(accumulated.rounded(.down))),
             "requestId": UUID().uuidString
         ]
         guard let body = try? JSONSerialization.data(withJSONObject: payload) else { return }
-        var request = URLRequest(url: URL(string: "https://oddio.online/api/playback/events")!, timeoutInterval: 15)
+        var request = URLRequest(url: URL(string: podcast ? "https://oddio.online/api/podcasts/listens" : "https://oddio.online/api/playback/events")!, timeoutInterval: 15)
         request.httpMethod = "POST"
         request.httpBody = body
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
