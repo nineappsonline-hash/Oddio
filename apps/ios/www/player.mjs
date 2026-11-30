@@ -34,7 +34,7 @@ export async function playTrack(track, tracks) {
     const ordered = tracks.some(t=>t.id===track.id) ? [...new Map(tracks.map(t=>[t.id,t])).values()] : unique;
     const start = ordered.findIndex(t=>t.id===track.id);
     const window = ordered.slice(Math.max(0,start-49),Math.max(0,start-49)+100);
-    await audio.setQueue({startId:track.id,tracks:window.map(t=>({id:t.id,title:t.title,artist:t.artist?.name || '',artwork:assetUrl(t.artwork?.url)}))});
+    await audio.setQueue({startId:track.id,tracks:window.map(t=>({id:t.id,title:t.title,artist:t.artist?.name || '',artwork:assetUrl(t.artwork?.url),podcast:!!t.podcast,durationMs:t.durationMs||0,resume:t.resume||0}))});
   } catch(e) {error(e.message || 'Playback unavailable');}
 }
 async function action(fn) {try{await fn();}catch(e){error(e.message || 'Playback unavailable');}}
@@ -42,6 +42,8 @@ export async function initPlayer() {
   await audio.addListener('state', s=>{
     playing=s.intent ?? s.playing;
     position=s.position;
+    $('lyrics-toggle').hidden=!!s.podcast;
+    if(s.podcast)lyricsVisible=false;
     shuffle=s.shuffle; repeatMode=s.repeatMode;
     if(currentId!==s.id){
       currentId=s.id; cues=[]; lyricState='idle'; error('');
