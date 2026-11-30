@@ -72,6 +72,7 @@ export async function initPlayer() {
     $('previous').disabled=!s.canPrevious;
     $('next').disabled=!s.canNext;
   });
+  await audio.addListener('reset',()=>{playing=false;currentId='';cues=[];lyricState='idle';position=0;$('player').hidden=true;$('full-player').hidden=true;$('cover').removeAttribute('src');error('');});
   await audio.addListener('failed', s=>error(s.message || 'Track unavailable'));
   $('expand-player').addEventListener('click',()=>{$('full-player').hidden=false;$('close-player').focus();});
   $('close-player').addEventListener('click',()=>{$('full-player').hidden=true;$('expand-player').focus();});
