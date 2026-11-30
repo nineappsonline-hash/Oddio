@@ -12,4 +12,5 @@ story.write_text(s)
 plist = app / "Info.plist"
 with plist.open("rb") as f: data = plistlib.load(f)
 data["UIBackgroundModes"] = sorted(set(data.get("UIBackgroundModes", []) + ["audio"]))
+data["CFBundleURLTypes"] = data.get("CFBundleURLTypes", []) + [{"CFBundleURLName":"online.oddio.app","CFBundleURLSchemes":["oddio"]}]
 with plist.open("wb") as f: plistlib.dump(data, f)
