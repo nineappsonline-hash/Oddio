@@ -1,9 +1,27 @@
 import { registerPlugin } from '@capacitor/core';
-import { assetUrl } from './api.mjs';
+import { parseSrt, activeLine } from './lyrics.mjs';
+import { assetUrl, request } from './api.mjs';
 const audio = registerPlugin('OddioAudio');
 let playing = false;
+let currentId = '', cues = [], lyricState = 'idle', lyricsVisible = false, position = 0;
+let shuffle = false, repeatMode = 'off';
+function showLyrics() {
+  $('lyric-panel').hidden = !lyricsVisible;
+  $('cover').hidden = lyricsVisible || !$('cover').getAttribute('src');
+  $('lyrics-toggle').setAttribute('aria-pressed', String(lyricsVisible));
+  if (lyricsVisible) $('lyric-panel').textContent = lyricState === 'loading' ? 'Loading lyrics…' : lyricState === 'ready' ? activeLine(cues,position) || '♪' : 'Synced lyrics unavailable';
+}
+async function loadLyrics(id) {
+  lyricState='loading'; cues=[]; showLyrics();
+  try {
+    const result=await request('/api/tracks/'+encodeURIComponent(id)+'/synced-lyrics');
+    if(currentId!==id)return;
+    cues=parseSrt(result.srt); lyricState=cues.length?'ready':'empty';
+  } catch {if(currentId!==id)return;lyricState='empty';}
+  showLyrics();
+}
 const $ = id => document.getElementById(id);
-const error = message => { $('player-error').textContent = message; };
+const error = message => { $('player-error').textContent = message; $('full-error').textContent=message; };
 function time(seconds) {
   const n = Math.max(0, Math.floor(seconds || 0));
   return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
@@ -22,7 +40,28 @@ export async function playTrack(track, tracks) {
 async function action(fn) {try{await fn();}catch(e){error(e.message || 'Playback unavailable');}}
 export async function initPlayer() {
   await audio.addListener('state', s=>{
-    playing=s.playing;
+    playing=s.intent ?? s.playing;
+    position=s.position;
+    shuffle=s.shuffle; repeatMode=s.repeatMode;
+    if(currentId!==s.id){
+      currentId=s.id; cues=[]; lyricState='idle'; error('');
+      if(s.artwork)$('cover').src=s.artwork;else $('cover').removeAttribute('src');
+      if(lyricsVisible)void loadLyrics(s.id);
+    }
+    $('full-title').textContent=s.title;
+    $('full-artist').textContent=s.artist;
+    $('full-toggle').textContent=playing?'Ⅱ':'▶';
+    $('full-toggle').setAttribute('aria-label',playing?'Pause':'Play');
+    $('full-position').max=String(Math.max(1,s.duration));
+    if(document.activeElement!==$('full-position'))$('full-position').value=String(s.position);
+    $('full-elapsed').textContent=time(s.position)+' / '+time(s.duration);
+    $('full-previous').disabled=!s.canPrevious;
+    $('full-next').disabled=!s.canNext;
+    $('shuffle').setAttribute('aria-pressed',String(shuffle));
+    $('repeat').setAttribute('aria-pressed',String(repeatMode!=='off'));
+    $('repeat').setAttribute('aria-label','Repeat '+repeatMode);
+    $('repeat').textContent=repeatMode==='one'?'↻¹':'↻';
+    showLyrics();
     $('player').hidden=false;
     $('player-title').textContent=s.title;
     $('player-artist').textContent=s.artist;
@@ -30,10 +69,19 @@ export async function initPlayer() {
     $('position').max=String(Math.max(1,s.duration));
     if(document.activeElement!==$('position'))$('position').value=String(s.position);
     $('elapsed').textContent=time(s.position)+' / '+time(s.duration);
-    $('previous').disabled=s.index<=0;
-    $('next').disabled=s.index>=s.count-1;
+    $('previous').disabled=!s.canPrevious;
+    $('next').disabled=!s.canNext;
   });
   await audio.addListener('failed', s=>error(s.message || 'Track unavailable'));
+  $('expand-player').addEventListener('click',()=>{$('full-player').hidden=false;$('close-player').focus();});
+  $('close-player').addEventListener('click',()=>{$('full-player').hidden=true;$('expand-player').focus();});
+  $('lyrics-toggle').addEventListener('click',()=>{lyricsVisible=!lyricsVisible;if(lyricsVisible&&lyricState==='idle')void loadLyrics(currentId);showLyrics();});
+  $('shuffle').addEventListener('click',()=>action(()=>audio.setModes({shuffle:!shuffle})));
+  $('repeat').addEventListener('click',()=>action(()=>audio.setModes({repeatMode:({off:'all',all:'one',one:'off'})[repeatMode]})));
+  $('full-toggle').addEventListener('click',()=>action(()=>playing?audio.pause():audio.resume()));
+  $('full-position').addEventListener('change',()=>action(()=>audio.seek({seconds:Number($('full-position').value)})));
+  $('full-previous').addEventListener('click',()=>action(()=>audio.skip({offset:-1})));
+  $('full-next').addEventListener('click',()=>action(()=>audio.skip({offset:1})));
   $('toggle').addEventListener('click',()=>action(()=>playing?audio.pause():audio.resume()));
   $('position').addEventListener('change',()=>action(()=>audio.seek({seconds:Number($('position').value)})));
   $('previous').addEventListener('click',()=>action(()=>audio.skip({offset:-1})));
