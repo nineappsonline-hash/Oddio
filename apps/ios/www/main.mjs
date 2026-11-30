@@ -1,6 +1,7 @@
 import { home, search, assetUrl } from './api.mjs';
 import { playTrack, initPlayer } from './player.mjs';
 import { initAccount } from './account.mjs';
+import { createLibrary, trackActions } from './library.mjs';
 const root = document.querySelector('#content');
 const status = document.querySelector('#status');
 const form = document.querySelector('#search');
@@ -19,11 +20,14 @@ function section(title, tracks) {
     card.append(art,node('strong',track.title || 'Untitled'),node('small',track.artist?.name || ''));
     if(Number.isFinite(track.qualifiedPlays)) card.append(node('small',track.qualifiedPlays.toLocaleString()+' plays'));
     const play=node('button','Play');play.type='button';play.addEventListener('click',()=>playTrack(track,tracks));card.append(play);
-    grid.append(card);
+    card.append(trackActions(track,node,()=>{},message=>{status.textContent=message;}));grid.append(card);
   }
   group.append(grid);root.append(group);
 }
+const library=createLibrary({root,status,section,node});
+document.getElementById('library-button').addEventListener('click',()=>{revision++;void library.open();});
 async function load(query) {
+  library.leave();
   const current=++revision; status.textContent='Loading…';root.replaceChildren();
   try {
     const data=query?await search(query):await home();
@@ -34,5 +38,5 @@ async function load(query) {
   } catch(e) {if(current===revision)status.textContent='Unable to load music. Please try again.';}
 }
 form.addEventListener('submit',e=>{e.preventDefault();load(form.elements.q.value.trim());});
-document.querySelector('#home').addEventListener('click',()=>{form.reset();load('');});
+document.querySelector('#home').addEventListener('click',()=>{form.reset();document.getElementById('playlist-picker').close();load('');});
 Promise.all([initPlayer(),initAccount(()=>{form.reset();load('');})]).then(()=>load('')).catch(()=>{status.textContent='Native player unavailable';load('');});
