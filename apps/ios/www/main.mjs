@@ -3,6 +3,7 @@ import { playTrack, initPlayer } from './player.mjs';
 import { initAccount } from './account.mjs';
 import { createLibrary, trackActions } from './library.mjs';
 import { createPodcasts } from './podcasts.mjs';
+import { createDiscovery } from './discovery.mjs';
 const root = document.querySelector('#content');
 const status = document.querySelector('#status');
 const form = document.querySelector('#search');
@@ -21,16 +22,19 @@ function section(title, tracks) {
     card.append(art,node('strong',track.title || 'Untitled'),node('small',track.artist?.name || ''));
     if(Number.isFinite(track.qualifiedPlays)) card.append(node('small',track.qualifiedPlays.toLocaleString()+' plays'));
     const play=node('button','Play');play.type='button';play.addEventListener('click',()=>playTrack(track,tracks));card.append(play);
+    if(track.artist?.slug){const artist=node('button','Artist');artist.type='button';artist.addEventListener('click',()=>{revision++;library.leave();podcasts.leave();void discovery.artist(track.artist.slug);});card.append(artist);}
     card.append(trackActions(track,node,()=>{},message=>{status.textContent=message;}));grid.append(card);
   }
   group.append(grid);root.append(group);
 }
 const library=createLibrary({root,status,section,node});
 const podcasts=createPodcasts({root,status,node});
-document.getElementById('podcasts-button').addEventListener('click',()=>{revision++;library.leave();void podcasts.open();});
-document.getElementById('library-button').addEventListener('click',()=>{revision++;podcasts.leave();void library.open();});
+const discovery=createDiscovery({root,status,section,node});
+document.getElementById('discover-button').addEventListener('click',()=>{revision++;library.leave();podcasts.leave();void discovery.open();});
+document.getElementById('podcasts-button').addEventListener('click',()=>{revision++;library.leave();discovery.leave();void podcasts.open();});
+document.getElementById('library-button').addEventListener('click',()=>{revision++;podcasts.leave();discovery.leave();void library.open();});
 async function load(query) {
-  library.leave();podcasts.leave();
+  library.leave();podcasts.leave();discovery.leave();
   const current=++revision; status.textContent='Loading…';root.replaceChildren();
   try {
     const data=query?await search(query):await home();
