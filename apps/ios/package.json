@@ -3,13 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "sync": "cap sync ios"
+    "sync": "cap sync ios",
+    "build": "esbuild www/main.mjs --bundle --format=esm --outfile=www/bundle.js"
   },
   "dependencies": {
     "@capacitor/core": "7.4.3",
     "@capacitor/ios": "7.4.3"
   },
   "devDependencies": {
-    "@capacitor/cli": "7.4.3"
+    "@capacitor/cli": "7.4.3",
+    "esbuild": "0.25.12"
   }
 }
