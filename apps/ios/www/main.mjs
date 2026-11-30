@@ -2,6 +2,7 @@ import { home, search, assetUrl } from './api.mjs';
 import { playTrack, initPlayer } from './player.mjs';
 import { initAccount } from './account.mjs';
 import { createLibrary, trackActions } from './library.mjs';
+import { createPodcasts } from './podcasts.mjs';
 const root = document.querySelector('#content');
 const status = document.querySelector('#status');
 const form = document.querySelector('#search');
@@ -25,9 +26,11 @@ function section(title, tracks) {
   group.append(grid);root.append(group);
 }
 const library=createLibrary({root,status,section,node});
-document.getElementById('library-button').addEventListener('click',()=>{revision++;void library.open();});
+const podcasts=createPodcasts({root,status,node});
+document.getElementById('podcasts-button').addEventListener('click',()=>{revision++;library.leave();void podcasts.open();});
+document.getElementById('library-button').addEventListener('click',()=>{revision++;podcasts.leave();void library.open();});
 async function load(query) {
-  library.leave();
+  library.leave();podcasts.leave();
   const current=++revision; status.textContent='Loading…';root.replaceChildren();
   try {
     const data=query?await search(query):await home();
