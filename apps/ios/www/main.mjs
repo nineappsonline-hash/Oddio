@@ -4,6 +4,7 @@ import { initAccount } from './account.mjs';
 import { createLibrary, trackActions } from './library.mjs';
 import { createPodcasts } from './podcasts.mjs';
 import { createDiscovery } from './discovery.mjs';
+import { shareButton } from './native.mjs';
 const root = document.querySelector('#content');
 const status = document.querySelector('#status');
 const form = document.querySelector('#search');
@@ -23,6 +24,7 @@ function section(title, tracks) {
     if(Number.isFinite(track.qualifiedPlays)) card.append(node('small',track.qualifiedPlays.toLocaleString()+' plays'));
     const play=node('button','Play');play.type='button';play.addEventListener('click',()=>playTrack(track,tracks));card.append(play);
     if(track.artist?.slug){const artist=node('button','Artist');artist.type='button';artist.addEventListener('click',()=>{revision++;library.leave();podcasts.leave();void discovery.artist(track.artist.slug);});card.append(artist);}
+    if(track.visibility==='public')card.append(shareButton(node,'track',track.id,message=>{status.textContent=message;}));
     card.append(trackActions(track,node,()=>{},message=>{status.textContent=message;}));grid.append(card);
   }
   group.append(grid);root.append(group);
