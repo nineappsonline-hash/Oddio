@@ -55,7 +55,7 @@ export function createLibrary({root,status,section,node}) {
 }
 export function trackActions(track,node,onChange,onError){
   const box=node('div','','track-actions');
-  const like=node('button',track.liked?'♥':'♡');like.type='button';like.setAttribute('aria-label','Toggle favorite');
+  const like=node('button',(track.liked??track.isLiked)?'♥':'♡');like.type='button';like.setAttribute('aria-label','Toggle favorite');
   like.addEventListener('click',async()=>{like.disabled=true;try{const result=await request('/api/tracks/'+encodeURIComponent(track.id)+'/like','POST');track.liked=result.liked;like.textContent=result.liked?'♥':'♡';onChange();}catch(e){onError(e.message);}finally{like.disabled=false;}});
   const add=node('button','+ Playlist');add.type='button';
   add.addEventListener('click',async()=>{
