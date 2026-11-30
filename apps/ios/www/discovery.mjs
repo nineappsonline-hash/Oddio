@@ -1,0 +1,45 @@
+import { request, assetUrl } from './api.mjs';
+import { playTrack } from './player.mjs';
+export function createDiscovery({root,status,section,node}){
+ let active=false,rev=0;
+ const api=(kind,params={})=>request('/api/discovery/browse?'+new URLSearchParams({kind,...params}));
+ const button=(label,fn)=>{const b=node('button',label);b.type='button';b.addEventListener('click',async()=>{b.disabled=true;try{await fn();}catch(e){if(active)status.textContent=e.message;}finally{b.disabled=false;}});return b;};
+ function leave(){active=false;rev++;}
+ async function view(kind='directory',params={}){
+  active=true;const token=++rev;root.replaceChildren();status.textContent='Loading…';
+  try{
+   const data=await api(kind,params);if(!active||token!==rev)return;status.textContent='';
+   if(kind!=='directory')root.append(button('Back to discover',()=>view()));
+   const collection=(label,items,getLabel,click)=>{root.append(node('h2',label));const grid=node('div','','discover-grid');for(const item of items||[])grid.append(button(getLabel(item),()=>click(item)));if(!grid.children.length)grid.append(node('p','Nothing here yet.'));root.append(grid);};
+   if(kind==='directory'){
+    root.append(node('h2','Discover music'),button('Top tracks · all time',()=>view('charts')),button('Soundspace',()=>view('soundspace')));
+    const mix=button('For you',async()=>{const n=++rev;root.replaceChildren();root.append(button('Back to discover',()=>view()));status.textContent='Loading mix…';const result=await request('/api/discovery/mix?kind=daily');if(!active||n!==rev)return;status.textContent='';section('Daily mix',result.tracks);if(!result.tracks?.length)root.append(node('p','No recommendations yet.'));});root.append(mix);
+    collection('Genres',data.genres,g=>g.labelEn,g=>view('genre',{id:g.slug}));
+    collection('Moods',data.moods,m=>m.labelEn,m=>view('mood',{id:m.slug}));
+    collection('Artists',data.artists,a=>a.name,a=>view('artist',{id:a.slug}));
+    collection('Albums',data.albums,a=>a.title,a=>view('album',{id:a.id}));
+   } else if(kind==='artist'){
+    root.append(node('h2',data.artist.name),node('p',data.artist.bio),node('p',data.followerCount+' followers'));
+    const follow=button(data.isFollowing?'Unfollow':'Follow',async()=>{const result=await request('/api/artists/'+encodeURIComponent(data.artist.id)+'/follow','POST');follow.textContent=result.following?'Unfollow':'Follow';});root.append(follow);
+    section('Tracks',data.tracks);collection('Albums',data.albums,a=>a.title,a=>view('album',{id:a.id}));
+   } else if(kind==='album'){
+    root.append(node('h2',data.album.title),button(data.artist.name,()=>view('artist',{id:data.artist.slug})),node('p',data.album.description));
+    try{const src=assetUrl(data.album.artworkUrl);if(src){const img=node('img');img.src=src;img.alt='';img.className='collection-cover';root.append(img);}}catch{}
+    section('Tracks',data.tracks);
+   } else if(kind==='soundspace'){
+    root.append(node('h2','Soundspace'),node('p','Choose your mood and how adventurous your next listen should be.'));
+    const form=node('form','','soundspace-form');
+    const select=(label,values,current)=>{const s=node('select');s.setAttribute('aria-label',label);for(const v of values){const o=node('option',v);o.value=v;s.append(o);}s.value=current;return s;};
+    const mood=select('Mood',['all','calm','energy','night','nostalgia'],params.mood||'all');
+    const level=select('Discovery',['familiar','balanced','surprise'],params.discovery||'balanced');
+    const submit=node('button','Update mix');form.append(mood,level,submit);form.addEventListener('submit',e=>{e.preventDefault();view('soundspace',{mood:mood.value,discovery:level.value});});root.append(form);
+    const tracks=data.picks.map(p=>p.track);if(tracks.length)root.append(button('Play mix',()=>playTrack(tracks[0],tracks)));
+    section('Your mix',tracks);if(!tracks.length)root.append(node('p','No tracks match this mood.'));
+   } else {
+    const title=kind==='charts'?'Top tracks · all time':(data.genre||data.mood)?.labelEn||'Tracks';
+    section(title,data.tracks);if(!data.tracks?.length)root.append(node('p','No tracks yet.'));
+   }
+  }catch(e){if(active&&token===rev)status.textContent=e.message||'Unable to load discovery';}
+ }
+ return {open:()=>view(),artist:slug=>view('artist',{id:slug}),album:id=>view('album',{id}),leave};
+}
