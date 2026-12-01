@@ -1,10 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  // Keep compilation within Vercel and CI memory limits as the App Router grows.
+  // Isolate iOS demo/staging builds from Webpack worker hangs seen in CI/Vercel.
+  // The normal production configuration remains unchanged (2 CPUs, worker enabled).
   experimental: {
     webpackMemoryOptimizations: true,
-    cpus: 2,
+    cpus: process.env.DEMO_MODE === 'true' ? 1 : 2,
+    ...(process.env.DEMO_MODE === 'true' ? { webpackBuildWorker: false } : {}),
   },
   transpilePackages: [
     '@ai-music/contracts',
