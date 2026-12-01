@@ -135,3 +135,11 @@ precondition(OddioQueuePolicy.retryResumePosition(59.9, durationMs: 60_000) == 5
 precondition(OddioQueuePolicy.retryResumePosition(70.0, durationMs: 60_000) == 59.5)
 precondition(OddioQueuePolicy.retryResumePosition(2.0, durationMs: 1_500) == 1)
 print("Transient stream resume policy passed")
+
+precondition(OddioQueuePolicy.retryResumePosition(0, durationMs: 120_000, fallback: 41) == 41)
+precondition(OddioQueuePolicy.retryResumePosition(.nan, durationMs: 0, fallback: 41) == 41)
+precondition(OddioQueuePolicy.retryResumePosition(0, durationMs: 0, fallback: nil) == nil)
+precondition(OddioQueuePolicy.retryResumePosition(0, durationMs: 0, fallback: .nan) == nil)
+precondition(OddioQueuePolicy.retryResumePosition(0, durationMs: 0, fallback: -1) == nil)
+precondition(OddioQueuePolicy.retryResumePosition(48, durationMs: 120_000, fallback: 41) == 47)
+print("Multi-retry resume position retention passed")
