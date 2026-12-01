@@ -1,5 +1,12 @@
 import Foundation
 enum OddioQueuePolicy {
+    static func order<T: Equatable>(_ original: [T], current: T, shuffle: Bool) -> (items: [T], index: Int)? {
+        guard let index = original.firstIndex(of: current) else { return nil }
+        if !shuffle { return (original, index) }
+        var remaining = original
+        remaining.remove(at: index)
+        return ([current] + remaining.shuffled(), 0)
+    }
     static func next(index: Int, count: Int, offset: Int, repeatMode: String) -> Int? {
         guard count > 0, index >= 0, index < count, offset == 1 || offset == -1 else { return nil }
         let target = index + offset
