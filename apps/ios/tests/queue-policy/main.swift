@@ -12,6 +12,12 @@ check(OddioQueuePolicy.ended(index: 2,count: 3,repeatMode: "off"),nil,"end")
 check(OddioQueuePolicy.failed(index: 0,count: 3,wantsPlayback: true),1,"skip failed")
 check(OddioQueuePolicy.failed(index: 2,count: 3,wantsPlayback: true),nil,"no endless loop")
 check(OddioQueuePolicy.failed(index: 0,count: 3,wantsPlayback: false),nil,"paused")
+// A failed song should never loop forever even when repeat is enabled.
+check(OddioQueuePolicy.failed(index: 1,count: 3,wantsPlayback: true),2,"skip after bad song")
+check(OddioQueuePolicy.failed(index: 2,count: 3,wantsPlayback: true),nil,"stop at last bad song")
+check(OddioQueuePolicy.failed(index: 0,count: 1,wantsPlayback: true),nil,"one bad song does not replay")
+check(OddioQueuePolicy.failed(index: -1,count: 3,wantsPlayback: true),nil,"invalid queue cannot skip")
+
 check(OddioQueuePolicy.next(index: -1,count: 3,offset: 1,repeatMode: "all"),nil,"invalid index")
 print("Native queue policy passed")
 
