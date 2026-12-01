@@ -42,6 +42,8 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
     private var endFailureObserver: NSObjectProtocol?
     private var retryWork: DispatchWorkItem?
     private var retryCount = 0
+    // Keep an audible resume position across repeated authorization failures.
+    private var recoveryPosition: Double?
     private var interruptionObserver: NSObjectProtocol?
     private var routeObserver: NSObjectProtocol?
     private var metadata: [String: Any] = [:]
@@ -278,6 +280,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             self.retryWork?.cancel()
             self.retryWork = nil
             self.retryCount = 0
+            self.recoveryPosition = nil
             if let old = self.endFailureObserver { NotificationCenter.default.removeObserver(old); self.endFailureObserver = nil }
             self.request?.cancel()
             self.request = nil
@@ -387,7 +390,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         #endif
         retryWork?.cancel()
         retryWork = nil
-        if !retry { retryCount = 0 }
+        if !retry { retryCount = 0; recoveryPosition = nil }
         if let old = endFailureObserver { NotificationCenter.default.removeObserver(old); endFailureObserver = nil }
         savePodcastProgress()
         telemetry.finish("pause")
@@ -527,7 +530,8 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         let itemDuration = player.currentItem?.duration.seconds ?? 0
         let durationMs = itemDuration.isFinite && itemDuration > 0
             ? Int(min(itemDuration, 86_400) * 1000) : (activeTrack?.durationMs ?? 0)
-        let resumeAt = OddioQueuePolicy.retryResumePosition(playbackSeconds, durationMs: durationMs)
+        let resumeAt = OddioQueuePolicy.retryResumePosition(playbackSeconds, durationMs: durationMs) ?? recoveryPosition
+        recoveryPosition = resumeAt
         player.pause()
         telemetry.finish("error")
         let work = DispatchWorkItem { [weak self] in
@@ -544,6 +548,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         retryWork?.cancel()
         retryWork = nil
         terminalItem = true
+        recoveryPosition = nil
         telemetry.finish("error")
         notifyListeners("failed", data: ["id": trackId, "message": message])
         if let target = OddioQueuePolicy.failed(index: index, count: queue.count, wantsPlayback: wantsPlayback && skip) { loadTrack(target) }
