@@ -52,6 +52,8 @@ jobs:
             sleep 1
           done
           curl --fail --silent http://127.0.0.1:4317/api/auth/session >/dev/null
+      - name: Verify repository-wide simulator API and CI contract
+        run: node --test apps/ios/tests/ci-contract.test.mjs
       - name: Prepare isolated app
         env:
           ODDIO_STAGING_ORIGIN: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/feature/ios-privacy')) && 'http://127.0.0.1:4317' || inputs.staging_origin }}
@@ -66,7 +68,9 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/oddio-python"
           "$RUNNER_TEMP/oddio-python/bin/pip" install Pillow==11.3.0
           npm install --no-audit --no-fund
-          node --test tests/*.test.mjs
+          # ci-contract.test.mjs reads repository-root files, so it runs
+          # before this isolated copy. All native-bundle tests still run here.
+          find tests -maxdepth 1 -type f -name '*.test.mjs' ! -name 'ci-contract.test.mjs' -print0 | xargs -0 node --test
           swiftc native/OddioQueuePolicy.swift tests/queue-policy/main.swift -o "$RUNNER_TEMP/oddio-queue-tests"
           "$RUNNER_TEMP/oddio-queue-tests"
           npm run build
