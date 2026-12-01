@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -euo pipefail
+app="$1"
+out="$2"
+mkdir -p "$out"
+bundle=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")
+xcrun simctl list devices available -j > "$out/devices.json"
+udid=$(python3 - "$out/devices.json" <<'PY'
+import json,sys
+d=json.load(open(sys.argv[1]))["devices"]
+for runtime in sorted(d,reverse=True):
+    if "iOS-" not in runtime: continue
+    for device in d[runtime]:
+        if device.get("isAvailable") and device["name"].startswith("iPhone"):
+            print(device["udid"]); sys.exit(0)
+raise SystemExit("No available iPhone simulator")
+PY
+)
+echo "Selected simulator: $udid, app: $bundle"
+cleanup() {
+  xcrun simctl spawn "$udid" log show --last 3m --style compact --predicate 'process == "App"' > "$out/app.log" 2>&1 || true
+  xcrun simctl shutdown "$udid" || true
+}
+trap cleanup EXIT
+xcrun simctl boot "$udid" || true
+xcrun simctl bootstatus "$udid" -b
+xcrun simctl status_bar "$udid" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --batteryState unplugged --batteryLevel 100
+xcrun simctl install "$udid" "$app"
+launch=$(xcrun simctl launch "$udid" "$bundle")
+echo "$launch" | tee "$out/launch.txt"
+pid=$(echo "$launch" | awk -F ': ' 'END {print $NF}')
+[[ "$pid" =~ ^[0-9]+$ ]]
+sleep 12
+kill -0 "$pid"
+xcrun simctl io "$udid" screenshot "$out/home.png"
+xcrun simctl openurl "$udid" 'oddio://open/en/artists/smoke-test-missing-artist'
+sleep 5
+kill -0 "$pid"
+xcrun simctl io "$udid" screenshot "$out/deep-link.png"
+echo "PASS: installed, launched, survived warm deep link" | tee "$out/result.txt"
