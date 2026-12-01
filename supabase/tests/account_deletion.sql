@@ -43,4 +43,40 @@ begin
     raise exception 'Read-only preflight removed account';
   end if;
 end $$;
+-- Exercise the real transactional deletion only against disposable fixtures.
+insert into auth.users(id,email,raw_user_meta_data) values
+ ('76000000-0000-4000-8000-000000000003','deletion-c@example.test','{"handle":"deletion-c"}');
+insert into public.account_deletion_requests(id,user_id) values
+ ('76000000-0000-4000-8000-000000000023','76000000-0000-4000-8000-000000000003');
+do $
+begin
+  if has_function_privilege('authenticated','public.execute_listener_deletion(uuid)','EXECUTE')
+     or has_function_privilege('anon','public.execute_listener_deletion(uuid)','EXECUTE')
+     or has_function_privilege('service_role','public.execute_listener_deletion(uuid)','EXECUTE') then
+    raise exception 'Fixture executor exposed';
+  end if;
+  if public.execute_listener_deletion('76000000-0000-4000-8000-000000000023') <> 'disabled' then
+    raise exception 'Deletion must be disabled by default';
+  end if;
+  perform set_config('oddio.deletion_fixture_mode','enabled',true);
+  if public.execute_listener_deletion('76000000-0000-4000-8000-000000000021') <> 'blocked' then
+    raise exception 'Creator deletion was not blocked';
+  end if;
+  if public.execute_listener_deletion('76000000-0000-4000-8000-000000000023') <> 'completed' then
+    raise exception 'Listener deletion failed';
+  end if;
+  if exists(select 1 from auth.users where id='76000000-0000-4000-8000-000000000003')
+    or exists(select 1 from public.profiles where id='76000000-0000-4000-8000-000000000003') then
+    raise exception 'Listener identity remains';
+  end if;
+  if not exists(select 1 from public.account_deletion_requests where id='76000000-0000-4000-8000-000000000023' and status='completed' and user_id is null and completed_at is not null) then
+    raise exception 'Completion record invalid';
+  end if;
+  if public.execute_listener_deletion('76000000-0000-4000-8000-000000000023') <> 'completed' then
+    raise exception 'Deletion retry not idempotent';
+  end if;
+  if (select count(*) from auth.users where id in ('76000000-0000-4000-8000-000000000001','76000000-0000-4000-8000-000000000002')) <> 2 then
+    raise exception 'Unrelated identities removed';
+  end if;
+end $;
 rollback;
