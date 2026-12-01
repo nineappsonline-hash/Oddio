@@ -69,6 +69,10 @@ begin
     or exists(select 1 from public.profiles where id='76000000-0000-4000-8000-000000000003') then
     raise exception 'Listener identity remains';
   end if;
+  if exists(select 1 from public.playlists where id='76000000-0000-4000-8000-000000000033')
+    or not exists(select 1 from public.playlists where id='76000000-0000-4000-8000-000000000034') then
+    raise exception 'Private playlist deletion isolation failed';
+  end if;
   if not exists(select 1 from public.account_deletion_requests where id='76000000-0000-4000-8000-000000000023' and status='completed' and user_id is null and completed_at is not null) then
     raise exception 'Completion record invalid';
   end if;
