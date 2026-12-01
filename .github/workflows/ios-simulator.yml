@@ -41,3 +41,14 @@ jobs:
           name: Oddio-unsigned-simulator
           path: ${{ runner.temp }}/Oddio-simulator.zip
           retention-days: 3
+      - name: Install and launch on iPhone simulator
+        run: |
+          cd "$RUNNER_TEMP/oddio-ios"
+          bash native/simulator-smoke.sh "$RUNNER_TEMP/oddio-build/Build/Products/Debug-iphonesimulator/App.app" "$RUNNER_TEMP/oddio-smoke"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Oddio-simulator-smoke
+          path: ${{ runner.temp }}/oddio-smoke/
+          if-no-files-found: warn
+          retention-days: 3
