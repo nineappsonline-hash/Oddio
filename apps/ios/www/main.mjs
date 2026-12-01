@@ -1,3 +1,4 @@
+import { initNotifications } from './notifications.mjs';
 import { t, language, setLanguage, applyLanguage, countLabel } from './i18n.mjs';
 import { App } from '@capacitor/app';
 import { parseLink } from './links.mjs';
@@ -70,18 +71,21 @@ document.querySelector('#home').addEventListener('click',()=>{form.reset();docum
 async function openLink(raw){
   const target=parseLink(raw);if(!target)return false;
   revision++;library.leave();podcasts.leave();discovery.leave();
-  if(target.kind==='artists')await discovery.artist(target.id);
-  else if(target.kind==='albums')await discovery.album(target.id);
-  else if(target.kind==='playlists')await library.openPlaylist(target.id);
-  else if(target.kind==='shows'||target.kind==='episodes')await podcasts.open(target);
+  if(target.kind==='artists'){selectNav('discover-button');await discovery.artist(target.id);}
+  else if(target.kind==='albums'){selectNav('discover-button');await discovery.album(target.id);}
+  else if(target.kind==='playlists'){selectNav('library-button');await library.openPlaylist(target.id);}
+  else if(target.kind==='shows'||target.kind==='episodes'){selectNav('podcasts-button');await podcasts.open(target);}
   else if(target.kind==='tracks'){
+    selectNav('nav-home');
     const token=revision;root.replaceChildren();status.textContent=t('Loading track…');
     try{const track=await request('/api/tracks/'+encodeURIComponent(target.id));if(token!==revision)return true;status.textContent='';section('Track',[track]);}catch(e){if(token===revision)status.textContent=e.message;}
   }
   return true;
 }
+const notifications=initNotifications(openLink);
 async function start(){
-  await Promise.all([initPlayer(),initAccount(()=>{form.reset();load('');})]);
+  await Promise.all([initPlayer(),initAccount(()=>{notifications.reset();form.reset();load('');})]);
+  void notifications.refresh();
   await App.addListener('appUrlOpen',event=>{void openLink(event.url);});
   const launch=await App.getLaunchUrl();
   if(!launch?.url||!await openLink(launch.url))await load('');
