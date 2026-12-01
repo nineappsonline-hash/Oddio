@@ -2,7 +2,7 @@ import { initNotifications } from './notifications.mjs';
 import { t, language, setLanguage, applyLanguage, countLabel } from './i18n.mjs';
 import { App } from '@capacitor/app';
 import { parseLink } from './links.mjs';
-import { home, search, assetUrl, request } from './api.mjs';
+import { home, search, assetUrl, request, initBackend } from './api.mjs';
 import { playTrack, initPlayer } from './player.mjs';
 import { initAccount } from './account.mjs';
 import { createLibrary, trackActions } from './library.mjs';
@@ -84,10 +84,11 @@ async function openLink(raw){
 }
 const notifications=initNotifications(openLink);
 async function start(){
+  await initBackend();
   await Promise.all([initPlayer(),initAccount(()=>{notifications.reset();form.reset();load('');})]);
   void notifications.refresh();
   await App.addListener('appUrlOpen',event=>{void openLink(event.url);});
   const launch=await App.getLaunchUrl();
   if(!launch?.url||!await openLink(launch.url))await load('');
 }
-start().catch(()=>{status.textContent=t('Native player unavailable');load('');});
+start().catch(()=>{status.textContent=t('Native player unavailable');});
