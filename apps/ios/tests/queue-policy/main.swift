@@ -84,6 +84,15 @@ precondition(OddioQueuePolicy.transientFailure(code: nil, status: 429))
 precondition(!OddioQueuePolicy.transientFailure(code: nil, status: 410))
 precondition(!OddioQueuePolicy.transientFailure(code: nil, status: 416))
 
+// URLSession supplies no HTTP status when transport fails. Preserve nil
+// so transient network failures can be retried by telemetry delivery.
+precondition(OddioQueuePolicy.transientFailure(code: NSURLErrorNotConnectedToInternet, status: nil))
+precondition(OddioQueuePolicy.transientFailure(code: NSURLErrorNetworkConnectionLost, status: nil))
+precondition(OddioQueuePolicy.transientFailure(code: NSURLErrorTimedOut, status: nil))
+// A real HTTP denial must never be overridden by an accompanying URL error.
+precondition(!OddioQueuePolicy.transientFailure(code: NSURLErrorTimedOut, status: 401))
+precondition(!OddioQueuePolicy.transientFailure(code: NSURLErrorNetworkConnectionLost, status: 403))
+precondition(!OddioQueuePolicy.transientFailure(code: nil, status: 200))
 print("Network classification passed")
 
 precondition(OddioQueuePolicy.audibleIncrement(delta: 0.5, elapsed: 0.5) == 500)
