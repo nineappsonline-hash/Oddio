@@ -50,6 +50,26 @@ interruption.requestPlayback()
 precondition(interruption.end(shouldResume: true))
 print("Native interruption policy passed")
 
+// Simulate headphone removal or an explicit pause while a phone call is active.
+// Even if iOS later reports "shouldResume", the player must remain paused.
+var headphonesDuringCall = OddioInterruptionPolicy()
+precondition(headphonesDuringCall.begin(wantsPlayback: true))
+headphonesDuringCall.cancelResume()
+precondition(!headphonesDuringCall.end(shouldResume: true))
+precondition(!headphonesDuringCall.interrupted)
+// Repeated interruption notifications must not reset the user's original intent.
+var nestedNotice = OddioInterruptionPolicy()
+precondition(nestedNotice.begin(wantsPlayback: false))
+precondition(!nestedNotice.begin(wantsPlayback: true))
+precondition(!nestedNotice.end(shouldResume: true))
+// A positive resume suggestion must not override an explicitly paused player.
+var pausedByUser = OddioInterruptionPolicy()
+precondition(pausedByUser.begin(wantsPlayback: true))
+pausedByUser.cancelResume()
+precondition(!pausedByUser.end(shouldResume: true))
+print("Native audio route and interruption intent passed")
+
+
 precondition(OddioQueuePolicy.transientFailure(code: NSURLErrorNotConnectedToInternet, status: nil))
 precondition(OddioQueuePolicy.transientFailure(code: NSURLErrorTimedOut, status: nil))
 precondition(OddioQueuePolicy.transientFailure(code: nil, status: 503))
