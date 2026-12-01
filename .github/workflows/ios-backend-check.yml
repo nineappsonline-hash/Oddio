@@ -23,6 +23,8 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
+      - name: Verify storage ownership policy
+        run: node --experimental-strip-types --test apps/web/src/lib/auth/deletion-storage-policy.test.mts
       - run: npm run typecheck
       - run: npm run build
         env:
