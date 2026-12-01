@@ -26,3 +26,10 @@ test('local audio fixtures exist before the simulator backend starts', () => {
   assert.ok(fixtures >= 0 && api > fixtures, 'local API must start after fixture generation');
   assert.match(workflow, /npm ci --no-audit --no-fund/);
 });
+
+test('repository-wide checks run before isolated iOS tests, with no missing source dependencies', () => {
+  const rootTest = workflow.indexOf('node --test apps/ios/tests/ci-contract.test.mjs');
+  const isolated = workflow.indexOf('cp -R apps/ios/. "$RUNNER_TEMP/oddio-ios/"');
+  assert.ok(rootTest >= 0 && isolated > rootTest, 'contract test needs repository files before isolation');
+  assert.match(workflow, /find tests -maxdepth 1 -type f -name '\*\.test\.mjs' ! -name 'ci-contract\.test\.mjs' -print0 \| xargs -0 node --test/);
+});
