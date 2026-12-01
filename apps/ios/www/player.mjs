@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 import { registerPlugin } from '@capacitor/core';
 import { parseSrt, activeLine } from './lyrics.mjs';
 import { assetUrl, request } from './api.mjs';
@@ -10,7 +11,7 @@ function showLyrics() {
   $('lyric-panel').hidden = !lyricsVisible;
   $('cover').hidden = lyricsVisible || !$('cover').getAttribute('src');
   $('lyrics-toggle').setAttribute('aria-pressed', String(lyricsVisible));
-  if (lyricsVisible) $('lyric-panel').textContent = lyricState === 'loading' ? 'Loading lyrics…' : lyricState === 'ready' ? activeLine(cues,position) || '♪' : 'Synced lyrics unavailable';
+  if (lyricsVisible) $('lyric-panel').textContent = lyricState === 'loading' ? t('Loading lyrics…') : lyricState === 'ready' ? activeLine(cues,position) || '♪' : t('Synced lyrics unavailable');
 }
 async function loadLyrics(id) {
   lyricState='loading'; cues=[]; showLyrics();
@@ -54,7 +55,7 @@ export async function initPlayer() {
     $('full-title').textContent=s.title;
     $('full-artist').textContent=s.artist;
     $('full-toggle').textContent=playing?'Ⅱ':'';
-    $('full-toggle').setAttribute('aria-label',playing?'Pause':'Play');
+    $('full-toggle').setAttribute('aria-label',playing?t('Pause'):t('Play'));
     $('full-toggle').classList.toggle('oddio-play',!playing);
     $('full-position').max=String(Math.max(1,s.duration));
     if(document.activeElement!==$('full-position'))$('full-position').value=String(s.position);
@@ -63,15 +64,15 @@ export async function initPlayer() {
     $('full-next').disabled=!s.canNext;
     $('shuffle').setAttribute('aria-pressed',String(shuffle));
     $('repeat').setAttribute('aria-pressed',String(repeatMode!=='off'));
-    $('repeat').setAttribute('aria-label','Repeat '+repeatMode);
+    $('repeat').setAttribute('aria-label',t('Repeat '+repeatMode));
     $('repeat').textContent=repeatMode==='one'?'↻¹':'↻';
     showLyrics();
     $('player').hidden=false;
     $('player-title').textContent=s.title;
     $('player-artist').textContent=s.artist;
-    $('toggle').textContent=playing?'Pause':'Play';
+    $('toggle').textContent=playing?t('Pause'):t('Play');
     $('toggle').classList.toggle('oddio-play',!playing);
-    $('toggle').setAttribute('aria-label',playing?'Pause':'Play');
+    $('toggle').setAttribute('aria-label',playing?t('Pause'):t('Play'));
     $('position').max=String(Math.max(1,s.duration));
     if(document.activeElement!==$('position'))$('position').value=String(s.position);
     $('elapsed').textContent=time(s.position)+' / '+time(s.duration);
