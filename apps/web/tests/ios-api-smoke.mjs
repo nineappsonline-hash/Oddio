@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+const base='http://127.0.0.1:4317';
+assert.equal(process.env.DEMO_MODE,'true');
+let cookie='';
+async function call(path,{method='GET',body,status=200,auth=true,origin=base}={}){
+ const response=await fetch(base+path,{method,redirect:'manual',headers:{...(auth&&cookie?{cookie}:{}),...(method==='POST'?{origin,'content-type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
+ assert.equal(response.status,status,path);
+ const envelope=await response.json();
+ assert.ok(Object.hasOwn(envelope,'data')&&Object.hasOwn(envelope,'error')&&envelope.requestId,path);
+ if(status===200)assert.equal(envelope.error,null,path);else assert.ok(envelope.error,path);
+ const setCookie=response.headers.getSetCookie().find(s=>s.startsWith('aim_session='));
+ if(setCookie)cookie=setCookie.split(';')[0];
+ console.log(method,path,status);
+ return envelope.data;
+}
+assert.equal(await call('/api/auth/session'),null);
+assert.ok(await call('/api/home'));
+assert.ok(await call('/api/search?q=music&limit=20'));
+const directory=await call('/api/discovery/browse?kind=directory');
+assert.ok(Array.isArray(directory.artists)&&Array.isArray(directory.genres));
+assert.ok(await call('/api/podcasts/catalog'));
+await call('/api/library',{status:401});
+await call('/api/auth/login',{method:'POST',body:{email:'listener@demo.local',password:'wrong'},origin:'https://invalid.example',status:403});
+const login=await call('/api/auth/login',{method:'POST',body:{email:'listener@demo.local',password:'demo1234'}});
+assert.ok(login.userId&&cookie);
+assert.equal((await call('/api/auth/session')).id,login.userId);
+assert.ok(await call('/api/library'));
+assert.equal((await call('/api/auth/delete-account')).enabled,false);
+await call('/api/auth/logout',{method:'POST'});
+assert.equal(await call('/api/auth/session'),null);
+await call('/api/library',{status:401});
+console.log('Local demo HTTP smoke passed');
