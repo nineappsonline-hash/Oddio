@@ -14,6 +14,11 @@ enum OddioQueuePolicy {
         }
         return false
     }
+    static func audibleIncrement(delta: Double, elapsed: Double) -> Double {
+        guard delta.isFinite, elapsed.isFinite, elapsed > 0, elapsed <= 2,
+              delta > 0, delta <= elapsed + 0.15 else { return 0 }
+        return min(delta, elapsed) * 1000
+    }
     static func next(index: Int, count: Int, offset: Int, repeatMode: String) -> Int? {
         guard count > 0, index >= 0, index < count, offset == 1 || offset == -1 else { return nil }
         let target = index + offset
