@@ -83,3 +83,9 @@ The web monorepo now explicitly includes `apps/web` instead of the wildcard `app
 - Added `apps/ios/tests/swift-source.test.mjs` to detect the regression in the failure-notification and KVO callbacks.
 - The lightweight `.github/workflows/ios-swift-policy.yml` now runs the regression test and triggers when `OddioAudioPlugin.swift` changes; the full macOS simulator workflow also runs all `apps/ios/tests/*.test.mjs` tests.
 - The Swift reproduction demonstrates the old code did not typecheck. Full iOS app compilation and simulator audio tests are pending a confirmed GitHub Actions result; do not claim App Store readiness or a successful native build from this source check.
+
+## Simulator CI compiler diagnostics (December 1, 2026)
+- The simulator CI now retains the complete `xcodebuild` output, preserves the compiler's exit code using `set -o pipefail`, uploads `Oddio-xcodebuild-diagnostics` even on failed builds, and prints recent Swift/Xcode errors for diagnosis.
+- Six focused policy checks compiled and passed with Swift 6.2.1 on Linux using a local reconstruction of the checked-in pure Swift policy; this is **not** a verified full repository CI run or iOS simulator build.
+- The available GitHub connector's workflow-run listing only includes PR-triggered runs, so an empty result must not be interpreted as an Actions failure or success for branch push builds.
+- Neither Vercel status nor isolated Swift policy tests establish App Store readiness; a green `Oddio iOS simulator` run and its audio smoke logs are mandatory.
