@@ -18,6 +18,10 @@ enum OddioQueuePolicy {
         }
         return false
     }
+    static func remoteAvailability(hasTrack: Bool, interrupted: Bool, wantsPlayback: Bool, canNext: Bool, canPrevious: Bool, hasItem: Bool, terminal: Bool, hasDuration: Bool) -> (play: Bool, pause: Bool, toggle: Bool, next: Bool, previous: Bool, seek: Bool) {
+        let active = hasTrack && !interrupted
+        return (active && !wantsPlayback, hasTrack && wantsPlayback, active, active && canNext, active && canPrevious, active && hasItem && !terminal && hasDuration)
+    }
     static func audibleIncrement(delta: Double, elapsed: Double) -> Double {
         guard delta.isFinite, elapsed.isFinite, elapsed > 0, elapsed <= 2,
               delta > 0, delta <= elapsed + 0.15 else { return 0 }
