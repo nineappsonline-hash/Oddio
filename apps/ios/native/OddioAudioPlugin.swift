@@ -60,6 +60,8 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
     private var interrupted: Bool { interruption.interrupted }
     private var terminalItem = false
     private var lastMetadataUpdate = 0.0
+    private var lastPublishedPlaying: Bool?
+    private var playbackStatusObserver: NSKeyValueObservation?
     private let artworkCache = NSCache<NSURL, UIImage>()
 
     public override func load() {
@@ -67,7 +69,21 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             self.artworkCache.totalCostLimit = 12 * 1024 * 1024
             self.artworkCache.countLimit = 12
             self.timer = self.player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.5, preferredTimescale: 600), queue: .main) { [weak self] _ in self?.samplePlayback(); self?.publish(periodic: true) }
+            self.playbackStatusObserver = self.player.observe(\.timeControlStatus, options: [.new]) { [weak self] _, _ in
+                DispatchQueue.main.async { self?.publish() }
+            }
             let remote = MPRemoteCommandCenter.shared()
+            remote.playCommand.isEnabled = false
+            remote.pauseCommand.isEnabled = false
+            remote.togglePlayPauseCommand.isEnabled = false
+            remote.changePlaybackPositionCommand.isEnabled = false
+            remote.togglePlayPauseCommand.addTarget { [weak self] _ in
+                guard let self = self else { return .commandFailed }
+                DispatchQueue.main.async {
+                    if self.wantsPlayback { self.stopIntent() } else { self.start() }
+                }
+                return .success
+            }
             remote.playCommand.addTarget { [weak self] _ in
                 DispatchQueue.main.async { self?.start() }; return .success
             }
@@ -189,8 +205,14 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             self.seeking = false
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
             MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
-            MPRemoteCommandCenter.shared().nextTrackCommand.isEnabled = false
-            MPRemoteCommandCenter.shared().previousTrackCommand.isEnabled = false
+            self.lastPublishedPlaying = nil
+            let remote = MPRemoteCommandCenter.shared()
+            remote.nextTrackCommand.isEnabled = false
+            remote.previousTrackCommand.isEnabled = false
+            remote.playCommand.isEnabled = false
+            remote.pauseCommand.isEnabled = false
+            remote.togglePlayPauseCommand.isEnabled = false
+            remote.changePlaybackPositionCommand.isEnabled = false
             self.notifyListeners("reset", data: [:])
             call.resolve()
         }
@@ -281,7 +303,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         terminalItem = false
         wantsPlayback = !interrupted
         interruption.requestPlayback()
-        metadata = [MPMediaItemPropertyTitle: track.title, MPMediaItemPropertyArtist: track.artist]
+        metadata = [MPMediaItemPropertyTitle: track.title, MPMediaItemPropertyArtist: track.artist, MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue, MPNowPlayingInfoPropertyIsLiveStream: false]
         publish()
         fetchArtwork(track, current)
         if track.podcast {
@@ -465,20 +487,25 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         let time = player.currentTime().seconds
         let duration = player.currentItem?.duration.seconds ?? 0
         let playing = player.timeControlStatus == .playing
-        let position = time.isFinite ? time : 0
-        let total = duration.isFinite ? duration : 0
+        let total = duration.isFinite && duration > 0 ? duration : 0
+        let position = time.isFinite ? max(0, total > 0 ? min(time, total) : time) : 0
         metadata[MPNowPlayingInfoPropertyElapsedPlaybackTime] = position
         metadata[MPMediaItemPropertyPlaybackDuration] = total
         metadata[MPNowPlayingInfoPropertyPlaybackRate] = playing ? 1.0 : 0.0
         let now = ProcessInfo.processInfo.systemUptime
-        if !periodic || now - lastMetadataUpdate >= 5 {
+        if !periodic || lastPublishedPlaying != playing || now - lastMetadataUpdate >= 5 {
             MPNowPlayingInfoCenter.default().nowPlayingInfo = metadata
             lastMetadataUpdate = now
+            lastPublishedPlaying = playing
         }
-        if periodic && UIApplication.shared.applicationState != .active { return }
         let remote = MPRemoteCommandCenter.shared()
+        remote.playCommand.isEnabled = !interrupted && !wantsPlayback
+        remote.pauseCommand.isEnabled = wantsPlayback
+        remote.togglePlayPauseCommand.isEnabled = !interrupted
+        remote.changePlaybackPositionCommand.isEnabled = !terminalItem && player.currentItem != nil && total > 0
         remote.nextTrackCommand.isEnabled = canAdvance(1)
         remote.previousTrackCommand.isEnabled = canAdvance(-1)
+        if periodic && UIApplication.shared.applicationState != .active { return }
         notifyListeners("state", data: ["id": trackId, "position": position, "duration": total, "playing": playing, "title": metadata[MPMediaItemPropertyTitle] as? String ?? "", "artist": metadata[MPMediaItemPropertyArtist] as? String ?? "", "index": index, "count": queue.count, "shuffle": shuffleEnabled, "repeatMode": repeatMode, "canNext": canAdvance(1), "canPrevious": canAdvance(-1), "artwork": queue.indices.contains(index) ? (queue[index].artwork?.absoluteString ?? "") : "", "intent": wantsPlayback, "podcast": activeTrack?.podcast ?? false])
     }
 }
