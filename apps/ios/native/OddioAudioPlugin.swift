@@ -530,7 +530,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         let itemDuration = player.currentItem?.duration.seconds ?? 0
         let durationMs = itemDuration.isFinite && itemDuration > 0
             ? Int(min(itemDuration, 86_400) * 1000) : (activeTrack?.durationMs ?? 0)
-        let resumeAt = OddioQueuePolicy.retryResumePosition(playbackSeconds, durationMs: durationMs) ?? recoveryPosition
+        let resumeAt = OddioQueuePolicy.retryResumePosition(playbackSeconds, durationMs: durationMs, fallback: recoveryPosition)
         recoveryPosition = resumeAt
         player.pause()
         telemetry.finish("error")
