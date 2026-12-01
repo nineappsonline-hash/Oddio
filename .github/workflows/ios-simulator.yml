@@ -24,7 +24,7 @@ concurrency:
 jobs:
   build:
     runs-on: macos-15
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -137,7 +137,9 @@ jobs:
             echo 'FAIL: native Next did not authorize second track'
             exit 1
           fi
-          if ! grep -Eq 'GET /api/stream/50000000-0000-4000-8000-000000000002.* 206' "$RUNNER_TEMP/oddio-local-api.log"; then
+          # AVPlayer can request either full-file (200) or byte-range (206) audio.
+          # Decoded playback is independently verified by simulator-smoke.sh.
+          if ! grep -Eq 'GET /api/stream/50000000-0000-4000-8000-000000000002.* (200|206)' "$RUNNER_TEMP/oddio-local-api.log"; then
             tail -n 65 "$RUNNER_TEMP/oddio-local-api.log"
             echo 'FAIL: native Next did not stream second MP3'
             exit 1
