@@ -42,3 +42,12 @@ test('native integration validation precedes Xcode compilation', () => {
   assert.match(workflow, /UIBackgroundModes/);
   assert.match(workflow, /OddioSimulatorAudioQA/);
 });
+
+test('Swift policy checks do not block the macOS simulator compiler', () => {
+  assert.match(workflow, /  native-policy:\n    name: Swift playback policy \(Linux\)/);
+  const policyJob = workflow.split('  native-policy:')[1].split('  build:')[0];
+  const simulatorJob = workflow.split('\n  build:')[1];
+  assert.match(policyJob, /swiftc apps\/ios\/native\/OddioQueuePolicy\.swift apps\/ios\/tests\/queue-policy\/main\.swift/);
+  assert.ok(!simulatorJob.includes('swiftc native/OddioQueuePolicy.swift'), 'macOS must not be blocked by native-policy tests');
+  assert.match(simulatorJob, /xcodebuild -project ios\/App\/App\.xcodeproj/);
+});
