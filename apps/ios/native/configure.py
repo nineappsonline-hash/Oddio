@@ -20,6 +20,7 @@ tree.write(story, encoding="utf-8", xml_declaration=True)
 ET.parse(story)
 plist = app / "Info.plist"
 with plist.open("rb") as f: data = plistlib.load(f)
+data.pop("NSAppTransportSecurity", None)
 data["UIBackgroundModes"] = sorted(set(data.get("UIBackgroundModes", []) + ["audio"]))
 data["CFBundleURLTypes"] = data.get("CFBundleURLTypes", []) + [{"CFBundleURLName":"online.oddio.app","CFBundleURLSchemes":["oddio"]}]
 with plist.open("wb") as f: plistlib.dump(data, f)
