@@ -64,3 +64,8 @@ The web monorepo now explicitly includes `apps/web` instead of the wildcard `app
 - A fresh track selection or explicit playback reset clears the retained point; terminal failure also clears it to avoid carrying a position into an unrelated track.
 - The pure Swift retry-position policy validates fallback values and prefers newly measured playback when available. Regression assertions cover two failures, invalid fallback values, and progress beyond the previous resume point.
 - Verification is pending macOS/iPhone simulator and live background playback tests. Existing Vercel previews had not yet completed at inspection time.
+
+## Retry cancellation and late UI events
+- A user pause during a pending native network retry cancels the retry timer as before, but explicit Play now retains the last recoverable position when restarting the same track. Changing tracks, resetting playback or terminal failure clears recovery state.
+- The iOS JavaScript player ignores a late `failed` bridge event unless its track ID matches the active item. The pure predicate `apps/ios/www/player-events.mjs` and regression test `apps/ios/tests/player-events.test.mjs` cover stale, empty and malformed events.
+- An isolated Node v22 test of the matching predicate passed 3 checks locally. The complete repository test suite, macOS simulator audio and physical iPhone cases remain unverified.
