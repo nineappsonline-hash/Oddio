@@ -91,30 +91,58 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             remote.pauseCommand.isEnabled = false
             remote.togglePlayPauseCommand.isEnabled = false
             remote.changePlaybackPositionCommand.isEnabled = false
+            // Handle remote commands on the player queue and report the
+            // actual outcome; never acknowledge an action merely because it
+            // was queued for later execution.
             remote.togglePlayPauseCommand.addTarget { [weak self] _ in
                 guard let self = self else { return .commandFailed }
-                DispatchQueue.main.async {
-                    if self.wantsPlayback { self.stopIntent() } else { self.start() }
+                return self.onPlayerQueue {
+                    guard !self.interrupted, !self.trackId.isEmpty else { return .noActionableNowPlayingItem }
+                    if self.wantsPlayback { self.stopIntent(); return .success }
+                    return self.start() ? .success : .commandFailed
                 }
-                return .success
             }
             remote.playCommand.addTarget { [weak self] _ in
-                DispatchQueue.main.async { self?.start() }; return .success
+                guard let self = self else { return .commandFailed }
+                return self.onPlayerQueue {
+                    guard !self.interrupted, !self.trackId.isEmpty else { return .noActionableNowPlayingItem }
+                    return self.start() ? .success : .commandFailed
+                }
             }
             remote.pauseCommand.addTarget { [weak self] _ in
-                DispatchQueue.main.async { self?.stopIntent() }; return .success
+                guard let self = self else { return .commandFailed }
+                return self.onPlayerQueue {
+                    guard !self.trackId.isEmpty else { return .noActionableNowPlayingItem }
+                    self.stopIntent()
+                    return .success
+                }
             }
             remote.changePlaybackPositionCommand.addTarget { [weak self] event in
-                guard let event = event as? MPChangePlaybackPositionCommandEvent else { return .commandFailed }
-                DispatchQueue.main.async { self?.move(event.positionTime) }; return .success
+                guard let self = self, let event = event as? MPChangePlaybackPositionCommandEvent else { return .commandFailed }
+                return self.onPlayerQueue {
+                    guard self.player.currentItem != nil, !self.terminalItem,
+                          event.positionTime.isFinite, event.positionTime >= 0 else { return .commandFailed }
+                    self.move(event.positionTime)
+                    return .success
+                }
             }
             remote.nextTrackCommand.isEnabled = false
             remote.previousTrackCommand.isEnabled = false
             remote.nextTrackCommand.addTarget { [weak self] _ in
-                DispatchQueue.main.async { self?.advance(1) }; return .success
+                guard let self = self else { return .commandFailed }
+                return self.onPlayerQueue {
+                    guard !self.interrupted, self.canAdvance(1) else { return .noActionableNowPlayingItem }
+                    self.advance(1)
+                    return .success
+                }
             }
             remote.previousTrackCommand.addTarget { [weak self] _ in
-                DispatchQueue.main.async { self?.advance(-1) }; return .success
+                guard let self = self else { return .commandFailed }
+                return self.onPlayerQueue {
+                    guard !self.interrupted, self.canAdvance(-1) else { return .noActionableNowPlayingItem }
+                    self.advance(-1)
+                    return .success
+                }
             }
             self.interruptionObserver = NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
                 guard let self = self, let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt, let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
@@ -154,6 +182,13 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             #endif
             #endif
         }
+    }
+
+    // AVPlayer and queue state are main-thread confined. Respond to lock-screen
+    // commands synchronously so iOS receives an accurate handler status.
+    private func onPlayerQueue(_ action: () -> MPRemoteCommandHandlerStatus) -> MPRemoteCommandHandlerStatus {
+        if Thread.isMainThread { return action() }
+        return DispatchQueue.main.sync(execute: action)
     }
 
     @objc func showAudioOutput(_ call: CAPPluginCall) {
@@ -655,12 +690,12 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             lastPublishedPlaying = playing
         }
         let remote = MPRemoteCommandCenter.shared()
-        remote.playCommand.isEnabled = !interrupted && !wantsPlayback
-        remote.pauseCommand.isEnabled = wantsPlayback
-        remote.togglePlayPauseCommand.isEnabled = !interrupted
+        remote.playCommand.isEnabled = !interrupted && !trackId.isEmpty && !wantsPlayback
+        remote.pauseCommand.isEnabled = !trackId.isEmpty && wantsPlayback
+        remote.togglePlayPauseCommand.isEnabled = !interrupted && !trackId.isEmpty
         remote.changePlaybackPositionCommand.isEnabled = !terminalItem && player.currentItem != nil && total > 0
-        remote.nextTrackCommand.isEnabled = canAdvance(1)
-        remote.previousTrackCommand.isEnabled = canAdvance(-1)
+        remote.nextTrackCommand.isEnabled = !interrupted && canAdvance(1)
+        remote.previousTrackCommand.isEnabled = !interrupted && canAdvance(-1)
         if periodic && UIApplication.shared.applicationState != .active { return }
         notifyListeners("state", data: ["id": trackId, "position": position, "duration": total, "playing": playing, "title": metadata[MPMediaItemPropertyTitle] as? String ?? "", "artist": metadata[MPMediaItemPropertyArtist] as? String ?? "", "index": index, "count": queue.count, "shuffle": shuffleEnabled, "repeatMode": repeatMode, "canNext": canAdvance(1), "canPrevious": canAdvance(-1), "artwork": queue.indices.contains(index) ? (queue[index].artwork?.absoluteString ?? "") : "", "intent": wantsPlayback, "podcast": activeTrack?.podcast ?? false, "outputName": AVAudioSession.sharedInstance().currentRoute.outputs.first?.portName ?? "", "airPlay": AVAudioSession.sharedInstance().currentRoute.outputs.contains { $0.portType == .airPlay }])
     }
