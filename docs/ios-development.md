@@ -45,3 +45,10 @@ The web monorepo now explicitly includes `apps/web` instead of the wildcard `app
 - Native `setQueue` now removes repeated track IDs while preserving the first appearance. This prevents a mismatch between queue indices, lock-screen next/previous state and the deduplicating dictionary used when toggling shuffle.
 - Swift policy tests cover repeated IDs, an empty queue, and the ability to shuffle the resulting unique tracks without losing the selected song.
 - The change is committed but has not yet been verified by a fresh macOS simulator run.
+
+## Playback telemetry and queue consistency
+- Fixed the iOS playback telemetry transport retry path: URLSession failures without an HTTP response now pass a nil HTTP status, so transient offline/timeout errors can retry. Explicit HTTP denials still do not retry.
+- Added Swift regression assertions covering nil status and HTTP refusal classification.
+- Extracted the JavaScript queue-window policy into `apps/ios/www/queue.mjs`; it preserves the first track occurrence, validates the selected ID, inserts a standalone selection when needed and keeps that selection in a maximum 100-item window. Native Swift also deduplicates its queue before shuffle.
+- Added `apps/ios/tests/queue.test.mjs` covering repeated IDs, standalone selection, malformed entries and long queues. Existing iOS simulator CI already runs `tests/*.test.mjs`.
+- GitHub Actions and simulator results for this commit still need a confirmed green result. No production rollout is authorized.
