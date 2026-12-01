@@ -14,3 +14,15 @@ check(OddioQueuePolicy.failed(index: 2,count: 3,wantsPlayback: true),nil,"no end
 check(OddioQueuePolicy.failed(index: 0,count: 3,wantsPlayback: false),nil,"paused")
 check(OddioQueuePolicy.next(index: -1,count: 3,offset: 1,repeatMode: "all"),nil,"invalid index")
 print("Native queue policy passed")
+
+let original = ["a","b","c","d"]
+for _ in 0..<100 {
+    guard let shuffled = OddioQueuePolicy.order(original, current: "c", shuffle: true) else { fatalError("shuffle missing") }
+    precondition(shuffled.index == 0 && shuffled.items.first == "c")
+    precondition(shuffled.items.sorted() == original.sorted())
+}
+let restored = OddioQueuePolicy.order(original, current: "c", shuffle: false)!
+precondition(restored.items == original && restored.index == 2)
+precondition(OddioQueuePolicy.order(original, current: "missing", shuffle: true) == nil)
+precondition(OddioQueuePolicy.order(["a"], current: "a", shuffle: true)?.items == ["a"])
+print("Native shuffle policy passed")
