@@ -28,3 +28,9 @@ The authenticated request endpoint exists but remains disabled. Database deletio
 - The UI availability flag remains disabled independently of the legacy ACCOUNT_DELETION_ENABLED setting. The POST endpoint additionally requires ACCOUNT_DELETION_EXECUTOR_APPROVED=true; do not set this flag on production until a reviewed, tested executor and storage cleanup exist.
 - The development API smoke suite now asserts that deletion cannot be requested in demo mode; CI includes the status allowlist test.
 - These are code-level changes only; CI and real-device acceptance results still need verification.
+
+## December 1 hardening and build gate
+- The POST handler is now hard-disabled in source code; changing `ACCOUNT_DELETION_ENABLED` or `ACCOUNT_DELETION_EXECUTOR_APPROVED` cannot enqueue a real deletion. Re-enabling requires a reviewed implementation with storage cleanup, identity revocation and retention-policy verification.
+- Read-only inventory validation now requires explicit `shared` evidence for each audio asset and podcast episode; missing or malformed ownership evidence fails closed.
+- The iOS preview Vercel build at commit `a9f0a8f` failed during `npm ci` because the repository lockfile omitted Capacitor workspace dependencies. The new branch-scoped `ios-lockfile-sync.yml` workflow regenerates the lockfile with lifecycle scripts disabled, checks a frozen install, then commits only the lockfile if needed.
+- The lockfile workflow and Vercel/CI results are pending verification. Do not interpret these changes as App Store acceptance or permission to deploy account deletion.
