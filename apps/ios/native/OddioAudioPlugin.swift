@@ -444,12 +444,15 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             else { self.wantsPlayback = false; self.publish() }
         }
         self.endFailureObserver = NotificationCenter.default.addObserver(forName: .AVPlayerItemFailedToPlayToEndTime, object: item, queue: .main) { [weak self] note in
+            // A queued failure from a superseded item must not affect the new track.
+            guard let self = self, self.generation == current, self.player.currentItem === item else { return }
             let error = note.userInfo?[AVPlayerItemFailedToPlayToEndTimeErrorKey] as? URLError
             if OddioQueuePolicy.transientFailure(code: error?.code.rawValue, status: nil) { self?.recover(current, "Connection interrupted") }
             else { self?.fail(current, "Track unavailable") }
         }
         self.failureObserver = item.observe(\.status, options: [.initial, .new]) { [weak self] item, _ in
             DispatchQueue.main.async {
+                guard let self = self, self.generation == current, self.player.currentItem === item else { return }
                 #if DEBUG
                 #if targetEnvironment(simulator)
                 if OddioAPITransport.origin.absoluteString == "http://127.0.0.1:4317" {
