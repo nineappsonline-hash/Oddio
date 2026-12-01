@@ -378,7 +378,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
     private func advance(_ offset: Int) {
         if let target = OddioQueuePolicy.next(index: index, count: queue.count, offset: offset, repeatMode: repeatMode) { loadTrack(target) }
     }
-    private func loadTrack(_ target: Int, retry: Bool = false) {
+    private func loadTrack(_ target: Int, retry: Bool = false, retryPosition: Double? = nil) {
         guard queue.indices.contains(target) else { return }
         #if DEBUG
         #if targetEnvironment(simulator)
@@ -421,7 +421,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         fetchArtwork(track, current)
         if track.podcast {
             guard UUID(uuidString: track.id) != nil, let url = OddioAPITransport.endpoint("/api/podcasts/episodes/\(track.id)/audio") else { fail(current, "Invalid episode"); return }
-            install(track, url: url, sessionId: UUID().uuidString, durationMs: track.durationMs, current: current)
+            install(track, url: url, sessionId: UUID().uuidString, durationMs: track.durationMs, current: current, retryPosition: retryPosition)
             return
         }
         var endpoint = OddioAPITransport.endpoint("/api/tracks")!
@@ -452,12 +452,12 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
                       OddioAPITransport.allowed(url), url.path.hasPrefix("/api/stream/") else {
                     self.fail(current, "Playback authorization failed"); return
                 }
-                self.install(track, url: url, sessionId: sessionId, durationMs: (payload["durationMs"] as? NSNumber)?.intValue ?? 0, current: current)
+                self.install(track, url: url, sessionId: sessionId, durationMs: (payload["durationMs"] as? NSNumber)?.intValue ?? 0, current: current, retryPosition: retryPosition)
             }
         }
         request?.resume()
     }
-    private func install(_ track: Track, url: URL, sessionId: String, durationMs: Int, current: Int) {
+    private func install(_ track: Track, url: URL, sessionId: String, durationMs: Int, current: Int, retryPosition: Double? = nil) {
     do {
         try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
         if self.wantsPlayback { try AVAudioSession.sharedInstance().setActive(true) }
@@ -502,9 +502,10 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             }
         }
         self.player.replaceCurrentItem(with: item)
-        if track.podcast && track.resume > 0 {
+        let playbackResume = retryPosition ?? (track.podcast ? track.resume : 0)
+        if playbackResume > 0 {
             self.seeking = true
-            self.player.seek(to: CMTime(seconds: track.resume, preferredTimescale: 600)) { [weak self] _ in
+            self.player.seek(to: CMTime(seconds: playbackResume, preferredTimescale: 600)) { [weak self] _ in
                 DispatchQueue.main.async {
                     guard let self = self, self.generation == current else { return }
                     self.seeking = false
@@ -522,12 +523,17 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         retryCount += 1
         let target = index
+        let playbackSeconds = player.currentTime().seconds
+        let itemDuration = player.currentItem?.duration.seconds ?? 0
+        let durationMs = itemDuration.isFinite && itemDuration > 0
+            ? Int(min(itemDuration, 86_400) * 1000) : (activeTrack?.durationMs ?? 0)
+        let resumeAt = OddioQueuePolicy.retryResumePosition(playbackSeconds, durationMs: durationMs)
         player.pause()
         telemetry.finish("error")
         let work = DispatchWorkItem { [weak self] in
             guard let self = self, self.generation == current, self.wantsPlayback, !self.interrupted else { return }
             self.retryWork = nil
-            self.loadTrack(target, retry: true)
+            self.loadTrack(target, retry: true, retryPosition: resumeAt)
         }
         retryWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + Double(retryCount), execute: work)
