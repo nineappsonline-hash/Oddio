@@ -80,6 +80,26 @@ jobs:
           npx cap sync ios
           python3 native/configure.py
           python3 native/privacy_manifest.py
+      - name: Verify generated native player and background audio setup
+        run: |
+          cd "$RUNNER_TEMP/oddio-ios"
+          python3 - <<'PY'
+          import pathlib, plistlib, xml.etree.ElementTree as ET
+          app = pathlib.Path('ios/App/App')
+          delegate = (app / 'AppDelegate.swift').read_text()
+          assert '@objc(OddioAudioPlugin)' in delegate, 'native player source missing'
+          assert 'class OddioViewController: CAPBridgeViewController' in delegate, 'bridge controller missing'
+          assert 'registerPluginInstance(OddioAudioPlugin())' in delegate, 'native plugin not registered'
+          controllers = [v for v in ET.parse(app / 'Base.lproj/Main.storyboard').iter('viewController')
+                         if v.get('customClass') == 'OddioViewController']
+          assert len(controllers) == 1, 'bridge storyboard controller not installed'
+          with (app / 'Info.plist').open('rb') as f:
+              info = plistlib.load(f)
+          assert 'audio' in info.get('UIBackgroundModes', []), 'background audio mode absent'
+          assert info.get('OddioSimulatorAudioQA') is True, 'simulator audio QA opt-in absent'
+          assert (app / 'PrivacyInfo.xcprivacy').exists(), 'privacy manifest missing'
+          print('PASS: native plugin, bridge controller, background audio and privacy manifest')
+          PY
       - name: Build unsigned simulator application
         run: |
           set -o pipefail
