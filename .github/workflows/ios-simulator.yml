@@ -115,7 +115,17 @@ jobs:
             echo 'FAIL: native AVPlayer did not request MP3 bytes'
             exit 1
           fi
-          echo 'PASS: native playback authorized and audio bytes served via HTTP'
+          if ! grep -Eq 'POST /api/tracks/50000000-0000-4000-8000-000000000002/playback 200' "$RUNNER_TEMP/oddio-local-api.log"; then
+            tail -n 65 "$RUNNER_TEMP/oddio-local-api.log"
+            echo 'FAIL: native Next did not authorize second track'
+            exit 1
+          fi
+          if ! grep -Eq 'GET /api/stream/50000000-0000-4000-8000-000000000002.* 206' "$RUNNER_TEMP/oddio-local-api.log"; then
+            tail -n 65 "$RUNNER_TEMP/oddio-local-api.log"
+            echo 'FAIL: native Next did not stream second MP3'
+            exit 1
+          fi
+          echo 'PASS: native playback and Next authorized and MP3 bytes streamed'
       - name: Show isolated API endpoints after native audio QA
         if: always()
         run: |

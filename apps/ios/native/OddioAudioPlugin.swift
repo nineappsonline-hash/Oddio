@@ -29,6 +29,11 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
     #if DEBUG
     #if targetEnvironment(simulator)
     private var simulatorReportedPlayback = false
+    // Simulator-only playback control E2E state machine.
+    private var simulatorControlPhase = 0
+    private var simulatorPausedAt = 0.0
+    private let simulatorFirstId = "50000000-0000-4000-8000-000000000001"
+    private let simulatorSecondId = "50000000-0000-4000-8000-000000000002"
     #endif
     #endif
     private var timer: Any?
@@ -139,9 +144,10 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
                 NSLog("[OddioSimQA] Native audio test scheduled")
                 DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
                     guard let self = self else { return }
-                    let item = Track(id: "50000000-0000-4000-8000-000000000001", title: "Oddio simulator audio test", artist: "Oddio", artwork: nil)
-                    self.originalQueue = [item]
-                    self.queue = [item]
+                    let item = Track(id: self.simulatorFirstId, title: "Oddio simulator audio test 1", artist: "Oddio", artwork: nil)
+                    let next = Track(id: self.simulatorSecondId, title: "Oddio simulator audio test 2", artist: "Oddio", artwork: nil)
+                    self.originalQueue = [item, next]
+                    self.queue = [item, next]
                     self.loadTrack(0)
                 }
             }
@@ -579,6 +585,49 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
            player.timeControlStatus == .playing {
             simulatorReportedPlayback = true
             NSLog("[OddioSimQA] AVPlayer advanced past 2 seconds track=%@ position=%.2f", trackId, seconds)
+        }
+        if OddioAPITransport.origin.absoluteString == "http://127.0.0.1:4317",
+           (Bundle.main.object(forInfoDictionaryKey: "OddioSimulatorAudioQA") as? Bool) == true,
+           seconds.isFinite, player.timeControlStatus == .playing {
+            if simulatorControlPhase == 0, trackId == simulatorFirstId, seconds >= 2 {
+                simulatorControlPhase = 1
+                stopIntent()
+                simulatorPausedAt = player.currentTime().seconds
+                NSLog("[OddioSimQA] Pause requested position=%.2f", simulatorPausedAt)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.3) { [weak self] in
+                    guard let self = self, self.simulatorControlPhase == 1 else { return }
+                    let pausedPosition = self.player.currentTime().seconds
+                    guard self.player.timeControlStatus != .playing,
+                          pausedPosition.isFinite,
+                          abs(pausedPosition - self.simulatorPausedAt) < 0.2 else {
+                        NSLog("[OddioSimQA] FAIL pause validation position=%.2f", pausedPosition)
+                        return
+                    }
+                    NSLog("[OddioSimQA] Pause verified")
+                    if self.start() {
+                        self.simulatorControlPhase = 2
+                        NSLog("[OddioSimQA] Resume requested")
+                    } else {
+                        NSLog("[OddioSimQA] FAIL resume rejected")
+                    }
+                }
+            } else if simulatorControlPhase == 2, trackId == simulatorFirstId,
+                      seconds >= simulatorPausedAt + 0.8 {
+                simulatorControlPhase = 3
+                NSLog("[OddioSimQA] Resume verified")
+                advance(1)
+                NSLog("[OddioSimQA] Next requested")
+            } else if simulatorControlPhase == 3, trackId == simulatorSecondId,
+                      seconds >= 1.3 {
+                simulatorControlPhase = 4
+                NSLog("[OddioSimQA] Next verified")
+                advance(-1)
+                NSLog("[OddioSimQA] Previous requested")
+            } else if simulatorControlPhase == 4, trackId == simulatorFirstId,
+                      seconds >= 1.3 {
+                simulatorControlPhase = 5
+                NSLog("[OddioSimQA] Previous verified")
+            }
         }
         #endif
         #endif

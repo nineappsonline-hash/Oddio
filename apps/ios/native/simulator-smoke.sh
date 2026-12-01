@@ -76,7 +76,7 @@ if [[ "${ODDIO_SIMULATOR_LOCAL_API:-0}" == "1" ]]; then
     sleep 5
     kill -0 "$pid"
     bounded 25 xcrun simctl spawn "$udid" log show --last 3m --style compact --predicate 'process == "App" AND eventMessage CONTAINS[c] "OddioSimQA"' > "$out/audio.log" 2>&1 || true
-    if grep -q 'AVPlayer advanced past 2 seconds' "$out/audio.log"; then
+    if grep -q 'Previous verified' "$out/audio.log" && grep -q 'Resume verified' "$out/audio.log" && grep -q 'Pause verified' "$out/audio.log" && grep -q 'Next verified' "$out/audio.log"; then
       success=1
       break
     fi
@@ -85,8 +85,8 @@ if [[ "${ODDIO_SIMULATOR_LOCAL_API:-0}" == "1" ]]; then
   echo '--- Native AVPlayer diagnostic events ---'
   grep 'OddioSimQA' "$out/audio.log" | tail -n 45 || true
   if [[ "$success" != 1 ]]; then
-    echo 'FAIL: no evidence that AVPlayer decoded and advanced demo audio'
+    echo 'FAIL: native audio playback/control sequence incomplete (play, pause, resume, next, previous)'
     exit 1
   fi
-  echo 'PASS: native AVPlayer actually decoded and advanced demo audio' | tee -a "$out/result.txt"
+  echo 'PASS: native AVPlayer played audio and verified pause/resume/next/previous' | tee -a "$out/result.txt"
 fi
