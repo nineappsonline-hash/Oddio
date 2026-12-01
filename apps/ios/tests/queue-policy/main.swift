@@ -131,7 +131,8 @@ precondition(OddioQueuePolicy.retryResumePosition(-1, durationMs: 120_000) == ni
 precondition(OddioQueuePolicy.retryResumePosition(.nan, durationMs: 120_000) == nil)
 precondition(OddioQueuePolicy.retryResumePosition(.infinity, durationMs: 120_000) == nil)
 precondition(OddioQueuePolicy.retryResumePosition(42.0, durationMs: 0) == nil)
-precondition(OddioQueuePolicy.retryResumePosition(59.9, durationMs: 60_000) == 59.5)
+// A one-second rewind from 59.9s is 58.9s; duration clamping only applies above the end.
+precondition(abs((OddioQueuePolicy.retryResumePosition(59.9, durationMs: 60_000) ?? -1) - 58.9) < 0.00001)
 precondition(OddioQueuePolicy.retryResumePosition(70.0, durationMs: 60_000) == 59.5)
 precondition(OddioQueuePolicy.retryResumePosition(2.0, durationMs: 1_500) == 1)
 print("Transient stream resume policy passed")
