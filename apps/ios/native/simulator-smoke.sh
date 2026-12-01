@@ -8,15 +8,18 @@ bundle=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist"
 # Bound each call separately so an audio/API failure is distinguishable from boot issues.
 bounded() {
   local seconds="$1"; shift
+  echo "[SimQA] Running (timeout=${seconds}s): $*" >&2
   python3 - "$seconds" "$@" <<'PY'
-import subprocess,sys
+import subprocess,sys,time
 seconds=float(sys.argv[1])
 command=sys.argv[2:]
+started=time.monotonic()
 try:
     result=subprocess.run(command,timeout=seconds)
 except subprocess.TimeoutExpired:
     print(f"FAIL: command exceeded {seconds:g}s: {' '.join(command)}",flush=True)
     sys.exit(124)
+print(f"[SimQA] command finished rc={result.returncode} elapsed={time.monotonic()-started:.1f}s: {' '.join(command[:4])}",flush=True)
 sys.exit(result.returncode)
 PY
 }
@@ -48,11 +51,12 @@ except subprocess.TimeoutExpired:
     print("FAIL: simulator boot exceeded 240 seconds; API connection was not tested",flush=True)
     sys.exit(124)
 PY
-bounded 20 xcrun simctl status_bar "$udid" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --batteryState discharging --batteryLevel 100 || true
-bounded 100 xcrun simctl install "$udid" "$app"
-launch=$(bounded 90 xcrun simctl launch "$udid" "$bundle")
+# Cosmetic status-bar overrides can hang SimulatorService and block app installation.
+# Skip them in CI; screenshots remain valid without a forced clock.
+bounded 180 xcrun simctl install "$udid" "$app"
+launch=$(bounded 150 xcrun simctl launch "$udid" "$bundle")
 echo "$launch" | tee "$out/launch.txt"
-pid=$(echo "$launch" | awk -F ': ' 'END {print $NF}')
+pid=$(echo "$launch" | sed -nE 's/^.*: ([0-9]+)$/\1/p' | tail -n 1)
 [[ "$pid" =~ ^[0-9]+$ ]]
 sleep 12
 kill -0 "$pid"
