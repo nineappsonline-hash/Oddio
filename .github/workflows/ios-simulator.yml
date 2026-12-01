@@ -30,6 +30,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Generate isolated playable demo MP3 for native AVPlayer
+        if: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/feature/ios-privacy')) }}
+        run: |
+          if ! command -v ffmpeg >/dev/null; then brew install ffmpeg; fi
+          mkdir -p apps/web/.data/seed-audio
+          ffmpeg -nostdin -hide_banner -loglevel error -y -f lavfi -i "sine=frequency=440:duration=9" -c:a libmp3lame -b:a 48k apps/web/.data/seed-audio/track-1.mp3
+          for n in 2 3 4 5 6; do cp apps/web/.data/seed-audio/track-1.mp3 "apps/web/.data/seed-audio/track-$n.mp3"; done
       - name: Start isolated local API for simulator
         if: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/feature/ios-privacy')) }}
         env:
@@ -38,20 +45,13 @@ jobs:
           NEXT_PUBLIC_SITE_URL: http://127.0.0.1:4317
           ACCOUNT_DELETION_ENABLED: 'false'
         run: |
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           npm run dev --workspace @ai-music/web -- --hostname 127.0.0.1 --port 4317 > "$RUNNER_TEMP/oddio-local-api.log" 2>&1 &
           for i in $(seq 1 60); do
             if curl --fail --silent http://127.0.0.1:4317/api/auth/session >/dev/null; then break; fi
             sleep 1
           done
           curl --fail --silent http://127.0.0.1:4317/api/auth/session >/dev/null
-      - name: Generate isolated playable demo MP3 for native AVPlayer
-        if: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/feature/ios-privacy')) }}
-        run: |
-          if ! command -v ffmpeg >/dev/null; then brew install ffmpeg; fi
-          mkdir -p apps/web/.data/seed-audio
-          ffmpeg -nostdin -hide_banner -loglevel error -y -f lavfi -i "sine=frequency=440:duration=9" -c:a libmp3lame -b:a 48k apps/web/.data/seed-audio/track-1.mp3
-          for n in 2 3 4 5 6; do cp apps/web/.data/seed-audio/track-1.mp3 "apps/web/.data/seed-audio/track-$n.mp3"; done
       - name: Prepare isolated app
         env:
           ODDIO_STAGING_ORIGIN: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/feature/ios-privacy')) && 'http://127.0.0.1:4317' || inputs.staging_origin }}
