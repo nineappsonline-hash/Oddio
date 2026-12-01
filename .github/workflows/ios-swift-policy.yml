@@ -2,7 +2,7 @@ name: Oddio iOS Swift policy checks
 on:
   workflow_dispatch:
   push:
-    branches: [feature/ios-privacy]
+    branches: [main]
     paths:
       - 'apps/ios/native/OddioQueuePolicy.swift'
       - 'apps/ios/native/OddioAudioPlugin.swift'
