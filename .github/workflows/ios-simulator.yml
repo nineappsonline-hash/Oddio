@@ -2,7 +2,7 @@ name: Oddio iOS simulator
 on:
   workflow_dispatch:
   push:
-    branches: [feature/ios-app, feature/ios-branding, feature/ios-compact-ui, feature/ios-localization, feature/ios-notifications, feature/ios-performance, feature/ios-security]
+    branches: [feature/ios-app, feature/ios-branding, feature/ios-compact-ui, feature/ios-localization, feature/ios-notifications, feature/ios-performance, feature/ios-security, feature/ios-privacy]
     paths:
       - 'apps/ios/**'
       - '.github/workflows/ios-simulator.yml'
@@ -37,10 +37,15 @@ jobs:
           "$RUNNER_TEMP/oddio-python/bin/python" native/branding.py "$RUNNER_TEMP/oddio-artwork"
           npx cap sync ios
           python3 native/configure.py
+          python3 native/privacy_manifest.py
       - name: Build unsigned simulator application
         run: |
           cd "$RUNNER_TEMP/oddio-ios"
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/oddio-build" CODE_SIGNING_ALLOWED=NO build
+          APP="$RUNNER_TEMP/oddio-build/Build/Products/Debug-iphonesimulator/App.app"
+          cp ios/App/App/PrivacyInfo.xcprivacy "$APP/PrivacyInfo.xcprivacy"
+          plutil -lint "$APP/PrivacyInfo.xcprivacy"
+          test -f "$APP/PrivacyInfo.xcprivacy"
           ditto -c -k --keepParent "$RUNNER_TEMP/oddio-build/Build/Products/Debug-iphonesimulator/App.app" "$RUNNER_TEMP/Oddio-simulator.zip"
       - uses: actions/upload-artifact@v4
         with:
