@@ -14,8 +14,8 @@ export function createDiscovery({root,status,section,node}){
    if(kind!=='directory')root.append(button('Back to discover',()=>view()));
    const collection=(label,items,getLabel,click)=>{root.append(node('h2',t(label)));const grid=node('div','','discover-grid');for(const item of items||[])grid.append(button(getLabel(item),()=>click(item)));if(!grid.children.length)grid.append(node('p',t('Nothing here yet.')));root.append(grid);};
    if(kind==='directory'){
-    root.append(node('h2',t('Discover music')),button('Top tracks · all time',()=>view('charts')),button('Soundspace',()=>view('soundspace')));
-    const mix=button('For you',async()=>{const n=++rev;root.replaceChildren();root.append(button('Back to discover',()=>view()));status.textContent=t('Loading mix…');const result=await request('/api/discovery/mix?kind=daily');if(!active||n!==rev)return;status.textContent='';section('Daily mix',result.tracks);if(!result.tracks?.length)root.append(node('p',t('No recommendations yet.')));});root.append(mix);
+    root.append(node('h2',t('Discover music')));const shortcuts=node('div','','discover-grid');shortcuts.append(button('Top tracks · all time',()=>view('charts')),button('Soundspace',()=>view('soundspace')));root.append(shortcuts);
+    const mix=button('For you',async()=>{const n=++rev;root.replaceChildren();root.append(button('Back to discover',()=>view()));status.textContent=t('Loading mix…');const result=await request('/api/discovery/mix?kind=daily');if(!active||n!==rev)return;status.textContent='';section('Daily mix',result.tracks);if(!result.tracks?.length)root.append(node('p',t('No recommendations yet.')));});shortcuts.append(mix);
     collection('Genres',data.genres,g=>language()==='ar'?(g.labelAr||g.labelEn):g.labelEn,g=>view('genre',{id:g.slug}));
     collection('Moods',data.moods,m=>language()==='ar'?(m.labelAr||m.labelEn):m.labelEn,m=>view('mood',{id:m.slug}));
     collection('Artists',data.artists,a=>a.name,a=>view('artist',{id:a.slug}));
@@ -31,7 +31,7 @@ export function createDiscovery({root,status,section,node}){
    } else if(kind==='soundspace'){
     root.append(node('h2',t('Soundspace')),node('p',t('Choose your mood and how adventurous your next listen should be.')));
     const form=node('form','','soundspace-form');
-    const select=(label,values,current)=>{const s=node('select');s.setAttribute('aria-label',label);for(const v of values){const o=node('option',t(v));o.value=v;s.append(o);}s.value=current;return s;};
+    const select=(label,values,current)=>{const s=node('select');s.setAttribute('aria-label',t(label));for(const v of values){const o=node('option',t(v));o.value=v;s.append(o);}s.value=current;return s;};
     const mood=select('Mood',['all','calm','energy','night','nostalgia'],params.mood||'all');
     const level=select('Discovery',['familiar','balanced','surprise'],params.discovery||'balanced');
     const submit=node('button',t('Update mix'));form.append(mood,level,submit);form.addEventListener('submit',e=>{e.preventDefault();view('soundspace',{mood:mood.value,discovery:level.value});});root.append(form);
