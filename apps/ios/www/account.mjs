@@ -5,12 +5,14 @@ const native = registerPlugin('OddioAudio');
 const $ = id => document.getElementById(id);
 export function initAccount(onChange) {
   let signup=false, busy=false, user=null;
+  let deletionAvailable=false;
   const form=$('account-form');
   function render() {
     $('account-button').textContent=user?.displayName || t('Account');
     $('account-form').hidden=!!user;
     $('account-mode').hidden=!!user;
     $('account-signout').hidden=!user;
+    $('account-delete').hidden=!user||!deletionAvailable;
     $('account-name').textContent=user ? user.displayName+' · @'+user.handle : '';
     $('signup-fields').hidden=!signup;
     for(const input of $('signup-fields').querySelectorAll('input')){input.disabled=!signup;input.required=signup;}
@@ -21,6 +23,8 @@ export function initAccount(onChange) {
   }
   async function refresh() {
     user=await request('/api/auth/session');
+    deletionAvailable=false;
+    if(user){try{const result=await request('/api/auth/delete-account');deletionAvailable=result?.enabled===true;}catch{}}
     render();
   }
   async function run(fn) {
@@ -54,6 +58,20 @@ export function initAccount(onChange) {
     if(user)throw new Error('Sign out could not be verified.');
     onChange();
   }));
+  const deletion=$('delete-account-dialog'), deletionForm=$('delete-account-form');
+  $('account-delete').addEventListener('click',()=>{if(busy||!user||!deletionAvailable)return;deletionForm.reset();$('delete-account-status').textContent='';deletion.showModal();});
+  $('delete-account-cancel').addEventListener('click',()=>{if(!busy)deletion.close();});
+  deletion.addEventListener('close',()=>deletionForm.reset());
+  deletion.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
+  deletionForm.addEventListener('submit',async e=>{
+    e.preventDefault();if(busy||!user||!deletionAvailable||!deletionForm.elements.confirm.checked)return;
+    busy=true;const submit=deletionForm.querySelector('[type=submit]');submit.disabled=true;
+    try{const result=await request('/api/auth/delete-account','POST',{password:deletionForm.elements.password.value,confirm:true});
+      if(result?.requested!==true)throw Error(t('Deletion request failed'));
+      deletion.close();$('account-message').textContent=t('Deletion requested');}
+    catch(e){$('delete-account-status').textContent=e.message||t('Deletion request failed');}
+    finally{busy=false;submit.disabled=false;deletionForm.elements.password.value='';}
+  });
   render();
   return refresh().catch(()=>{});
 }
