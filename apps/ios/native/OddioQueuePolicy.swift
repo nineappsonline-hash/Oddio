@@ -7,6 +7,12 @@ enum OddioQueuePolicy {
         remaining.remove(at: index)
         return ([current] + remaining.shuffled(), 0)
     }
+    // Preserve the first occurrence of each track. Duplicate IDs otherwise
+    // make shuffle restoration lose items and desynchronize the native queue.
+    static func uniqueById<T>(_ items: [T], id: (T) -> String) -> [T] {
+        var seen = Set<String>()
+        return items.filter { seen.insert(id($0)).inserted }
+    }
     static func transientFailure(code: Int?, status: Int?) -> Bool {
         // A definitive HTTP response outranks a transport error attached to
         // the same request. Never retry expired/forbidden playback tokens.
