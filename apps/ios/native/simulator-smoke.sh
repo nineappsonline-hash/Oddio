@@ -23,7 +23,15 @@ cleanup() {
 }
 trap cleanup EXIT
 xcrun simctl boot "$udid" || true
-xcrun simctl bootstatus "$udid" -b
+echo "Waiting for iPhone simulator boot (maximum 240 seconds)"
+python3 - "$udid" <<'PY'
+import subprocess,sys
+try:
+    subprocess.run(["xcrun","simctl","bootstatus",sys.argv[1],"-b"],check=True,timeout=240)
+except subprocess.TimeoutExpired:
+    print("FAIL: simulator boot exceeded 240 seconds; API connection was not tested",flush=True)
+    sys.exit(124)
+PY
 xcrun simctl status_bar "$udid" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --batteryState discharging --batteryLevel 100 || true
 xcrun simctl install "$udid" "$app"
 launch=$(xcrun simctl launch "$udid" "$bundle")
