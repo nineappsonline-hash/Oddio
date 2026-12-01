@@ -2,7 +2,7 @@ name: Oddio iOS simulator
 on:
   workflow_dispatch:
   push:
-    branches: [feature/ios-app, feature/ios-branding, feature/ios-compact-ui]
+    branches: [feature/ios-app, feature/ios-branding, feature/ios-compact-ui, feature/ios-localization]
     paths:
       - 'apps/ios/**'
       - '.github/workflows/ios-simulator.yml'
