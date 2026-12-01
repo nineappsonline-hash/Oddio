@@ -89,3 +89,11 @@ The web monorepo now explicitly includes `apps/web` instead of the wildcard `app
 - Six focused policy checks compiled and passed with Swift 6.2.1 on Linux using a local reconstruction of the checked-in pure Swift policy; this is **not** a verified full repository CI run or iOS simulator build.
 - The available GitHub connector's workflow-run listing only includes PR-triggered runs, so an empty result must not be interpreted as an Actions failure or success for branch push builds.
 - Neither Vercel status nor isolated Swift policy tests establish App Store readiness; a green `Oddio iOS simulator` run and its audio smoke logs are mandatory.
+
+## Simulator CI reliability follow-up (December 1, 2026)
+
+- Corrected the local AVPlayer E2E backend assertion for the second track: both HTTP 200 (full file) and HTTP 206 (byte range) are valid stream responses. The simulator still independently requires decoded playback and Play/Pause/Next/Previous verification.
+- Reordered macOS simulator setup so demo MP3 fixture generation completes before starting the Next.js API. Root dependencies are now installed with `npm ci` rather than mutating the lockfile with `npm install`.
+- Raised the macOS simulator job timeout to 35 minutes to accommodate cold SwiftPM/Xcode dependency resolution; GitHub Actions usage remains subject to repository plan and runner billing rules.
+- Added a dependency-free `ci-contract.test.mjs` guard covering API response codes, decoded playback markers, fixture setup order, and deterministic web install. The lightweight Linux Swift policy workflow also executes it.
+- These commits fix CI false-negative conditions; success still requires a confirmed green GitHub macOS job and its uploaded smoke artifacts. Push-triggered workflow results are not accessible through the currently available GitHub connector.
