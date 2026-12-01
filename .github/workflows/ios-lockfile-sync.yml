@@ -2,7 +2,7 @@ name: Oddio isolated iOS workspace verification
 on:
   workflow_dispatch:
   push:
-    branches: [feature/ios-privacy]
+    branches: [main]
     paths:
       - 'package.json'
       - 'package-lock.json'
@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   verify:
-    if: github.ref == 'refs/heads/feature/ios-privacy'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
