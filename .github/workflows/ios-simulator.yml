@@ -31,6 +31,8 @@ jobs:
           "$RUNNER_TEMP/oddio-python/bin/pip" install Pillow==11.3.0
           npm install --no-audit --no-fund
           node --test tests/*.test.mjs
+          swiftc native/OddioQueuePolicy.swift tests/queue-policy/main.swift -o "$RUNNER_TEMP/oddio-queue-tests"
+          "$RUNNER_TEMP/oddio-queue-tests"
           npm run build
           npx cap add ios --packagemanager SPM
           npx cap sync ios
