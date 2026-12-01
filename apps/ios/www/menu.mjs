@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 export function contentMenu(node,title,items){
   const trigger=node('button','⋯','more-button');trigger.type='button';
   trigger.setAttribute('aria-label','More options: '+title);trigger.setAttribute('aria-haspopup','dialog');
@@ -7,7 +8,7 @@ export function contentMenu(node,title,items){
     document.getElementById('content-menu-title').textContent=title;
     actions.replaceChildren();
     for(const item of items.filter(Boolean)){
-      const button=node('button',typeof item.label==='function'?item.label():item.label);button.type='button';
+      const button=node('button',t(typeof item.label==='function'?item.label():item.label));button.type='button';
       button.addEventListener('click',async()=>{
         dialog.close();
         try{await item.run();}catch(e){document.getElementById('status').textContent=e.message||'Action unavailable';}
