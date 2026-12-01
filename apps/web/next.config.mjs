@@ -18,6 +18,20 @@ const nextConfig = {
     ignoreDuringBuilds: false,
   },
   typedRoutes: false,
+  // Emit coarse-grained Webpack progress only in isolated iOS demo CI.
+  // This reveals which compiler phase hangs without changing production output.
+  webpack(config, { webpack, isServer }) {
+    if (process.env.DEMO_MODE === 'true' && process.env.ODDIO_BUILD_DIAGNOSTICS === '1') {
+      let lastBucket = -1;
+      config.plugins.push(new webpack.ProgressPlugin((fraction, message, ...details) => {
+        const bucket = Math.floor(fraction * 20);
+        if (bucket <= lastBucket && fraction < 1) return;
+        lastBucket = bucket;
+        console.log('[oddio-webpack]', isServer ? 'server' : 'client', Math.round(fraction * 100) + '%', message, details.slice(0, 2).join(' '));
+      }));
+    }
+    return config;
+  },
   async headers() {
     return [
       {
