@@ -83,8 +83,16 @@ export async function initPlayer() {
   });
   await audio.addListener('reset',()=>{playing=false;currentId='';cues=[];lyricState='idle';position=0;$('player').hidden=true;$('full-player').hidden=true;$('cover').removeAttribute('src');error('');});
   await audio.addListener('failed', s=>error(s.message || 'Track unavailable'));
-  $('expand-player').addEventListener('click',()=>{$('full-player').hidden=false;$('close-player').focus();});
-  $('close-player').addEventListener('click',()=>{$('full-player').hidden=true;$('expand-player').focus();});
+  const background=[document.querySelector('.app-header'),document.querySelector('main'),document.querySelector('.bottom-nav'),$('player'),document.querySelector('footer')];
+  function fullScreen(open) {
+    $('full-player').hidden=!open;
+    for(const element of background) if(element) element.inert=open;
+    if(open)$('close-player').focus();else if(!$('player').hidden)$('expand-player').focus();
+  }
+  $('expand-player').addEventListener('click',()=>fullScreen(true));
+  $('close-player').addEventListener('click',()=>fullScreen(false));
+  $('full-player').addEventListener('keydown',e=>{if(e.key==='Escape')fullScreen(false);});
+  await audio.addListener('reset',()=>fullScreen(false));
   $('lyrics-toggle').addEventListener('click',()=>{lyricsVisible=!lyricsVisible;if(lyricsVisible&&lyricState==='idle')void loadLyrics(currentId);showLyrics();});
   $('audio-output').addEventListener('click',()=>action(()=>audio.showAudioOutput({arabic:document.documentElement.lang==='ar'})));
   $('shuffle').addEventListener('click',()=>action(()=>audio.setModes({shuffle:!shuffle})));
