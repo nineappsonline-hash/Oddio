@@ -53,8 +53,8 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
     private var activeTrack: Track?
     private var trackId = ""
     private var generation = 0
-    private var resumeAfterInterruption = false
-    private var interrupted = false
+    private var interruption = OddioInterruptionPolicy()
+    private var interrupted: Bool { interruption.interrupted }
     private var terminalItem = false
     private var lastMetadataUpdate = 0.0
     private let artworkCache = NSCache<NSURL, UIImage>()
@@ -86,17 +86,13 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             self.interruptionObserver = NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
                 guard let self = self, let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt, let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
                 if type == .began {
-                    guard !self.interrupted else { return }
-                    self.interrupted = true
-                    self.resumeAfterInterruption = self.wantsPlayback
+                    guard self.interruption.begin(wantsPlayback: self.wantsPlayback) else { return }
                     self.wantsPlayback = false
                     self.telemetry.pause(); self.player.pause(); self.publish()
                 } else {
                     let options = AVAudioSession.InterruptionOptions(rawValue: note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0)
                     guard self.interrupted else { return }
-                    let resume = self.resumeAfterInterruption && options.contains(.shouldResume)
-                    self.interrupted = false
-                    self.resumeAfterInterruption = false
+                    let resume = self.interruption.end(shouldResume: options.contains(.shouldResume))
                     if resume { self.start() } else { self.publish() }
                 }
             }
@@ -180,7 +176,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             self.index = -1
             self.trackId = ""
             self.wantsPlayback = false
-            self.resumeAfterInterruption = false
+            self.interruption.cancelResume()
             self.metadata = [:]
             self.terminalItem = false
             self.seeking = false
@@ -273,7 +269,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         trackId = track.id
         terminalItem = false
         wantsPlayback = !interrupted
-        resumeAfterInterruption = interrupted
+        interruption.requestPlayback()
         metadata = [MPMediaItemPropertyTitle: track.title, MPMediaItemPropertyArtist: track.artist]
         publish()
         fetchArtwork(track, current)
@@ -367,7 +363,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         savePodcastProgress()
         telemetry.pause()
         wantsPlayback = false
-        resumeAfterInterruption = false
+        interruption.cancelResume()
         player.pause()
         publish()
     }
