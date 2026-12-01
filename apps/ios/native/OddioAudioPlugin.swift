@@ -171,7 +171,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
     }
     @objc func apiRequest(_ call: CAPPluginCall) {
         guard let path = call.getString("path"), path.hasPrefix("/api/"),
-              let url = URL(string: path, relativeTo: URL(string: "https://oddio.online"))?.absoluteURL,
+              let url = URL(string: path, relativeTo: OddioAPITransport.origin)?.absoluteURL,
               OddioAPITransport.allowed(url) else { call.reject("Invalid API path"); return }
         let method = call.getString("method") ?? "GET"
         guard ["GET", "POST", "DELETE", "PATCH", "PUT"].contains(method) else { call.reject("Invalid method"); return }
@@ -326,11 +326,11 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         publish()
         fetchArtwork(track, current)
         if track.podcast {
-            guard UUID(uuidString: track.id) != nil, let url = URL(string: "https://oddio.online/api/podcasts/episodes/\(track.id)/audio") else { fail(current, "Invalid episode"); return }
+            guard UUID(uuidString: track.id) != nil, let url = OddioAPITransport.endpoint("/api/podcasts/episodes/\(track.id)/audio") else { fail(current, "Invalid episode"); return }
             install(track, url: url, sessionId: UUID().uuidString, durationMs: track.durationMs, current: current)
             return
         }
-        var endpoint = URL(string: "https://oddio.online/api/tracks")!
+        var endpoint = OddioAPITransport.endpoint("/api/tracks")!
         endpoint.appendPathComponent(track.id)
         endpoint.appendPathComponent("playback")
         var auth = URLRequest(url: endpoint, timeoutInterval: 20)
@@ -347,7 +347,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
                 guard let response = response as? HTTPURLResponse, (200..<300).contains(response.statusCode),
                       let data = data, let envelope = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                       let payload = envelope["data"] as? [String: Any], let sessionId = payload["sessionId"] as? String, let raw = payload["streamUrl"] as? String,
-                      let url = URL(string: raw, relativeTo: URL(string: "https://oddio.online"))?.absoluteURL,
+                      let url = URL(string: raw, relativeTo: OddioAPITransport.origin)?.absoluteURL,
                       OddioAPITransport.allowed(url), url.path.hasPrefix("/api/stream/") else {
                     self.fail(current, "Playback authorization failed"); return
                 }
@@ -489,7 +489,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         if completed { podcastFinished = true }
         lastPodcastSave = ProcessInfo.processInfo.systemUptime
         let entry: [String: Any] = ["episodeId": track.id, "seconds": min(seconds,duration), "duration": duration, "updatedAt": Int64(Date().timeIntervalSince1970 * 1000), "completed": completed]
-        var req = URLRequest(url: URL(string: "https://oddio.online/api/podcasts/progress")!, timeoutInterval: 15)
+        var req = URLRequest(url: OddioAPITransport.endpoint("/api/podcasts/progress")!, timeoutInterval: 15)
         req.httpMethod = "PUT"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.setValue(OddioPlaybackTelemetry.userAgent, forHTTPHeaderField: "User-Agent")
