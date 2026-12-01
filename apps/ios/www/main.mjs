@@ -18,11 +18,11 @@ applyLanguage();
 const langButton=document.getElementById('language-switch');
 langButton.textContent=language()==='ar'?'English':'العربية';
 langButton.addEventListener('click',()=>{setLanguage(language()==='ar'?'en':'ar');location.reload();});
-function selectNav(id){for(const b of document.querySelectorAll('.bottom-nav button')){if(b.id===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}}
-for(const b of document.querySelectorAll('.bottom-nav button'))b.addEventListener('click',()=>selectNav(b.id));
+function selectNav(id){const homeView=id==='nav-home';form.hidden=!homeView;document.querySelector('main > h1').hidden=!homeView;document.body.dataset.screen=id;for(const b of document.querySelectorAll('.bottom-nav button')){if(b.id===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}}
+for(const b of document.querySelectorAll('.bottom-nav button'))b.addEventListener('click',()=>{selectNav(b.id);window.scrollTo(0,0);});
 document.getElementById('nav-home').addEventListener('click',()=>document.getElementById('home').click());
 function node(tag, text, className) {
-  const el = document.createElement(tag); if(tag==='strong'||tag==='small')el.dir='auto'; if(text) el.textContent=text; if(className)el.className=className; return el;
+  const el = document.createElement(tag); if(['strong','small','h2','p'].includes(tag))el.dir='auto'; if(text) el.textContent=text; if(className)el.className=className; return el;
 }
 function section(title, tracks) {
   if (!Array.isArray(tracks) || !tracks.length) return;
