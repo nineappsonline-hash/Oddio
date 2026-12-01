@@ -24,6 +24,27 @@ const nextConfig = {
   // This reveals which compiler phase hangs without changing production output.
   webpack(config, { webpack, isServer }) {
     if (process.env.DEMO_MODE === 'true' && process.env.ODDIO_BUILD_DIAGNOSTICS === '1') {
+      // Mark compilation lifecycle hooks so a 65% build stall can be located
+      // between finishModules, sealing, optimization and asset emission.
+      config.plugins.push({
+        apply(compiler) {
+          compiler.hooks.compilation.tap('OddioPhaseDiagnostics', (compilation) => {
+            for (const hook of ['finishModules', 'seal', 'afterSeal', 'optimizeDependencies', 'afterOptimizeDependencies', 'optimizeModules', 'afterOptimizeModules', 'optimizeChunks', 'afterOptimizeChunks', 'processAssets']) {
+              const target = compilation.hooks[hook];
+              if (target && typeof target.tap === 'function') {
+                target.tap({ name: 'OddioPhaseDiagnostics', stage: -10000 }, () => {
+                  console.log('[oddio-phase]', isServer ? 'server' : 'client', hook, new Date().toISOString());
+                });
+              }
+            }
+          });
+          for (const hook of ['afterCompile', 'emit', 'afterEmit', 'done']) {
+            compiler.hooks[hook].tap('OddioPhaseDiagnostics', () => {
+              console.log('[oddio-compiler]', isServer ? 'server' : 'client', hook, new Date().toISOString());
+            });
+          }
+        },
+      });
       let lastBucket = -1;
       config.plugins.push(new webpack.ProgressPlugin((fraction, message, ...details) => {
         const bucket = Math.floor(fraction * 20);
