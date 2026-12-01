@@ -83,7 +83,7 @@ final class OddioPlaybackTelemetry {
         Self.deliver(request, attempt: 0)
     }
     private static func deliver(_ request: URLRequest, attempt: Int) {
-        URLSession.shared.dataTask(with: request) { _, response, error in
+        OddioAPITransport.shared.session.dataTask(with: request) { _, response, error in
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
             guard attempt < 2, error != nil || status == 429 || status >= 500 else { return }
             DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + Double(attempt + 1) * 1.5) {
