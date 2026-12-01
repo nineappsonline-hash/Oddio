@@ -26,6 +26,9 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
     private var timer: Any?
     private var endObserver: NSObjectProtocol?
     private var failureObserver: NSKeyValueObservation?
+    private var endFailureObserver: NSObjectProtocol?
+    private var retryWork: DispatchWorkItem?
+    private var retryCount = 0
     private var interruptionObserver: NSObjectProtocol?
     private var routeObserver: NSObjectProtocol?
     private var metadata: [String: Any] = [:]
@@ -163,6 +166,10 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             self.activeTrack = nil
             self.telemetry.finish("pause")
             self.generation += 1
+            self.retryWork?.cancel()
+            self.retryWork = nil
+            self.retryCount = 0
+            if let old = self.endFailureObserver { NotificationCenter.default.removeObserver(old); self.endFailureObserver = nil }
             self.request?.cancel()
             self.request = nil
             self.artworkRequest?.cancel()
@@ -248,8 +255,12 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
     private func advance(_ offset: Int) {
         if let target = OddioQueuePolicy.next(index: index, count: queue.count, offset: offset, repeatMode: repeatMode) { loadTrack(target) }
     }
-    private func loadTrack(_ target: Int) {
+    private func loadTrack(_ target: Int, retry: Bool = false) {
         guard queue.indices.contains(target) else { return }
+        retryWork?.cancel()
+        retryWork = nil
+        if !retry { retryCount = 0 }
+        if let old = endFailureObserver { NotificationCenter.default.removeObserver(old); endFailureObserver = nil }
         savePodcastProgress()
         telemetry.finish("pause")
         seeking = false
@@ -285,15 +296,18 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         auth.httpMethod = "POST"
         auth.setValue("application/json", forHTTPHeaderField: "Accept")
         auth.setValue(OddioPlaybackTelemetry.userAgent, forHTTPHeaderField: "User-Agent")
-        request = OddioAPITransport.shared.session.dataTask(with: auth) { [weak self] data, response, _ in
+        request = OddioAPITransport.shared.session.dataTask(with: auth) { [weak self] data, response, error in
             DispatchQueue.main.async {
                 guard let self = self, self.generation == current else { return }
                 self.request = nil
+                if OddioQueuePolicy.transientFailure(code: (error as? URLError)?.code.rawValue, status: (response as? HTTPURLResponse)?.statusCode) {
+                    self.recover(current, "Connection interrupted"); return
+                }
                 guard let response = response as? HTTPURLResponse, (200..<300).contains(response.statusCode),
                       let data = data, let envelope = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                       let payload = envelope["data"] as? [String: Any], let sessionId = payload["sessionId"] as? String, let raw = payload["streamUrl"] as? String,
                       let url = URL(string: raw, relativeTo: URL(string: "https://oddio.online"))?.absoluteURL,
-                      url.scheme == "https", url.host == "oddio.online" else {
+                      OddioAPITransport.allowed(url), url.path.hasPrefix("/api/stream/") else {
                     self.fail(current, "Playback authorization failed"); return
                 }
                 self.install(track, url: url, sessionId: sessionId, durationMs: (payload["durationMs"] as? NSNumber)?.intValue ?? 0, current: current)
@@ -316,8 +330,17 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             if let target = OddioQueuePolicy.ended(index: self.index, count: self.queue.count, repeatMode: self.repeatMode) { self.loadTrack(target) }
             else { self.wantsPlayback = false; self.publish() }
         }
+        self.endFailureObserver = NotificationCenter.default.addObserver(forName: .AVPlayerItemFailedToPlayToEndTime, object: item, queue: .main) { [weak self] note in
+            let error = note.userInfo?[AVPlayerItemFailedToPlayToEndTimeErrorKey] as? URLError
+            if OddioQueuePolicy.transientFailure(code: error?.code.rawValue, status: nil) { self?.recover(current, "Connection interrupted") }
+            else { self?.fail(current, "Track unavailable") }
+        }
         self.failureObserver = item.observe(\.status, options: [.initial, .new]) { [weak self] item, _ in
-            DispatchQueue.main.async { if item.status == .failed { self?.fail(current, "Track unavailable") } }
+            DispatchQueue.main.async {
+                guard item.status == .failed else { return }
+                if OddioQueuePolicy.transientFailure(code: (item.error as? URLError)?.code.rawValue, status: nil) { self?.recover(current, "Connection interrupted") }
+                else { self?.fail(current, "Track unavailable") }
+            }
         }
         self.player.replaceCurrentItem(with: item)
         if track.podcast && track.resume > 0 {
@@ -333,12 +356,32 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         self.publish()
     } catch { self.fail(current, "Audio session unavailable") }
     }
-    private func fail(_ current: Int, _ message: String) {
-        guard generation == current else { return }
+    private func recover(_ current: Int, _ message: String) {
+        guard generation == current, !terminalItem, retryWork == nil else { return }
+        guard wantsPlayback, !interrupted, retryCount < 2 else {
+            fail(current, message, skip: false); return
+        }
+        retryCount += 1
+        let target = index
+        player.pause()
+        telemetry.finish("error")
+        let work = DispatchWorkItem { [weak self] in
+            guard let self = self, self.generation == current, self.wantsPlayback, !self.interrupted else { return }
+            self.retryWork = nil
+            self.loadTrack(target, retry: true)
+        }
+        retryWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + Double(retryCount), execute: work)
+        publish()
+    }
+    private func fail(_ current: Int, _ message: String, skip: Bool = true) {
+        guard generation == current, !terminalItem else { return }
+        retryWork?.cancel()
+        retryWork = nil
         terminalItem = true
         telemetry.finish("error")
         notifyListeners("failed", data: ["id": trackId, "message": message])
-        if let target = OddioQueuePolicy.failed(index: index, count: queue.count, wantsPlayback: wantsPlayback) { loadTrack(target) }
+        if let target = OddioQueuePolicy.failed(index: index, count: queue.count, wantsPlayback: wantsPlayback && skip) { loadTrack(target) }
         else { stopIntent() }
     }
     private func fetchArtwork(_ track: Track, _ current: Int) {
@@ -360,6 +403,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         artworkRequest?.resume()
     }
     private func stopIntent() {
+        if retryWork != nil { retryWork?.cancel(); retryWork = nil; terminalItem = true }
         savePodcastProgress()
         telemetry.pause()
         wantsPlayback = false
