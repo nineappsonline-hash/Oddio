@@ -97,3 +97,9 @@ The web monorepo now explicitly includes `apps/web` instead of the wildcard `app
 - Raised the macOS simulator job timeout to 35 minutes to accommodate cold SwiftPM/Xcode dependency resolution; GitHub Actions usage remains subject to repository plan and runner billing rules.
 - Added a dependency-free `ci-contract.test.mjs` guard covering API response codes, decoded playback markers, fixture setup order, and deterministic web install. The lightweight Linux Swift policy workflow also executes it.
 - These commits fix CI false-negative conditions; success still requires a confirmed green GitHub macOS job and its uploaded smoke artifacts. Push-triggered workflow results are not accessible through the currently available GitHub connector.
+
+## Isolated macOS CI path fix
+- Fixed an actual macOS simulator workflow blocker: `apps/ios/tests/ci-contract.test.mjs` reads the checked-out repository's `.github/workflows/ios-simulator.yml` and `apps/web/src/app/api/stream/[id]/route.ts`, so running it from a temp directory containing only `apps/ios` throws a missing-file error before Xcode starts.
+- The simulator workflow now runs `node --test apps/ios/tests/ci-contract.test.mjs` **from the repository root** before creating the isolated native app, then runs the other `tests/*.test.mjs` in isolation while excluding the root-dependent contract file. Added a guard test enforcing that split.
+- A direct source-to-workflow consistency check confirmed the root test precedes the isolated copy, the temp suite excludes it, and the second-track HTTP check accepts both 200 and 206.
+- The GitHub connector cannot list push-triggered Actions runs in this integration, and the `workflow_dispatch` button cannot appear while these workflow files are absent from the repository's default branch. Branch push remains the intended safe trigger; neither a green macOS build nor a simulator playback pass has been independently observed.
