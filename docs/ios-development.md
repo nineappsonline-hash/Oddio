@@ -75,3 +75,5 @@ The web monorepo now explicitly includes `apps/web` instead of the wildcard `app
 - Added Swift tests for a 2-second failed attempt after a 41-second resume point, for new forward progress, and for fallback clamping.
 - Added `.github/workflows/ios-swift-policy.yml` to compile/run the native Swift queue policy on Ubuntu and run pure Node.js queue/event tests without Xcode or Capacitor package installation. This complements, but does not replace, the macOS simulator workflow.
 - Five standalone native Swift retry-policy checks passed locally with Swift 6.2.1 on Linux. Full GitHub CI and native simulator results remain unconfirmed.
+
+- Follow-up guard: explicit Play after cancelling a pending retry now preserves the saved resume point across the fresh playback authorization request; selecting a different track still clears it.
