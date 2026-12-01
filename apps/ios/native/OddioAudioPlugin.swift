@@ -20,6 +20,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "setModes", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "resetPlayback", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "apiRequest", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "backendConfiguration", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "share", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "haptic", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "showAudioOutput", returnType: CAPPluginReturnPromise)
@@ -169,6 +170,10 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             call.resolve()
         }
     }
+    @objc func backendConfiguration(_ call: CAPPluginCall) {
+        call.resolve(["origin": OddioAPITransport.origin.absoluteString])
+    }
+
     @objc func apiRequest(_ call: CAPPluginCall) {
         guard let path = call.getString("path"), path.hasPrefix("/api/"),
               let url = URL(string: path, relativeTo: OddioAPITransport.origin)?.absoluteURL,
