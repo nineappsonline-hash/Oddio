@@ -14,3 +14,12 @@ The placeholder must be replaced before distribution.
 - Integrate Swift AVPlayer, AVAudioSession and MPRemoteCommandCenter, with native queue and playback events.
 - Validate background transitions, qualified plays, interruptions and real-device behavior.
 - Configure signing, privacy declarations, universal links and App Store submission later.
+
+## Independent iOS dependencies and web CI (December 1, 2026)
+
+The web monorepo now explicitly includes `apps/web` instead of the wildcard `apps/*` in both root `package.json` and `package-lock.json`. This keeps the native Capacitor app in `apps/ios`, but prevents Vercel's frozen `npm ci` from treating unlisted native packages as web dependencies.
+
+- Web: install and build from the repository root using the root lockfile.
+- iOS: install from `apps/ios`, build its bundled JavaScript with `npm run build`, then use Capacitor/Xcode on macOS to build the native app.
+- `.github/workflows/ios-lockfile-sync.yml` now verifies this isolation and both install paths; despite its historical filename it no longer writes to GitHub.
+- The previous Vercel preview failed because the old wildcard workspaces included the untracked Capacitor dependency tree. Success of the new preview and iPhone simulator still needs confirmation.
