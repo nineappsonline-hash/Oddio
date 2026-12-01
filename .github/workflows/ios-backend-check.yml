@@ -56,7 +56,7 @@ jobs:
           ) &
           monitor=$!
           trap 'kill "$monitor" 2>/dev/null || true' EXIT
-          timeout --signal=TERM --kill-after=15s 420s npm run build
+          timeout --signal=TERM --kill-after=15s 180s npm run build
   api-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 12
