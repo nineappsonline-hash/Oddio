@@ -24,3 +24,23 @@ enum OddioQueuePolicy {
         return next(index: index, count: count, offset: 1, repeatMode: "off")
     }
 }
+
+struct OddioInterruptionPolicy {
+    private(set) var interrupted = false
+    private var pendingResume = false
+    mutating func begin(wantsPlayback: Bool) -> Bool {
+        guard !interrupted else { return false }
+        interrupted = true
+        pendingResume = wantsPlayback
+        return true
+    }
+    mutating func cancelResume() { pendingResume = false }
+    mutating func requestPlayback() { if interrupted { pendingResume = true } }
+    mutating func end(shouldResume: Bool) -> Bool {
+        guard interrupted else { return false }
+        let resume = pendingResume && shouldResume
+        interrupted = false
+        pendingResume = false
+        return resume
+    }
+}
