@@ -58,3 +58,9 @@ The web monorepo now explicitly includes `apps/web` instead of the wildcard `app
 - Resume positions are finite, positive and clamped before the item end. Where duration/time is unavailable, the original safe start/resume behavior is preserved.
 - Swift queue-policy assertions cover a normal timestamp, near-end playback, invalid/unknown durations, negative/nonfinite times and short tracks.
 - Native device/simulator validation is still required to verify network transitions, seek completion and actual decoded playback; these code changes are not evidence of a passing simulator build.
+
+## Consecutive network retry position preservation
+- The native AVPlayer now carries a captured resume point across consecutive transient retry failures, including authorization attempts that fail before a replacement AVPlayerItem has a timestamp.
+- A fresh track selection or explicit playback reset clears the retained point; terminal failure also clears it to avoid carrying a position into an unrelated track.
+- The pure Swift retry-position policy validates fallback values and prefers newly measured playback when available. Regression assertions cover two failures, invalid fallback values, and progress beyond the previous resume point.
+- Verification is pending macOS/iPhone simulator and live background playback tests. Existing Vercel previews had not yet completed at inspection time.
