@@ -105,3 +105,13 @@ precondition(!emptyControls.play && !emptyControls.pause && !emptyControls.toggl
 let loadingControls = OddioQueuePolicy.remoteAvailability(hasTrack: true, interrupted: false, wantsPlayback: true, canNext: true, canPrevious: false, hasItem: false, terminal: false, hasDuration: false)
 precondition(!loadingControls.play && loadingControls.pause && loadingControls.next && !loadingControls.seek)
 print("Remote command eligibility passed")
+
+let repeatedIds = ["song-a", "song-b", "song-a", "song-c", "song-b"]
+let cleanIds = OddioQueuePolicy.uniqueById(repeatedIds) { $0 }
+precondition(cleanIds == ["song-a", "song-b", "song-c"])
+precondition(OddioQueuePolicy.uniqueById([String]()) { $0 }.isEmpty)
+let shuffleAfterDedup = OddioQueuePolicy.order(cleanIds, current: "song-b", shuffle: true)!
+precondition(shuffleAfterDedup.items.count == 3)
+precondition(shuffleAfterDedup.items.sorted() == cleanIds.sorted())
+precondition(shuffleAfterDedup.items[shuffleAfterDedup.index] == "song-b")
+print("Native queue de-duplication passed")
