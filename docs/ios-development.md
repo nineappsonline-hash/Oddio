@@ -77,3 +77,9 @@ The web monorepo now explicitly includes `apps/web` instead of the wildcard `app
 - Five standalone native Swift retry-policy checks passed locally with Swift 6.2.1 on Linux. Full GitHub CI and native simulator results remain unconfirmed.
 
 - Follow-up guard: explicit Play after cancelling a pending retry now preserves the saved resume point across the fresh playback authorization request; selecting a different track still clears it.
+
+## AVPlayer callback Swift compilation gate
+- Fixed two native AVPlayer error callbacks that attempted optional chaining (`self?.recover` / `self?.fail`) after a successful `guard let self = self` binding. This is a Swift compile error, confirmed against Swift 6.2.1 locally in a minimal isolated reproduction.
+- Added `apps/ios/tests/swift-source.test.mjs` to detect the regression in the failure-notification and KVO callbacks.
+- The lightweight `.github/workflows/ios-swift-policy.yml` now runs the regression test and triggers when `OddioAudioPlugin.swift` changes; the full macOS simulator workflow also runs all `apps/ios/tests/*.test.mjs` tests.
+- The Swift reproduction demonstrates the old code did not typecheck. Full iOS app compilation and simulator audio tests are pending a confirmed GitHub Actions result; do not claim App Store readiness or a successful native build from this source check.
