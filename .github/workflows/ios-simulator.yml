@@ -31,7 +31,7 @@ jobs:
         with:
           node-version: '22'
       - name: Start isolated local API for simulator
-        if: ${{ inputs.local_demo_api }}
+        if: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/feature/ios-privacy')) }}
         env:
           DEMO_MODE: 'true'
           DEMO_AUTH_SECRET: simulator-only-demo-secret
@@ -47,8 +47,8 @@ jobs:
           curl --fail --silent http://127.0.0.1:4317/api/auth/session >/dev/null
       - name: Prepare isolated app
         env:
-          ODDIO_STAGING_ORIGIN: ${{ inputs.local_demo_api && 'http://127.0.0.1:4317' || inputs.staging_origin }}
-          ODDIO_SIMULATOR_LOCAL_API: ${{ inputs.local_demo_api && '1' || '0' }}
+          ODDIO_STAGING_ORIGIN: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/feature/ios-privacy')) && 'http://127.0.0.1:4317' || inputs.staging_origin }}
+          ODDIO_SIMULATOR_LOCAL_API: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/feature/ios-privacy')) && '1' || '0' }}
         run: |
           mkdir -p "$RUNNER_TEMP/oddio-ios"
           cp -R apps/ios/. "$RUNNER_TEMP/oddio-ios/"
@@ -87,7 +87,7 @@ jobs:
           cd "$RUNNER_TEMP/oddio-ios"
           bash native/simulator-smoke.sh "$RUNNER_TEMP/oddio-build/Build/Products/Debug-iphonesimulator/App.app" "$RUNNER_TEMP/oddio-smoke"
       - name: Confirm native iOS app reached local backend
-        if: ${{ inputs.local_demo_api }}
+        if: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/feature/ios-privacy')) }}
         run: |
           if ! grep -q 'GET /api/home 200' "$RUNNER_TEMP/oddio-local-api.log"; then
             tail -n 80 "$RUNNER_TEMP/oddio-local-api.log"
