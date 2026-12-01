@@ -72,7 +72,7 @@ final class OddioPlaybackTelemetry {
             "requestId": UUID().uuidString
         ]
         guard let body = try? JSONSerialization.data(withJSONObject: payload) else { return }
-        var request = URLRequest(url: URL(string: podcast ? "https://oddio.online/api/podcasts/listens" : "https://oddio.online/api/playback/events")!, timeoutInterval: 15)
+        var request = URLRequest(url: OddioAPITransport.endpoint(podcast ? "/api/podcasts/listens" : "/api/playback/events")!, timeoutInterval: 15)
         request.httpMethod = "POST"
         request.httpBody = body
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
