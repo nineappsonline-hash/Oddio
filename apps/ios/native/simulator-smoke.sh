@@ -24,7 +24,7 @@ cleanup() {
 trap cleanup EXIT
 xcrun simctl boot "$udid" || true
 xcrun simctl bootstatus "$udid" -b
-xcrun simctl status_bar "$udid" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --batteryState unplugged --batteryLevel 100
+xcrun simctl status_bar "$udid" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --batteryState discharging --batteryLevel 100 || true
 xcrun simctl install "$udid" "$app"
 launch=$(xcrun simctl launch "$udid" "$bundle")
 echo "$launch" | tee "$out/launch.txt"
