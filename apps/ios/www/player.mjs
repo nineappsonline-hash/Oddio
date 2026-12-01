@@ -53,8 +53,9 @@ export async function initPlayer() {
     }
     $('full-title').textContent=s.title;
     $('full-artist').textContent=s.artist;
-    $('full-toggle').textContent=playing?'Ⅱ':'▶';
+    $('full-toggle').textContent=playing?'Ⅱ':'';
     $('full-toggle').setAttribute('aria-label',playing?'Pause':'Play');
+    $('full-toggle').classList.toggle('oddio-play',!playing);
     $('full-position').max=String(Math.max(1,s.duration));
     if(document.activeElement!==$('full-position'))$('full-position').value=String(s.position);
     $('full-elapsed').textContent=time(s.position)+' / '+time(s.duration);
@@ -69,6 +70,7 @@ export async function initPlayer() {
     $('player-title').textContent=s.title;
     $('player-artist').textContent=s.artist;
     $('toggle').textContent=playing?'Pause':'Play';
+    $('toggle').classList.toggle('oddio-play',!playing);
     $('position').max=String(Math.max(1,s.duration));
     if(document.activeElement!==$('position'))$('position').value=String(s.position);
     $('elapsed').textContent=time(s.position)+' / '+time(s.duration);
