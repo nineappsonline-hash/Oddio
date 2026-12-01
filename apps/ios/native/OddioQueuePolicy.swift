@@ -7,6 +7,13 @@ enum OddioQueuePolicy {
         remaining.remove(at: index)
         return ([current] + remaining.shuffled(), 0)
     }
+    static func transientFailure(code: Int?, status: Int?) -> Bool {
+        if let status = status, [408, 429, 500, 502, 503, 504].contains(status) { return true }
+        if let code = code {
+            return [NSURLErrorTimedOut, NSURLErrorCannotFindHost, NSURLErrorCannotConnectToHost, NSURLErrorNetworkConnectionLost, NSURLErrorDNSLookupFailed, NSURLErrorNotConnectedToInternet].contains(code)
+        }
+        return false
+    }
     static func next(index: Int, count: Int, offset: Int, repeatMode: String) -> Int? {
         guard count > 0, index >= 0, index < count, offset == 1 || offset == -1 else { return nil }
         let target = index + offset
