@@ -23,3 +23,9 @@ The web monorepo now explicitly includes `apps/web` instead of the wildcard `app
 - iOS: install from `apps/ios`, build its bundled JavaScript with `npm run build`, then use Capacitor/Xcode on macOS to build the native app.
 - `.github/workflows/ios-lockfile-sync.yml` now verifies this isolation and both install paths; despite its historical filename it no longer writes to GitHub.
 - The previous Vercel preview failed because the old wildcard workspaces included the untracked Capacitor dependency tree. Success of the new preview and iPhone simulator still needs confirmation.
+
+## Native playback reliability follow-up
+
+- Retry classification now treats an explicit HTTP response as authoritative. Temporary HTTP statuses (408, 429, 500, 502, 503, 504) retry; 401, 403, 404, 410 and other nonlisted HTTP responses do not retry even when a timeout/network error is attached.
+- Native Swift regression assertions now cover refusal vs network outage and ensure an unplayable final track or single-item queue does not loop indefinitely.
+- A local Swift smoke of the retry classification passed six assertions on Linux. It is not a substitute for macOS/iPhone simulator or on-device AVPlayer testing; GitHub Actions and current Vercel builds are not yet confirmed successful.
