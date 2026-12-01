@@ -31,16 +31,14 @@ final class OddioPlaybackTelemetry {
         lastClock = nil
     }
     func sample(position: Double, playing: Bool) {
-        guard sessionId != nil, position.isFinite, playing else { discontinuity(); return }
+        guard sessionId != nil, position.isFinite, position >= 0, playing else { discontinuity(); return }
         let now = ProcessInfo.processInfo.systemUptime
         if !started { started = true; send("start") }
         if let previous = lastPosition, let clock = lastClock {
             let delta = position - previous
             let elapsed = now - clock
             // Reject large jumps, stalls and seeks; never count faster than wall time.
-            if elapsed > 0 && elapsed <= 2 && delta > 0 && delta <= elapsed + 0.15 {
-                accumulated += min(delta, elapsed) * 1000
-            }
+            accumulated = min(86_400_000, accumulated + OddioQueuePolicy.audibleIncrement(delta: delta, elapsed: elapsed))
         }
         lastPosition = position
         lastClock = now
@@ -85,7 +83,7 @@ final class OddioPlaybackTelemetry {
     private static func deliver(_ request: URLRequest, attempt: Int) {
         OddioAPITransport.shared.session.dataTask(with: request) { _, response, error in
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-            guard attempt < 2, error != nil || status == 429 || status >= 500 else { return }
+            guard attempt < 2, OddioQueuePolicy.transientFailure(code: (error as? URLError)?.code.rawValue, status: status) else { return }
             DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + Double(attempt + 1) * 1.5) {
                 deliver(request, attempt: attempt + 1)
             }
