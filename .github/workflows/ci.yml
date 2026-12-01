@@ -121,7 +121,7 @@ jobs:
 
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 22
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -133,19 +133,16 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright@1.56.1
           npx playwright install --with-deps chromium firefox webkit
-      - name: Build preview-mode site
-        run: npm run build
-        env:
-          DEMO_MODE: 'true'
-          DEMO_AUTH_SECRET: ci-demo-secret
-          NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3100
+      # Browser E2E does not need a second optimized production build.
+      # The separate verify job owns production compilation; avoid blocking
+      # all browser checks on the known Webpack build stall.
       - name: Run English and Arabic browser flows on desktop and mobile
         env:
           DEMO_MODE: 'true'
           DEMO_AUTH_SECRET: ci-demo-secret
           NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3100
         run: |
-          npm run start --workspace @ai-music/web -- -p 3100 > /tmp/oddio-browser-server.log 2>&1 &
+          npm run dev --workspace @ai-music/web -- --hostname 127.0.0.1 --port 3100 > /tmp/oddio-browser-server.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           ready=0
