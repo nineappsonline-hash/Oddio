@@ -96,7 +96,10 @@ jobs:
           with (app / 'Info.plist').open('rb') as f:
               info = plistlib.load(f)
           assert 'audio' in info.get('UIBackgroundModes', []), 'background audio mode absent'
-          assert info.get('OddioSimulatorAudioQA') is True, 'simulator audio QA opt-in absent'
+          if info.get('OddioStagingOrigin') == 'http://127.0.0.1:4317':
+              assert info.get('OddioSimulatorAudioQA') is True, 'simulator audio QA opt-in absent'
+          else:
+              assert 'OddioSimulatorAudioQA' not in info, 'simulator QA leaked into normal app'
           assert (app / 'PrivacyInfo.xcprivacy').exists(), 'privacy manifest missing'
           print('PASS: native plugin, bridge controller, background audio and privacy manifest')
           PY
