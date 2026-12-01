@@ -143,3 +143,10 @@ precondition(OddioQueuePolicy.retryResumePosition(0, durationMs: 0, fallback: .n
 precondition(OddioQueuePolicy.retryResumePosition(0, durationMs: 0, fallback: -1) == nil)
 precondition(OddioQueuePolicy.retryResumePosition(48, durationMs: 120_000, fallback: 41) == 47)
 print("Multi-retry resume position retention passed")
+
+precondition(OddioQueuePolicy.retryResumePosition(2, durationMs: 120_000, fallback: 41) == 41)
+precondition(OddioQueuePolicy.retryResumePosition(42, durationMs: 120_000, fallback: 41) == 41)
+precondition(OddioQueuePolicy.retryResumePosition(50, durationMs: 120_000, fallback: 41) == 49)
+precondition(OddioQueuePolicy.retryResumePosition(0, durationMs: 60_000, fallback: 90) == 59.5)
+precondition(OddioQueuePolicy.retryResumePosition(.nan, durationMs: 0, fallback: 20) == 20)
+print("Repeated recovery never rewinds to the beginning passed")
