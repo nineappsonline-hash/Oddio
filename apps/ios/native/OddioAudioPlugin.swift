@@ -506,8 +506,8 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
                 #endif
                 #endif
                 guard item.status == .failed else { return }
-                if OddioQueuePolicy.transientFailure(code: (item.error as? URLError)?.code.rawValue, status: nil) { self?.recover(current, "Connection interrupted") }
-                else { self?.fail(current, "Track unavailable") }
+                if OddioQueuePolicy.transientFailure(code: (item.error as? URLError)?.code.rawValue, status: nil) { self.recover(current, "Connection interrupted") }
+                else { self.fail(current, "Track unavailable") }
             }
         }
         self.player.replaceCurrentItem(with: item)
