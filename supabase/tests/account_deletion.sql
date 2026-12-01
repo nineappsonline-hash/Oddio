@@ -140,4 +140,29 @@ begin
  raise exception 'Staging authorized destructive operation';
  end if;
 end $$;
+-- Simulate a verified fixture object, never a real storage deletion.
+do $$
+declare req uuid:='76000000-0000-4000-8000-000000000021'; task jsonb; tid uuid; token uuid;
+begin
+ perform set_config('oddio.deletion_fixture_mode','disabled',true);
+ if public.claim_deletion_media_fixture(req) is not null then raise exception 'Worker enabled by default'; end if;
+ if has_function_privilege('service_role','public.claim_deletion_media_fixture(uuid)','EXECUTE') then raise exception 'Fixture worker exposed'; end if;
+ perform set_config('oddio.deletion_fixture_mode','enabled',true);
+ if public.claim_deletion_media_fixture(req) is not null then raise exception 'Unverified task claimed'; end if;
+ update public.account_deletion_media_tasks set status='approved',provider='r2',bucket='oddio-deletion-fixture',object_key='fixture/private.png'
+ where request_id=req and reference_key='fixture/private.png';
+ task:=public.claim_deletion_media_fixture(req);
+ if task is null or (task->>'attempts')::integer<>1 then raise exception 'Claim failed'; end if;
+ tid:=(task->>'id')::uuid; token:=(task->>'lease_token')::uuid;
+ if public.claim_deletion_media_fixture(req) is not null then raise exception 'Duplicate claim'; end if;
+ if public.finish_deletion_media_fixture(tid,gen_random_uuid(),true,false) then raise exception 'Invalid lease accepted'; end if;
+ if not public.finish_deletion_media_fixture(tid,token,false,true) then raise exception 'Retry transition failed'; end if;
+ if public.claim_deletion_media_fixture(req) is not null then raise exception 'Retry delay ignored'; end if;
+ update public.account_deletion_media_tasks set next_attempt_at=now()-interval '1 second' where id=tid;
+ task:=public.claim_deletion_media_fixture(req);
+ if task is null or (task->>'attempts')::integer<>2 then raise exception 'Retry claim failed'; end if;
+ if public.finish_deletion_media_fixture(tid,token,true,false) then raise exception 'Stale token accepted'; end if;
+ if not public.finish_deletion_media_fixture(tid,(task->>'lease_token')::uuid,true,false) then raise exception 'Completion failed'; end if;
+ if public.claim_deletion_media_fixture(req) is not null then raise exception 'Completed task reclaimed'; end if;
+end $$;
 rollback;
