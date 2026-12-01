@@ -1,43 +1,48 @@
-name: Oddio iOS lockfile sync
+name: Oddio isolated iOS workspace verification
 on:
   workflow_dispatch:
   push:
     branches: [feature/ios-privacy]
     paths:
-      - 'apps/ios/package.json'
       - 'package.json'
+      - 'package-lock.json'
+      - 'apps/ios/package.json'
       - '.github/workflows/ios-lockfile-sync.yml'
 permissions:
-  contents: write
+  contents: read
 concurrency:
-  group: oddio-ios-lockfile-${{ github.ref }}
+  group: oddio-ios-dependency-check-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  sync:
+  verify:
     if: github.ref == 'refs/heads/feature/ios-privacy'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-        with:
-          persist-credentials: true
-          ref: feature/ios-privacy
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Reconcile root lockfile with iOS workspace (no package scripts)
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: Verify frozen installation
-        run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Commit lockfile only when it changed
+      - name: Verify iOS is intentionally isolated from Next.js workspaces
         run: |
-          set -euo pipefail
-          if git diff --quiet -- package-lock.json; then
-            echo 'Lockfile already synchronized'
-            exit 0
-          fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- package-lock.json
-          git commit -m 'chore(ios): sync npm lockfile for Capacitor workspace'
-          git push origin HEAD:feature/ios-privacy
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const manifest = JSON.parse(fs.readFileSync("package.json","utf8"));
+            const lock = JSON.parse(fs.readFileSync("package-lock.json","utf8"));
+            for (const workspaces of [manifest.workspaces, lock.packages[""].workspaces]) {
+              if (workspaces.includes("apps/*") || !workspaces.includes("apps/web")) {
+                throw Error("iOS must remain isolated from the web installation");
+              }
+            }
+            if (lock.packages["apps/ios"] || lock.packages["node_modules/@ai-music/ios"]) {
+              throw Error("iOS dependencies leaked into web lockfile");
+            }
+          '
+      - name: Verify deterministic web install
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify independent native iOS install and browser bundle
+        run: |
+          cd apps/ios
+          npm install --ignore-scripts --no-package-lock --no-audit --no-fund
+          node --test tests/*.test.mjs
+          npm run build
