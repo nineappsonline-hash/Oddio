@@ -7,7 +7,7 @@ export function contentMenu(node,title,items){
     document.getElementById('content-menu-title').textContent=title;
     actions.replaceChildren();
     for(const item of items.filter(Boolean)){
-      const button=node('button',item.label);button.type='button';
+      const button=node('button',typeof item.label==='function'?item.label():item.label);button.type='button';
       button.addEventListener('click',async()=>{
         dialog.close();
         try{await item.run();}catch(e){document.getElementById('status').textContent=e.message||'Action unavailable';}
