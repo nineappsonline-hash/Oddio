@@ -3,19 +3,28 @@
 import { z } from 'zod';
 
 const uuid = z.string().uuid();
-const asset = z.object({
-  shared: z.boolean().optional(),
-  object_key: z.string().nullable().optional(),
-  audio_object_key: z.string().nullable().optional(),
-}).passthrough();
+// Require ownership evidence to be complete. Missing "shared" must never be
+// treated as "not shared", even in read-only preflight.
+const audioAsset = z.object({
+  id: uuid,
+  kind: z.string().min(1),
+  object_key: z.string().min(1),
+  shared: z.boolean(),
+}).strict();
+
+const episode = z.object({
+  id: uuid,
+  audio_object_key: z.string().nullable(),
+  shared: z.boolean(),
+}).strict();
 
 const inventorySchema = z.object({
   requestId: uuid,
   artistIds: z.array(uuid),
   trackIds: z.array(uuid),
   showIds: z.array(uuid),
-  audioAssets: z.array(asset),
-  episodes: z.array(asset),
+  audioAssets: z.array(audioAsset),
+  episodes: z.array(episode),
   artworkAssets: z.array(z.object({ id: uuid, objectKey: z.string().min(1) })),
   staffReviewCount: z.number().int().nonnegative(),
   staffRoleCount: z.number().int().nonnegative(),
