@@ -589,7 +589,13 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
     }
     @discardableResult private func start() -> Bool {
         guard !interrupted else { return false }
-        if terminalItem, queue.indices.contains(index) { loadTrack(index); return true }
+        if terminalItem, queue.indices.contains(index) {
+            // Pausing while a transient retry is pending cancels the timer but
+            // must not discard the last audible position on explicit resume.
+            let resumePoint = recoveryPosition
+            loadTrack(index, retryPosition: resumePoint)
+            return true
+        }
         if player.currentItem == nil, request != nil, queue.indices.contains(index) { wantsPlayback = true; publish(); return true }
         guard player.currentItem != nil else { return false }
         do { try AVAudioSession.sharedInstance().setActive(true); wantsPlayback = true; player.play(); publish(); return true }
