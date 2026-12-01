@@ -171,7 +171,13 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
     @objc func backendConfiguration(_ call: CAPPluginCall) {
-        call.resolve(["origin": OddioAPITransport.origin.absoluteString])
+        var config: [String: Any] = ["origin": OddioAPITransport.origin.absoluteString]
+        #if DEBUG
+        #if targetEnvironment(simulator)
+        config["allowLocalDebug"] = OddioAPITransport.origin.absoluteString == "http://127.0.0.1:4317"
+        #endif
+        #endif
+        call.resolve(config)
     }
 
     @objc func apiRequest(_ call: CAPPluginCall) {

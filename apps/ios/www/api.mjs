@@ -6,14 +6,15 @@ let origin = 'https://oddio.online';
 export async function initBackend(){
   const config=await native.backendConfiguration();
   const url=new URL(config.origin);
-  if(url.protocol!=='https:'||url.origin!==config.origin||url.username||url.password||!(url.hostname==='oddio.online'||url.hostname.endsWith('.vercel.app')))throw new Error('Invalid backend configuration');
+  const localDebug=config.allowLocalDebug===true&&config.origin==='http://127.0.0.1:4317';
+  if(!localDebug&&(url.protocol!=='https:'||url.origin!==config.origin||url.username||url.password||!(url.hostname==='oddio.online'||url.hostname.endsWith('.vercel.app'))))throw new Error('Invalid backend configuration');
   origin=url.origin;
   coordinator.invalidate();
 }
 export function assetUrl(path) {
   if (!path) return null;
   const url = new URL(path, origin);
-  if(url.protocol!=='https:'||url.username||url.password)return null;
+  if((url.protocol!=='https:'&&!(origin==='http://127.0.0.1:4317'&&url.origin===origin))||url.username||url.password)return null;
   if(origin!=='https://oddio.online'&&url.origin!==origin)return null;
   return url.href;
 }

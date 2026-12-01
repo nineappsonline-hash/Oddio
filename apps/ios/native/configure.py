@@ -25,9 +25,14 @@ data["UIBackgroundModes"] = sorted(set(data.get("UIBackgroundModes", []) + ["aud
 data["CFBundleURLTypes"] = data.get("CFBundleURLTypes", []) + [{"CFBundleURLName":"online.oddio.app","CFBundleURLSchemes":["oddio"]}]
 staging = os.environ.get("ODDIO_STAGING_ORIGIN", "").strip()
 if staging:
-    if not re.fullmatch(r"https://[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.vercel\.app", staging):
+    simulator_local = (staging == "http://127.0.0.1:4317" and os.environ.get("ODDIO_SIMULATOR_LOCAL_API") == "1")
+    if not simulator_local and not re.fullmatch(r"https://[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.vercel\.app", staging):
         raise RuntimeError("Invalid staging origin")
     data["OddioStagingOrigin"] = staging
+    if simulator_local:
+        # Only macOS simulator test: do not include HTTP exceptions in release.
+        data["NSAppTransportSecurity"] = {"NSAllowsLocalNetworking": True,
+            "NSExceptionDomains": {"127.0.0.1": {"NSExceptionAllowsInsecureHTTPLoads": True}}}
 else:
     data.pop("OddioStagingOrigin", None)
 with plist.open("wb") as f: plistlib.dump(data, f)

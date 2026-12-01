@@ -6,6 +6,11 @@ on:
         description: Optional isolated HTTPS Vercel backend (debug only)
         required: false
         type: string
+      local_demo_api:
+        description: Run local demo backend beside the iPhone simulator (debug only)
+        required: false
+        type: boolean
+        default: false
   push:
     branches: [feature/ios-app, feature/ios-branding, feature/ios-compact-ui, feature/ios-localization, feature/ios-notifications, feature/ios-performance, feature/ios-security, feature/ios-privacy]
     paths:
@@ -25,9 +30,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Start isolated local API for simulator
+        if: ${{ inputs.local_demo_api }}
+        env:
+          DEMO_MODE: 'true'
+          DEMO_AUTH_SECRET: simulator-only-demo-secret
+          NEXT_PUBLIC_SITE_URL: http://127.0.0.1:4317
+          ACCOUNT_DELETION_ENABLED: 'false'
+        run: |
+          npm install --no-audit --no-fund
+          npm run dev --workspace @ai-music/web -- --hostname 127.0.0.1 --port 4317 > "$RUNNER_TEMP/oddio-local-api.log" 2>&1 &
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:4317/api/auth/session >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4317/api/auth/session >/dev/null
       - name: Prepare isolated app
         env:
-          ODDIO_STAGING_ORIGIN: ${{ inputs.staging_origin }}
+          ODDIO_STAGING_ORIGIN: ${{ inputs.local_demo_api && 'http://127.0.0.1:4317' || inputs.staging_origin }}
+          ODDIO_SIMULATOR_LOCAL_API: ${{ inputs.local_demo_api && '1' || '0' }}
         run: |
           mkdir -p "$RUNNER_TEMP/oddio-ios"
           cp -R apps/ios/. "$RUNNER_TEMP/oddio-ios/"
@@ -65,6 +86,15 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/oddio-ios"
           bash native/simulator-smoke.sh "$RUNNER_TEMP/oddio-build/Build/Products/Debug-iphonesimulator/App.app" "$RUNNER_TEMP/oddio-smoke"
+      - name: Confirm native iOS app reached local backend
+        if: ${{ inputs.local_demo_api }}
+        run: |
+          if ! grep -q 'GET /api/home 200' "$RUNNER_TEMP/oddio-local-api.log"; then
+            tail -n 80 "$RUNNER_TEMP/oddio-local-api.log"
+            echo 'FAIL: native simulator did not load home data from local API'
+            exit 1
+          fi
+          echo 'PASS: native simulator loaded home via real HTTP backend'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
