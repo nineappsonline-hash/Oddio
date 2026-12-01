@@ -136,7 +136,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func apiRequest(_ call: CAPPluginCall) {
         guard let path = call.getString("path"), path.hasPrefix("/api/"),
               let url = URL(string: path, relativeTo: URL(string: "https://oddio.online"))?.absoluteURL,
-              url.scheme == "https", url.host == "oddio.online", url.path.hasPrefix("/api/") else { call.reject("Invalid API path"); return }
+              OddioAPITransport.allowed(url) else { call.reject("Invalid API path"); return }
         let method = call.getString("method") ?? "GET"
         guard ["GET", "POST", "DELETE", "PATCH", "PUT"].contains(method) else { call.reject("Invalid method"); return }
         var req = URLRequest(url: url, timeoutInterval: 20)
@@ -147,7 +147,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             req.httpBody = body.data(using: .utf8)
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
-        URLSession.shared.dataTask(with: req) { data, response, error in
+        OddioAPITransport.shared.session.dataTask(with: req) { data, response, error in
             guard error == nil, let http = response as? HTTPURLResponse,
                   let data = data, let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
                 call.reject("Unable to connect to Oddio"); return
@@ -284,7 +284,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         auth.httpMethod = "POST"
         auth.setValue("application/json", forHTTPHeaderField: "Accept")
         auth.setValue(OddioPlaybackTelemetry.userAgent, forHTTPHeaderField: "User-Agent")
-        request = URLSession.shared.dataTask(with: auth) { [weak self] data, response, _ in
+        request = OddioAPITransport.shared.session.dataTask(with: auth) { [weak self] data, response, _ in
             DispatchQueue.main.async {
                 guard let self = self, self.generation == current else { return }
                 guard let response = response as? HTTPURLResponse, (200..<300).contains(response.statusCode),
@@ -408,7 +408,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.setValue(OddioPlaybackTelemetry.userAgent, forHTTPHeaderField: "User-Agent")
         req.httpBody = try? JSONSerialization.data(withJSONObject: ["entries": [entry]])
-        URLSession.shared.dataTask(with: req).resume()
+        OddioAPITransport.shared.session.dataTask(with: req).resume()
     }
     private func samplePlayback() {
         if player.timeControlStatus == .playing && !seeking && ProcessInfo.processInfo.systemUptime - lastPodcastSave >= 15 { savePodcastProgress() }
