@@ -12,7 +12,7 @@ on:
         type: boolean
         default: false
   push:
-    branches: [feature/ios-app, feature/ios-branding, feature/ios-compact-ui, feature/ios-localization, feature/ios-notifications, feature/ios-performance, feature/ios-security, feature/ios-privacy]
+    branches: [feature/ios-app, feature/ios-branding, feature/ios-compact-ui, feature/ios-localization, feature/ios-notifications, feature/ios-performance, feature/ios-security, main]
     paths:
       - 'apps/ios/**'
       - '.github/workflows/ios-simulator.yml'
@@ -31,14 +31,14 @@ jobs:
         with:
           node-version: '22'
       - name: Generate isolated playable demo MP3 for native AVPlayer
-        if: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/feature/ios-privacy')) }}
+        if: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/main')) }}
         run: |
           if ! command -v ffmpeg >/dev/null; then brew install ffmpeg; fi
           mkdir -p apps/web/.data/seed-audio
           ffmpeg -nostdin -hide_banner -loglevel error -y -f lavfi -i "sine=frequency=440:duration=9" -c:a libmp3lame -b:a 48k apps/web/.data/seed-audio/track-1.mp3
           for n in 2 3 4 5 6; do cp apps/web/.data/seed-audio/track-1.mp3 "apps/web/.data/seed-audio/track-$n.mp3"; done
       - name: Start isolated local API for simulator
-        if: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/feature/ios-privacy')) }}
+        if: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/main')) }}
         env:
           DEMO_MODE: 'true'
           DEMO_AUTH_SECRET: simulator-only-demo-secret
@@ -56,9 +56,9 @@ jobs:
         run: node --test apps/ios/tests/ci-contract.test.mjs
       - name: Prepare isolated app
         env:
-          ODDIO_STAGING_ORIGIN: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/feature/ios-privacy')) && 'http://127.0.0.1:4317' || inputs.staging_origin }}
-          ODDIO_SIMULATOR_LOCAL_API: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/feature/ios-privacy')) && '1' || '0' }}
-          ODDIO_SIMULATOR_AUDIO_QA: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/feature/ios-privacy')) && '1' || '0' }}
+          ODDIO_STAGING_ORIGIN: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/main')) && 'http://127.0.0.1:4317' || inputs.staging_origin }}
+          ODDIO_SIMULATOR_LOCAL_API: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/main')) && '1' || '0' }}
+          ODDIO_SIMULATOR_AUDIO_QA: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/main')) && '1' || '0' }}
         run: |
           mkdir -p "$RUNNER_TEMP/oddio-ios"
           cp -R apps/ios/. "$RUNNER_TEMP/oddio-ios/"
@@ -113,12 +113,12 @@ jobs:
           retention-days: 3
       - name: Install and launch on iPhone simulator
         env:
-          ODDIO_SIMULATOR_LOCAL_API: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/feature/ios-privacy')) && '1' || '0' }}
+          ODDIO_SIMULATOR_LOCAL_API: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/main')) && '1' || '0' }}
         run: |
           cd "$RUNNER_TEMP/oddio-ios"
           bash native/simulator-smoke.sh "$RUNNER_TEMP/oddio-build/Build/Products/Debug-iphonesimulator/App.app" "$RUNNER_TEMP/oddio-smoke"
       - name: Confirm native iOS app reached local backend
-        if: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/feature/ios-privacy')) }}
+        if: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/main')) }}
         run: |
           if ! grep -q 'GET /api/home 200' "$RUNNER_TEMP/oddio-local-api.log"; then
             tail -n 80 "$RUNNER_TEMP/oddio-local-api.log"
