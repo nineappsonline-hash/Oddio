@@ -47,6 +47,11 @@ jobs:
             if curl --fail --silent http://127.0.0.1:4317/api/auth/session >/dev/null; then break; fi
             sleep 1
           done
+          command -v ffmpeg
+          mkdir -p apps/web/.data/seed-audio
+          for n in 1 2 3 4 5 6; do
+            ffmpeg -nostdin -hide_banner -loglevel error -f lavfi -i sine=frequency=440:duration=2 -c:a libmp3lame -b:a 64k "apps/web/.data/seed-audio/track-$n.mp3"
+          done
           node apps/web/tests/ios-api-smoke.mjs
   database:
     runs-on: ubuntu-latest
