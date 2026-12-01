@@ -1,6 +1,7 @@
 import Foundation
 import Capacitor
 import AVFoundation
+import AVKit
 import MediaPlayer
 import UIKit
 import ImageIO
@@ -20,7 +21,8 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "resetPlayback", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "apiRequest", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "share", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "haptic", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "haptic", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "showAudioOutput", returnType: CAPPluginReturnPromise)
     ]
     private let player = AVPlayer()
     private var timer: Any?
@@ -66,6 +68,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
 
     public override func load() {
         DispatchQueue.main.async {
+            self.player.allowsExternalPlayback = true
             self.artworkCache.totalCostLimit = 12 * 1024 * 1024
             self.artworkCache.countLimit = 12
             self.timer = self.player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.5, preferredTimescale: 600), queue: .main) { [weak self] _ in self?.samplePlayback(); self?.publish(periodic: true) }
@@ -119,10 +122,26 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
                 if note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue {
                     self?.stopIntent()
                 }
+                self?.publish()
             }
         }
     }
 
+    @objc func showAudioOutput(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let host = self.bridge?.viewController, host.presentedViewController == nil else {
+                call.reject("Audio output picker unavailable"); return
+            }
+            let sheet = OddioAudioOutputController()
+            sheet.arabic = call.getBool("arabic") ?? false
+            sheet.modalPresentationStyle = .pageSheet
+            if let presentation = sheet.sheetPresentationController {
+                presentation.detents = [.medium()]
+                presentation.prefersGrabberVisible = true
+            }
+            host.present(sheet, animated: true) { call.resolve() }
+        }
+    }
     @objc func share(_ call: CAPPluginCall) {
         guard let raw = call.getString("url"), let url = URL(string: raw),
               url.scheme == "https", url.host == "oddio.online", url.user == nil,
@@ -506,7 +525,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         remote.nextTrackCommand.isEnabled = canAdvance(1)
         remote.previousTrackCommand.isEnabled = canAdvance(-1)
         if periodic && UIApplication.shared.applicationState != .active { return }
-        notifyListeners("state", data: ["id": trackId, "position": position, "duration": total, "playing": playing, "title": metadata[MPMediaItemPropertyTitle] as? String ?? "", "artist": metadata[MPMediaItemPropertyArtist] as? String ?? "", "index": index, "count": queue.count, "shuffle": shuffleEnabled, "repeatMode": repeatMode, "canNext": canAdvance(1), "canPrevious": canAdvance(-1), "artwork": queue.indices.contains(index) ? (queue[index].artwork?.absoluteString ?? "") : "", "intent": wantsPlayback, "podcast": activeTrack?.podcast ?? false])
+        notifyListeners("state", data: ["id": trackId, "position": position, "duration": total, "playing": playing, "title": metadata[MPMediaItemPropertyTitle] as? String ?? "", "artist": metadata[MPMediaItemPropertyArtist] as? String ?? "", "index": index, "count": queue.count, "shuffle": shuffleEnabled, "repeatMode": repeatMode, "canNext": canAdvance(1), "canPrevious": canAdvance(-1), "artwork": queue.indices.contains(index) ? (queue[index].artwork?.absoluteString ?? "") : "", "intent": wantsPlayback, "podcast": activeTrack?.podcast ?? false, "outputName": AVAudioSession.sharedInstance().currentRoute.outputs.first?.portName ?? "", "airPlay": AVAudioSession.sharedInstance().currentRoute.outputs.contains { $0.portType == .airPlay }])
     }
 }
 class OddioViewController: CAPBridgeViewController {
