@@ -82,7 +82,9 @@ final class OddioPlaybackTelemetry {
     }
     private static func deliver(_ request: URLRequest, attempt: Int) {
         OddioAPITransport.shared.session.dataTask(with: request) { _, response, error in
-            let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+            // No HTTP response means a transport failure, not status 0.
+            // Passing 0 would suppress retries for offline/timeouts.
+            let status = (response as? HTTPURLResponse)?.statusCode
             guard attempt < 2, OddioQueuePolicy.transientFailure(code: (error as? URLError)?.code.rawValue, status: status) else { return }
             DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + Double(attempt + 1) * 1.5) {
                 deliver(request, attempt: attempt + 1)
