@@ -48,7 +48,10 @@ insert into auth.users(id,email,raw_user_meta_data) values
  ('76000000-0000-4000-8000-000000000003','deletion-c@example.test','{"handle":"deletion-c"}');
 insert into public.account_deletion_requests(id,user_id) values
  ('76000000-0000-4000-8000-000000000023','76000000-0000-4000-8000-000000000003');
-do $
+insert into public.playlists(id,owner_id,title,visibility) values
+ ('76000000-0000-4000-8000-000000000033','76000000-0000-4000-8000-000000000003','Private deletion fixture','private'),
+ ('76000000-0000-4000-8000-000000000034','76000000-0000-4000-8000-000000000002','Unrelated fixture','private');
+do $$
 begin
   if has_function_privilege('authenticated','public.execute_listener_deletion(uuid)','EXECUTE')
      or has_function_privilege('anon','public.execute_listener_deletion(uuid)','EXECUTE')
@@ -82,5 +85,5 @@ begin
   if (select count(*) from auth.users where id in ('76000000-0000-4000-8000-000000000001','76000000-0000-4000-8000-000000000002')) <> 2 then
     raise exception 'Unrelated identities removed';
   end if;
-end $;
+end $$;
 rollback;
