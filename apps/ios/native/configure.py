@@ -30,9 +30,13 @@ if staging:
         raise RuntimeError("Invalid staging origin")
     data["OddioStagingOrigin"] = staging
     if simulator_local:
+        # Explicit native audio test: only the isolated macOS simulator CI may opt in.
+        if os.environ.get("ODDIO_SIMULATOR_AUDIO_QA") == "1":
+            data["OddioSimulatorAudioQA"] = True
         # Only macOS simulator test: do not include HTTP exceptions in release.
         data["NSAppTransportSecurity"] = {"NSAllowsLocalNetworking": True,
             "NSExceptionDomains": {"127.0.0.1": {"NSExceptionAllowsInsecureHTTPLoads": True}}}
 else:
     data.pop("OddioStagingOrigin", None)
+    data.pop("OddioSimulatorAudioQA", None)
 with plist.open("wb") as f: plistlib.dump(data, f)

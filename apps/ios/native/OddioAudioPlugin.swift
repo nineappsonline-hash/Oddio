@@ -130,6 +130,23 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
                 }
                 self?.publish()
             }
+            #if DEBUG
+            #if targetEnvironment(simulator)
+            if OddioAPITransport.origin.absoluteString == "http://127.0.0.1:4317",
+               (Bundle.main.object(forInfoDictionaryKey: "OddioSimulatorAudioQA") as? Bool) == true {
+                // The iOS CI test needs to distinguish AVPlayer networking/decoding
+                // from a potentially lost Capacitor JS deep-link event.
+                NSLog("[OddioSimQA] Native audio test scheduled")
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
+                    guard let self = self else { return }
+                    let item = Track(id: "50000000-0000-4000-8000-000000000001", title: "Oddio simulator audio test", artist: "Oddio", artwork: nil)
+                    self.originalQueue = [item]
+                    self.queue = [item]
+                    self.loadTrack(0)
+                }
+            }
+            #endif
+            #endif
         }
     }
 

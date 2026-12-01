@@ -67,8 +67,8 @@ kill -0 "$pid"
 bounded 30 xcrun simctl io "$udid" screenshot "$out/deep-link.png"
 echo "PASS: installed, launched, survived warm deep link" | tee "$out/result.txt"
 if [[ "${ODDIO_SIMULATOR_LOCAL_API:-0}" == "1" ]]; then
-  echo "Starting local AVPlayer playback via simulator-only QA URL"
-  bounded 30 xcrun simctl openurl "$udid" 'oddio://qa/audio'
+  echo "Starting native-only AVPlayer playback QA (CI Info.plist opt-in)"
+  # Native player starts when the plugin loads, independent of JS deep-link events.
   # API compilation and simulator decoding may each take several seconds on cold runners.
   # Poll the focused native log instead of assuming everything finishes in 12 seconds.
   success=0

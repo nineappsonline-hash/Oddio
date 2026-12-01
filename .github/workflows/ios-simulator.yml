@@ -56,6 +56,7 @@ jobs:
         env:
           ODDIO_STAGING_ORIGIN: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/feature/ios-privacy')) && 'http://127.0.0.1:4317' || inputs.staging_origin }}
           ODDIO_SIMULATOR_LOCAL_API: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/feature/ios-privacy')) && '1' || '0' }}
+          ODDIO_SIMULATOR_AUDIO_QA: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/feature/ios-privacy')) && '1' || '0' }}
         run: |
           mkdir -p "$RUNNER_TEMP/oddio-ios"
           cp -R apps/ios/. "$RUNNER_TEMP/oddio-ios/"
