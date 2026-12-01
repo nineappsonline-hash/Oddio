@@ -26,12 +26,27 @@ jobs:
       - name: Verify storage ownership policy
         run: node --experimental-strip-types --test apps/web/src/lib/auth/deletion-storage-policy.test.mts apps/web/src/lib/auth/deletion-fixture-adapter.test.mts
       - run: npm run typecheck
-      - run: npm run build
+      - name: Diagnose bounded staging build
         env:
           DEMO_MODE: 'true'
           DEMO_AUTH_SECRET: ci-demo-secret
           NEXT_PUBLIC_SITE_URL: https://example.com
           ACCOUNT_DELETION_ENABLED: 'false'
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          set -euo pipefail
+          (
+            while sleep 30; do
+              echo "::group::Next.js build resource snapshot $(date -u +%FT%TZ)"
+              free -m
+              ps -eo pid,ppid,stat,pcpu,rss,etime,args --sort=-rss | head -n 14 || true
+              du -sh apps/web/.next 2>/dev/null || true
+              echo "::endgroup::"
+            done
+          ) &
+          monitor=$!
+          trap 'kill "$monitor" 2>/dev/null || true' EXIT
+          timeout --signal=TERM --kill-after=15s 420s npm run build
   api-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 12
