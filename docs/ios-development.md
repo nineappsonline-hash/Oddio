@@ -103,3 +103,9 @@ The web monorepo now explicitly includes `apps/web` instead of the wildcard `app
 - The simulator workflow now runs `node --test apps/ios/tests/ci-contract.test.mjs` **from the repository root** before creating the isolated native app, then runs the other `tests/*.test.mjs` in isolation while excluding the root-dependent contract file. Added a guard test enforcing that split.
 - A direct source-to-workflow consistency check confirmed the root test precedes the isolated copy, the temp suite excludes it, and the second-track HTTP check accepts both 200 and 206.
 - The GitHub connector cannot list push-triggered Actions runs in this integration, and the `workflow_dispatch` button cannot appear while these workflow files are absent from the repository's default branch. Branch push remains the intended safe trigger; neither a green macOS build nor a simulator playback pass has been independently observed.
+
+## Active development branch: main (December 1, 2026)
+- PR #49 merged `feature/ios-privacy` into `main` with a regular merge commit (`7865a37`) preserving both histories. As of this merge, `main` contains all commits from the previous iOS branch.
+- Future Oddio web and iOS development is on `main`. All five iOS GitHub Actions workflows now listen to `main` pushes, and the native simulator's isolated demo audio QA runs on `main`.
+- The PR merge and subsequent workflow commits can trigger connected Vercel deployments. Confirm production deployment outcome separately from GitHub workflow success.
+- Account-deletion POST remains disabled pending full privacy verification; app signing, simulator E2E, and App Store release still require green verified builds.
