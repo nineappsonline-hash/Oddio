@@ -197,7 +197,9 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             self.originalQueue = tracks
             self.queue = tracks
             if self.shuffleEnabled {
-                self.queue = [tracks[startIndex]] + tracks.enumerated().filter { $0.offset != startIndex }.map { $0.element }.shuffled()
+                if let order = OddioQueuePolicy.order(Array(tracks.indices), current: startIndex, shuffle: true) {
+                    self.queue = order.items.map { tracks[$0] }
+                }
             }
             self.loadTrack(self.shuffleEnabled ? 0 : startIndex)
             call.resolve()
@@ -225,12 +227,10 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             let shuffle = call.getBool("shuffle") ?? self.shuffleEnabled
             if shuffle != self.shuffleEnabled, self.queue.indices.contains(self.index) {
                 let current = self.queue[self.index]
-                if shuffle {
-                    self.queue = [current] + self.originalQueue.filter { $0.id != current.id }.shuffled()
-                    self.index = 0
-                } else {
-                    self.queue = self.originalQueue
-                    self.index = self.queue.firstIndex(where: { $0.id == current.id }) ?? 0
+                if let order = OddioQueuePolicy.order(self.originalQueue.map { $0.id }, current: current.id, shuffle: shuffle) {
+                    let byID = Dictionary(self.originalQueue.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+                    self.queue = order.items.compactMap { byID[$0] }
+                    self.index = order.index
                 }
             }
             self.shuffleEnabled = shuffle
