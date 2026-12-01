@@ -3,6 +3,7 @@ import { registerPlugin } from '@capacitor/core';
 import { parseSrt, activeLine } from './lyrics.mjs';
 import { assetUrl, request } from './api.mjs';
 import { haptic } from './native.mjs';
+import { prepareQueue } from './queue.mjs';
 const audio = registerPlugin('OddioAudio');
 let playing = false;
 let currentId = '', cues = [], lyricState = 'idle', lyricsVisible = false, position = 0;
@@ -31,14 +32,8 @@ function time(seconds) {
 export async function playTrack(track, tracks) {
   void haptic();error('');
   try {
-    if(!track?.id)throw new Error('Invalid track');
-    const shelf=Array.isArray(tracks)?tracks.filter(t=>t?.id):[];
-    const unique = [...new Map([track,...shelf].map(t=>[t.id,t])).values()];
-    // Preserve shelf order when the selected track already belongs to it.
-    const ordered = shelf.some(t=>t.id===track.id) ? [...new Map(shelf.map(t=>[t.id,t])).values()] : unique;
-    const start = ordered.findIndex(t=>t.id===track.id);
-    const window = ordered.slice(Math.max(0,start-49),Math.max(0,start-49)+100);
-    await audio.setQueue({startId:track.id,tracks:window.map(t=>({id:t.id,title:t.title,artist:t.artist?.name || '',artwork:assetUrl(t.artwork?.url),podcast:!!t.podcast,durationMs:t.durationMs||0,resume:t.resume||0}))});
+    const queue = prepareQueue(track, tracks);
+    await audio.setQueue({startId:queue.startId,tracks:queue.tracks.map(t=>({id:t.id,title:t.title,artist:t.artist?.name || '',artwork:assetUrl(t.artwork?.url),podcast:!!t.podcast,durationMs:t.durationMs||0,resume:t.resume||0}))});
   } catch(e) {error(e.message || 'Playback unavailable');}
 }
 async function action(fn) {void haptic();try{await fn();}catch(e){error(e.message || 'Playback unavailable');}}
