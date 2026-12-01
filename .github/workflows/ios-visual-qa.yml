@@ -2,7 +2,7 @@ name: Oddio iOS visual QA
 on:
   workflow_dispatch:
   push:
-    branches: [feature/ios-privacy]
+    branches: [main]
     paths:
       - 'apps/ios/www/**'
       - 'apps/ios/tests/visual-qa.mjs'
