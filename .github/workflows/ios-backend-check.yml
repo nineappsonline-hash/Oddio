@@ -24,7 +24,7 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
       - name: Verify storage ownership policy
-        run: node --experimental-strip-types --test apps/web/src/lib/auth/deletion-storage-policy.test.mts apps/web/src/lib/auth/deletion-fixture-adapter.test.mts apps/web/src/lib/auth/deletion-inventory-policy.test.mts apps/web/src/lib/auth/deletion-request-status.test.ts
+        run: node --experimental-strip-types --test apps/web/src/lib/auth/deletion-storage-policy.test.mts apps/web/src/lib/auth/deletion-fixture-adapter.test.mts apps/web/src/lib/auth/deletion-inventory-policy.test.mts apps/web/src/lib/auth/deletion-request-status.test.mjs
       - run: npm run typecheck
       - name: Check remote font dependency independently
         run: |
