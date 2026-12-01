@@ -2,14 +2,14 @@ name: Oddio iOS simulator
 on:
   workflow_dispatch:
   push:
-    branches: [feature/ios-app]
+    branches: [feature/ios-app, feature/ios-branding]
     paths:
       - 'apps/ios/**'
       - '.github/workflows/ios-simulator.yml'
 permissions:
   contents: read
 concurrency:
-  group: oddio-ios-simulator
+  group: oddio-ios-simulator-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
@@ -24,11 +24,17 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/oddio-ios"
           cp -R apps/ios/. "$RUNNER_TEMP/oddio-ios/"
+          mkdir -p "$RUNNER_TEMP/oddio-artwork"
+          cp apps/web/public/{oddio-gradient-play-logo,glossy-gradient-play-loop-logo}.png "$RUNNER_TEMP/oddio-artwork/"
           cd "$RUNNER_TEMP/oddio-ios"
+          python3 -m venv "$RUNNER_TEMP/oddio-python"
+          "$RUNNER_TEMP/oddio-python/bin/pip" install Pillow==11.3.0
           npm install --no-audit --no-fund
           node --test tests/*.test.mjs
           npm run build
           npx cap add ios --packagemanager SPM
+          npx cap sync ios
+          "$RUNNER_TEMP/oddio-python/bin/python" native/branding.py "$RUNNER_TEMP/oddio-artwork"
           npx cap sync ios
           python3 native/configure.py
       - name: Build unsigned simulator application
