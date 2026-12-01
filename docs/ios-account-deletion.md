@@ -21,3 +21,10 @@ The authenticated request endpoint exists but remains disabled. Database deletio
 - Invalid/missing asset collections, unexpected fields, negative review counts, invalid UUIDs, and a mismatched request are rejected without approving any operation.
 - Pure regression tests cover listener-only, creator-owned, shared-media, artwork and missing/invalid-inventory cases; the backend CI workflow is configured to run them.
 - **Not release-ready:** this adds a preflight safety check only. The deletion executor remains denied; no real user, account, or media deletion is enabled.
+
+## Deletion request visibility and operational gate
+- The authenticated iOS status endpoint returns only the current account's known deletion state: pending, processing, failed or completed; the response has no target-user selector.
+- iOS displays a localized status message. A pending request is explicitly not described as completed.
+- The UI availability flag remains disabled independently of the legacy ACCOUNT_DELETION_ENABLED setting. The POST endpoint additionally requires ACCOUNT_DELETION_EXECUTOR_APPROVED=true; do not set this flag on production until a reviewed, tested executor and storage cleanup exist.
+- The development API smoke suite now asserts that deletion cannot be requested in demo mode; CI includes the status allowlist test.
+- These are code-level changes only; CI and real-device acceptance results still need verification.
