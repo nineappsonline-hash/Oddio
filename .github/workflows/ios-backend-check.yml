@@ -56,7 +56,41 @@ jobs:
           ) &
           monitor=$!
           trap 'kill "$monitor" 2>/dev/null || true' EXIT
-          timeout --signal=TERM --kill-after=15s 180s npm run build
+          mkdir -p "$RUNNER_TEMP/oddio-cpu"
+          printf "process.on('SIGINT', () => process.exit(130));\\n" > "$RUNNER_TEMP/oddio-prof-exit.cjs"
+          (
+            cd apps/web
+            timeout --signal=INT --kill-after=15s 120s node \\
+              --require="$RUNNER_TEMP/oddio-prof-exit.cjs" \\
+              --cpu-prof --cpu-prof-dir="$RUNNER_TEMP/oddio-cpu" \\
+              ../../node_modules/next/dist/bin/next build
+          )
+      - name: Summarize Webpack CPU hotspot
+        if: always()
+        run: |
+          node <<'NODE'
+          const fs=require('node:fs'),path=require('node:path');
+          const dir=path.join(process.env.RUNNER_TEMP,'oddio-cpu');
+          const files=fs.existsSync(dir)?fs.readdirSync(dir).filter(f=>f.endsWith('.cpuprofile')):[];
+          if(!files.length){console.log('No CPU profile produced (build may have been force-killed).');process.exit(0);}
+          const profile=JSON.parse(fs.readFileSync(path.join(dir,files.at(-1)),'utf8'));
+          const nodes=new Map(profile.nodes.map(n=>[n.id,n]));
+          const hit=new Map();
+          for(const id of profile.samples??[])hit.set(id,(hit.get(id)??0)+1);
+          const total=profile.samples?.length??0;
+          console.log('CPU profile samples:',total);
+          for(const [id,count] of [...hit].sort((a,b)=>b[1]-a[1]).slice(0,18)){
+            const n=nodes.get(id),f=n?.callFrame;
+            console.log((total?100*count/total:0).toFixed(1)+'%',f?.functionName||'(anonymous)',(f?.url||'').replace(process.cwd(),''),f?.lineNumber??'');
+          }
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oddio-ios-webpack-cpu-profile
+          path: ${{ runner.temp }}/oddio-cpu/*.cpuprofile
+          if-no-files-found: ignore
+          retention-days: 3
   api-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 12
