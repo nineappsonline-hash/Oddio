@@ -3,6 +3,7 @@ import Capacitor
 import AVFoundation
 import MediaPlayer
 import UIKit
+import ImageIO
 
 @objc(OddioAudioPlugin)
 public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
@@ -53,10 +54,16 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
     private var trackId = ""
     private var generation = 0
     private var resumeAfterInterruption = false
+    private var interrupted = false
+    private var terminalItem = false
+    private var lastMetadataUpdate = 0.0
+    private let artworkCache = NSCache<NSURL, UIImage>()
 
     public override func load() {
         DispatchQueue.main.async {
-            self.timer = self.player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.5, preferredTimescale: 600), queue: .main) { [weak self] _ in self?.samplePlayback(); self?.publish() }
+            self.artworkCache.totalCostLimit = 12 * 1024 * 1024
+            self.artworkCache.countLimit = 12
+            self.timer = self.player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.5, preferredTimescale: 600), queue: .main) { [weak self] _ in self?.samplePlayback(); self?.publish(periodic: true) }
             let remote = MPRemoteCommandCenter.shared()
             remote.playCommand.addTarget { [weak self] _ in
                 DispatchQueue.main.async { self?.start() }; return .success
@@ -79,11 +86,15 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             self.interruptionObserver = NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
                 guard let self = self, let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt, let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
                 if type == .began {
+                    self.interrupted = true
                     self.resumeAfterInterruption = self.wantsPlayback
+                    self.wantsPlayback = false
                     self.telemetry.pause(); self.player.pause(); self.publish()
                 } else {
                     let options = AVAudioSession.InterruptionOptions(rawValue: note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0)
+                    self.interrupted = false
                     if self.resumeAfterInterruption && options.contains(.shouldResume) { self.start() }
+                    else { self.publish() }
                     self.resumeAfterInterruption = false
                 }
             }
@@ -255,7 +266,9 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         lastPodcastSave = 0
         podcastFinished = false
         trackId = track.id
-        wantsPlayback = true
+        terminalItem = false
+        wantsPlayback = !interrupted
+        resumeAfterInterruption = interrupted
         metadata = [MPMediaItemPropertyTitle: track.title, MPMediaItemPropertyArtist: track.artist]
         publish()
         fetchArtwork(track, current)
@@ -295,6 +308,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         self.endObserver = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main) { [weak self] _ in
             guard let self = self, self.generation == current else { return }
             self.savePodcastProgress(completed: true)
+            self.terminalItem = true
             self.telemetry.finish("complete")
             self.notifyListeners("ended", data: ["id": track.id])
             if self.repeatMode == "one" || (self.repeatMode == "all" && self.queue.count == 1) { self.loadTrack(self.index) }
@@ -320,6 +334,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
     }
     private func fail(_ current: Int, _ message: String) {
         guard generation == current else { return }
+        terminalItem = true
         telemetry.finish("error")
         notifyListeners("failed", data: ["id": trackId, "message": message])
         if wantsPlayback && queue.indices.contains(index + 1) { advance(1) }
@@ -327,10 +342,16 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
     }
     private func fetchArtwork(_ track: Track, _ current: Int) {
         guard let url = track.artwork else { return }
+        if let image = artworkCache.object(forKey: url as NSURL) {
+            metadata[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+            publish(); return
+        }
         artworkRequest = URLSession.shared.dataTask(with: url) { [weak self] data, _, _ in
-            guard let data = data, data.count <= 8_000_000, let image = UIImage(data: data) else { return }
+            guard let data = data, data.count <= 8_000_000, let source = CGImageSourceCreateWithData(data as CFData, nil), let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: 600, kCGImageSourceCreateThumbnailWithTransform: true] as CFDictionary) else { return }
             DispatchQueue.main.async {
                 guard let self = self, self.generation == current else { return }
+                let image = UIImage(cgImage: thumbnail)
+                self.artworkCache.setObject(image, forKey: url as NSURL, cost: thumbnail.bytesPerRow * thumbnail.height)
                 self.metadata[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
                 self.publish()
             }
@@ -352,6 +373,9 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         DispatchQueue.main.async { self.move(seconds); call.resolve() }
     }
     @discardableResult private func start() -> Bool {
+        guard !interrupted else { return false }
+        if terminalItem, queue.indices.contains(index) { loadTrack(index); return true }
+        if player.currentItem == nil, request != nil, queue.indices.contains(index) { wantsPlayback = true; publish(); return true }
         guard player.currentItem != nil else { return false }
         wantsPlayback = true
         do { try AVAudioSession.sharedInstance().setActive(true); player.play(); publish(); return true } catch { return false }
@@ -391,7 +415,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         telemetry.sample(position: player.currentTime().seconds,
                          playing: !seeking && player.timeControlStatus == .playing && !player.isMuted && player.volume > 0 && AVAudioSession.sharedInstance().outputVolume > 0)
     }
-    private func publish() {
+    private func publish(periodic: Bool = false) {
         guard !trackId.isEmpty else { return }
         let time = player.currentTime().seconds
         let duration = player.currentItem?.duration.seconds ?? 0
@@ -401,7 +425,12 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         metadata[MPNowPlayingInfoPropertyElapsedPlaybackTime] = position
         metadata[MPMediaItemPropertyPlaybackDuration] = total
         metadata[MPNowPlayingInfoPropertyPlaybackRate] = playing ? 1.0 : 0.0
-        MPNowPlayingInfoCenter.default().nowPlayingInfo = metadata
+        let now = ProcessInfo.processInfo.systemUptime
+        if !periodic || now - lastMetadataUpdate >= 5 {
+            MPNowPlayingInfoCenter.default().nowPlayingInfo = metadata
+            lastMetadataUpdate = now
+        }
+        if periodic && UIApplication.shared.applicationState != .active { return }
         let remote = MPRemoteCommandCenter.shared()
         remote.nextTrackCommand.isEnabled = canAdvance(1)
         remote.previousTrackCommand.isEnabled = canAdvance(-1)
