@@ -78,13 +78,30 @@ jobs:
           python3 native/privacy_manifest.py
       - name: Build unsigned simulator application
         run: |
+          set -o pipefail
           cd "$RUNNER_TEMP/oddio-ios"
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/oddio-build" CODE_SIGNING_ALLOWED=NO build
+          # Retain the complete compiler diagnostic even when xcodebuild fails.
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/oddio-build" CODE_SIGNING_ALLOWED=NO build 2>&1 | tee "$RUNNER_TEMP/oddio-xcodebuild.log"
           APP="$RUNNER_TEMP/oddio-build/Build/Products/Debug-iphonesimulator/App.app"
           plutil -lint "$APP/PrivacyInfo.xcprivacy"
           test -f "$APP/PrivacyInfo.xcprivacy"
           cmp ios/App/App/PrivacyInfo.xcprivacy "$APP/PrivacyInfo.xcprivacy" || python3 -c 'import plistlib,sys; assert plistlib.load(open(sys.argv[1],"rb")) == plistlib.load(open(sys.argv[2],"rb"))' ios/App/App/PrivacyInfo.xcprivacy "$APP/PrivacyInfo.xcprivacy"
           ditto -c -k --keepParent "$RUNNER_TEMP/oddio-build/Build/Products/Debug-iphonesimulator/App.app" "$RUNNER_TEMP/Oddio-simulator.zip"
+      - name: Upload compiler diagnostics, including failed builds
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Oddio-xcodebuild-diagnostics
+          path: ${{ runner.temp }}/oddio-xcodebuild.log
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Summarize compiler errors when simulator build fails
+        if: failure()
+        run: |
+          if [ -f "$RUNNER_TEMP/oddio-xcodebuild.log" ]; then
+            echo '--- Xcode errors ---'
+            grep -nE '(error:|fatal error:|BUILD FAILED|SwiftCompile)' "$RUNNER_TEMP/oddio-xcodebuild.log" | tail -n 75 || true
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: Oddio-unsigned-simulator
