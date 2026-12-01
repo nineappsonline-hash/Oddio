@@ -40,3 +40,8 @@ The web monorepo now explicitly includes `apps/web` instead of the wildcard `app
 - Play/pause/toggle, seek and next/previous check the current player state. A shared Swift queue policy disables inapplicable controls during interruptions, loading or an empty queue.
 - Standalone Swift assertions cover ready, interrupted, empty and loading queue states.
 - iPhone/simulator acceptance is still required: lock the screen while playing, pause/resume from Control Center and Bluetooth headset, test changing tracks mid-buffer, unplug headphones and receive a call. These tests have been added in source but no simulator success is claimed.
+
+## Queue identity and shuffle integrity
+- Native `setQueue` now removes repeated track IDs while preserving the first appearance. This prevents a mismatch between queue indices, lock-screen next/previous state and the deduplicating dictionary used when toggling shuffle.
+- Swift policy tests cover repeated IDs, an empty queue, and the ability to shuffle the resulting unique tracks without losing the selected song.
+- The change is committed but has not yet been verified by a fresh macOS simulator run.
