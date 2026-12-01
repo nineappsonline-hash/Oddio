@@ -8,6 +8,13 @@ import { assertSameOrigin, jsonError, jsonOk, parseBody, rateLimit, requireUser 
 export const runtime = 'nodejs';
 const schema = z.object({ password: z.string().min(1).max(200), confirm: z.literal(true) }).strict();
 
+export async function GET() {
+  try {
+    await requireUser();
+    return jsonOk({ enabled: !demoMode && process.env.ACCOUNT_DELETION_ENABLED === 'true' });
+  } catch (error) { return jsonError(error); }
+}
+
 export async function POST(request: Request) {
   try {
     assertSameOrigin(request);
