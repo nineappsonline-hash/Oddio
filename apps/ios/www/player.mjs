@@ -79,7 +79,9 @@ export async function initPlayer() {
     $('next').disabled=!s.canNext;
   });
   await audio.addListener('reset',()=>{playing=false;currentId='';cues=[];lyricState='idle';position=0;$('player').hidden=true;$('full-player').hidden=true;$('cover').removeAttribute('src');error('');});
-  await audio.addListener('failed', s=>error(s.message || 'Track unavailable'));
+  // A failure emitted for a superseded item must not paint an error on the
+  // newly selected song. Native callbacks may cross the JS bridge out of order.
+  await audio.addListener('failed', s=>{if(s?.id===currentId)error(s.message || 'Track unavailable');});
   const background=[document.querySelector('.app-header'),document.querySelector('main'),document.querySelector('.bottom-nav'),$('player'),document.querySelector('footer')];
   function fullScreen(open) {
     $('full-player').hidden=!open;
