@@ -69,3 +69,9 @@ The web monorepo now explicitly includes `apps/web` instead of the wildcard `app
 - A user pause during a pending native network retry cancels the retry timer as before, but explicit Play now retains the last recoverable position when restarting the same track. Changing tracks, resetting playback or terminal failure clears recovery state.
 - The iOS JavaScript player ignores a late `failed` bridge event unless its track ID matches the active item. The pure predicate `apps/ios/www/player-events.mjs` and regression test `apps/ios/tests/player-events.test.mjs` cover stale, empty and malformed events.
 - An isolated Node v22 test of the matching predicate passed 3 checks locally. The complete repository test suite, macOS simulator audio and physical iPhone cases remain unverified.
+
+## Independent Swift recovery regression checks
+- Fixed a second retry edge case: if a replacement AVPlayerItem briefly reports a timestamp near zero before failing, its small timestamp no longer overwrites the earlier valid resume position. The candidate is bounded against the known track duration.
+- Added Swift tests for a 2-second failed attempt after a 41-second resume point, for new forward progress, and for fallback clamping.
+- Added `.github/workflows/ios-swift-policy.yml` to compile/run the native Swift queue policy on Ubuntu and run pure Node.js queue/event tests without Xcode or Capacitor package installation. This complements, but does not replace, the macOS simulator workflow.
+- Five standalone native Swift retry-policy checks passed locally with Swift 6.2.1 on Linux. Full GitHub CI and native simulator results remain unconfirmed.
