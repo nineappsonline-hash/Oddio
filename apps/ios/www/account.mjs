@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 import { request } from './api.mjs';
 import { registerPlugin } from '@capacitor/core';
 const native = registerPlugin('OddioAudio');
@@ -6,7 +7,7 @@ export function initAccount(onChange) {
   let signup=false, busy=false, user=null;
   const form=$('account-form');
   function render() {
-    $('account-button').textContent=user?.displayName || 'Account';
+    $('account-button').textContent=user?.displayName || t('Account');
     $('account-form').hidden=!!user;
     $('account-mode').hidden=!!user;
     $('account-signout').hidden=!user;
@@ -15,8 +16,8 @@ export function initAccount(onChange) {
     for(const input of $('signup-fields').querySelectorAll('input')){input.disabled=!signup;input.required=signup;}
     form.elements.password.autocomplete=signup?'new-password':'current-password';
     form.elements.password.minLength=signup?8:1;
-    $('account-submit').textContent=signup?'Create account':'Sign in';
-    $('account-mode').textContent=signup?'Already have an account? Sign in':'New to Oddio? Create account';
+    $('account-submit').textContent=signup?t('Create account'):t('Sign in');
+    $('account-mode').textContent=signup?t('Already have an account? Sign in'):t('New to Oddio? Create account');
   }
   async function refresh() {
     user=await request('/api/auth/session');
@@ -42,8 +43,8 @@ export function initAccount(onChange) {
       const result=await request('/api/auth/'+(signup?'signup':'login'),'POST',payload);
       await refresh();
       if(user){form.reset();onChange();}
-      else if(signup&&result?.emailed)$('account-message').textContent='Check your email to confirm your account, then sign in.';
-      else $('account-message').textContent='Session could not be verified.';
+      else if(signup&&result?.emailed)$('account-message').textContent=t('Check your email to confirm your account, then sign in.');
+      else $('account-message').textContent=t('Session could not be verified.');
     });
   });
   $('account-signout').addEventListener('click',()=>void run(async()=>{
