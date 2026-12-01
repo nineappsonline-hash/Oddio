@@ -65,13 +65,23 @@ echo "PASS: installed, launched, survived warm deep link" | tee "$out/result.txt
 if [[ "${ODDIO_SIMULATOR_LOCAL_API:-0}" == "1" ]]; then
   echo "Starting local AVPlayer playback via simulator-only QA URL"
   bounded 30 xcrun simctl openurl "$udid" 'oddio://qa/audio'
-  sleep 12
-  kill -0 "$pid"
-  bounded 30 xcrun simctl io "$udid" screenshot "$out/audio.png"
-  bounded 45 xcrun simctl spawn "$udid" log show --last 3m --style compact --predicate 'process == "App"' > "$out/audio.log" 2>&1
-  if ! grep -q '\[OddioSimQA\] AVPlayer advanced past 2 seconds' "$out/audio.log"; then
-    echo 'FAIL: AVPlayer never confirmed decoded audio progressed past 2 seconds'
-    tail -n 60 "$out/audio.log" || true
+  # API compilation and simulator decoding may each take several seconds on cold runners.
+  # Poll the focused native log instead of assuming everything finishes in 12 seconds.
+  success=0
+  for attempt in $(seq 1 10); do
+    sleep 5
+    kill -0 "$pid"
+    bounded 25 xcrun simctl spawn "$udid" log show --last 3m --style compact --predicate 'process == "App" AND eventMessage CONTAINS[c] "OddioSimQA"' > "$out/audio.log" 2>&1 || true
+    if grep -q 'AVPlayer advanced past 2 seconds' "$out/audio.log"; then
+      success=1
+      break
+    fi
+  done
+  bounded 30 xcrun simctl io "$udid" screenshot "$out/audio.png" || true
+  echo '--- Native AVPlayer diagnostic events ---'
+  grep 'OddioSimQA' "$out/audio.log" | tail -n 45 || true
+  if [[ "$success" != 1 ]]; then
+    echo 'FAIL: no evidence that AVPlayer decoded and advanced demo audio'
     exit 1
   fi
   echo 'PASS: native AVPlayer actually decoded and advanced demo audio' | tee -a "$out/result.txt"

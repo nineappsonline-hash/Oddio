@@ -115,6 +115,13 @@ jobs:
             exit 1
           fi
           echo 'PASS: native playback authorized and audio bytes served via HTTP'
+      - name: Show isolated API endpoints after native audio QA
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/oddio-local-api.log" ]; then
+            echo '--- API requests involving playback ---'
+            grep -E '(GET /api/home|POST /api/tracks/.*/playback|GET /api/stream/)' "$RUNNER_TEMP/oddio-local-api.log" | tail -n 35 || true
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -253,6 +253,13 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
     @objc func setQueue(_ call: CAPPluginCall) {
+        #if DEBUG
+        #if targetEnvironment(simulator)
+        if OddioAPITransport.origin.absoluteString == "http://127.0.0.1:4317" {
+            NSLog("[OddioSimQA] Native setQueue invoked")
+        }
+        #endif
+        #endif
         guard let rows = call.getArray("tracks", JSObject.self), let startId = call.getString("startId") else { call.reject("Invalid queue"); return }
         let tracks: [Track] = rows.prefix(100).compactMap { row in
             guard let id = row["id"] as? String, !id.isEmpty else { return nil }
@@ -336,6 +343,13 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         player.replaceCurrentItem(with: nil)
         index = target
         let track = queue[target]
+        #if DEBUG
+        #if targetEnvironment(simulator)
+        if OddioAPITransport.origin.absoluteString == "http://127.0.0.1:4317" {
+            NSLog("[OddioSimQA] loadTrack selected id=%@", track.id)
+        }
+        #endif
+        #endif
         activeTrack = track
         lastPodcastSave = 0
         podcastFinished = false
@@ -362,6 +376,13 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             DispatchQueue.main.async {
                 guard let self = self, self.generation == current else { return }
                 self.request = nil
+                #if DEBUG
+                #if targetEnvironment(simulator)
+                if OddioAPITransport.origin.absoluteString == "http://127.0.0.1:4317" {
+                    NSLog("[OddioSimQA] Playback authorization response=%d error=%@", (response as? HTTPURLResponse)?.statusCode ?? -1, error?.localizedDescription ?? "none")
+                }
+                #endif
+                #endif
                 if OddioQueuePolicy.transientFailure(code: (error as? URLError)?.code.rawValue, status: (response as? HTTPURLResponse)?.statusCode) {
                     self.recover(current, "Connection interrupted"); return
                 }
@@ -383,6 +404,13 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         if self.wantsPlayback { try AVAudioSession.sharedInstance().setActive(true) }
         self.telemetry.begin(sessionId: sessionId, trackId: track.id, durationMs: durationMs, podcast: track.podcast)
         let item = AVPlayerItem(url: url)
+        #if DEBUG
+        #if targetEnvironment(simulator)
+        if OddioAPITransport.origin.absoluteString == "http://127.0.0.1:4317" {
+            NSLog("[OddioSimQA] Installing AVPlayerItem url=%@", url.path)
+        }
+        #endif
+        #endif
         self.endObserver = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main) { [weak self] _ in
             guard let self = self, self.generation == current else { return }
             self.savePodcastProgress(completed: true)
@@ -399,6 +427,13 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         self.failureObserver = item.observe(\.status, options: [.initial, .new]) { [weak self] item, _ in
             DispatchQueue.main.async {
+                #if DEBUG
+                #if targetEnvironment(simulator)
+                if OddioAPITransport.origin.absoluteString == "http://127.0.0.1:4317" {
+                    NSLog("[OddioSimQA] AVPlayerItem status=%d error=%@", item.status.rawValue, item.error?.localizedDescription ?? "none")
+                }
+                #endif
+                #endif
                 guard item.status == .failed else { return }
                 if OddioQueuePolicy.transientFailure(code: (item.error as? URLError)?.code.rawValue, status: nil) { self?.recover(current, "Connection interrupted") }
                 else { self?.fail(current, "Track unavailable") }
