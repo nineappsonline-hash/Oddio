@@ -2,11 +2,20 @@ import { createRequestCoordinator } from './inflight.mjs';
 const coordinator=createRequestCoordinator();
 import { registerPlugin } from '@capacitor/core';
 const native = registerPlugin('OddioAudio');
-const origin = 'https://oddio.online';
+let origin = 'https://oddio.online';
+export async function initBackend(){
+  const config=await native.backendConfiguration();
+  const url=new URL(config.origin);
+  if(url.protocol!=='https:'||url.origin!==config.origin||url.username||url.password||!(url.hostname==='oddio.online'||url.hostname.endsWith('.vercel.app')))throw new Error('Invalid backend configuration');
+  origin=url.origin;
+  coordinator.invalidate();
+}
 export function assetUrl(path) {
   if (!path) return null;
   const url = new URL(path, origin);
-  return url.protocol === 'https:' ? url.href : null;
+  if(url.protocol!=='https:'||url.username||url.password)return null;
+  if(origin!=='https://oddio.online'&&url.origin!==origin)return null;
+  return url.href;
 }
 export async function request(path, method = 'GET', body) {
   if (!path.startsWith('/api/') || path.startsWith('//')) throw new Error('Invalid API path');
