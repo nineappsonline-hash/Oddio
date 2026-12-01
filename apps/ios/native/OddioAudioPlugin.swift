@@ -240,12 +240,10 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
     private func canAdvance(_ offset: Int) -> Bool {
-        queue.indices.contains(index + offset) || (repeatMode == "all" && queue.count > 1)
+        OddioQueuePolicy.next(index: index, count: queue.count, offset: offset, repeatMode: repeatMode) != nil
     }
     private func advance(_ offset: Int) {
-        let target = index + offset
-        if queue.indices.contains(target) { loadTrack(target) }
-        else if repeatMode == "all", queue.count > 1 { loadTrack(offset > 0 ? 0 : queue.count - 1) }
+        if let target = OddioQueuePolicy.next(index: index, count: queue.count, offset: offset, repeatMode: repeatMode) { loadTrack(target) }
     }
     private func loadTrack(_ target: Int) {
         guard queue.indices.contains(target) else { return }
@@ -311,8 +309,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             self.terminalItem = true
             self.telemetry.finish("complete")
             self.notifyListeners("ended", data: ["id": track.id])
-            if self.repeatMode == "one" || (self.repeatMode == "all" && self.queue.count == 1) { self.loadTrack(self.index) }
-            else if self.canAdvance(1) { self.advance(1) }
+            if let target = OddioQueuePolicy.ended(index: self.index, count: self.queue.count, repeatMode: self.repeatMode) { self.loadTrack(target) }
             else { self.wantsPlayback = false; self.publish() }
         }
         self.failureObserver = item.observe(\.status, options: [.initial, .new]) { [weak self] item, _ in
@@ -337,7 +334,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         terminalItem = true
         telemetry.finish("error")
         notifyListeners("failed", data: ["id": trackId, "message": message])
-        if wantsPlayback && queue.indices.contains(index + 1) { advance(1) }
+        if let target = OddioQueuePolicy.failed(index: index, count: queue.count, wantsPlayback: wantsPlayback) { loadTrack(target) }
         else { stopIntent() }
     }
     private func fetchArtwork(_ track: Track, _ current: Int) {
