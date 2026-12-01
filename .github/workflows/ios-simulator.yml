@@ -22,6 +22,19 @@ concurrency:
   group: oddio-ios-simulator-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  native-policy:
+    name: Swift playback policy (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: '6.0'
+      - name: Compile and run native playback policy assertions
+        run: |
+          swiftc apps/ios/native/OddioQueuePolicy.swift apps/ios/tests/queue-policy/main.swift -o "$RUNNER_TEMP/oddio-queue-tests"
+          "$RUNNER_TEMP/oddio-queue-tests"
   build:
     # ARM64 hosted capacity is exhausted intermittently; build an iOS Simulator app on Intel.
     runs-on: macos-15-intel
@@ -72,8 +85,8 @@ jobs:
           # ci-contract.test.mjs reads repository-root files, so it runs
           # before this isolated copy. All native-bundle tests still run here.
           find tests -maxdepth 1 -type f -name '*.test.mjs' ! -name 'ci-contract.test.mjs' -print0 | xargs -0 node --test
-          swiftc native/OddioQueuePolicy.swift tests/queue-policy/main.swift -o "$RUNNER_TEMP/oddio-queue-tests"
-          "$RUNNER_TEMP/oddio-queue-tests"
+          # Playback policy assertions execute in the independent Linux job,
+          # so a pure policy failure cannot prevent Xcode diagnostics.
           npm run build
           npx cap add ios --packagemanager SPM
           npx cap sync ios
