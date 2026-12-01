@@ -52,3 +52,9 @@ The web monorepo now explicitly includes `apps/web` instead of the wildcard `app
 - Extracted the JavaScript queue-window policy into `apps/ios/www/queue.mjs`; it preserves the first track occurrence, validates the selected ID, inserts a standalone selection when needed and keeps that selection in a maximum 100-item window. Native Swift also deduplicates its queue before shuffle.
 - Added `apps/ios/tests/queue.test.mjs` covering repeated IDs, standalone selection, malformed entries and long queues. Existing iOS simulator CI already runs `tests/*.test.mjs`.
 - GitHub Actions and simulator results for this commit still need a confirmed green result. No production rollout is authorized.
+
+## Network recovery: preserve listening position
+- When native AVPlayer encounters a transient stream failure, the bounded retry now captures the prior audible timestamp before replacing its item, and seeks to a position one second earlier (when duration is known). This applies to music and podcasts rather than restarting from zero.
+- Resume positions are finite, positive and clamped before the item end. Where duration/time is unavailable, the original safe start/resume behavior is preserved.
+- Swift queue-policy assertions cover a normal timestamp, near-end playback, invalid/unknown durations, negative/nonfinite times and short tracks.
+- Native device/simulator validation is still required to verify network transitions, seek completion and actual decoded playback; these code changes are not evidence of a passing simulator build.
