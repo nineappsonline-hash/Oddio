@@ -8,7 +8,11 @@ enum OddioQueuePolicy {
         return ([current] + remaining.shuffled(), 0)
     }
     static func transientFailure(code: Int?, status: Int?) -> Bool {
-        if let status = status, [408, 429, 500, 502, 503, 504].contains(status) { return true }
+        // A definitive HTTP response outranks a transport error attached to
+        // the same request. Never retry expired/forbidden playback tokens.
+        if let status = status {
+            return [408, 429, 500, 502, 503, 504].contains(status)
+        }
         if let code = code {
             return [NSURLErrorTimedOut, NSURLErrorCannotFindHost, NSURLErrorCannotConnectToHost, NSURLErrorNetworkConnectionLost, NSURLErrorDNSLookupFailed, NSURLErrorNotConnectedToInternet].contains(code)
         }
