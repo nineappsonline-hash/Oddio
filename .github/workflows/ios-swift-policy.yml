@@ -1,0 +1,37 @@
+name: Oddio iOS Swift policy checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/ios-privacy]
+    paths:
+      - 'apps/ios/native/OddioQueuePolicy.swift'
+      - 'apps/ios/native/OddioAudioPlugin.swift'
+      - 'apps/ios/tests/queue-policy/**'
+      - 'apps/ios/www/queue.mjs'
+      - 'apps/ios/www/player-events.mjs'
+      - 'apps/ios/tests/queue.test.mjs'
+      - 'apps/ios/tests/player-events.test.mjs'
+      - 'apps/ios/tests/swift-source.test.mjs'
+      - 'apps/ios/tests/ci-contract.test.mjs'
+      - '.github/workflows/ios-simulator.yml'
+      - '.github/workflows/ios-swift-policy.yml'
+permissions:
+  contents: read
+jobs:
+  queue-and-events:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: '6.0'
+      - name: Compile and run native Swift queue and recovery tests
+        run: |
+          swiftc apps/ios/native/OddioQueuePolicy.swift apps/ios/tests/queue-policy/main.swift -o /tmp/oddio-ios-policy
+          /tmp/oddio-ios-policy
+      - name: Run dependency-free iOS queue and event tests
+        run: node --test apps/ios/tests/queue.test.mjs apps/ios/tests/player-events.test.mjs apps/ios/tests/swift-source.test.mjs apps/ios/tests/ci-contract.test.mjs

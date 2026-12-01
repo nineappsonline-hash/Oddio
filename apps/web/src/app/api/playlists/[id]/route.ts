@@ -1,5 +1,8 @@
 import { z } from 'zod';
-import { mutateRuntimeDb } from '@/lib/data/runtime-store';
+import { getViewer } from '@/lib/auth/session';
+import { getPlaylistPage } from '@/lib/data/queries';
+import { AppError } from '@/lib/errors';
+import { readRuntimeDb, mutateRuntimeDb } from '@/lib/data/runtime-store';
 import { deletePlaylist, updatePlaylist } from '@/lib/data/mutations';
 import { demoMode } from '@/lib/env';
 import { updatePlaylistDirect, deletePlaylistDirect } from '@/lib/data/playlist-direct';
@@ -54,4 +57,19 @@ export async function DELETE(
   } catch (error) {
     return jsonError(error);
   }
+}
+
+export async function GET(
+  _request: Request,
+  context: { params: Promise<{ id: string }> },
+) {
+  try {
+    const { id } = await context.params;
+    const viewer = await getViewer();
+    const page = getPlaylistPage(await readRuntimeDb(), viewer, id);
+    if (!page) throw new AppError('not_found', 'Playlist not found', 404);
+    const response = jsonOk(page);
+    response.headers.set('Cache-Control', 'private, no-store');
+    return response;
+  } catch (error) { return jsonError(error); }
 }

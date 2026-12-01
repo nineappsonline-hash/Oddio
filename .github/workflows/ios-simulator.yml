@@ -1,0 +1,165 @@
+name: Oddio iOS simulator
+on:
+  workflow_dispatch:
+    inputs:
+      staging_origin:
+        description: Optional isolated HTTPS Vercel backend (debug only)
+        required: false
+        type: string
+      local_demo_api:
+        description: Run local demo backend beside the iPhone simulator (debug only)
+        required: false
+        type: boolean
+        default: false
+  push:
+    branches: [feature/ios-app, feature/ios-branding, feature/ios-compact-ui, feature/ios-localization, feature/ios-notifications, feature/ios-performance, feature/ios-security, feature/ios-privacy]
+    paths:
+      - 'apps/ios/**'
+      - '.github/workflows/ios-simulator.yml'
+permissions:
+  contents: read
+concurrency:
+  group: oddio-ios-simulator-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate isolated playable demo MP3 for native AVPlayer
+        if: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/feature/ios-privacy')) }}
+        run: |
+          if ! command -v ffmpeg >/dev/null; then brew install ffmpeg; fi
+          mkdir -p apps/web/.data/seed-audio
+          ffmpeg -nostdin -hide_banner -loglevel error -y -f lavfi -i "sine=frequency=440:duration=9" -c:a libmp3lame -b:a 48k apps/web/.data/seed-audio/track-1.mp3
+          for n in 2 3 4 5 6; do cp apps/web/.data/seed-audio/track-1.mp3 "apps/web/.data/seed-audio/track-$n.mp3"; done
+      - name: Start isolated local API for simulator
+        if: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/feature/ios-privacy')) }}
+        env:
+          DEMO_MODE: 'true'
+          DEMO_AUTH_SECRET: simulator-only-demo-secret
+          NEXT_PUBLIC_SITE_URL: http://127.0.0.1:4317
+          ACCOUNT_DELETION_ENABLED: 'false'
+        run: |
+          npm ci --no-audit --no-fund
+          npm run dev --workspace @ai-music/web -- --hostname 127.0.0.1 --port 4317 > "$RUNNER_TEMP/oddio-local-api.log" 2>&1 &
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:4317/api/auth/session >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4317/api/auth/session >/dev/null
+      - name: Verify repository-wide simulator API and CI contract
+        run: node --test apps/ios/tests/ci-contract.test.mjs
+      - name: Prepare isolated app
+        env:
+          ODDIO_STAGING_ORIGIN: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/feature/ios-privacy')) && 'http://127.0.0.1:4317' || inputs.staging_origin }}
+          ODDIO_SIMULATOR_LOCAL_API: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/feature/ios-privacy')) && '1' || '0' }}
+          ODDIO_SIMULATOR_AUDIO_QA: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/feature/ios-privacy')) && '1' || '0' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/oddio-ios"
+          cp -R apps/ios/. "$RUNNER_TEMP/oddio-ios/"
+          mkdir -p "$RUNNER_TEMP/oddio-artwork"
+          cp apps/web/public/{oddio-gradient-play-logo,glossy-gradient-play-loop-logo}.png "$RUNNER_TEMP/oddio-artwork/"
+          cd "$RUNNER_TEMP/oddio-ios"
+          python3 -m venv "$RUNNER_TEMP/oddio-python"
+          "$RUNNER_TEMP/oddio-python/bin/pip" install Pillow==11.3.0
+          npm install --no-audit --no-fund
+          # ci-contract.test.mjs reads repository-root files, so it runs
+          # before this isolated copy. All native-bundle tests still run here.
+          find tests -maxdepth 1 -type f -name '*.test.mjs' ! -name 'ci-contract.test.mjs' -print0 | xargs -0 node --test
+          swiftc native/OddioQueuePolicy.swift tests/queue-policy/main.swift -o "$RUNNER_TEMP/oddio-queue-tests"
+          "$RUNNER_TEMP/oddio-queue-tests"
+          npm run build
+          npx cap add ios --packagemanager SPM
+          npx cap sync ios
+          "$RUNNER_TEMP/oddio-python/bin/python" native/branding.py "$RUNNER_TEMP/oddio-artwork"
+          npx cap sync ios
+          python3 native/configure.py
+          python3 native/privacy_manifest.py
+      - name: Build unsigned simulator application
+        run: |
+          set -o pipefail
+          cd "$RUNNER_TEMP/oddio-ios"
+          # Retain the complete compiler diagnostic even when xcodebuild fails.
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/oddio-build" CODE_SIGNING_ALLOWED=NO build 2>&1 | tee "$RUNNER_TEMP/oddio-xcodebuild.log"
+          APP="$RUNNER_TEMP/oddio-build/Build/Products/Debug-iphonesimulator/App.app"
+          plutil -lint "$APP/PrivacyInfo.xcprivacy"
+          test -f "$APP/PrivacyInfo.xcprivacy"
+          cmp ios/App/App/PrivacyInfo.xcprivacy "$APP/PrivacyInfo.xcprivacy" || python3 -c 'import plistlib,sys; assert plistlib.load(open(sys.argv[1],"rb")) == plistlib.load(open(sys.argv[2],"rb"))' ios/App/App/PrivacyInfo.xcprivacy "$APP/PrivacyInfo.xcprivacy"
+          ditto -c -k --keepParent "$RUNNER_TEMP/oddio-build/Build/Products/Debug-iphonesimulator/App.app" "$RUNNER_TEMP/Oddio-simulator.zip"
+      - name: Upload compiler diagnostics, including failed builds
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Oddio-xcodebuild-diagnostics
+          path: ${{ runner.temp }}/oddio-xcodebuild.log
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Summarize compiler errors when simulator build fails
+        if: failure()
+        run: |
+          if [ -f "$RUNNER_TEMP/oddio-xcodebuild.log" ]; then
+            echo '--- Xcode errors ---'
+            grep -nE '(error:|fatal error:|BUILD FAILED|SwiftCompile)' "$RUNNER_TEMP/oddio-xcodebuild.log" | tail -n 75 || true
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Oddio-unsigned-simulator
+          path: ${{ runner.temp }}/Oddio-simulator.zip
+          retention-days: 3
+      - name: Install and launch on iPhone simulator
+        env:
+          ODDIO_SIMULATOR_LOCAL_API: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/feature/ios-privacy')) && '1' || '0' }}
+        run: |
+          cd "$RUNNER_TEMP/oddio-ios"
+          bash native/simulator-smoke.sh "$RUNNER_TEMP/oddio-build/Build/Products/Debug-iphonesimulator/App.app" "$RUNNER_TEMP/oddio-smoke"
+      - name: Confirm native iOS app reached local backend
+        if: ${{ (inputs.local_demo_api || (github.event_name == 'push' && github.ref == 'refs/heads/feature/ios-privacy')) }}
+        run: |
+          if ! grep -q 'GET /api/home 200' "$RUNNER_TEMP/oddio-local-api.log"; then
+            tail -n 80 "$RUNNER_TEMP/oddio-local-api.log"
+            echo 'FAIL: native simulator did not load home data from local API'
+            exit 1
+          fi
+          echo 'PASS: native simulator loaded home via real HTTP backend'
+          if ! grep -Eq 'POST /api/tracks/.*/playback 200' "$RUNNER_TEMP/oddio-local-api.log"; then
+            tail -n 90 "$RUNNER_TEMP/oddio-local-api.log"
+            echo 'FAIL: native AVPlayer did not authorize track playback'
+            exit 1
+          fi
+          if ! grep -Eq 'GET /api/stream/.* (200|206)' "$RUNNER_TEMP/oddio-local-api.log"; then
+            tail -n 90 "$RUNNER_TEMP/oddio-local-api.log"
+            echo 'FAIL: native AVPlayer did not request MP3 bytes'
+            exit 1
+          fi
+          if ! grep -Eq 'POST /api/tracks/50000000-0000-4000-8000-000000000002/playback 200' "$RUNNER_TEMP/oddio-local-api.log"; then
+            tail -n 65 "$RUNNER_TEMP/oddio-local-api.log"
+            echo 'FAIL: native Next did not authorize second track'
+            exit 1
+          fi
+          # AVPlayer can request either full-file (200) or byte-range (206) audio.
+          # Decoded playback is independently verified by simulator-smoke.sh.
+          if ! grep -Eq 'GET /api/stream/50000000-0000-4000-8000-000000000002.* (200|206)' "$RUNNER_TEMP/oddio-local-api.log"; then
+            tail -n 65 "$RUNNER_TEMP/oddio-local-api.log"
+            echo 'FAIL: native Next did not stream second MP3'
+            exit 1
+          fi
+          echo 'PASS: native playback and Next authorized and MP3 bytes streamed'
+      - name: Show isolated API endpoints after native audio QA
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/oddio-local-api.log" ]; then
+            echo '--- API requests involving playback ---'
+            grep -E '(GET /api/home|POST /api/tracks/.*/playback|GET /api/stream/)' "$RUNNER_TEMP/oddio-local-api.log" | tail -n 35 || true
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Oddio-simulator-smoke
+          path: ${{ runner.temp }}/oddio-smoke/
+          if-no-files-found: warn
+          retention-days: 3

@@ -1,0 +1,144 @@
+name: Oddio iOS backend checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/ios-privacy]
+    paths:
+      - 'apps/web/**'
+      - 'supabase/**'
+      - 'scripts/test-db.sh'
+      - '.github/workflows/ios-backend-check.yml'
+permissions:
+  contents: read
+concurrency:
+  group: oddio-ios-backend-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Verify storage ownership policy
+        run: node --experimental-strip-types --test apps/web/src/lib/auth/deletion-storage-policy.test.mts apps/web/src/lib/auth/deletion-fixture-adapter.test.mts apps/web/src/lib/auth/deletion-inventory-policy.test.mts apps/web/src/lib/auth/deletion-request-status.test.mjs
+      - run: npm run typecheck
+      - name: Check remote font dependency independently
+        run: |
+          set -u
+          echo 'Checking the Google Fonts CSS endpoints used by the Oddio root layout (no secrets).'
+          for family in Inter Cairo; do
+            echo "::group::Font dependency $family"
+            curl --location --silent --show-error --max-time 12 --output /dev/null --write-out 'HTTP %{http_code} DNS %{time_namelookup}s connect %{time_connect}s total %{time_total}s\\n' "https://fonts.googleapis.com/css2?family=$family:wght@400;700" || echo "WARN: $family remote CSS endpoint unreachable; next/font build may be network blocked"
+            echo '::endgroup::'
+          done
+      - name: Compare Turbopack build against stuck Webpack
+        env:
+          DEMO_MODE: 'true'
+          DEMO_AUTH_SECRET: ci-demo-secret
+          NEXT_PUBLIC_SITE_URL: https://example.com
+          ACCOUNT_DELETION_ENABLED: 'false'
+          NEXT_TELEMETRY_DISABLED: '1'
+          ODDIO_BUILD_DIAGNOSTICS: '1'
+        run: |
+          set -euo pipefail
+          (
+            while sleep 30; do
+              echo "::group::Next.js build resource snapshot $(date -u +%FT%TZ)"
+              free -m
+              ps -eo pid,ppid,stat,pcpu,rss,etime,args --sort=-rss | head -n 14 || true
+              du -sh apps/web/.next 2>/dev/null || true
+              echo "::endgroup::"
+            done
+          ) &
+          monitor=$!
+          trap 'kill "$monitor" 2>/dev/null || true' EXIT
+          (
+            cd apps/web
+            # V8 tick log is written continuously even if Webpack blocks the event loop.
+            timeout --signal=KILL 90s node --prof --logfile="$RUNNER_TEMP/oddio-v8.log" ../../node_modules/next/dist/bin/next build --turbopack
+          )
+      - name: Summarize V8 Webpack CPU hotspot
+        if: always()
+        run: |
+          shopt -s nullglob
+          logs=("$RUNNER_TEMP"/isolate-*-oddio-v8.log)
+          if [ ${#logs[@]} -eq 0 ]; then
+            echo 'No V8 tick log produced'
+            exit 0
+          fi
+          echo "Found ${#logs[@]} V8 tick log(s)"
+          for file in "${logs[@]}"; do
+            node --prof-process "$file" > "$RUNNER_TEMP/oddio-v8-summary.txt"
+            echo '--- CPU hottest functions and call stacks ---'
+            sed -n '1,95p' "$RUNNER_TEMP/oddio-v8-summary.txt"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oddio-ios-webpack-cpu-summary
+          path: ${{ runner.temp }}/oddio-v8-summary.txt
+          if-no-files-found: ignore
+          retention-days: 3
+  api-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Run local demo HTTP integration checks
+        env:
+          DEMO_MODE: 'true'
+          DEMO_AUTH_SECRET: ci-demo-secret
+          NEXT_PUBLIC_SITE_URL: http://127.0.0.1:4317
+          ACCOUNT_DELETION_ENABLED: 'false'
+        run: |
+          set -euo pipefail
+          npm run dev --workspace @ai-music/web -- --hostname 127.0.0.1 --port 4317 > "$RUNNER_TEMP/oddio-api.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; cat "$RUNNER_TEMP/oddio-api.log"' EXIT
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:4317/api/auth/session >/dev/null; then break; fi
+            sleep 1
+          done
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
+          command -v ffmpeg
+          mkdir -p apps/web/.data/seed-audio
+          for n in 1 2 3 4 5 6; do
+            ffmpeg -nostdin -hide_banner -loglevel error -f lavfi -i sine=frequency=440:duration=2 -c:a libmp3lame -b:a 64k "apps/web/.data/seed-audio/track-$n.mp3"
+          done
+          node apps/web/tests/ios-api-smoke.mjs
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aim_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d aim_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/aim_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+      - name: Apply migrations and test synthetic fixtures
+        run: bash scripts/test-db.sh
