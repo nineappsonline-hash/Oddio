@@ -4,9 +4,7 @@ const nextConfig = {
   // Isolate iOS demo/staging builds from Webpack worker hangs seen in CI/Vercel.
   // The normal production configuration remains unchanged (2 CPUs, worker enabled).
   experimental: {
-    // A/B test: the demo server compilation stalls after building all modules.
-    // Keep production's memory optimization enabled while isolating this flag.
-    webpackMemoryOptimizations: process.env.DEMO_MODE !== 'true',
+    webpackMemoryOptimizations: true,
     cpus: process.env.DEMO_MODE === 'true' ? 1 : 2,
     ...(process.env.DEMO_MODE === 'true' ? { webpackBuildWorker: false } : {}),
   },
