@@ -32,7 +32,7 @@ export function createLibrary({root,status,section,node}) {
       for(const [label,items] of [['Your playlists',data.playlists],['Followed playlists',data.followedPlaylists]]){
         root.append(node('h2',t(label)));
         if(!items?.length)root.append(node('p',t('No playlists yet.')));
-        for(const item of items||[])root.append(button(item.title,()=>openPlaylist(item.id)));
+        const list=node('div','','collection-list');for(const item of items||[]){const entry=button(item.title,()=>openPlaylist(item.id));entry.textContent=item.title;entry.dir='auto';list.append(entry);}if(list.children.length)root.append(list);
       }
       section('Recently played',data.history);
       root.append(node('h2',t('Followed artists')));
@@ -50,7 +50,7 @@ export function createLibrary({root,status,section,node}) {
       section('Tracks',data.tracks);
       if(!data.tracks.length)root.append(node('p',t('This playlist is empty.')));
       if(data.canEdit){
-        for(const track of data.tracks)root.append(button(t('Remove: ')+track.title,async()=>{await request(path(id)+'/tracks/'+encodeURIComponent(track.id),'DELETE');if(active&&token===revision)await openPlaylist(id);}));
+        const list=node('div','','collection-list');for(const track of data.tracks)list.append(button(t('Remove: ')+track.title,async()=>{await request(path(id)+'/tracks/'+encodeURIComponent(track.id),'DELETE');if(active&&token===revision)await openPlaylist(id);}));root.append(list);
       }
     }catch(e){if(active&&token===revision)status.textContent=e.message||t('Unable to load playlist');}
   }
