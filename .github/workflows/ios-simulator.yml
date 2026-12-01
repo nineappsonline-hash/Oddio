@@ -1,6 +1,11 @@
 name: Oddio iOS simulator
 on:
   workflow_dispatch:
+    inputs:
+      staging_origin:
+        description: Optional isolated HTTPS Vercel backend (debug only)
+        required: false
+        type: string
   push:
     branches: [feature/ios-app, feature/ios-branding, feature/ios-compact-ui, feature/ios-localization, feature/ios-notifications, feature/ios-performance, feature/ios-security, feature/ios-privacy]
     paths:
@@ -21,6 +26,8 @@ jobs:
         with:
           node-version: '22'
       - name: Prepare isolated app
+        env:
+          ODDIO_STAGING_ORIGIN: ${{ inputs.staging_origin }}
         run: |
           mkdir -p "$RUNNER_TEMP/oddio-ios"
           cp -R apps/ios/. "$RUNNER_TEMP/oddio-ios/"
