@@ -690,12 +690,17 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             lastPublishedPlaying = playing
         }
         let remote = MPRemoteCommandCenter.shared()
-        remote.playCommand.isEnabled = !interrupted && !trackId.isEmpty && !wantsPlayback
-        remote.pauseCommand.isEnabled = !trackId.isEmpty && wantsPlayback
-        remote.togglePlayPauseCommand.isEnabled = !interrupted && !trackId.isEmpty
-        remote.changePlaybackPositionCommand.isEnabled = !terminalItem && player.currentItem != nil && total > 0
-        remote.nextTrackCommand.isEnabled = !interrupted && canAdvance(1)
-        remote.previousTrackCommand.isEnabled = !interrupted && canAdvance(-1)
+        let controls = OddioQueuePolicy.remoteAvailability(
+            hasTrack: !trackId.isEmpty, interrupted: interrupted,
+            wantsPlayback: wantsPlayback, canNext: canAdvance(1),
+            canPrevious: canAdvance(-1), hasItem: player.currentItem != nil,
+            terminal: terminalItem, hasDuration: total > 0)
+        remote.playCommand.isEnabled = controls.play
+        remote.pauseCommand.isEnabled = controls.pause
+        remote.togglePlayPauseCommand.isEnabled = controls.toggle
+        remote.changePlaybackPositionCommand.isEnabled = controls.seek
+        remote.nextTrackCommand.isEnabled = controls.next
+        remote.previousTrackCommand.isEnabled = controls.previous
         if periodic && UIApplication.shared.applicationState != .active { return }
         notifyListeners("state", data: ["id": trackId, "position": position, "duration": total, "playing": playing, "title": metadata[MPMediaItemPropertyTitle] as? String ?? "", "artist": metadata[MPMediaItemPropertyArtist] as? String ?? "", "index": index, "count": queue.count, "shuffle": shuffleEnabled, "repeatMode": repeatMode, "canNext": canAdvance(1), "canPrevious": canAdvance(-1), "artwork": queue.indices.contains(index) ? (queue[index].artwork?.absoluteString ?? "") : "", "intent": wantsPlayback, "podcast": activeTrack?.podcast ?? false, "outputName": AVAudioSession.sharedInstance().currentRoute.outputs.first?.portName ?? "", "airPlay": AVAudioSession.sharedInstance().currentRoute.outputs.contains { $0.portType == .airPlay }])
     }
