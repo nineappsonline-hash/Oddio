@@ -60,9 +60,9 @@ jobs:
           printf "process.on('SIGINT', () => process.exit(130));\\n" > "$RUNNER_TEMP/oddio-prof-exit.cjs"
           (
             cd apps/web
-            timeout --signal=INT --kill-after=15s 120s node \\
-              --require="$RUNNER_TEMP/oddio-prof-exit.cjs" \\
-              --cpu-prof --cpu-prof-dir="$RUNNER_TEMP/oddio-cpu" \\
+            timeout --signal=INT --kill-after=15s 120s node \
+              --require="$RUNNER_TEMP/oddio-prof-exit.cjs" \
+              --cpu-prof --cpu-prof-dir="$RUNNER_TEMP/oddio-cpu" \
               ../../node_modules/next/dist/bin/next build
           )
       - name: Summarize Webpack CPU hotspot
