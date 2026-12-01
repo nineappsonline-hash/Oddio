@@ -86,16 +86,18 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             self.interruptionObserver = NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
                 guard let self = self, let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt, let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
                 if type == .began {
+                    guard !self.interrupted else { return }
                     self.interrupted = true
                     self.resumeAfterInterruption = self.wantsPlayback
                     self.wantsPlayback = false
                     self.telemetry.pause(); self.player.pause(); self.publish()
                 } else {
                     let options = AVAudioSession.InterruptionOptions(rawValue: note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0)
+                    guard self.interrupted else { return }
+                    let resume = self.resumeAfterInterruption && options.contains(.shouldResume)
                     self.interrupted = false
-                    if self.resumeAfterInterruption && options.contains(.shouldResume) { self.start() }
-                    else { self.publish() }
                     self.resumeAfterInterruption = false
+                    if resume { self.start() } else { self.publish() }
                 }
             }
             self.routeObserver = NotificationCenter.default.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] note in
@@ -166,7 +168,9 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             self.telemetry.finish("pause")
             self.generation += 1
             self.request?.cancel()
+            self.request = nil
             self.artworkRequest?.cancel()
+            self.artworkRequest = nil
             self.failureObserver = nil
             if let old = self.endObserver { NotificationCenter.default.removeObserver(old); self.endObserver = nil }
             self.player.pause()
@@ -178,6 +182,9 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             self.wantsPlayback = false
             self.resumeAfterInterruption = false
             self.metadata = [:]
+            self.terminalItem = false
+            self.seeking = false
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
             MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
             MPRemoteCommandCenter.shared().nextTrackCommand.isEnabled = false
             MPRemoteCommandCenter.shared().previousTrackCommand.isEnabled = false
@@ -285,6 +292,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         request = OddioAPITransport.shared.session.dataTask(with: auth) { [weak self] data, response, _ in
             DispatchQueue.main.async {
                 guard let self = self, self.generation == current else { return }
+                self.request = nil
                 guard let response = response as? HTTPURLResponse, (200..<300).contains(response.statusCode),
                       let data = data, let envelope = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                       let payload = envelope["data"] as? [String: Any], let sessionId = payload["sessionId"] as? String, let raw = payload["streamUrl"] as? String,
@@ -374,8 +382,8 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         if terminalItem, queue.indices.contains(index) { loadTrack(index); return true }
         if player.currentItem == nil, request != nil, queue.indices.contains(index) { wantsPlayback = true; publish(); return true }
         guard player.currentItem != nil else { return false }
-        wantsPlayback = true
-        do { try AVAudioSession.sharedInstance().setActive(true); player.play(); publish(); return true } catch { return false }
+        do { try AVAudioSession.sharedInstance().setActive(true); wantsPlayback = true; player.play(); publish(); return true }
+        catch { wantsPlayback = false; publish(); return false }
     }
     private func move(_ seconds: Double) {
         let duration = player.currentItem?.duration.seconds ?? 0
