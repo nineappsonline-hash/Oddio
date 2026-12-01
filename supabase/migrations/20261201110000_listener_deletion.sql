@@ -22,8 +22,10 @@ begin
     or exists(select 1 from public.track_reviews where reviewer_id=target)
     or exists(select 1 from public.artwork_assets where owner_id=target)
     or exists(select 1 from public.profiles where id=target and avatar_key<>'')
-    or exists(select 1 from public.playlists where owner_id=target)
-    or exists(select 1 from public.comments where user_id=target)
+    or exists(select 1 from public.playlists p where p.owner_id=target and
+      (p.visibility<>'private' or p.cover_key<>'' or exists(select 1 from public.playlist_collaborators c where c.playlist_id=p.id and c.user_id<>target)))
+    or exists(select 1 from public.listening_rooms where host_id=target)
+    or exists(select 1 from public.comments parent join public.comments child on child.parent_id=parent.id where parent.user_id=target and child.user_id<>target)
   then return 'blocked'; end if;
   -- Storage ownership and non-cascade records require separate review.
   -- This implementation is intentionally limited to synthetic listener accounts.
