@@ -48,7 +48,7 @@ export async function initPlayer() {
     shuffle=s.shuffle; repeatMode=s.repeatMode;
     if(currentId!==s.id){
       currentId=s.id; cues=[]; lyricState='idle'; error('');
-      if(s.artwork)$('cover').src=s.artwork;else $('cover').removeAttribute('src');
+      if(s.artwork){$('cover').src=s.artwork;$('mini-cover').src=s.artwork;$('mini-cover').hidden=false;}else{$('cover').removeAttribute('src');$('mini-cover').removeAttribute('src');$('mini-cover').hidden=true;}
       if(lyricsVisible)void loadLyrics(s.id);
     }
     $('full-title').textContent=s.title;
@@ -71,6 +71,7 @@ export async function initPlayer() {
     $('player-artist').textContent=s.artist;
     $('toggle').textContent=playing?'Pause':'Play';
     $('toggle').classList.toggle('oddio-play',!playing);
+    $('toggle').setAttribute('aria-label',playing?'Pause':'Play');
     $('position').max=String(Math.max(1,s.duration));
     if(document.activeElement!==$('position'))$('position').value=String(s.position);
     $('elapsed').textContent=time(s.position)+' / '+time(s.duration);
