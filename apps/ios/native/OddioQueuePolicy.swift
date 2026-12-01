@@ -15,11 +15,17 @@ enum OddioQueuePolicy {
     }
     // A transport retry should resume close to the previous audible position,
     // not restart music/podcasts from zero. A small rewind masks cut-off words.
-    static func retryResumePosition(_ seconds: Double, durationMs: Int) -> Double? {
-        guard seconds.isFinite, seconds > 1, durationMs > 0 else { return nil }
-        let duration = Double(durationMs) / 1000
-        guard duration.isFinite, duration > 0 else { return nil }
-        return min(max(0, seconds - 1), max(0, duration - 0.5))
+    static func retryResumePosition(_ seconds: Double, durationMs: Int, fallback: Double? = nil) -> Double? {
+        if seconds.isFinite, seconds > 1, durationMs > 0 {
+            let duration = Double(durationMs) / 1000
+            if duration.isFinite, duration > 0 {
+                return min(max(0, seconds - 1), max(0, duration - 0.5))
+            }
+        }
+        // The replacement item may have no playable timestamp yet: retain
+        // the position captured on the previous attempt instead of restarting.
+        if let fallback = fallback, fallback.isFinite, fallback > 0 { return fallback }
+        return nil
     }
     static func transientFailure(code: Int?, status: Int?) -> Bool {
         // A definitive HTTP response outranks a transport error attached to
