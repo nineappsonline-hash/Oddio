@@ -34,3 +34,9 @@ The web monorepo now explicitly includes `apps/web` instead of the wildcard `app
 - AVPlayer item-failure notifications and asynchronous KVO failure callbacks now validate both the playback generation and the exact current AVPlayerItem. A delayed event from a replaced track cannot skip or fail the new track.
 - Native policy assertions cover headphone removal/explicit user pause during an interruption, duplicate interruption notifications, and refusal to auto-resume after user intent was cancelled.
 - These changes have been committed to the iOS development branch. They still require macOS simulator CI and physical-device audio-route/lock-screen acceptance before App Store submission.
+
+## Lock-screen and headset command correctness
+- MediaPlayer remote command handlers now run with main-thread-confined playback state and return the actual command outcome; invalid/no-track actions are not incorrectly acknowledged as successful.
+- Play/pause/toggle, seek and next/previous check the current player state. A shared Swift queue policy disables inapplicable controls during interruptions, loading or an empty queue.
+- Standalone Swift assertions cover ready, interrupted, empty and loading queue states.
+- iPhone/simulator acceptance is still required: lock the screen while playing, pause/resume from Control Center and Bluetooth headset, test changing tracks mid-buffer, unplug headphones and receive a call. These tests have been added in source but no simulator success is claimed.
