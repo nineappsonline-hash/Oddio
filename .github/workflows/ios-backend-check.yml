@@ -32,6 +32,22 @@ jobs:
           DEMO_AUTH_SECRET: ci-demo-secret
           NEXT_PUBLIC_SITE_URL: https://example.com
           ACCOUNT_DELETION_ENABLED: 'false'
+      - name: Run local demo HTTP integration checks
+        env:
+          DEMO_MODE: 'true'
+          DEMO_AUTH_SECRET: ci-demo-secret
+          NEXT_PUBLIC_SITE_URL: http://127.0.0.1:4317
+          ACCOUNT_DELETION_ENABLED: 'false'
+        run: |
+          set -euo pipefail
+          npm run start --workspace @ai-music/web -- --hostname 127.0.0.1 --port 4317 > "$RUNNER_TEMP/oddio-api.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; cat "$RUNNER_TEMP/oddio-api.log"' EXIT
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:4317/api/auth/session >/dev/null; then break; fi
+            sleep 1
+          done
+          node apps/web/tests/ios-api-smoke.mjs
   database:
     runs-on: ubuntu-latest
     timeout-minutes: 15
