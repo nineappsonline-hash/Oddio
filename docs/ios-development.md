@@ -29,3 +29,8 @@ The web monorepo now explicitly includes `apps/web` instead of the wildcard `app
 - Retry classification now treats an explicit HTTP response as authoritative. Temporary HTTP statuses (408, 429, 500, 502, 503, 504) retry; 401, 403, 404, 410 and other nonlisted HTTP responses do not retry even when a timeout/network error is attached.
 - Native Swift regression assertions now cover refusal vs network outage and ensure an unplayable final track or single-item queue does not loop indefinitely.
 - A local Swift smoke of the retry classification passed six assertions on Linux. It is not a substitute for macOS/iPhone simulator or on-device AVPlayer testing; GitHub Actions and current Vercel builds are not yet confirmed successful.
+
+## Stale native callback and interruption safety
+- AVPlayer item-failure notifications and asynchronous KVO failure callbacks now validate both the playback generation and the exact current AVPlayerItem. A delayed event from a replaced track cannot skip or fail the new track.
+- Native policy assertions cover headphone removal/explicit user pause during an interruption, duplicate interruption notifications, and refusal to auto-resume after user intent was cancelled.
+- These changes have been committed to the iOS development branch. They still require macOS simulator CI and physical-device audio-route/lock-screen acceptance before App Store submission.
