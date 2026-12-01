@@ -6,13 +6,16 @@ const $ = id => document.getElementById(id);
 export function initAccount(onChange) {
   let signup=false, busy=false, user=null;
   let deletionAvailable=false;
+  let deletionStatus=null;
+  const deletionStatusMessage={pending:'Deletion pending',processing:'Deletion processing',failed:'Deletion requires support',completed:'Deletion completed'};
   const form=$('account-form');
   function render() {
     $('account-button').textContent=user?.displayName || t('Account');
     $('account-form').hidden=!!user;
     $('account-mode').hidden=!!user;
     $('account-signout').hidden=!user;
-    $('account-delete').hidden=!user||!deletionAvailable;
+    $('account-delete').hidden=!user||!deletionAvailable||!!deletionStatus;
+    $('account-deletion-status').textContent=user&&deletionStatus?t(deletionStatusMessage[deletionStatus]||''):'';
     $('account-name').textContent=user ? user.displayName+' · @'+user.handle : '';
     $('signup-fields').hidden=!signup;
     for(const input of $('signup-fields').querySelectorAll('input')){input.disabled=!signup;input.required=signup;}
@@ -24,7 +27,12 @@ export function initAccount(onChange) {
   async function refresh() {
     user=await request('/api/auth/session');
     deletionAvailable=false;
-    if(user){try{const result=await request('/api/auth/delete-account');deletionAvailable=result?.enabled===true;}catch{}}
+    deletionStatus=null;
+    if(user){try{
+      const result=await request('/api/auth/delete-account');
+      deletionAvailable=result?.enabled===true;
+      deletionStatus=['pending','processing','failed','completed'].includes(result?.status)?result.status:null;
+    }catch{}}
     render();
   }
   async function run(fn) {
