@@ -319,11 +319,12 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         #endif
         #endif
         guard let rows = call.getArray("tracks", JSObject.self), let startId = call.getString("startId") else { call.reject("Invalid queue"); return }
-        let tracks: [Track] = rows.prefix(100).compactMap { row in
+        let parsedTracks: [Track] = rows.prefix(100).compactMap { row in
             guard let id = row["id"] as? String, !id.isEmpty else { return nil }
             let art = (row["artwork"] as? String).flatMap(URL.init(string:))
             return Track(id: id, title: row["title"] as? String ?? "", artist: row["artist"] as? String ?? "", artwork: art?.scheme == "https" ? art : nil, podcast: row["podcast"] as? Bool ?? false, durationMs: max(0, min(86_400_000, (row["durationMs"] as? NSNumber)?.intValue ?? 0)), resume: max(0, min(86400, (row["resume"] as? NSNumber)?.doubleValue ?? 0)))
         }
+        let tracks = OddioQueuePolicy.uniqueById(parsedTracks) { $0.id }
         guard let startIndex = tracks.firstIndex(where: { $0.id == startId }) else { call.reject("Track not in queue"); return }
         DispatchQueue.main.async {
             self.originalQueue = tracks
