@@ -14,4 +14,4 @@ Account creation is already supported. Do not submit the app until a working in-
 - Review privacy policy, manifest and App Store privacy answers against the actual deployed data inventory.
 
 ## Current status
-No deletion endpoint or production data mutation has been added. The draft privacy manifest is packaged in the unsigned simulator artifact only; signed release builds must include it in the target resources before signing.
+The authenticated request endpoint exists but remains disabled. Database deletion and storage cleanup are fixture-only; real provider deletion, creator ownership policy, complete retention audit and session revocation remain release blockers. The draft privacy manifest is now registered in Xcode target resources; CI must verify packaging before signing. No production deletion or migration has been authorized.
