@@ -56,6 +56,10 @@ jobs:
             if curl --fail --silent http://127.0.0.1:4317/api/auth/session >/dev/null; then break; fi
             sleep 1
           done
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
           command -v ffmpeg
           mkdir -p apps/web/.data/seed-audio
           for n in 1 2 3 4 5 6; do
