@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 const base='http://127.0.0.1:4317';
 assert.equal(process.env.DEMO_MODE,'true');
 let cookie='';
+function qualifiedThreshold(durationMs){return Math.min(30000,durationMs);}
 async function call(path,{method='GET',body,status=200,auth=true,origin=base}={}){
- const response=await fetch(base+path,{method,redirect:'manual',headers:{...(auth&&cookie?{cookie}:{}),...(method==='POST'?{origin,'content-type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
+ const response=await fetch(base+path,{method,redirect:'manual',headers:{...(auth&&cookie?{cookie}:{}),...(method!=='GET'?{origin,'content-type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
  assert.equal(response.status,status,path);
  const envelope=await response.json();
  assert.ok(Object.hasOwn(envelope,'data')&&Object.hasOwn(envelope,'error')&&envelope.requestId,path);
@@ -14,7 +15,9 @@ async function call(path,{method='GET',body,status=200,auth=true,origin=base}={}
  return envelope.data;
 }
 assert.equal(await call('/api/auth/session'),null);
-assert.ok(await call('/api/home'));
+const homepage=await call('/api/home');
+assert.ok(homepage.hero?.id,'Expected a published fixture track');
+const trackId=homepage.hero.id;
 assert.ok(await call('/api/search?q=music&limit=20'));
 const directory=await call('/api/discovery/browse?kind=directory');
 assert.ok(Array.isArray(directory.artists)&&Array.isArray(directory.genres));
@@ -25,6 +28,45 @@ const login=await call('/api/auth/login',{method:'POST',body:{email:'listener@de
 assert.ok(login.userId&&cookie);
 assert.equal((await call('/api/auth/session')).id,login.userId);
 assert.ok(await call('/api/library'));
+// Exercise native player contract: authorization, token protection, HTTP byte ranges.
+const playback=await call('/api/tracks/'+encodeURIComponent(trackId)+'/playback',{method:'POST'});
+assert.equal(playback.trackId,trackId);
+assert.ok(playback.sessionId&&playback.streamUrl.startsWith('/api/stream/'));
+const stream=await fetch(base+playback.streamUrl,{redirect:'manual',headers:{range:'bytes=0-127'}});
+assert.equal(stream.status,206,'Audio streaming must support iOS byte ranges');
+assert.match(stream.headers.get('content-type')||'',/^audio\//);
+assert.equal(Number(stream.headers.get('content-length')),128);
+assert.equal((await stream.arrayBuffer()).byteLength,128);
+const invalid=await fetch(base+'/api/stream/'+encodeURIComponent(trackId)+'?token=invalid',{redirect:'manual'});
+assert.equal(invalid.status,403);
+const badRange=await fetch(base+playback.streamUrl,{headers:{range:'bytes=999999999-'}});
+assert.equal(badRange.status,416);
+// Audible-time qualification must not increment twice within the same session.
+const unique=()=>crypto.randomUUID();
+const event=(audibleMs,eventType='progress')=>call('/api/playback/events',{method:'POST',body:{sessionId:playback.sessionId,trackId,eventType,audibleMs,requestId:unique()}});
+const before=await event(1000,'start');
+assert.equal(before.qualified,false);
+const qualified=await event(qualifiedThreshold(playback.durationMs),'qualified');
+assert.equal(qualified.qualified,true);
+assert.equal(qualified.qualifiedPlays,before.qualifiedPlays+1);
+const replay=await event(qualifiedThreshold(playback.durationMs)+1000);
+assert.equal(replay.qualified,false);
+assert.equal(replay.qualifiedPlays,qualified.qualifiedPlays);
+assert.ok((await call('/api/library')).history.some(t=>t.id===trackId));
+// Check toggles, owned private playlist, and clean up all new mutations.
+const liked=await call('/api/tracks/'+encodeURIComponent(trackId)+'/like',{method:'POST'});
+assert.equal(liked.liked,true);
+assert.ok((await call('/api/library')).likedTracks.some(t=>t.id===trackId));
+const unliked=await call('/api/tracks/'+encodeURIComponent(trackId)+'/like',{method:'POST'});
+assert.equal(unliked.liked,false);
+assert.ok(!(await call('/api/library')).likedTracks.some(t=>t.id===trackId));
+const created=await call('/api/playlists',{method:'POST',body:{title:'iOS integration fixture',description:'local ephemeral test',visibility:'private'}});
+const playlistId=created.playlist.id;
+assert.equal(created.playlist.visibility,'private');
+assert.ok((await call('/api/playlists')).playlists.some(p=>p.id===playlistId));
+assert.ok((await call('/api/playlists/'+playlistId+'/tracks',{method:'POST',body:{trackId}})).playlist.trackIds.includes(trackId));
+assert.ok(!(await call('/api/playlists/'+playlistId+'/tracks/'+encodeURIComponent(trackId),{method:'DELETE'})).playlist.trackIds.includes(trackId));
+assert.equal((await call('/api/playlists/'+playlistId,{method:'DELETE'})).deleted,true);
 assert.equal((await call('/api/auth/delete-account')).enabled,false);
 await call('/api/auth/logout',{method:'POST'});
 assert.equal(await call('/api/auth/session'),null);
