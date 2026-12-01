@@ -33,3 +33,12 @@ test('repository-wide checks run before isolated iOS tests, with no missing sour
   assert.ok(rootTest >= 0 && isolated > rootTest, 'contract test needs repository files before isolation');
   assert.match(workflow, /find tests -maxdepth 1 -type f -name '\*\.test\.mjs' ! -name 'ci-contract\.test\.mjs' -print0 \| xargs -0 node --test/);
 });
+
+test('native integration validation precedes Xcode compilation', () => {
+  const check = workflow.indexOf('- name: Verify generated native player and background audio setup');
+  const build = workflow.indexOf('- name: Build unsigned simulator application');
+  assert.ok(check >= 0 && build > check, 'native setup must be verified before Xcode');
+  assert.match(workflow, /registerPluginInstance\(OddioAudioPlugin\(\)\)/);
+  assert.match(workflow, /UIBackgroundModes/);
+  assert.match(workflow, /OddioSimulatorAudioQA/);
+});
