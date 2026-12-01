@@ -44,6 +44,8 @@ export async function initPlayer() {
   await audio.addListener('state', s=>{
     playing=s.intent ?? s.playing;
     position=s.position;
+    $('output-name').textContent=s.outputName||t('Audio output');
+    $('audio-output').classList.toggle('active-route',!!s.airPlay);
     $('lyrics-toggle').hidden=!!s.podcast;
     if(s.podcast)lyricsVisible=false;
     shuffle=s.shuffle; repeatMode=s.repeatMode;
@@ -84,6 +86,7 @@ export async function initPlayer() {
   $('expand-player').addEventListener('click',()=>{$('full-player').hidden=false;$('close-player').focus();});
   $('close-player').addEventListener('click',()=>{$('full-player').hidden=true;$('expand-player').focus();});
   $('lyrics-toggle').addEventListener('click',()=>{lyricsVisible=!lyricsVisible;if(lyricsVisible&&lyricState==='idle')void loadLyrics(currentId);showLyrics();});
+  $('audio-output').addEventListener('click',()=>action(()=>audio.showAudioOutput({arabic:document.documentElement.lang==='ar'})));
   $('shuffle').addEventListener('click',()=>action(()=>audio.setModes({shuffle:!shuffle})));
   $('repeat').addEventListener('click',()=>action(()=>audio.setModes({repeatMode:({off:'all',all:'one',one:'off'})[repeatMode]})));
   $('full-toggle').addEventListener('click',()=>action(()=>playing?audio.pause():audio.resume()));
