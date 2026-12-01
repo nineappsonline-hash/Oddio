@@ -4,6 +4,7 @@ import { parseSrt, activeLine } from './lyrics.mjs';
 import { assetUrl, request } from './api.mjs';
 import { haptic } from './native.mjs';
 import { prepareQueue } from './queue.mjs';
+import { shouldShowTrackFailure } from './player-events.mjs';
 const audio = registerPlugin('OddioAudio');
 let playing = false;
 let currentId = '', cues = [], lyricState = 'idle', lyricsVisible = false, position = 0;
@@ -81,7 +82,7 @@ export async function initPlayer() {
   await audio.addListener('reset',()=>{playing=false;currentId='';cues=[];lyricState='idle';position=0;$('player').hidden=true;$('full-player').hidden=true;$('cover').removeAttribute('src');error('');});
   // A failure emitted for a superseded item must not paint an error on the
   // newly selected song. Native callbacks may cross the JS bridge out of order.
-  await audio.addListener('failed', s=>{if(s?.id===currentId)error(s.message || 'Track unavailable');});
+  await audio.addListener('failed', s=>{if(shouldShowTrackFailure(s,currentId))error(s.message || 'Track unavailable');});
   const background=[document.querySelector('.app-header'),document.querySelector('main'),document.querySelector('.bottom-nav'),$('player'),document.querySelector('footer')];
   function fullScreen(open) {
     $('full-player').hidden=!open;
