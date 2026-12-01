@@ -6,7 +6,8 @@ import { initAccount } from './account.mjs';
 import { createLibrary, trackActions } from './library.mjs';
 import { createPodcasts } from './podcasts.mjs';
 import { createDiscovery } from './discovery.mjs';
-import { shareButton } from './native.mjs';
+import { shareContent } from './native.mjs';
+import { contentMenu } from './menu.mjs';
 const root = document.querySelector('#content');
 const status = document.querySelector('#status');
 const form = document.querySelector('#search');
@@ -28,9 +29,16 @@ function section(title, tracks) {
     card.append(art,node('strong',track.title || 'Untitled'),node('small',track.artist?.name || ''));
     if(Number.isFinite(track.qualifiedPlays)) card.append(node('small',track.qualifiedPlays.toLocaleString()+' plays'));
     const play=node('button','Play','card-play');play.type='button';play.addEventListener('click',()=>playTrack(track,tracks));card.append(play);
-    if(track.artist?.slug){const artist=node('button','Artist');artist.type='button';artist.addEventListener('click',()=>{revision++;library.leave();podcasts.leave();void discovery.artist(track.artist.slug);});card.append(artist);}
-    if(track.visibility==='public')card.append(shareButton(node,'track',track.id,message=>{status.textContent=message;}));
-    card.append(trackActions(track,node,()=>{},message=>{status.textContent=message;}));grid.append(card);
+    const actions=trackActions(track,node,()=>{},message=>{status.textContent=message;});
+    const [like,add]=actions.children;
+    const row=node('div','','card-controls');
+    const menu=contentMenu(node,track.title||'Track',[
+      {label:()=>track.liked??track.isLiked?'Remove from favorites':'Add to favorites',run:()=>like.click()},
+      {label:'Add to playlist',run:()=>add.click()},
+      track.visibility==='public'?{label:'Share',run:()=>shareContent('track',track.id)}:null,
+      track.artist?.slug?{label:'Go to artist',run:()=>{revision++;library.leave();podcasts.leave();selectNav('discover-button');return discovery.artist(track.artist.slug);}}:null
+    ]);
+    row.append(play,menu);card.append(row);grid.append(card);
   }
   group.append(grid);root.append(group);
 }
