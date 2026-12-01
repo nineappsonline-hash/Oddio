@@ -4,14 +4,24 @@ import { getSupabaseServer } from '@/lib/supabase/server';
 import { serviceClient } from '@/lib/data/supabase-store';
 import { Errors } from '@/lib/errors';
 import { assertSameOrigin, jsonError, jsonOk, parseBody, rateLimit, requireUser } from '@/lib/api-helpers';
+import { safeDeletionStatus } from '@/lib/auth/deletion-request-status';
 
 export const runtime = 'nodejs';
 const schema = z.object({ password: z.string().min(1).max(200), confirm: z.literal(true) }).strict();
 
 export async function GET() {
   try {
-    await requireUser();
-    return jsonOk({ enabled: !demoMode && process.env.ACCOUNT_DELETION_ENABLED === 'true' });
+    const viewer = await requireUser();
+    // The executor, retention audit and media cleanup are not approved. Do not
+    // expose a destructive action based on a deploy-time flag alone.
+    if (demoMode) return jsonOk({ enabled: false, status: null });
+    const { data, error } = await serviceClient()
+      .from('account_deletion_requests')
+      .select('status')
+      .eq('user_id', viewer.id)
+      .maybeSingle();
+    if (error) throw Errors.server('Could not load deletion status');
+    return jsonOk({ enabled: false, status: safeDeletionStatus(data?.status) });
   } catch (error) { return jsonError(error); }
 }
 
@@ -21,7 +31,7 @@ export async function POST(request: Request) {
     const viewer = await requireUser();
     rateLimit('account-deletion:'+viewer.id, 3, 60_000);
     // Do not accept requests until the durable deletion worker is operational.
-    if (demoMode || process.env.ACCOUNT_DELETION_ENABLED !== 'true')
+    if (demoMode || process.env.ACCOUNT_DELETION_ENABLED !== 'true' || process.env.ACCOUNT_DELETION_EXECUTOR_APPROVED !== 'true')
       throw Errors.invalid('Account deletion is not available in this build.');
     const input = await parseBody(request, schema);
     const client = await getSupabaseServer();
