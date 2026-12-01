@@ -12,6 +12,8 @@ on:
       - 'apps/ios/tests/queue.test.mjs'
       - 'apps/ios/tests/player-events.test.mjs'
       - 'apps/ios/tests/swift-source.test.mjs'
+      - 'apps/ios/tests/ci-contract.test.mjs'
+      - '.github/workflows/ios-simulator.yml'
       - '.github/workflows/ios-swift-policy.yml'
 permissions:
   contents: read
@@ -32,4 +34,4 @@ jobs:
           swiftc apps/ios/native/OddioQueuePolicy.swift apps/ios/tests/queue-policy/main.swift -o /tmp/oddio-ios-policy
           /tmp/oddio-ios-policy
       - name: Run dependency-free iOS queue and event tests
-        run: node --test apps/ios/tests/queue.test.mjs apps/ios/tests/player-events.test.mjs apps/ios/tests/swift-source.test.mjs
+        run: node --test apps/ios/tests/queue.test.mjs apps/ios/tests/player-events.test.mjs apps/ios/tests/swift-source.test.mjs apps/ios/tests/ci-contract.test.mjs
