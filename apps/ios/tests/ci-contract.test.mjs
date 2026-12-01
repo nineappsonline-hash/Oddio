@@ -19,3 +19,10 @@ test('native decoding remains independently verified by the simulator', () => {
   assert.match(script, /Pause verified/);
   assert.match(script, /Next verified/);
 });
+
+test('local audio fixtures exist before the simulator backend starts', () => {
+  const fixtures = workflow.indexOf('- name: Generate isolated playable demo MP3');
+  const api = workflow.indexOf('- name: Start isolated local API');
+  assert.ok(fixtures >= 0 && api > fixtures, 'local API must start after fixture generation');
+  assert.match(workflow, /npm ci --no-audit --no-fund/);
+});
