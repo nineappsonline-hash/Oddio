@@ -23,7 +23,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    runs-on: macos-15
+    # ARM64 hosted capacity is exhausted intermittently; build an iOS Simulator app on Intel.
+    runs-on: macos-15-intel
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
