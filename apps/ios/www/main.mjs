@@ -2,7 +2,7 @@ import { initNotifications } from './notifications.mjs';
 import { t, language, setLanguage, applyLanguage, countLabel } from './i18n.mjs';
 import { App } from '@capacitor/app';
 import { parseLink } from './links.mjs';
-import { home, search, assetUrl, request, initBackend } from './api.mjs';
+import { home, search, assetUrl, request, initBackend, isLocalSimulatorDebug } from './api.mjs';
 import { playTrack, initPlayer } from './player.mjs';
 import { initAccount } from './account.mjs';
 import { createLibrary, trackActions } from './library.mjs';
@@ -69,6 +69,14 @@ async function load(query) {
 form.addEventListener('submit',e=>{e.preventDefault();load(form.elements.q.value.trim());});
 document.querySelector('#home').addEventListener('click',()=>{form.reset();document.getElementById('playlist-picker').close();load('');});
 async function openLink(raw){
+  // Simulator-only end-to-end AVPlayer check. Never enabled for production.
+  if(raw==='oddio://qa/audio' && isLocalSimulatorDebug()){
+    const data=await home();
+    const tracks=[data.hero,...(data.trending||[]),...(data.latest||[])].filter(Boolean);
+    if(!tracks.length)throw new Error('No demo tracks for simulator audio test');
+    await playTrack(tracks[0],tracks);
+    return true;
+  }
   const target=parseLink(raw);if(!target)return false;
   revision++;library.leave();podcasts.leave();discovery.leave();
   if(target.kind==='artists'){selectNav('discover-button');await discovery.artist(target.id);}

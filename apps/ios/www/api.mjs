@@ -3,12 +3,15 @@ const coordinator=createRequestCoordinator();
 import { registerPlugin } from '@capacitor/core';
 const native = registerPlugin('OddioAudio');
 let origin = 'https://oddio.online';
+let localSimulatorDebug = false;
+export const isLocalSimulatorDebug = () => localSimulatorDebug;
 export async function initBackend(){
   const config=await native.backendConfiguration();
   const url=new URL(config.origin);
   const localDebug=config.allowLocalDebug===true&&config.origin==='http://127.0.0.1:4317';
   if(!localDebug&&(url.protocol!=='https:'||url.origin!==config.origin||url.username||url.password||!(url.hostname==='oddio.online'||url.hostname.endsWith('.vercel.app'))))throw new Error('Invalid backend configuration');
   origin=url.origin;
+  localSimulatorDebug=localDebug;
   coordinator.invalidate();
 }
 export function assetUrl(path) {

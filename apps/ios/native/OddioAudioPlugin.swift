@@ -26,6 +26,11 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "showAudioOutput", returnType: CAPPluginReturnPromise)
     ]
     private let player = AVPlayer()
+    #if DEBUG
+    #if targetEnvironment(simulator)
+    private var simulatorReportedPlayback = false
+    #endif
+    #endif
     private var timer: Any?
     private var endObserver: NSObjectProtocol?
     private var failureObserver: NSKeyValueObservation?
@@ -309,6 +314,11 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
     }
     private func loadTrack(_ target: Int, retry: Bool = false) {
         guard queue.indices.contains(target) else { return }
+        #if DEBUG
+        #if targetEnvironment(simulator)
+        simulatorReportedPlayback = false
+        #endif
+        #endif
         retryWork?.cancel()
         retryWork = nil
         if !retry { retryCount = 0 }
@@ -508,6 +518,18 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         OddioAPITransport.shared.session.dataTask(with: req).resume()
     }
     private func samplePlayback() {
+        #if DEBUG
+        #if targetEnvironment(simulator)
+        // Evidence of real decoded AVPlayer playback, not only a successful stream request.
+        let seconds = player.currentTime().seconds
+        if OddioAPITransport.origin.absoluteString == "http://127.0.0.1:4317" &&
+           !simulatorReportedPlayback && seconds.isFinite && seconds >= 2 &&
+           player.timeControlStatus == .playing {
+            simulatorReportedPlayback = true
+            NSLog("[OddioSimQA] AVPlayer advanced past 2 seconds track=%@ position=%.2f", trackId, seconds)
+        }
+        #endif
+        #endif
         if player.timeControlStatus == .playing && !seeking && ProcessInfo.processInfo.systemUptime - lastPodcastSave >= 15 { savePodcastProgress() }
         telemetry.sample(position: player.currentTime().seconds,
                          playing: !seeking && player.timeControlStatus == .playing && !player.isMuted && player.volume > 0 && AVAudioSession.sharedInstance().outputVolume > 0)
