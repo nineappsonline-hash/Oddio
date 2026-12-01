@@ -45,9 +45,9 @@ jobs:
           cd "$RUNNER_TEMP/oddio-ios"
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/oddio-build" CODE_SIGNING_ALLOWED=NO build
           APP="$RUNNER_TEMP/oddio-build/Build/Products/Debug-iphonesimulator/App.app"
-          cp ios/App/App/PrivacyInfo.xcprivacy "$APP/PrivacyInfo.xcprivacy"
           plutil -lint "$APP/PrivacyInfo.xcprivacy"
           test -f "$APP/PrivacyInfo.xcprivacy"
+          cmp ios/App/App/PrivacyInfo.xcprivacy "$APP/PrivacyInfo.xcprivacy" || python3 -c 'import plistlib,sys; assert plistlib.load(open(sys.argv[1],"rb")) == plistlib.load(open(sys.argv[2],"rb"))' ios/App/App/PrivacyInfo.xcprivacy "$APP/PrivacyInfo.xcprivacy"
           ditto -c -k --keepParent "$RUNNER_TEMP/oddio-build/Build/Products/Debug-iphonesimulator/App.app" "$RUNNER_TEMP/Oddio-simulator.zip"
       - uses: actions/upload-artifact@v4
         with:
