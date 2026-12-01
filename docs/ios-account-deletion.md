@@ -15,3 +15,9 @@ Account creation is already supported. Do not submit the app until a working in-
 
 ## Current status
 The authenticated request endpoint exists but remains disabled. Database deletion and storage cleanup are fixture-only; real provider deletion, creator ownership policy, complete retention audit and session revocation remain release blockers. The draft privacy manifest is now registered in Xcode target resources; CI must verify packaging before signing. No production deletion or migration has been authorized.
+
+## Inventory validation (December 1, 2026)
+- The database inventory response now passes strict schema and request-ID checks before it can be classified.
+- Invalid/missing asset collections, unexpected fields, negative review counts, invalid UUIDs, and a mismatched request are rejected without approving any operation.
+- Pure regression tests cover listener-only, creator-owned, shared-media, artwork and missing/invalid-inventory cases; the backend CI workflow is configured to run them.
+- **Not release-ready:** this adds a preflight safety check only. The deletion executor remains denied; no real user, account, or media deletion is enabled.
