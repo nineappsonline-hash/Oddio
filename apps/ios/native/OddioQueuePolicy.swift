@@ -16,16 +16,20 @@ enum OddioQueuePolicy {
     // A transport retry should resume close to the previous audible position,
     // not restart music/podcasts from zero. A small rewind masks cut-off words.
     static func retryResumePosition(_ seconds: Double, durationMs: Int, fallback: Double? = nil) -> Double? {
-        if seconds.isFinite, seconds > 1, durationMs > 0 {
+        let lastKnown = fallback.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
+        if durationMs > 0 {
             let duration = Double(durationMs) / 1000
-            if duration.isFinite, duration > 0 {
-                return min(max(0, seconds - 1), max(0, duration - 0.5))
+            if duration.isFinite && duration > 0 {
+                let limit = max(0, duration - 0.5)
+                let current = seconds.isFinite && seconds > 1 ? max(0, seconds - 1) : 0
+                // A freshly replaced item can briefly report a small timestamp
+                // before failing again. Never let it erase the previous point.
+                let best = min(max(current, lastKnown ?? 0), limit)
+                return best > 0 ? best : nil
             }
         }
-        // The replacement item may have no playable timestamp yet: retain
-        // the position captured on the previous attempt instead of restarting.
-        if let fallback = fallback, fallback.isFinite, fallback > 0 { return fallback }
-        return nil
+        // Authorization can fail before a new AVPlayerItem exists.
+        return lastKnown
     }
     static func transientFailure(code: Int?, status: Int?) -> Bool {
         // A definitive HTTP response outranks a transport error attached to
