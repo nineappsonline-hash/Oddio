@@ -135,7 +135,7 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
             let sheet = OddioAudioOutputController()
             sheet.arabic = call.getBool("arabic") ?? false
             sheet.modalPresentationStyle = .pageSheet
-            if let presentation = sheet.sheetPresentationController {
+            if #available(iOS 15.0, *), let presentation = sheet.sheetPresentationController {
                 presentation.detents = [.medium()]
                 presentation.prefersGrabberVisible = true
             }
