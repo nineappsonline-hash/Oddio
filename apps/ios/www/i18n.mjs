@@ -3,6 +3,7 @@ const ar={
 Object.assign(ar,{'Playlist visibility':'خصوصية القائمة','Toggle favorite':'تبديل المفضلة','+ Playlist':'＋ قائمة تشغيل','Remove: ':'إزالة: ','Search podcasts':'ابحث في البودكاست','Request failed':'تعذر تنفيذ الطلب','Unable to load library':'تعذر تحميل المكتبة','Unable to load playlist':'تعذر تحميل القائمة','Unable to load podcasts':'تعذر تحميل البودكاست','Unable to load discovery':'تعذر تحميل الاستكشاف','Account request failed':'تعذر تنفيذ طلب الحساب','Sign out could not be verified.':'تعذر التحقق من تسجيل الخروج.','Track unavailable':'الأغنية غير متاحة','More options: ':'خيارات إضافية: '});
 Object.assign(ar,{'Notifications':'الإشعارات'});
 Object.assign(ar,{'Delete account':'حذف الحساب','Deletion warning':'حذف الحساب نهائي وقد يؤدي إلى إزالة المحتوى الذي رفعته.','Deletion confirmation':'أؤكد طلبي لحذف حسابي نهائيًا.','Request deletion':'طلب الحذف','Cancel':'إلغاء','Deletion requested':'تم تسجيل طلب الحذف. لم يُحذف الحساب بعد.','Account deletion unavailable':'حذف الحساب غير متاح في هذه النسخة.','Deletion request failed':'تعذر إرسال طلب الحذف.'});
+Object.assign(ar,{'Audio output':'مخرج الصوت'});
 let locale='en';
 try{locale=localStorage.getItem('oddio.ui.locale')||'en';}catch{}
 if(locale!=='ar')locale='en';
