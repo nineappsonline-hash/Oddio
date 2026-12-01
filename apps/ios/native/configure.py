@@ -1,4 +1,4 @@
-import pathlib, plistlib
+import pathlib, plistlib, os, re
 import xml.etree.ElementTree as ET
 root = pathlib.Path("ios/App")
 app = root / "App"
@@ -23,4 +23,11 @@ with plist.open("rb") as f: data = plistlib.load(f)
 data.pop("NSAppTransportSecurity", None)
 data["UIBackgroundModes"] = sorted(set(data.get("UIBackgroundModes", []) + ["audio"]))
 data["CFBundleURLTypes"] = data.get("CFBundleURLTypes", []) + [{"CFBundleURLName":"online.oddio.app","CFBundleURLSchemes":["oddio"]}]
+staging = os.environ.get("ODDIO_STAGING_ORIGIN", "").strip()
+if staging:
+    if not re.fullmatch(r"https://[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.vercel\.app", staging):
+        raise RuntimeError("Invalid staging origin")
+    data["OddioStagingOrigin"] = staging
+else:
+    data.pop("OddioStagingOrigin", None)
 with plist.open("wb") as f: plistlib.dump(data, f)
