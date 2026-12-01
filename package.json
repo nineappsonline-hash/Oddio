@@ -4,7 +4,7 @@
   "private": true,
   "description": "AI-music-only listening and publishing platform",
   "workspaces": [
-    "apps/*",
+    "apps/web",
     "packages/*",
     "workers/*"
   ],
