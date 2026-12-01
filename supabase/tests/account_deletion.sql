@@ -86,4 +86,35 @@ begin
     raise exception 'Unrelated identities removed';
   end if;
 end $$;
+-- Verify cross-catalog references without touching any storage provider.
+update public.artists set cover_key='fixture/shared.png'
+ where id='76000000-0000-4000-8000-000000000011';
+update public.artists set avatar_key='fixture/shared.png'
+ where id='76000000-0000-4000-8000-000000000012';
+update public.profiles set avatar_key='fixture/private.png'
+ where id='76000000-0000-4000-8000-000000000001';
+do $$
+declare inventory jsonb;
+begin
+ if has_function_privilege('authenticated','public.account_deletion_media_inventory(uuid)','EXECUTE')
+    or has_function_privilege('anon','public.account_deletion_media_inventory(uuid)','EXECUTE') then
+   raise exception 'Media inventory exposed to clients';
+ end if;
+ inventory:=public.account_deletion_media_inventory('76000000-0000-4000-8000-000000000021');
+ if inventory is null or inventory->>'deletionAuthorized' is distinct from 'false' then
+   raise exception 'Unexpected authorization';
+ end if;
+ if not exists(select 1 from jsonb_array_elements(inventory->'objects') x
+    where x->>'object_key'='fixture/shared.png' and x->>'shared'='true') then
+   raise exception 'Shared media not identified';
+ end if;
+ if not exists(select 1 from jsonb_array_elements(inventory->'objects') x
+    where x->>'object_key'='fixture/private.png' and x->>'shared'='false'
+      and x->>'requires_storage_verification'='true') then
+   raise exception 'Private media classification invalid';
+ end if;
+ if public.account_deletion_media_inventory('76000000-0000-4000-8000-000000000099') is not null then
+   raise exception 'Unknown request returned media';
+ end if;
+end $$;
 rollback;
