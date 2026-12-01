@@ -117,4 +117,27 @@ begin
    raise exception 'Unknown request returned media';
  end if;
 end $$;
+-- Queue is a review ledger, never an automatic deletion grant.
+do $$
+declare req uuid:='76000000-0000-4000-8000-000000000021';
+begin
+ if has_table_privilege('authenticated','public.account_deletion_media_tasks','SELECT')
+ or has_function_privilege('authenticated','public.stage_account_deletion_media(uuid)','EXECUTE') then
+ raise exception 'Cleanup queue exposed';
+ end if;
+ perform public.stage_account_deletion_media(req);
+ perform public.stage_account_deletion_media(req);
+ if (select count(*) from public.account_deletion_media_tasks where request_id=req)<>2 then
+ raise exception 'Duplicate or missing media task';
+ end if;
+ if not exists(select 1 from public.account_deletion_media_tasks where request_id=req and reference_key='fixture/shared.png' and status='shared') then
+ raise exception 'Shared task not protected';
+ end if;
+ if not exists(select 1 from public.account_deletion_media_tasks where request_id=req and reference_key='fixture/private.png' and status='unverified') then
+ raise exception 'Unverified task not protected';
+ end if;
+ if exists(select 1 from public.account_deletion_media_tasks where request_id=req and (attempts<>0 or provider is not null or status in ('approved','processing','completed'))) then
+ raise exception 'Staging authorized destructive operation';
+ end if;
+end $$;
 rollback;
