@@ -1,3 +1,4 @@
+import { t, language, setLanguage, applyLanguage, countLabel } from './i18n.mjs';
 import { App } from '@capacitor/app';
 import { parseLink } from './links.mjs';
 import { home, search, assetUrl, request } from './api.mjs';
@@ -12,23 +13,27 @@ const root = document.querySelector('#content');
 const status = document.querySelector('#status');
 const form = document.querySelector('#search');
 let revision = 0;
+applyLanguage();
+const langButton=document.getElementById('language-switch');
+langButton.textContent=language()==='ar'?'English':'العربية';
+langButton.addEventListener('click',()=>{setLanguage(language()==='ar'?'en':'ar');location.reload();});
 function selectNav(id){for(const b of document.querySelectorAll('.bottom-nav button')){if(b.id===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}}
 for(const b of document.querySelectorAll('.bottom-nav button'))b.addEventListener('click',()=>selectNav(b.id));
 document.getElementById('nav-home').addEventListener('click',()=>document.getElementById('home').click());
 function node(tag, text, className) {
-  const el = document.createElement(tag); if(text) el.textContent=text; if(className)el.className=className; return el;
+  const el = document.createElement(tag); if(tag==='strong'||tag==='small')el.dir='auto'; if(text) el.textContent=text; if(className)el.className=className; return el;
 }
 function section(title, tracks) {
   if (!Array.isArray(tracks) || !tracks.length) return;
-  const group=node('section');group.append(node('h2',title));
+  const group=node('section');group.append(node('h2',t(title)));
   const grid=node('div','','grid');
   for (const track of tracks) {
     const card=node('article','','card');
     const art=node('div','','art');
     try { const url=assetUrl(track.artwork?.url);if(url){const img=node('img');img.src=url;img.alt='';img.loading='lazy';art.append(img);} } catch {}
-    card.append(art,node('strong',track.title || 'Untitled'),node('small',track.artist?.name || ''));
-    if(Number.isFinite(track.qualifiedPlays)) card.append(node('small',track.qualifiedPlays.toLocaleString()+' plays'));
-    const play=node('button','Play','card-play');play.type='button';play.addEventListener('click',()=>playTrack(track,tracks));card.append(play);
+    card.append(art,node('strong',track.title || t('Untitled')),node('small',track.artist?.name || ''));
+    if(Number.isFinite(track.qualifiedPlays)) card.append(node('small',countLabel(track.qualifiedPlays,'plays')));
+    const play=node('button',t('Play'),'card-play');play.type='button';play.addEventListener('click',()=>playTrack(track,tracks));card.append(play);
     const actions=trackActions(track,node,()=>{},message=>{status.textContent=message;});
     const [like,add]=actions.children;
     const row=node('div','','card-controls');
@@ -51,14 +56,14 @@ document.getElementById('library-button').addEventListener('click',()=>{revision
 async function load(query) {
   selectNav('nav-home');
   library.leave();podcasts.leave();discovery.leave();
-  const current=++revision; status.textContent='Loading…';root.replaceChildren();
+  const current=++revision; status.textContent=t('Loading…');root.replaceChildren();
   try {
     const data=query?await search(query):await home();
     if(current!==revision)return;
     if(query) section('Search results',data.tracks);
     else {section('Featured',data.hero?[data.hero]:[]);section('Trending',data.trending);section('Fresh AI releases',data.latest);}
-    status.textContent=root.children.length?'':'No tracks found.';
-  } catch(e) {if(current===revision)status.textContent='Unable to load music. Please try again.';}
+    status.textContent=root.children.length?'':t('No tracks found.');
+  } catch(e) {if(current===revision)status.textContent=t('Unable to load music. Please try again.');}
 }
 form.addEventListener('submit',e=>{e.preventDefault();load(form.elements.q.value.trim());});
 document.querySelector('#home').addEventListener('click',()=>{form.reset();document.getElementById('playlist-picker').close();load('');});
@@ -70,7 +75,7 @@ async function openLink(raw){
   else if(target.kind==='playlists')await library.openPlaylist(target.id);
   else if(target.kind==='shows'||target.kind==='episodes')await podcasts.open(target);
   else if(target.kind==='tracks'){
-    const token=revision;root.replaceChildren();status.textContent='Loading track…';
+    const token=revision;root.replaceChildren();status.textContent=t('Loading track…');
     try{const track=await request('/api/tracks/'+encodeURIComponent(target.id));if(token!==revision)return true;status.textContent='';section('Track',[track]);}catch(e){if(token===revision)status.textContent=e.message;}
   }
   return true;
@@ -81,4 +86,4 @@ async function start(){
   const launch=await App.getLaunchUrl();
   if(!launch?.url||!await openLink(launch.url))await load('');
 }
-start().catch(()=>{status.textContent='Native player unavailable';load('');});
+start().catch(()=>{status.textContent=t('Native player unavailable');load('');});
