@@ -390,7 +390,13 @@ public class OddioAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         #endif
         retryWork?.cancel()
         retryWork = nil
-        if !retry { retryCount = 0; recoveryPosition = nil }
+        if !retry {
+            retryCount = 0
+            // A normal track change supplies no retryPosition and clears stale
+            // recovery state. Explicit Play on the same interrupted track
+            // carries its saved position into the fresh authorization attempt.
+            recoveryPosition = retryPosition
+        }
         if let old = endFailureObserver { NotificationCenter.default.removeObserver(old); endFailureObserver = nil }
         savePodcastProgress()
         telemetry.finish("pause")
