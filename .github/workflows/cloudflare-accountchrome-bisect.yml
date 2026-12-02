@@ -1,0 +1,73 @@
+name: Cloudflare AccountChrome source bisect
+
+on:
+  push:
+    branches: [cloudflare-migration]
+    paths: ['.github/workflows/cloudflare-accountchrome-bisect.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  account-component:
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [without-styled-jsx, without-logout, without-switcher]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Temporarily remove one AccountChrome feature to isolate Webpack hang
+        shell: bash
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          set -euo pipefail
+          mv apps/web/src/app "${RUNNER_TEMP}/oddio-original-app"
+          mv apps/web/src/middleware.ts "${RUNNER_TEMP}/oddio-original-middleware.ts"
+          mkdir -p apps/web/src/app
+          cat > apps/web/src/app/layout.tsx <<'EOF'
+          import type { ReactNode } from 'react';
+          export default function Layout({children}:{children:ReactNode}) {return <html lang="en"><body>{children}</body></html>;}
+          EOF
+          cat > apps/web/src/app/page.tsx <<'EOF'
+          import * as Target from '@/components/settings/AccountChrome';
+          export const dynamic = 'force-dynamic';
+          export default function Page() {return <main>{Object.keys(Target).join(',')}</main>;}
+          EOF
+          node --input-type=module <<'EOF'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const path = 'apps/web/src/components/settings/AccountChrome.tsx';
+          let content = readFileSync(path, 'utf8');
+          const variant = process.env.VARIANT;
+          if (variant === 'without-styled-jsx') {
+            content = content.replace(/<style jsx global>\{\x60[\s\S]*?\x60\}<\/style>/, '');
+          } else if (variant === 'without-logout') {
+            content = content.replace(/import \{ LogoutButton \} from '[^']+';\n/, '')
+              .replace(/<LogoutButton variant="account-menu" \/>/g, '<span />');
+          } else if (variant === 'without-switcher') {
+            content = content.replace(/import \{ ExperienceSwitcher \} from '[^']+';\n/, '')
+              .replace(/<ExperienceSwitcher contentLanguage=\{contentLanguage\} \/>/g, '<span />');
+          }
+          writeFileSync(path, content);
+          console.log('Temporary AccountChrome variant:', variant);
+          EOF
+      - name: Compile AccountChrome feature variant
+        timeout-minutes: 7
+        working-directory: apps/web
+        env:
+          DEMO_MODE: 'true'
+          DEMO_AUTH_SECRET: ci-demo-secret
+          NEXT_PUBLIC_SITE_URL: https://example.com
+          NEXT_TELEMETRY_DISABLED: '1'
+          ODDIO_CLOUDFLARE_BUILD: '1'
+        run: npm run build
