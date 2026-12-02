@@ -1,0 +1,103 @@
+name: Cloudflare AppShell dependency bisect
+
+on:
+  push:
+    branches: [cloudflare-migration]
+    paths:
+      - '.github/workflows/cloudflare-appshell-bisect.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  module-group:
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [player, magicpath, navigation, providers]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Generate tiny route importing one AppShell dependency family
+        shell: bash
+        env:
+          GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          mv apps/web/src/app "${RUNNER_TEMP}/oddio-original-app"
+          mv apps/web/src/middleware.ts "${RUNNER_TEMP}/oddio-original-middleware.ts"
+          mkdir -p apps/web/src/app
+          cat > apps/web/src/app/layout.tsx <<'EOF'
+          import type { ReactNode } from 'react';
+          export default function Layout({children}:{children:ReactNode}) {
+            return <html lang="en"><body>{children}</body></html>;
+          }
+          EOF
+          case "$GROUP" in
+            player)
+              ITEMS=(
+                "@/components/player/PlayerProvider"
+                "@/components/player/PlayerBar"
+                "@/components/player/DeferredFullPlayer"
+              )
+              ;;
+            magicpath)
+              ITEMS=(
+                "@/components/layout/MagicPathHomeChrome"
+                "@/components/layout/magicpath-home-shell.css"
+                "@/components/settings/AccountChrome"
+              )
+              ;;
+            navigation)
+              ITEMS=(
+                "@/components/layout/DesktopTopBar"
+                "@/components/layout/DesktopChrome"
+                "@/components/layout/MobileNav"
+                "@/components/layout/Footer"
+                "@/components/visuals/AmbientBackground"
+              )
+              ;;
+            providers)
+              ITEMS=(
+                "@/components/providers/SessionProvider"
+                "@/components/providers/ToastProvider"
+                "@/components/providers/ClientPerformance"
+                "@/components/onboarding/FavoriteGenresSelector"
+              )
+              ;;
+          esac
+          {
+            i=0
+            for item in "${ITEMS[@]}"; do
+              if [[ "$item" == *.css ]]; then
+                printf 'import "%s";\n' "$item"
+              else
+                printf 'import * as Module%s from "%s";\n' "$i" "$item"
+                ((i+=1))
+              fi
+            done
+            printf 'export const dynamic = "force-dynamic";\n'
+            printf 'export default function Page(){return <main>'
+            for ((j=0;j<i;j++)); do printf '{Object.keys(Module%s).join(",")} ' "$j"; done
+            printf '</main>;}\n'
+          } > apps/web/src/app/page.tsx
+          echo "Testing AppShell import family: $GROUP"
+      - name: Compile isolated dependency family
+        timeout-minutes: 7
+        working-directory: apps/web
+        env:
+          DEMO_MODE: 'true'
+          DEMO_AUTH_SECRET: ci-demo-secret
+          NEXT_PUBLIC_SITE_URL: https://example.com
+          NEXT_TELEMETRY_DISABLED: '1'
+          ODDIO_CLOUDFLARE_BUILD: '1'
+        run: npm run build
