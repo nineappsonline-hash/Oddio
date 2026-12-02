@@ -9,14 +9,6 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/cloudflare-opennext-compat.yml'
-  pull_request:
-    branches: [main]
-    paths:
-      - 'apps/web/**'
-      - 'packages/**'
-      - 'package.json'
-      - 'package-lock.json'
-      - '.github/workflows/cloudflare-opennext-compat.yml'
   workflow_dispatch:
 
 permissions:
