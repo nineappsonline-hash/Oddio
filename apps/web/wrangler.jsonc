@@ -1,0 +1,18 @@
+{
+  // Oddio Cloudflare staging only. No production routes or DNS records.
+  "name": "oddio-staging",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-02",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "oddio-staging"
+    }
+  ]
+}
