@@ -1,0 +1,75 @@
+name: Cloudflare Next.js build isolation
+
+on:
+  push:
+    branches: [cloudflare-migration]
+    paths:
+      - 'apps/web/**'
+      - 'packages/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/cloudflare-build-isolation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  isolate-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Backup application routes outside repository (runner only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mv apps/web/src/app "${RUNNER_TEMP}/oddio-app-original"
+          if test -f apps/web/src/middleware.ts; then
+            mv apps/web/src/middleware.ts "${RUNNER_TEMP}/oddio-middleware-original.ts"
+          fi
+          mkdir -p apps/web/src/app
+          cat > apps/web/src/app/layout.tsx <<'EOF'
+          import type { ReactNode } from 'react';
+          export default function Layout({ children }: { children: ReactNode }) {
+            return <html lang="en"><body>{children}</body></html>;
+          }
+          EOF
+          cat > apps/web/src/app/page.tsx <<'EOF'
+          export default function Page() { return <main>Oddio Next.js compiler isolation</main>; }
+          EOF
+      - name: Minimal Next.js build (config and workspace packages only)
+        timeout-minutes: 5
+        working-directory: apps/web
+        env:
+          DEMO_MODE: 'true'
+          DEMO_AUTH_SECRET: ci-demo-secret
+          NEXT_PUBLIC_SITE_URL: https://example.com
+          NEXT_TELEMETRY_DISABLED: '1'
+          ODDIO_CLOUDFLARE_BUILD: '1'
+        run: npm run build
+      - name: Minimal build plus real middleware (identify middleware blocker)
+        timeout-minutes: 5
+        working-directory: apps/web
+        env:
+          DEMO_MODE: 'true'
+          DEMO_AUTH_SECRET: ci-demo-secret
+          NEXT_PUBLIC_SITE_URL: https://example.com
+          NEXT_TELEMETRY_DISABLED: '1'
+          ODDIO_CLOUDFLARE_BUILD: '1'
+        run: |
+          if test -f "${RUNNER_TEMP}/oddio-middleware-original.ts"; then
+            cp "${RUNNER_TEMP}/oddio-middleware-original.ts" src/middleware.ts
+          fi
+          rm -rf .next
+          npm run build
+      - name: Record isolation finding
+        if: always()
+        run: echo "Minimal route build and middleware comparison only; repository application routes are not modified."
