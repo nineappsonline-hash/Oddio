@@ -59,7 +59,7 @@ jobs:
         timeout-minutes: 8
         working-directory: apps/web
         env:
-          DEBUG: 'vite:config,vinext:*'
+          ODDIO_BUILD_DIAGNOSTICS: '1'
           DEMO_MODE: 'true'
           DEMO_AUTH_SECRET: ci-demo-secret
           NEXT_PUBLIC_SITE_URL: https://example.com
