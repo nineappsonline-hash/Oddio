@@ -65,6 +65,7 @@ jobs:
           find .next/standalone -maxdepth 8 -name 'pages-manifest.json' -print
           find .next/standalone -maxdepth 8 -name 'required-server-files.json' -print
           test -f .next/standalone/apps/web/.next/server/pages-manifest.json
+          test -f .next/standalone/apps/web/server.js
       - name: Build Next.js through OpenNext
         timeout-minutes: 8
         working-directory: apps/web
