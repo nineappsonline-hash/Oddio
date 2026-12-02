@@ -1,0 +1,69 @@
+name: Cloudflare root layout compile isolation
+
+on:
+  push:
+    branches: [cloudflare-migration]
+    paths: ['.github/workflows/cloudflare-root-isolation.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  root-layer:
+    strategy:
+      fail-fast: false
+      matrix:
+        layer: [fonts, real-layout, real-home]
+    runs-on: ubuntu-latest
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Keep only locale home route and selected layout
+        shell: bash
+        env:
+          LAYER: ${{ matrix.layer }}
+        run: |
+          set -euo pipefail
+          mv apps/web/src/app "${RUNNER_TEMP}/oddio-original-app"
+          mv apps/web/src/middleware.ts "${RUNNER_TEMP}/oddio-original-middleware.ts"
+          mkdir -p "apps/web/src/app/[locale]"
+          find "${RUNNER_TEMP}/oddio-original-app" -maxdepth 1 -name '*.css' -exec cp {} apps/web/src/app/ \;
+          if [[ "$LAYER" == "fonts" ]]; then
+            cat > "apps/web/src/app/[locale]/layout.tsx" <<'EOF'
+          import { Cairo, Inter } from 'next/font/google';
+          import type { ReactNode } from 'react';
+          const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-inter' });
+          const cairo = Cairo({ subsets: ['arabic', 'latin'], display: 'swap', variable: '--font-cairo' });
+          export function generateStaticParams() { return [{locale:'ar'},{locale:'en'}]; }
+          export default function Layout({children}:{children:ReactNode}) {
+            return <html lang="en" className={inter.variable + ' ' + cairo.variable}><body>{children}</body></html>;
+          }
+          EOF
+          else
+            cp "${RUNNER_TEMP}/oddio-original-app/[locale]/layout.tsx" "apps/web/src/app/[locale]/layout.tsx"
+          fi
+          if [[ "$LAYER" == "real-home" ]]; then
+            cp "${RUNNER_TEMP}/oddio-original-app/[locale]/page.tsx" "apps/web/src/app/[locale]/page.tsx"
+          else
+            cat > "apps/web/src/app/[locale]/page.tsx" <<'EOF'
+          export default function Home() { return <main>Oddio Next.js root layer probe</main>; }
+          EOF
+          fi
+      - name: Compile isolated root layer
+        timeout-minutes: 8
+        working-directory: apps/web
+        env:
+          DEMO_MODE: 'true'
+          DEMO_AUTH_SECRET: ci-demo-secret
+          NEXT_PUBLIC_SITE_URL: https://example.com
+          NEXT_TELEMETRY_DISABLED: '1'
+          ODDIO_CLOUDFLARE_BUILD: '1'
+        run: npm run build
