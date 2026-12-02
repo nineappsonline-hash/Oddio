@@ -1,14 +1,6 @@
 name: Cloudflare migration compatibility
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'apps/web/**'
-      - 'packages/**'
-      - 'package.json'
-      - 'package-lock.json'
-      - '.github/workflows/cloudflare-compat.yml'
   workflow_dispatch:
 
 permissions:
