@@ -31,19 +31,12 @@ jobs:
         run: npm run typecheck --workspace @ai-music/web
       - name: Install OpenNext adapter in CI only
         run: npm install --no-save --no-package-lock @opennextjs/cloudflare@latest wrangler@latest
-      - name: Write temporary staging Worker config (no production secrets)
+      - name: Verify committed staging Worker config has no production routes
         working-directory: apps/web
         run: |
-          cat > wrangler.jsonc <<'EOF'
-          {
-            "name": "oddio-opennext-check",
-            "main": ".open-next/worker.js",
-            "compatibility_date": "2026-12-02",
-            "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-            "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-            "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "oddio-opennext-check" }]
-          }
-          EOF
+          test -f wrangler.jsonc
+          grep -q '"name": "oddio-staging"' wrangler.jsonc
+          ! grep -q 'oddio.online' wrangler.jsonc
       - name: Validate Next.js build with isolated Webpack worker
         timeout-minutes: 12
         working-directory: apps/web
