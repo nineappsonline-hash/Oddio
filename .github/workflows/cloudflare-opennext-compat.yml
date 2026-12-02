@@ -49,7 +49,7 @@ jobs:
         env:
           DEMO_MODE: 'true'
           DEMO_AUTH_SECRET: ci-demo-secret
-          NEXT_PUBLIC_SITE_URL: https://example.com
+          NEXT_PUBLIC_SITE_URL: https://oddio-staging.zaitandfilter.workers.dev
           ODDIO_CLOUDFLARE_BUILD: '1'
           NEXT_TELEMETRY_DISABLED: '1'
         run: |
@@ -71,7 +71,7 @@ jobs:
         env:
           DEMO_MODE: 'true'
           DEMO_AUTH_SECRET: ci-demo-secret
-          NEXT_PUBLIC_SITE_URL: https://example.com
+          NEXT_PUBLIC_SITE_URL: https://oddio-staging.zaitandfilter.workers.dev
           ODDIO_BUILD_DIAGNOSTICS: '1'
           ODDIO_CLOUDFLARE_BUILD: '1'
           NEXT_TELEMETRY_DISABLED: '1'
@@ -109,7 +109,9 @@ jobs:
           set -euo pipefail
           test -f .open-next/worker.js
           # Never send production domain routing or credentials to this preview.
-          test "$(node -e "console.log(require('./wrangler.jsonc').name)")" = "oddio-staging" 2>/dev/null || grep -q '"name": "oddio-staging"' wrangler.jsonc
+          grep -q '"name": "oddio-staging"' wrangler.jsonc
+          ! grep -q '"routes"' wrangler.jsonc
+          ! grep -q '"route"' wrangler.jsonc
           npx wrangler secret put DEMO_AUTH_SECRET --name oddio-staging <<< "$ODDIO_STAGING_DEMO_AUTH_SECRET"
           npx wrangler deploy --config wrangler.jsonc
       - name: Preserve OpenNext build metadata
