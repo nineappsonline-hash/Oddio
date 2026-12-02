@@ -1,0 +1,64 @@
+name: Cloudflare OpenNext fallback compatibility
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/web/**'
+      - 'packages/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/cloudflare-opennext-compat.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  opennext-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Install OpenNext adapter in CI only
+        run: npm install --no-save --no-package-lock @opennextjs/cloudflare@latest wrangler@latest
+      - name: Write temporary staging Worker config (no production secrets)
+        working-directory: apps/web
+        run: |
+          cat > wrangler.jsonc <<'EOF'
+          {
+            "name": "oddio-opennext-check",
+            "main": ".open-next/worker.js",
+            "compatibility_date": "2026-12-02",
+            "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+            "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+            "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "oddio-opennext-check" }]
+          }
+          EOF
+      - name: Build Next.js through OpenNext
+        timeout-minutes: 11
+        working-directory: apps/web
+        env:
+          DEMO_MODE: 'true'
+          DEMO_AUTH_SECRET: ci-demo-secret
+          NEXT_PUBLIC_SITE_URL: https://example.com
+          ODDIO_BUILD_DIAGNOSTICS: '1'
+        run: npx opennextjs-cloudflare build
+      - name: Preserve OpenNext build metadata
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: oddio-opennext-build-metadata
+          path: |
+            apps/web/wrangler.jsonc
+            apps/web/open-next.config.ts
+            apps/web/.open-next/*.json
+          if-no-files-found: warn
+          retention-days: 3
