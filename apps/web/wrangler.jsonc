@@ -7,6 +7,7 @@
   "workers_dev": true,
   "vars": {
     "DEMO_MODE": "true",
+    "R2_ACCOUNT_ID": "e427f7ba9a65f7b12d53ce3f60215e2b",
     "NEXT_PUBLIC_SITE_URL": "https://oddio-staging.zaitandfilter.workers.dev"
   },
   "assets": {
