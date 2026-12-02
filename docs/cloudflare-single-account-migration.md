@@ -44,12 +44,13 @@ After authorization, configure Workers Builds with:
 - Do not deploy with `DEMO_MODE=false` until Supabase admin credentials have been
   securely configured and all relevant endpoints have passed smoke tests.
 
-**Important**: Declaring R2 bindings in Wrangler is only step one. Application
-audio code currently generates S3 pre-signed URLs using `R2_ACCESS_KEY_ID`
-and `R2_SECRET_ACCESS_KEY`. It must be refactored to use `getCloudflareContext`
-and native R2 bindings for private serving and uploads before secretless audio
-playback/upload will work. Ensure range requests, authentication checks, review
-states and podcast access checks are preserved.
+**Native audio streaming implemented on this branch:** `streamFromNativeR2`
+now handles authorized track and published podcast playback via Cloudflare R2 bindings.
+It supports full-body and single-byte Range requests. It only activates with
+`R2_NATIVE_BINDINGS=true` in the new account's Worker config. Vercel continues
+using the existing signed URLs. **Audio uploads and multipart processing still
+need a separate binding-based implementation** before fully secretless R2
+migration. All routes still need end-to-end smoke tests on the real app.
 
 ## Cutover gates
 1. Build + deploy actual Next.js Worker; verify `/en`, `/ar`, podcast, admin,
