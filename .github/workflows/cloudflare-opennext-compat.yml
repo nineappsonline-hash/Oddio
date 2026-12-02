@@ -54,7 +54,7 @@ jobs:
         working-directory: apps/web
         run: npm pkg set 'scripts.build=next build --turbopack' --workspace @ai-music/web
       - name: Validate standalone Next.js Turbopack compilation
-        timeout-minutes: 7
+        timeout-minutes: 6
         working-directory: apps/web
         env:
           DEMO_MODE: 'true'
@@ -63,13 +63,14 @@ jobs:
         run: |
           npm run build
       - name: Build Next.js through OpenNext
-        timeout-minutes: 11
+        timeout-minutes: 8
         working-directory: apps/web
         env:
           DEMO_MODE: 'true'
           DEMO_AUTH_SECRET: ci-demo-secret
           NEXT_PUBLIC_SITE_URL: https://example.com
           ODDIO_BUILD_DIAGNOSTICS: '1'
+          NEXT_TELEMETRY_DISABLED: '1'
         run: npx opennextjs-cloudflare build
       - name: Preserve OpenNext build metadata
         if: always()
