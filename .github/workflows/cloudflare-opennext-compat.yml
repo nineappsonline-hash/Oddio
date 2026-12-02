@@ -55,6 +55,16 @@ jobs:
           NEXT_TELEMETRY_DISABLED: '1'
         run: |
           npm run build
+      - name: Verify standalone output and route manifests
+        working-directory: apps/web
+        run: |
+          set -euo pipefail
+          test -f .next/BUILD_ID
+          test -d .next/standalone
+          echo 'Standalone manifest candidates:'
+          find .next/standalone -maxdepth 8 -name 'pages-manifest.json' -print
+          find .next/standalone -maxdepth 8 -name 'required-server-files.json' -print
+          test -f .next/standalone/apps/web/.next/server/pages-manifest.json
       - name: Build Next.js through OpenNext
         timeout-minutes: 8
         working-directory: apps/web
@@ -66,6 +76,13 @@ jobs:
           ODDIO_CLOUDFLARE_BUILD: '1'
           NEXT_TELEMETRY_DISABLED: '1'
         run: npx opennextjs-cloudflare build --skipNextBuild
+      - name: Validate generated Worker without deployment
+        working-directory: apps/web
+        timeout-minutes: 3
+        if: success()
+        run: |
+          test -f .open-next/worker.js
+          npx wrangler deploy --dry-run --config wrangler.jsonc
       - name: Preserve OpenNext build metadata
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
