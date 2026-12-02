@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // OpenNext consumes Next.js standalone trace output; keep Vercel production unchanged.
+  ...(process.env.ODDIO_CLOUDFLARE_BUILD === '1' ? { output: 'standalone' } : {}),
   // Isolate iOS demo/staging builds from Webpack worker hangs seen in CI/Vercel.
   // The normal production configuration remains unchanged (2 CPUs, worker enabled).
   experimental: {
