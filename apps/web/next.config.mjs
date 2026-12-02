@@ -4,9 +4,11 @@ const nextConfig = {
   // Isolate iOS demo/staging builds from Webpack worker hangs seen in CI/Vercel.
   // The normal production configuration remains unchanged (2 CPUs, worker enabled).
   experimental: {
-    webpackMemoryOptimizations: true,
-    cpus: process.env.DEMO_MODE === 'true' ? 1 : 2,
-    ...(process.env.DEMO_MODE === 'true' ? { webpackBuildWorker: false } : {}),
+    webpackMemoryOptimizations: process.env.ODDIO_CLOUDFLARE_BUILD === '1' ? false : true,
+    cpus: process.env.ODDIO_CLOUDFLARE_BUILD === '1' ? 2 : (process.env.DEMO_MODE === 'true' ? 1 : 2),
+    ...(process.env.ODDIO_CLOUDFLARE_BUILD === '1'
+      ? { webpackBuildWorker: true }
+      : process.env.DEMO_MODE === 'true' ? { webpackBuildWorker: false } : {}),
   },
   transpilePackages: [
     '@ai-music/contracts',
