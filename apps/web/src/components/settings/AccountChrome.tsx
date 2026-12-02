@@ -64,7 +64,9 @@ export function AccountSidebar({
     // Keep workspace offset reactive without styled-jsx dynamic globals, which
     // can stall Webpack compilation when this component joins the full shell.
     document.documentElement.style.setProperty('--oddio-account-sidebar-width', compact ? '82px' : '224px');
-    return () => document.documentElement.style.removeProperty('--oddio-account-sidebar-width');
+    return () => {
+      document.documentElement.style.removeProperty('--oddio-account-sidebar-width');
+    };
   }, [compact]);
   const ar = locale === 'ar';
   useEffect(() => {
