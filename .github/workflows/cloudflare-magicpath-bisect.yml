@@ -1,0 +1,65 @@
+name: Cloudflare MagicPath import bisect
+
+on:
+  push:
+    branches: [cloudflare-migration]
+    paths: ['.github/workflows/cloudflare-magicpath-bisect.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  module:
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [magicpath-chrome, account-chrome, magicpath-css]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Keep one MagicPath dependency in a temporary Next.js entry
+        shell: bash
+        env:
+          MODULE: ${{ matrix.module }}
+        run: |
+          set -euo pipefail
+          mv apps/web/src/app "${RUNNER_TEMP}/oddio-original-app"
+          mv apps/web/src/middleware.ts "${RUNNER_TEMP}/oddio-original-middleware.ts"
+          mkdir -p apps/web/src/app
+          cat > apps/web/src/app/layout.tsx <<'EOF'
+          import type { ReactNode } from 'react';
+          export default function Layout({children}:{children:ReactNode}) {return <html lang="en"><body>{children}</body></html>;}
+          EOF
+          case "$MODULE" in
+            magicpath-chrome)
+              echo 'import * as Target from "@/components/layout/MagicPathHomeChrome";' > apps/web/src/app/page.tsx
+              ;;
+            account-chrome)
+              echo 'import * as Target from "@/components/settings/AccountChrome";' > apps/web/src/app/page.tsx
+              ;;
+            magicpath-css)
+              echo 'import "@/components/layout/magicpath-home-shell.css";' > apps/web/src/app/page.tsx
+              echo 'const Target = { style: true };' >> apps/web/src/app/page.tsx
+              ;;
+          esac
+          echo 'export const dynamic = "force-dynamic";' >> apps/web/src/app/page.tsx
+          echo 'export default function Page(){return <main>{Object.keys(Target).join(",")}</main>;}' >> apps/web/src/app/page.tsx
+      - name: Compile isolated MagicPath module
+        timeout-minutes: 7
+        working-directory: apps/web
+        env:
+          DEMO_MODE: 'true'
+          DEMO_AUTH_SECRET: ci-demo-secret
+          NEXT_PUBLIC_SITE_URL: https://example.com
+          NEXT_TELEMETRY_DISABLED: '1'
+          ODDIO_CLOUDFLARE_BUILD: '1'
+        run: npm run build
