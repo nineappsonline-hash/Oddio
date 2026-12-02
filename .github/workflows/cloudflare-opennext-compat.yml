@@ -45,6 +45,15 @@ jobs:
       - name: Use Turbopack production build to bypass stuck Webpack compilation
         working-directory: apps/web
         run: npm pkg set 'scripts.build=next build --turbopack' --workspace @ai-music/web
+      - name: Validate standalone Next.js Turbopack compilation
+        timeout-minutes: 7
+        working-directory: apps/web
+        env:
+          DEMO_MODE: 'true'
+          DEMO_AUTH_SECRET: ci-demo-secret
+          NEXT_PUBLIC_SITE_URL: https://example.com
+        run: |
+          npm run build
       - name: Build Next.js through OpenNext
         timeout-minutes: 11
         working-directory: apps/web
