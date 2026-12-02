@@ -33,6 +33,10 @@ jobs:
       - name: Prepare non-destructive Cloudflare configuration in CI
         working-directory: apps/web
         run: npx --yes vinext init --platform=cloudflare --cdn-cache=none --data-cache=none --image-optimization=none
+      - name: Align hoisted Vite dependencies for npm workspaces
+        run: |
+          npm install --no-save --no-package-lock vite@8.3.0
+          npm ls vite @vitejs/plugin-rsc --all || true
       - name: Build Cloudflare target without production credentials
         working-directory: apps/web
         env:
