@@ -91,6 +91,18 @@ jobs:
         run: |
           test -f .open-next/worker.js
           npx wrangler deploy --dry-run --config wrangler.jsonc
+      - name: Validate new single-account Worker with native R2 bindings (dry run only)
+        working-directory: apps/web
+        timeout-minutes: 3
+        if: success()
+        run: |
+          test -f wrangler.oddio-account.jsonc
+          grep -q '"name": "oddio-migration-staging"' wrangler.oddio-account.jsonc
+          grep -q '"bucket_name": "ai-music-originals"' wrangler.oddio-account.jsonc
+          grep -q '"bucket_name": "ai-music-streaming"' wrangler.oddio-account.jsonc
+          ! grep -q '"routes"' wrangler.oddio-account.jsonc
+          ! grep -q '"route"' wrangler.oddio-account.jsonc
+          npx wrangler deploy --dry-run --config wrangler.oddio-account.jsonc
       - name: Check staging deployment prerequisites
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_staging }}
         env:
