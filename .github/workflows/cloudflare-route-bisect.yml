@@ -5,6 +5,7 @@ on:
     branches: [cloudflare-migration]
     paths:
       - '.github/workflows/cloudflare-route-bisect.yml'
+      - 'apps/web/src/app/**'
   workflow_dispatch:
 
 permissions:
