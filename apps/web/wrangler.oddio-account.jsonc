@@ -9,6 +9,7 @@
   "workers_dev": true,
   "vars": {
     "DEMO_MODE": "true",
+    "R2_NATIVE_BINDINGS": "true",
     "NEXT_PUBLIC_SITE_URL": "https://oddio-migration-staging.oddio-audio.workers.dev",
     "R2_ACCOUNT_ID": "e427f7ba9a65f7b12d53ce3f60215e2b"
   },
