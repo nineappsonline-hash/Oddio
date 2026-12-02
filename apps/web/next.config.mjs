@@ -33,6 +33,16 @@ const nextConfig = {
   // Emit coarse-grained Webpack progress only in isolated iOS demo CI.
   // This reveals which compiler phase hangs without changing production output.
   webpack(config, { webpack, isServer }) {
+    // The Vercel build must not depend on the Cloudflare-only OpenNext SDK.
+    // Cloudflare builds install the real adapter and use native R2 bindings.
+    if (process.env.ODDIO_CLOUDFLARE_BUILD !== '1') {
+      config.resolve.alias = {
+        ...config.resolve.alias,
+        '@opennextjs/cloudflare': fileURLToPath(
+          new URL('./src/lib/storage/cloudflare-context-stub.ts', import.meta.url),
+        ),
+      };
+    }
     if (process.env.DEMO_MODE === 'true' && process.env.ODDIO_BUILD_DIAGNOSTICS === '1') {
       // Mark compilation lifecycle hooks so a 65% build stall can be located
       // between finishModules, sealing, optimization and asset emission.
