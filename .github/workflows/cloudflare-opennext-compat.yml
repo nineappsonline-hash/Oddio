@@ -1,6 +1,14 @@
 name: Cloudflare OpenNext fallback compatibility
 
 on:
+  push:
+    branches: [cloudflare-migration]
+    paths:
+      - 'apps/web/**'
+      - 'packages/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/cloudflare-opennext-compat.yml'
   pull_request:
     branches: [main]
     paths:
