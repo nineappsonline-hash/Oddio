@@ -1,0 +1,35 @@
+{
+  // Oddio migration staging on the same Cloudflare account as the existing audio.
+  // No production routes or DNS changes. Keep worker publicly in demo mode
+  // until real Supabase auth and audio playback are verified.
+  "name": "oddio-migration-staging",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-02",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "vars": {
+    "DEMO_MODE": "true",
+    "NEXT_PUBLIC_SITE_URL": "https://oddio-migration-staging.workers.dev",
+    "R2_ACCOUNT_ID": "e427f7ba9a65f7b12d53ce3f60215e2b"
+  },
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "r2_buckets": [
+    {
+      "binding": "ODDIO_ORIGINALS",
+      "bucket_name": "ai-music-originals"
+    },
+    {
+      "binding": "ODDIO_STREAMING",
+      "bucket_name": "ai-music-streaming"
+    }
+  ],
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "oddio-migration-staging"
+    }
+  ]
+}
