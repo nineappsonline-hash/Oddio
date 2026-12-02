@@ -3,11 +3,12 @@ import { demoMode } from '@/lib/env';
 import { serviceClient } from '@/lib/data/supabase-store';
 import { isPodcastId } from '@/lib/podcasts/catalog';
 import { presignR2Get } from '@/lib/storage/r2-presign';
+import { streamFromNativeR2 } from '@/lib/storage/r2-bound-stream';
 
 /** Streaming is always redirected to private Cloudflare R2. No audio is proxied by Vercel. */
 export const runtime = 'nodejs';
 export async function GET(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
   const { id } = await context.params;
@@ -43,6 +44,10 @@ export async function GET(
     if (typeof key !== 'string' || !/^podcasts\/[a-f0-9-]+\.(mp3|m4a|aac)$/i.test(key)) {
       return NextResponse.json({ error: 'Audio not available' }, { status: 404 });
     }
+    // Native R2 is used only after the existing published-show/episode checks.
+    const nativeStream = await streamFromNativeR2(request, key, 'ODDIO_STREAMING');
+    if (nativeStream) return nativeStream;
+
     const response = NextResponse.redirect(presignR2Get(key), 307);
     response.headers.set('Cache-Control', 'private, no-store');
     response.headers.set('Referrer-Policy', 'no-referrer');
