@@ -1349,3 +1349,10 @@
     display: none;
   }
 }
+
+/* Account sidebar width is driven by AccountSidebar state; avoid styled-jsx globals. */
+@media (min-width: 1024px) {
+  .ac-live-workspace {
+    padding-inline-start: var(--oddio-account-sidebar-width, 224px) !important;
+  }
+}
