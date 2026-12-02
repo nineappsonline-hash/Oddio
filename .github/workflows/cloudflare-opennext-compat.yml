@@ -113,14 +113,26 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           ODDIO_STAGING_DEMO_AUTH_SECRET: ${{ secrets.ODDIO_STAGING_DEMO_AUTH_SECRET }}
+          ODDIO_R2_ACCESS_KEY_ID: ${{ secrets.ODDIO_R2_ACCESS_KEY_ID }}
+          ODDIO_R2_SECRET_ACCESS_KEY: ${{ secrets.ODDIO_R2_SECRET_ACCESS_KEY }}
         run: |
           set -euo pipefail
           test -f .open-next/worker.js
           # Never send production domain routing or credentials to this preview.
           grep -q '"name": "oddio-staging"' wrangler.jsonc
+          grep -q '"R2_ACCOUNT_ID": "e427f7ba9a65f7b12d53ce3f60215e2b"' wrangler.jsonc
           ! grep -q '"routes"' wrangler.jsonc
           ! grep -q '"route"' wrangler.jsonc
-          npx wrangler secret put DEMO_AUTH_SECRET --name oddio-staging <<< "$ODDIO_STAGING_DEMO_AUTH_SECRET"
+          # R2 credentials belong to the Oddio R2 account, not the deployment account.
+          # Keep them as GitHub secrets; Wrangler submits them to Cloudflare as Worker secrets.
+          if [[ -n "$ODDIO_R2_ACCESS_KEY_ID" && -n "$ODDIO_R2_SECRET_ACCESS_KEY" ]]; then
+            printf '%s' "$ODDIO_R2_ACCESS_KEY_ID" | npx wrangler secret put R2_ACCESS_KEY_ID --name oddio-staging
+            printf '%s' "$ODDIO_R2_SECRET_ACCESS_KEY" | npx wrangler secret put R2_SECRET_ACCESS_KEY --name oddio-staging
+          elif [[ -n "$ODDIO_R2_ACCESS_KEY_ID" || -n "$ODDIO_R2_SECRET_ACCESS_KEY" ]]; then
+            echo "::error::Both Oddio R2 secrets must be set together"
+            exit 1
+          fi
+          printf '%s' "$ODDIO_STAGING_DEMO_AUTH_SECRET" | npx wrangler secret put DEMO_AUTH_SECRET --name oddio-staging
           npx wrangler deploy --config wrangler.jsonc
       - name: Preserve OpenNext build metadata
         if: always()
