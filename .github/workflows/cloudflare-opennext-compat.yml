@@ -35,6 +35,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - name: Verify existing app TypeScript before Cloudflare build
+        run: npm run typecheck --workspace @ai-music/web
       - name: Install OpenNext adapter in CI only
         run: npm install --no-save --no-package-lock @opennextjs/cloudflare@latest wrangler@latest
       - name: Write temporary staging Worker config (no production secrets)
