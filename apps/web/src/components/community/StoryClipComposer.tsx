@@ -65,6 +65,40 @@ function wrapText(
   return lines;
 }
 
+/**
+ * Video lyrics must never be ellipsized. Wrap on words first and only split a
+ * single very long word when needed to keep every character inside the frame.
+ */
+function wrapVideoLyric(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+): string[] {
+  const lines: string[] = [];
+  let line = '';
+  for (const word of text.trim().split(/\s+/u).filter(Boolean)) {
+    const candidate = line ? `${line} ${word}` : word;
+    if (ctx.measureText(candidate).width <= maxWidth) {
+      line = candidate;
+      continue;
+    }
+    if (line) {
+      lines.push(line);
+      line = '';
+    }
+    for (const char of Array.from(word)) {
+      if (line && ctx.measureText(line + char).width > maxWidth) {
+        lines.push(line);
+        line = char;
+      } else {
+        line += char;
+      }
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
 function drawCenteredLines(
   ctx: CanvasRenderingContext2D,
   lines: string[],
@@ -183,14 +217,14 @@ function drawStory(
       const maxWidth = 446;
       while (size >= 18) {
         ctx.font = `900 ${size}px Arial, sans-serif`;
-        lines = wrapText(ctx, current, maxWidth, 12);
+        lines = wrapVideoLyric(ctx, current, maxWidth);
         const fitsWidth = lines.every((line) => ctx.measureText(line).width <= maxWidth);
         if (fitsWidth && lines.length <= 4 && lines.length * size * 1.24 <= 310) break;
         size -= 2;
       }
       ctx.font = `900 ${Math.max(18, size)}px Arial, sans-serif`;
       // Avoid elliptical truncation. Every phrase must fit in the lyric panel.
-      lines = wrapText(ctx, current, maxWidth, 12);
+      lines = wrapVideoLyric(ctx, current, maxWidth);
       const lineHeight = Math.max(18, size) * 1.24;
       const center = 522;
       ctx.globalAlpha = Math.max(0.12, ease);
