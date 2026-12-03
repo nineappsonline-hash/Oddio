@@ -16,8 +16,9 @@ export default function manifest(): MetadataRoute.Manifest {
     icons: [
       {
         // The installed app only needs a compact icon, not the 688 KiB master.
-        src: '/apple-icon?v=carbon-20261203',
-        sizes: '180x180',
+        src: '/oddio-home-icon-carbon-v2.png',
+        sizes: '96x96',
+        type: 'image/png',
         purpose: 'any',
       },
     ],
