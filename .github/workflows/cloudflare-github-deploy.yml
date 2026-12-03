@@ -1,0 +1,100 @@
+name: Publish Oddio to Cloudflare (GitHub runner)
+
+on:
+  push:
+    branches: [cloudflare-migration]
+    paths:
+      - 'apps/web/**'
+      - 'packages/**'
+      - 'scripts/cloudflare-build-env.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/cloudflare-github-deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oddio-cloudflare-github-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      CLOUDFLARE_ACCOUNT_ID: e427f7ba9a65f7b12d53ce3f60215e2b
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_ODDIO_DEPLOY_TOKEN }}
+      NEXT_PUBLIC_SUPABASE_URL: https://weflfkftkdlrolctdmae.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.ODDIO_SUPABASE_PUBLISHABLE_KEY }}
+      NEXT_PUBLIC_SITE_URL: https://oddio.online
+      DEMO_MODE: 'false'
+      ODDIO_CLOUDFLARE_BUILD: '1'
+      ODDIO_WRANGLER_CONFIG: oddio-account
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Check production credentials before modifying Worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$CLOUDFLARE_API_TOKEN" ]]; then
+            echo "::error::Configure repository Actions secret CLOUDFLARE_ODDIO_DEPLOY_TOKEN for account $CLOUDFLARE_ACCOUNT_ID."
+            exit 1
+          fi
+          if [[ -z "$NEXT_PUBLIC_SUPABASE_ANON_KEY" ]]; then
+            echo "::error::Configure repository Actions secret ODDIO_SUPABASE_PUBLISHABLE_KEY."
+            exit 1
+          fi
+      - name: Install dependencies
+        run: npm ci
+      - name: Install existing OpenNext adapter for this build
+        run: npm install --no-save --no-package-lock @opennextjs/cloudflare@latest wrangler@latest
+      - name: Validate TypeScript
+        run: npm run typecheck --workspace @ai-music/web
+      - name: Prepare production public build-time configuration
+        run: node scripts/cloudflare-build-env.mjs
+      - name: Verify target Worker and domains are not declared as routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -q '"name": "oddio-migration-staging"' apps/web/wrangler.oddio-account.jsonc
+          ! grep -q '"routes"' apps/web/wrangler.oddio-account.jsonc
+          ! grep -q '"route"' apps/web/wrangler.oddio-account.jsonc
+          grep -q '"bucket_name": "ai-music-streaming"' apps/web/wrangler.oddio-account.jsonc
+          grep -q '"bucket_name": "ai-music-originals"' apps/web/wrangler.oddio-account.jsonc
+      - name: Build Next.js application
+        timeout-minutes: 17
+        run: npm run build --workspace @ai-music/web
+      - name: Package Next.js for Cloudflare Workers
+        timeout-minutes: 9
+        working-directory: apps/web
+        run: npx opennextjs-cloudflare build --skipNextBuild
+      - name: Validate Worker bundle
+        working-directory: apps/web
+        run: |
+          test -s .open-next/worker.js
+          npx wrangler deploy --dry-run --config wrangler.oddio-account.jsonc
+      - name: Verify Cloudflare account credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx wrangler whoami
+      - name: Deploy to existing Worker, preserve dashboard vars and secrets
+        working-directory: apps/web
+        timeout-minutes: 7
+        run: npx wrangler deploy --config wrangler.oddio-account.jsonc --keep-vars
+      - name: Smoke-test published production pages
+        shell: bash
+        run: |
+          set -euo pipefail
+          for path in /en /en/login /en/podcasts /en/tracks/b8fab705-b9ec-44b9-af76-b509563ba21b-wish-you-were-here; do
+            curl --fail --silent --show-error --location --max-time 25 "https://oddio.online$path" -o /dev/null
+          done
