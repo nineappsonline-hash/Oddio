@@ -27,6 +27,7 @@ type MultipartAction = {
   uploadId?: string;
   bytes: number;
   partNumber?: number;
+  parts?: Array<{ partNumber: number; etag: string }>;
 };
 
 async function fingerprintFile(file: File): Promise<string | null> {
@@ -112,6 +113,7 @@ export async function uploadAudioMultipart(
       uploadId: string;
       partSize: number;
       bytes: number;
+      native?: boolean;
     }>({
       action: 'start',
       filename: file.name,
@@ -143,11 +145,15 @@ export async function uploadAudioMultipart(
     action: 'list',
     ...base,
   });
+  // Native R2 binding does not implement ListParts. On resume we safely
+  // re-upload each part, then complete with the newly returned ETags.
+  const native = parts.length === 0 && !!draft.uploadId.startsWith('native:');
   const done = new Map(parts.map((part) => [part.partNumber, part.size]));
+  const uploadedParts: Array<{ partNumber: number; etag: string }> = [];
   for (let partNumber = 1; partNumber <= totalParts; partNumber += 1) {
     const start = (partNumber - 1) * draft.partSize;
     const end = Math.min(file.size, start + draft.partSize);
-    if (done.get(partNumber) === end - start) {
+    if (!native && done.get(partNumber) === end - start) {
       options.progress(Math.min(99, Math.floor((end / file.size) * 100)));
       continue;
     }
@@ -157,7 +163,7 @@ export async function uploadAudioMultipart(
       partNumber,
     });
     // Signed URL stays browser-bound; R2 receives the bytes directly.
-    await uploadAudioWithProgress(
+    const etag = await uploadAudioWithProgress(
       uploadUrl,
       file.slice(start, end),
       {},
@@ -170,9 +176,17 @@ export async function uploadAudioMultipart(
         ),
       options.onRequest,
     );
+    if (native) {
+      if (!etag) throw new Error('R2 did not return a multipart ETag');
+      uploadedParts.push({ partNumber, etag });
+    }
   }
   // R2 is authoritative for part ETAGs and byte lengths.
-  await action({ action: 'complete', ...base });
+  await action({
+    action: 'complete',
+    ...base,
+    ...(native ? { parts: uploadedParts } : {}),
+  });
   saveSession({ ...draft, completed: true });
   options.progress(100);
   return { objectKey: draft.objectKey };
