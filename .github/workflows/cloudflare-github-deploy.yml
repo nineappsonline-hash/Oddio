@@ -58,7 +58,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Install existing OpenNext adapter for this build
-        run: npm install --no-save --no-package-lock @opennextjs/cloudflare@latest wrangler@latest
+        run: npm install --no-save --no-package-lock @opennextjs/cloudflare@latest wrangler@latest sharp@0.34.5
       - name: Validate TypeScript
         run: npm run typecheck --workspace @ai-music/web
       - name: Prepare production public build-time configuration
@@ -74,7 +74,11 @@ jobs:
           grep -q '"bucket_name": "ai-music-originals"' apps/web/wrangler.oddio-account.jsonc
       - name: Build Next.js application
         timeout-minutes: 17
-        run: npm run build --workspace @ai-music/web
+        run: |
+          npm run build --workspace @ai-music/web
+          test -s apps/web/public/oddio-apple-touch-v3.png
+          test -s apps/web/public/oddio-home-icon-v3.png
+          test -s apps/web/public/apple-touch-icon.png
       - name: Package Next.js for Cloudflare Workers
         timeout-minutes: 9
         working-directory: apps/web
@@ -97,6 +101,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          for path in /oddio-apple-touch-v3.png /oddio-home-icon-v3.png; do
+            curl --fail --silent --show-error --location --max-time 25 "https://oddio.online$path" -o /tmp/oddio-icon-smoke.png
+            file /tmp/oddio-icon-smoke.png | grep -q 'PNG image data'
+          done
           for path in /en /en/login /en/podcasts /en/tracks/b8fab705-b9ec-44b9-af76-b509563ba21b-wish-you-were-here; do
             # Next.js streams HTML; check the first response bytes rather than
             # waiting for all streaming segments to close.
