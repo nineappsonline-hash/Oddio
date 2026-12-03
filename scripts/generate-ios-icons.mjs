@@ -53,6 +53,7 @@ for (const { width, name } of [
       },
     ])
     .flatten({ background: '#101316' })
+    .removeAlpha()
     .png({ palette: false, compressionLevel: 9 })
     .toBuffer();
   const image = sharp(png);
