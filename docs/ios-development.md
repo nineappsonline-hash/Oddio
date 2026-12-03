@@ -20,6 +20,10 @@ Run [46694105798](https://github.com/nineappsonline-hash/Oddio/actions/runs/4669
 
 The entries below record earlier implementation and verification history; their pending-build statements describe those earlier sessions.
 
+### Confirmed physical-device build
+
+[Run 47010777516](https://github.com/nineappsonline-hash/Oddio/actions/runs/47010777516) passed all 25 Node tests, five Python package-validation tests and the complete standalone Swift policy assertions, then successfully compiled the Release iPhoneOS app with Xcode. The generated IPA passed ARM64/platform, production configuration and privacy-resource validation. [Download the build artifact](https://github.com/nineappsonline-hash/Oddio/actions/runs/47010777516/artifacts/15675535475); artifact retention is 14 days. SHA-256 of `Oddio-unsigned.ipa`: `40ca256053cd285b17bb74eadfd781908f165173c84f53c1ffad1cf43b4c6208`. Physical-device installation and audio acceptance remain unverified.
+
 ## Independent iOS dependencies and web CI (December 1, 2026)
 
 The web monorepo now explicitly includes `apps/web` instead of the wildcard `apps/*` in both root `package.json` and `package-lock.json`. This keeps the native Capacitor app in `apps/ios`, but prevents Vercel's frozen `npm ci` from treating unlisted native packages as web dependencies.
