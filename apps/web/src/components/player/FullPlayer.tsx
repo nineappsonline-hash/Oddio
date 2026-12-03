@@ -545,7 +545,7 @@ export function FullPlayer() {
                 <ChevronDown className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
-            <div className="oddio-player-core flex min-h-0 min-w-0 flex-1 flex-col justify-evenly gap-3 sm:gap-5 lg:grid lg:flex-none lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] lg:items-center lg:gap-5">
+            <div className={cn('oddio-player-core flex min-h-0 min-w-0 flex-1 flex-col justify-start gap-2 sm:gap-3 lg:grid lg:flex-none lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] lg:items-center lg:gap-5', mobileLyricsOpen && !podcast && 'oddio-player-core-lyrics')}>
               <div className={cn('oddio-player-cover oddio-mobile-artwork relative mx-auto w-full max-w-[min(78vw,40dvh,320px)] sm:max-w-md lg:max-w-[330px] xl:max-w-[360px]', mobileLyricsOpen && !podcast && 'oddio-lyrics-mode')}>
                 <div
                   aria-hidden="true"
@@ -726,7 +726,7 @@ export function FullPlayer() {
                   />
                 </div>
               </div>
-              <div className="oddio-player-details flex min-w-0 flex-col justify-center gap-2 sm:mt-6 sm:gap-5 lg:mt-0">
+              <div className="oddio-player-details flex min-w-0 shrink-0 flex-col justify-start gap-2 sm:gap-3 lg:mt-0">
                 <div className="min-w-0">
                   {track.artist ? (
                     <Link
@@ -736,15 +736,20 @@ export function FullPlayer() {
                           : `/${rtl ? 'ar' : 'en'}/artists/${track.artist.slug}`
                       }
                       dir="auto"
-                      className="mb-1 block w-fit text-sm font-bold text-[#c9c9c9] transition hover:text-white sm:mb-3 sm:text-base"
+                      className="mb-0.5 block w-fit max-w-full truncate text-sm font-bold text-[#c9c9c9] transition hover:text-white sm:mb-1 sm:text-base"
                     >
                       {track.artist.name}
                     </Link>
                   ) : null}
-                  <h1 className="min-w-0 text-[clamp(19px,5.3vw,27px)] font-black tracking-tight text-white sm:text-3xl lg:text-[clamp(22px,1.9vw,32px)]">
-                    <AutoScrollTitle text={track.title} lines={2} />
+                  <h1 className="min-w-0 w-full text-[clamp(19px,5.3vw,27px)] font-black tracking-tight text-white sm:text-3xl lg:text-[clamp(22px,1.9vw,32px)]">
+                    <span className="block w-full min-w-0 lg:hidden">
+                      <AutoScrollTitle text={track.title} lines={1} />
+                    </span>
+                    <span className="hidden lg:block">
+                      <AutoScrollTitle text={track.title} lines={2} />
+                    </span>
                   </h1>
-                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5 sm:gap-2 lg:mt-2">
                     <Badge tone="cyan">{track.qualityLabel}</Badge>
                     {!podcast && (
                       <Badge tone="primary">
