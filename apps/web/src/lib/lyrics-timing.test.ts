@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeLyricCueIndex, isCurrentLyricRequest } from './lyrics-timing';
+import { activeLyricCueIndex, compactLyricCues, isCurrentLyricRequest } from './lyrics-timing';
 
 const cues = [
   { start: 1, end: 2.5, text: 'one' },
@@ -35,5 +35,32 @@ describe('asynchronous lyrics request safety', () => {
     expect(isCurrentLyricRequest('track-a', 'track-b')).toBe(false);
     expect(isCurrentLyricRequest('track-a', null)).toBe(false);
     expect(isCurrentLyricRequest('', '')).toBe(false);
+  });
+});
+
+describe('compact mobile lyrics', () => {
+  it('splits oversized transcription paragraphs without changing word order', () => {
+    const text = 'I thanked you like you done me some small favor On your way back home Nothing bad happened So why does it hurt this bad No I broke a promise';
+    const items = compactLyricCues([{ start: 10, end: 30, text }]);
+    expect(items.length).toBeGreaterThan(2);
+    expect(items.every((item) => item.text.length <= 48)).toBe(true);
+    expect(items.map((item) => item.text).join(' ')).toBe(text);
+    expect(items[0]?.start).toBe(10);
+    expect(items.at(-1)?.end).toBe(30);
+    for (let i = 0; i < items.length - 1; i++) {
+      expect(items[i]?.end).toBeCloseTo(items[i + 1]!.start);
+    }
+    expect(activeLyricCueIndex(items, 15)).not.toBe(-1);
+  });
+  it('preserves short cues and instrumental gaps', () => {
+    const items = compactLyricCues(cues);
+    expect(items).toEqual(cues);
+    expect(activeLyricCueIndex(items, 3)).toBe(-1);
+  });
+  it('supports Arabic and unbroken long words without dropping content', () => {
+    const original = 'في يوم من الأيام كنت فاكر إن الكلام ده ممكن يغير كل اللي فات وعرفت بعد كده إني محتاج أبدأ من جديد';
+    const items = compactLyricCues([{ start: 0, end: 13, text: original }]);
+    expect(items.map((c) => c.text).join(' ')).toBe(original);
+    expect(items.length).toBeGreaterThan(1);
   });
 });
