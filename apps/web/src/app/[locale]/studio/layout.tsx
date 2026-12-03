@@ -35,42 +35,24 @@ export default async function StudioLayout({
   return (
     <div
       dir={locale === 'ar' ? 'rtl' : 'ltr'}
-      className="oddio-compact-workspace studio-shell min-w-0 rounded-[24px] border border-[#29353a] bg-[#101416] p-3 text-white sm:p-5 lg:p-4"
+      className="oddio-compact-workspace studio-shell studio-shell-clean min-w-0 rounded-[20px] border border-[#29353a] bg-[#101416] p-3 text-white sm:p-5 lg:p-5"
     >
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-4 border-b border-[#303b41] pb-3">
+      <header className="studio-clean-header mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#28363a] pb-4">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#91bfcb]">
-            ODDIO / CREATOR COMMAND CENTER
-          </p>
-          <h1 className="mt-2 text-2xl font-black tracking-tight text-white sm:text-3xl">
+          <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-[29px]">
             {locale === 'ar' ? 'استوديو الفنان' : 'Artist Studio'}
-            <span className="text-[#71b7c9]">.</span>
           </h1>
-          <p className="mt-1 text-xs text-[#9db4bf]">
-            {locale === 'ar'
-              ? 'إدارتك لكل أعمالك الفنية في مكان واحد.'
-              : 'Your music, releases and audience in one workspace.'}
-          </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href={`/${locale}/studio/insights`}
-            className="inline-flex min-h-10 items-center rounded-xl border border-[#34505b] bg-[#182b32] px-4 text-xs font-bold text-[#c1e5ef]"
-          >
+        <div className="flex items-center gap-2">
+          <Link href={`/${locale}/studio/insights`} className="studio-header-secondary">
             {locale === 'ar' ? 'التحليلات' : 'Insights'}
           </Link>
-          <Link
-            href={`/${locale}/podcasts/manage`}
-            className="inline-flex min-h-10 items-center rounded-xl border border-[#3b6473] bg-[#1a3540] px-4 text-xs font-bold text-[#c1e5ef]"
-          >
-            {locale === 'ar' ? 'البودكاست' : 'Podcasts'}
+          <Link href={`/${locale}/studio/tracks/new`} className="studio-header-primary">
+            {locale === 'ar' ? 'رفع أغنية' : 'Upload track'}
           </Link>
-          <ButtonLink href={`/${locale}/studio/tracks/new`} size="sm">
-            {t('studio.uploadTrack')}
-          </ButtonLink>
         </div>
       </header>
-      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[240px_minmax(0,1fr)] xl:gap-7">
+      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[205px_minmax(0,1fr)] xl:gap-5">
         <div className="min-w-0 lg:sticky lg:top-24">
           <StudioNavigation locale={locale} />
         </div>
