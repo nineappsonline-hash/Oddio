@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import { createPortal } from 'react-dom';
 import { OddioPlayIcon } from '@/components/ui/OddioPlayIcon';
 import { isPodcastPlayback } from '@/lib/podcast-playback';
-import { activeLyricCueIndex, isCurrentLyricRequest } from '@/lib/lyrics-timing';
+import { activeLyricCueIndex, compactLyricCues, isCurrentLyricRequest } from '@/lib/lyrics-timing';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronDown,
@@ -396,6 +396,17 @@ export function FullPlayer() {
   }
   const cues = useMemo(() => (srt ? parseSrt(srt) : []), [srt]);
   const activeCue = lyricsRequested ? activeLyricCueIndex(cues, currentTime) : -1;
+  const mobileCues = useMemo(() => compactLyricCues(cues), [cues]);
+  const mobileActiveCue = mobileLyricsOpen
+    ? activeLyricCueIndex(mobileCues, currentTime)
+    : -1;
+  const mobilePhrase = mobileActiveCue >= 0 ? mobileCues[mobileActiveCue]?.text || '' : '';
+  // Long phrases get one focused reading line; only short phrases have
+  // enough spare vertical room for a faint next-line hint.
+  const showMobileNext = mobilePhrase.length < 35 &&
+    mobileActiveCue >= 0 &&
+    Boolean(mobileCues[mobileActiveCue + 1]);
+
   if (!expanded || !track) return null;
 
   const accent = track.artwork.accent;
@@ -566,29 +577,37 @@ export function FullPlayer() {
                           {rtl ? 'جاري تحميل الكلمات…' : 'Loading lyrics…'}
                         </p>
                       ) : cues.length ? (
-                        <div key={activeCue} aria-live="off" className="oddio-lyrics-cue-stack flex w-full flex-col items-center justify-center gap-6 text-center">
-                          {activeCue > 0 ? (
-                            <p dir="auto" className="oddio-lyrics-adjacent line-clamp-2 max-w-full text-balance text-[clamp(15px,3.8vw,20px)] font-semibold leading-relaxed text-white/30">
-                              {cues[activeCue - 1]?.text}
-                            </p>
-                          ) : null}
+                        <div
+                          key={mobileActiveCue}
+                          aria-live="off"
+                          className="oddio-lyrics-cue-stack flex h-full min-h-0 w-full flex-col items-center justify-center gap-4 text-center"
+                        >
                           <p
                             dir="auto"
-                            className="oddio-lyrics-active max-w-full text-balance break-words text-center text-[clamp(28px,7.6vw,46px)] font-black leading-[1.3] tracking-tight text-white drop-shadow-[0_6px_30px_rgba(33,130,159,0.4)]"
+                            className="oddio-lyrics-active w-full max-w-full break-words text-center text-[clamp(21px,min(6.1vw,4.4dvh),38px)] font-extrabold leading-[1.27] tracking-tight text-white drop-shadow-[0_6px_30px_rgba(33,130,159,0.4)]"
                           >
-                            {activeCue >= 0 ? cues[activeCue]?.text : '♪'}
+                            {mobilePhrase || '♪'}
                           </p>
-                          {activeCue >= 0 && activeCue + 1 < cues.length ? (
-                            <p dir="auto" className="oddio-lyrics-adjacent line-clamp-2 max-w-full text-balance text-[clamp(15px,3.8vw,20px)] font-semibold leading-relaxed text-white/35">
-                              {cues[activeCue + 1]?.text}
+                          {showMobileNext ? (
+                            <p
+                              dir="auto"
+                              className="oddio-lyrics-adjacent max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-[clamp(13px,3.5vw,17px)] font-semibold text-white/35"
+                            >
+                              {mobileCues[mobileActiveCue + 1]?.text}
                             </p>
                           ) : null}
                         </div>
                       ) : plainLyrics?.trim() ? (
-                        <div className="oddio-lyrics-plain-scroll w-full min-h-0 overflow-y-auto overscroll-contain py-4">
-                          <p data-plain-lyrics dir="auto" className="whitespace-pre-wrap break-words text-center text-[clamp(22px,5.5vw,32px)] font-bold leading-[1.65] text-white/90">
-                            {plainLyrics}
+                        <div className="flex h-full min-h-0 w-full flex-col items-center justify-center gap-3 overflow-hidden text-center">
+                          <p dir="auto" data-plain-lyrics className="max-w-full break-words text-center text-[clamp(18px,4.8vw,27px)] font-bold leading-[1.45] text-white/90">
+                            {plainLyrics.trim().split(/\s+/u).slice(0,32).join(' ')}
+                            {plainLyrics.trim().split(/\s+/u).length > 32 ? '…' : ''}
                           </p>
+                          {plainLyrics.trim().split(/\s+/u).length > 32 ? (
+                            <p className="text-xs font-medium text-[#a4c9d3]/70">
+                              {rtl ? 'مقتطف من كلمات غير متزامنة' : 'Preview of untimed lyrics'}
+                            </p>
+                          ) : null}
                         </div>
                       ) : (
                         <div className="flex flex-col items-center justify-center gap-4 text-center">
