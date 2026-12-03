@@ -97,6 +97,7 @@ export function FullPlayer() {
   const [srt, setSrt] = useState<string | null>(null);
   const loadedLyricsForRef = useRef<string | null>(null);
   const [plainLyrics, setPlainLyrics] = useState<string | null>(null);
+  const [plainLyricsPage, setPlainLyricsPage] = useState(0);
   const [lyricsResultFor, setLyricsResultFor] = useState<string | null>(null);
   const [generatingLyrics, setGeneratingLyrics] = useState(false);
   const [lyricsMessage, setLyricsMessage] = useState('');
@@ -322,6 +323,7 @@ export function FullPlayer() {
     loadedLyricsForRef.current = null;
     setSrt(null);
     setPlainLyrics(null);
+    setPlainLyricsPage(0);
     setLyricsMessage('');
     setLyricsResultFor(null);
     setMobileLyricsOpen(false);
@@ -396,6 +398,26 @@ export function FullPlayer() {
   }
   const cues = useMemo(() => (srt ? parseSrt(srt) : []), [srt]);
   const activeCue = lyricsRequested ? activeLyricCueIndex(cues, currentTime) : -1;
+  const plainPages = useMemo(() => {
+    if (!plainLyrics?.trim()) return [];
+    const words = plainLyrics.trim().split(/\s+/u);
+    const pages: string[] = [];
+    let page = '';
+    let wordCount = 0;
+    for (const word of words) {
+      const next = page ? `${page} ${word}` : word;
+      if (page && (next.length > 105 || wordCount >= 18)) {
+        pages.push(page);
+        page = word;
+        wordCount = 1;
+      } else {
+        page = next;
+        wordCount += 1;
+      }
+    }
+    if (page) pages.push(page);
+    return pages;
+  }, [plainLyrics]);
   const mobileCues = useMemo(() => compactLyricCues(cues), [cues]);
   const mobileActiveCue = mobileLyricsOpen
     ? activeLyricCueIndex(mobileCues, currentTime)
@@ -598,15 +620,39 @@ export function FullPlayer() {
                           ) : null}
                         </div>
                       ) : plainLyrics?.trim() ? (
-                        <div className="flex h-full min-h-0 w-full flex-col items-center justify-center gap-3 overflow-hidden text-center">
-                          <p dir="auto" data-plain-lyrics className="max-w-full break-words text-center text-[clamp(18px,4.8vw,27px)] font-bold leading-[1.45] text-white/90">
-                            {plainLyrics.trim().split(/\s+/u).slice(0,32).join(' ')}
-                            {plainLyrics.trim().split(/\s+/u).length > 32 ? '…' : ''}
+                        <div className="flex h-full min-h-0 w-full flex-col items-center justify-center gap-4 overflow-hidden text-center">
+                          <p
+                            key={plainLyricsPage}
+                            dir="auto"
+                            data-plain-lyrics
+                            className="oddio-lyrics-cue-stack max-w-full break-words text-center text-[clamp(19px,min(5.4vw,4dvh),30px)] font-bold leading-[1.4] text-white/90"
+                          >
+                            {plainPages[Math.min(plainLyricsPage, plainPages.length - 1)] || '♪'}
                           </p>
-                          {plainLyrics.trim().split(/\s+/u).length > 32 ? (
-                            <p className="text-xs font-medium text-[#a4c9d3]/70">
-                              {rtl ? 'مقتطف من كلمات غير متزامنة' : 'Preview of untimed lyrics'}
-                            </p>
+                          {plainPages.length > 1 ? (
+                            <div className="flex items-center justify-center gap-4">
+                              <button
+                                type="button"
+                                aria-label={rtl ? 'الكلمات السابقة' : 'Previous lyrics'}
+                                disabled={plainLyricsPage === 0}
+                                onClick={() => setPlainLyricsPage((page) => Math.max(0, page - 1))}
+                                className="rounded-full border border-white/20 px-3 py-2 text-xs font-semibold text-white disabled:opacity-30"
+                              >
+                                {rtl ? 'السابق' : 'Previous'}
+                              </button>
+                              <span className="text-xs tabular-nums text-white/50">
+                                {plainLyricsPage + 1} / {plainPages.length}
+                              </span>
+                              <button
+                                type="button"
+                                aria-label={rtl ? 'الكلمات التالية' : 'Next lyrics'}
+                                disabled={plainLyricsPage >= plainPages.length - 1}
+                                onClick={() => setPlainLyricsPage((page) => Math.min(plainPages.length - 1, page + 1))}
+                                className="rounded-full border border-white/20 px-3 py-2 text-xs font-semibold text-white disabled:opacity-30"
+                              >
+                                {rtl ? 'التالي' : 'Next'}
+                              </button>
+                            </div>
                           ) : null}
                         </div>
                       ) : (
