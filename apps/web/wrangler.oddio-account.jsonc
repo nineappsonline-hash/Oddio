@@ -14,6 +14,7 @@
     "NEXT_PUBLIC_SITE_URL": "https://oddio.online",
     "R2_ACCOUNT_ID": "e427f7ba9a65f7b12d53ce3f60215e2b"
   },
+  "ai": { "binding": "AI" },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
