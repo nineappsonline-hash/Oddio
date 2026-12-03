@@ -49,3 +49,32 @@ export function storyLyricAt(
   const cueTime = absoluteAudioSeconds - lyricOffsetSeconds;
   return cues.find((cue) => cue.start <= cueTime && cueTime < cue.end)?.text;
 }
+
+/**
+ * Frame-friendly lyric state for vertical video. Keep the same absolute audio
+ * clock as playback and never display future words during an instrumental gap.
+ */
+export function storyLyricFrame(
+  cues: StoryLyricCue[],
+  absoluteAudioSeconds: number,
+  lyricOffsetSeconds = 0,
+): { current?: string; previous?: string; next?: string; age: number } {
+  if (!Number.isFinite(absoluteAudioSeconds) || !Number.isFinite(lyricOffsetSeconds))
+    return { age: 0 };
+  const clock = absoluteAudioSeconds - lyricOffsetSeconds;
+  const index = cues.findIndex((cue) => cue.start <= clock && clock < cue.end);
+  if (index >= 0) {
+    return {
+      current: cues[index]?.text,
+      previous: index > 0 ? cues[index - 1]?.text : undefined,
+      next: cues[index + 1]?.text,
+      age: Math.max(0, clock - (cues[index]?.start ?? clock)),
+    };
+  }
+  const nextIndex = cues.findIndex((cue) => cue.start > clock);
+  return {
+    previous: nextIndex < 0 ? cues.at(-1)?.text : nextIndex > 0 ? cues[nextIndex - 1]?.text : undefined,
+    next: nextIndex < 0 ? undefined : cues[nextIndex]?.text,
+    age: 0,
+  };
+}
