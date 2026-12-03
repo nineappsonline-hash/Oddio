@@ -10,6 +10,7 @@ import { shortStorySharePath } from '@/lib/short-share-link';
 import { describeStoryVideo, selectStoryVideoType } from '@/lib/story-video-format';
 import { hasStoryAudioAdvanced, shouldPaintStoryFrame } from '@/lib/story-clip-timing';
 import { parseStorySrt, storyLyricAt, storyLyricFrame, type StoryLyricCue } from '@/lib/story-lyrics';
+import { compactLyricCues } from '@/lib/lyrics-timing';
 import { useLocale } from '@/i18n/use-translator';
 import { usePlayer } from '@/lib/player-store';
 
@@ -61,6 +62,40 @@ function wrapText(
     }
     lines[lineIndex] = `${short}…`;
   }
+  return lines;
+}
+
+/**
+ * Video lyrics must never be ellipsized. Wrap on words first and only split a
+ * single very long word when needed to keep every character inside the frame.
+ */
+function wrapVideoLyric(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+): string[] {
+  const lines: string[] = [];
+  let line = '';
+  for (const word of text.trim().split(/\s+/u).filter(Boolean)) {
+    const candidate = line ? `${line} ${word}` : word;
+    if (ctx.measureText(candidate).width <= maxWidth) {
+      line = candidate;
+      continue;
+    }
+    if (line) {
+      lines.push(line);
+      line = '';
+    }
+    for (const char of Array.from(word)) {
+      if (line && ctx.measureText(line + char).width > maxWidth) {
+        lines.push(line);
+        line = char;
+      } else {
+        line += char;
+      }
+    }
+  }
+  if (line) lines.push(line);
   return lines;
 }
 
@@ -166,48 +201,45 @@ function drawStory(
     ctx.fillStyle = '#9ec7d3';
     ctx.font = '700 19px Arial, sans-serif';
     ctx.fillText(ar ? 'كلمات الأغنية' : 'LIVE LYRICS', 360, 317);
-    // A soft entrance is driven by the same audio timeline as the recorded clip.
-    const entrance = Math.min(1, Math.max(0, (lyric?.age ?? 0) / 0.42));
+    // Each long Whisper paragraph is divided into timed phrases before
+    // drawing. Only the current phrase occupies the artwork area: no scroll,
+    // truncation, or overlapping previous/next captions.
+    const entrance = Math.min(1, Math.max(0, (lyric?.age ?? 0) / 0.32));
     const ease = 1 - Math.pow(1 - entrance, 3);
     const current = lyric?.current?.trim();
     if (current) {
-      if (lyric?.previous) {
-        ctx.font = '600 27px Arial, sans-serif';
-        ctx.fillStyle = 'rgba(196,221,229,0.35)';
-        const prior = wrapText(ctx, lyric.previous, 446, 2);
-        drawCenteredLines(ctx, prior, 360, prior.length > 1 ? 379 : 394, 35);
-      }
       ctx.save();
-      ctx.globalAlpha = Math.max(0.2, ease);
-      ctx.translate(0, (1 - ease) * 24);
-      ctx.font = '900 60px Arial, sans-serif';
-      let lines = wrapText(ctx, current, 450, 4);
-      let size = 60;
-      while (lines.length > 3 && size > 42) {
-        size -= 4;
+      ctx.textAlign = 'center';
+      // Fit by canvas measurement rather than chopping words or drawing
+      // beyond the clipped lyric panel. A very long single word scales down.
+      let size = 62;
+      let lines: string[] = [];
+      const maxWidth = 446;
+      while (size >= 18) {
         ctx.font = `900 ${size}px Arial, sans-serif`;
-        lines = wrapText(ctx, current, 450, 3);
+        lines = wrapVideoLyric(ctx, current, maxWidth);
+        const fitsWidth = lines.every((line) => ctx.measureText(line).width <= maxWidth);
+        if (fitsWidth && lines.length <= 4 && lines.length * size * 1.24 <= 310) break;
+        size -= 2;
       }
-      if (lines.length === 0) lines = ['♪'];
-      // Center the current cue vertically rather than in a subtitle strip.
-      const lineHeight = size * 1.19;
-      const top = 535 - ((lines.length - 1) * lineHeight) / 2;
+      ctx.font = `900 ${Math.max(18, size)}px Arial, sans-serif`;
+      // Avoid elliptical truncation. Every phrase must fit in the lyric panel.
+      lines = wrapVideoLyric(ctx, current, maxWidth);
+      const lineHeight = Math.max(18, size) * 1.24;
+      const center = 522;
+      ctx.globalAlpha = Math.max(0.12, ease);
+      ctx.translate(0, (1 - ease) * 14);
       ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = 'rgba(50,152,180,0.45)';
-      ctx.shadowBlur = 22;
+      ctx.shadowColor = 'rgba(50,152,180,0.42)';
+      ctx.shadowBlur = 20;
+      const top = center - ((lines.length - 1) * lineHeight) / 2;
       drawCenteredLines(ctx, lines, 360, top, lineHeight);
       ctx.restore();
-      if (lyric?.next) {
-        ctx.font = '600 27px Arial, sans-serif';
-        ctx.fillStyle = 'rgba(196,221,229,0.42)';
-        const nextLines = wrapText(ctx, lyric.next, 446, 2);
-        drawCenteredLines(ctx, nextLines, 360, nextLines.length > 1 ? 678 : 695, 35);
-      }
     } else {
-      // Instrumental gaps remain empty: no premature or stale lyrics.
+      // Instrumental gaps never show stale or future words.
       ctx.font = '900 55px Arial, sans-serif';
       ctx.fillStyle = 'rgba(183,220,231,0.65)';
-      ctx.fillText('♪', 360, 545);
+      ctx.fillText('♪', 360, 535);
     }
     ctx.fillStyle = 'rgba(155,209,221,0.45)';
     ctx.fillRect(298, 738, 124, 2);
@@ -485,7 +517,7 @@ export function StoryClipComposer({
     })
       .then((response) => (response.ok ? response.json() : null))
       .then((data) =>
-        typeof data?.data?.srt === 'string' ? parseStorySrt(data.data.srt) : [],
+        typeof data?.data?.srt === 'string' ? compactLyricCues(parseStorySrt(data.data.srt)) : [],
       )
       .catch(() => [])
       .then((cues) => {
