@@ -2,7 +2,8 @@ import crypto from 'node:crypto';
 import { z } from 'zod';
 import { getSupabaseServer } from '@/lib/supabase/server';
 import { env, demoMode } from '@/lib/env';
-import { Errors } from '@/lib/errors';
+import { AppError, Errors } from '@/lib/errors';
+import { getNativeOriginalBucket } from '@/lib/storage/r2-native-upload';
 import {
   assertSameOrigin,
   jsonError,
@@ -45,7 +46,10 @@ const actions = z.discriminatedUnion('action', [
     action: z.literal('part'),
     partNumber: z.number().int().min(1).max(10000),
   }),
-  owned.extend({ action: z.literal('complete') }),
+  owned.extend({
+    action: z.literal('complete'),
+    parts: z.array(z.object({ partNumber: z.number().int().min(1), etag: z.string().min(1).max(256) })).max(20).optional(),
+  }),
   owned.extend({ action: z.literal('abort') }),
 ]);
 
@@ -84,10 +88,48 @@ export async function POST(request: Request) {
       if (error) throw new Error(error.message);
       if (!approvals?.length) throw Errors.forbidden();
       const objectKey = `incoming/${user.id}/${crypto.randomUUID()}`;
-      const uploadId = await beginMultipart(objectKey);
+      const nativeBucket = getNativeOriginalBucket();
+      const uploadId = nativeBucket
+        ? `native:${(await nativeBucket.createMultipartUpload(objectKey, { httpMetadata: { contentType: input.contentType } })).uploadId}`
+        : await beginMultipart(objectKey);
       return jsonOk({ objectKey, uploadId, partSize: PART_SIZE, bytes: input.bytes });
     }
     verifyOwned(input.objectKey, user.id);
+    const nativeBucket = getNativeOriginalBucket();
+    if (nativeBucket) {
+      if (!input.uploadId.startsWith('native:'))
+        throw Errors.invalid('Invalid native multipart session');
+      const multipart = nativeBucket.resumeMultipartUpload(input.objectKey, input.uploadId.slice(7));
+      const totalParts = multipartPartCount(input.bytes);
+      if (input.action === 'abort') {
+        await multipart.abort();
+        return jsonOk({ aborted: true });
+      }
+      if (input.action === 'list') {
+        // The R2 Workers binding cannot list existing parts. The client
+        // re-uploads parts on resume before submitting their current ETags.
+        return jsonOk({ parts: [], partSize: PART_SIZE });
+      }
+      if (input.action === 'part') {
+        if (input.partNumber > totalParts)
+          throw Errors.invalid('Part exceeds upload size');
+        return jsonOk({
+          uploadUrl: `/api/studio/uploads/part?key=${encodeURIComponent(input.objectKey)}&uploadId=${encodeURIComponent(input.uploadId)}&partNumber=${input.partNumber}&bytes=${input.bytes}`,
+          partNumber: input.partNumber,
+          bytes: multipartPartLength(input.bytes, input.partNumber),
+        });
+      }
+      const parts = input.parts ?? [];
+      if (parts.length !== totalParts ||
+          parts.some((part, i) => part.partNumber !== i + 1)) {
+        throw Errors.invalid('Missing or unordered multipart part ETags');
+      }
+      await multipart.complete(parts);
+      const stored = await nativeBucket.head(input.objectKey);
+      if (!stored || stored.size !== input.bytes)
+        throw new AppError('upload_size_mismatch', 'R2 multipart upload length mismatch', 422);
+      return jsonOk({ objectKey: input.objectKey, bytes: input.bytes, completed: true });
+    }
     if (input.action === 'abort') {
       await abortMultipart(input.objectKey, input.uploadId);
       return jsonOk({ aborted: true });

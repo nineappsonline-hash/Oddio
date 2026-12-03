@@ -1,12 +1,24 @@
+import { fileURLToPath } from 'node:url';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // OpenNext consumes Next.js standalone trace output; keep Vercel production unchanged.
+  ...(process.env.ODDIO_CLOUDFLARE_BUILD === '1'
+    ? {
+        output: 'standalone',
+        // OpenNext expects workspace-relative standalone paths (apps/web/...).
+        outputFileTracingRoot: fileURLToPath(new URL('../../', import.meta.url)),
+      }
+    : {}),
   // Isolate iOS demo/staging builds from Webpack worker hangs seen in CI/Vercel.
   // The normal production configuration remains unchanged (2 CPUs, worker enabled).
   experimental: {
-    webpackMemoryOptimizations: true,
-    cpus: process.env.DEMO_MODE === 'true' ? 1 : 2,
-    ...(process.env.DEMO_MODE === 'true' ? { webpackBuildWorker: false } : {}),
+    webpackMemoryOptimizations: process.env.ODDIO_CLOUDFLARE_BUILD === '1' ? false : true,
+    cpus: process.env.ODDIO_CLOUDFLARE_BUILD === '1' ? 2 : (process.env.DEMO_MODE === 'true' ? 1 : 2),
+    ...(process.env.ODDIO_CLOUDFLARE_BUILD === '1'
+      ? { webpackBuildWorker: true }
+      : process.env.DEMO_MODE === 'true' ? { webpackBuildWorker: false } : {}),
   },
   transpilePackages: [
     '@ai-music/contracts',
@@ -21,6 +33,16 @@ const nextConfig = {
   // Emit coarse-grained Webpack progress only in isolated iOS demo CI.
   // This reveals which compiler phase hangs without changing production output.
   webpack(config, { webpack, isServer }) {
+    // The Vercel build must not depend on the Cloudflare-only OpenNext SDK.
+    // Cloudflare builds install the real adapter and use native R2 bindings.
+    if (process.env.ODDIO_CLOUDFLARE_BUILD !== '1') {
+      config.resolve.alias = {
+        ...config.resolve.alias,
+        '@opennextjs/cloudflare': fileURLToPath(
+          new URL('./src/lib/storage/cloudflare-context-stub.ts', import.meta.url),
+        ),
+      };
+    }
     if (process.env.DEMO_MODE === 'true' && process.env.ODDIO_BUILD_DIAGNOSTICS === '1') {
       // Mark compilation lifecycle hooks so a 65% build stall can be located
       // between finishModules, sealing, optimization and asset emission.

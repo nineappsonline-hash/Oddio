@@ -1,0 +1,159 @@
+name: Cloudflare OpenNext fallback compatibility
+
+on:
+  push:
+    branches: [cloudflare-migration]
+    paths:
+      - 'apps/web/**'
+      - 'packages/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/cloudflare-opennext-compat.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/web/**'
+      - 'packages/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/cloudflare-opennext-compat.yml'
+  workflow_dispatch:
+    inputs:
+      deploy_staging:
+        description: 'Deploy to oddio-staging only, when build and secrets are ready'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  opennext-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Verify existing app TypeScript before Cloudflare build
+        run: npm run typecheck --workspace @ai-music/web
+      - name: Install OpenNext adapter in CI only
+        run: npm install --no-save --no-package-lock @opennextjs/cloudflare@latest wrangler@latest
+      - name: Verify committed staging Worker config has no production routes
+        working-directory: apps/web
+        run: |
+          test -f wrangler.jsonc
+          grep -q '"name": "oddio-staging"' wrangler.jsonc
+          ! grep -q 'oddio.online' wrangler.jsonc
+      - name: Validate Next.js build with isolated Webpack worker
+        timeout-minutes: 12
+        working-directory: apps/web
+        env:
+          DEMO_MODE: 'true'
+          DEMO_AUTH_SECRET: ci-demo-secret
+          NEXT_PUBLIC_SITE_URL: https://oddio-staging.zaitandfilter.workers.dev
+          ODDIO_CLOUDFLARE_BUILD: '1'
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          npm run build
+      - name: Verify standalone output and route manifests
+        working-directory: apps/web
+        run: |
+          set -euo pipefail
+          test -f .next/BUILD_ID
+          test -d .next/standalone
+          echo 'Standalone manifest candidates:'
+          find .next/standalone -maxdepth 8 -name 'pages-manifest.json' -print
+          find .next/standalone -maxdepth 8 -name 'required-server-files.json' -print
+          test -f .next/standalone/apps/web/.next/server/pages-manifest.json
+          test -f .next/standalone/apps/web/server.js
+      - name: Build Next.js through OpenNext
+        timeout-minutes: 8
+        working-directory: apps/web
+        env:
+          DEMO_MODE: 'true'
+          DEMO_AUTH_SECRET: ci-demo-secret
+          NEXT_PUBLIC_SITE_URL: https://oddio-staging.zaitandfilter.workers.dev
+          ODDIO_BUILD_DIAGNOSTICS: '1'
+          ODDIO_CLOUDFLARE_BUILD: '1'
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: npx opennextjs-cloudflare build --skipNextBuild
+      - name: Validate generated Worker without deployment
+        working-directory: apps/web
+        timeout-minutes: 3
+        if: success()
+        run: |
+          test -f .open-next/worker.js
+          npx wrangler deploy --dry-run --config wrangler.jsonc
+      - name: Validate new single-account Worker with native R2 bindings (dry run only)
+        working-directory: apps/web
+        timeout-minutes: 3
+        if: success()
+        run: |
+          test -f wrangler.oddio-account.jsonc
+          grep -q '"name": "oddio-migration-staging"' wrangler.oddio-account.jsonc
+          grep -q '"bucket_name": "ai-music-originals"' wrangler.oddio-account.jsonc
+          grep -q '"bucket_name": "ai-music-streaming"' wrangler.oddio-account.jsonc
+          ! grep -q '"routes"' wrangler.oddio-account.jsonc
+          ! grep -q '"route"' wrangler.oddio-account.jsonc
+          npx wrangler deploy --dry-run --config wrangler.oddio-account.jsonc
+      - name: Check staging deployment prerequisites
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_staging }}
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CF_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN"; exit 1; }
+          test -n "$CF_ACCOUNT" || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID"; exit 1; }
+          test "${CF_ACCOUNT}" = "2fda69f448335e2fec6e419396108206" || {
+            echo "::error::Unexpected Cloudflare account, refusing staging deployment"; exit 1;
+          }
+      - name: Deploy only isolated Oddio staging Worker
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_staging }}
+        working-directory: apps/web
+        timeout-minutes: 5
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ODDIO_STAGING_DEMO_AUTH_SECRET: ${{ secrets.ODDIO_STAGING_DEMO_AUTH_SECRET }}
+          ODDIO_R2_ACCESS_KEY_ID: ${{ secrets.ODDIO_R2_ACCESS_KEY_ID }}
+          ODDIO_R2_SECRET_ACCESS_KEY: ${{ secrets.ODDIO_R2_SECRET_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          test -f .open-next/worker.js
+          # Never send production domain routing or credentials to this preview.
+          grep -q '"name": "oddio-staging"' wrangler.jsonc
+          grep -q '"R2_ACCOUNT_ID": "e427f7ba9a65f7b12d53ce3f60215e2b"' wrangler.jsonc
+          ! grep -q '"routes"' wrangler.jsonc
+          ! grep -q '"route"' wrangler.jsonc
+          # R2 credentials belong to the Oddio R2 account, not the deployment account.
+          # Keep them as GitHub secrets; Wrangler submits them to Cloudflare as Worker secrets.
+          if [[ -n "$ODDIO_R2_ACCESS_KEY_ID" && -n "$ODDIO_R2_SECRET_ACCESS_KEY" ]]; then
+            printf '%s' "$ODDIO_R2_ACCESS_KEY_ID" | npx wrangler secret put R2_ACCESS_KEY_ID --name oddio-staging
+            printf '%s' "$ODDIO_R2_SECRET_ACCESS_KEY" | npx wrangler secret put R2_SECRET_ACCESS_KEY --name oddio-staging
+          elif [[ -n "$ODDIO_R2_ACCESS_KEY_ID" || -n "$ODDIO_R2_SECRET_ACCESS_KEY" ]]; then
+            echo "::error::Both Oddio R2 secrets must be set together"
+            exit 1
+          fi
+          if [[ -n "$ODDIO_STAGING_DEMO_AUTH_SECRET" ]]; then
+          printf '%s' "$ODDIO_STAGING_DEMO_AUTH_SECRET" | npx wrangler secret put DEMO_AUTH_SECRET --name oddio-staging
+          fi
+          npx wrangler deploy --config wrangler.jsonc
+      - name: Preserve OpenNext build metadata
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: oddio-opennext-build-metadata
+          path: |
+            apps/web/wrangler.jsonc
+            apps/web/open-next.config.ts
+            apps/web/.open-next/*.json
+          if-no-files-found: warn
+          retention-days: 3

@@ -45,8 +45,22 @@ export async function POST(request: Request) {
         .limit(1);
       if (approvalError) throw new Error(approvalError.message);
       if (!approved?.length) throw Errors.forbidden();
-      const { presignR2Put } = await import('@/lib/storage/r2-presign');
       const objectKey = `incoming/${user.id}/${crypto.randomUUID()}`;
+      // Cloudflare Workers use a same-origin, authorized streaming PUT to the
+      // private R2 binding. Vercel retains the existing signed-S3 upload URL.
+      if (process.env.R2_NATIVE_BINDINGS === 'true') {
+        return jsonOk({
+          mode: 'direct',
+          uploadUrl: `/api/studio/uploads/put?key=${encodeURIComponent(objectKey)}`,
+          objectKey,
+          bucket: 'ai-music-originals',
+          expiresInSeconds: 300,
+          method: 'PUT',
+          headers: { 'Content-Type': input.contentType },
+          note: 'The upload requires the active artist session. Finalize separately.',
+        });
+      }
+      const { presignR2Put } = await import('@/lib/storage/r2-presign');
       const grant = presignR2Put(objectKey, input.contentType);
       return jsonOk({
         mode: 'direct',

@@ -8,6 +8,7 @@ import { loadStreamAsset } from '@/lib/data/supabase-store';
 import { evaluateTrackAccess } from '@ai-music/db';
 import { demoMode } from '@/lib/env';
 import { presignR2Get, presignR2OriginalGet } from '@/lib/storage/r2-presign';
+import { streamFromNativeR2 } from '@/lib/storage/r2-bound-stream';
 
 export const runtime = 'nodejs';
 
@@ -83,6 +84,17 @@ export async function GET(
       );
     }
     try {
+      // On the single-account Cloudflare Worker, stream from private R2
+      // directly after the existing playback token and access checks.
+      // Vercel keeps the existing signed-URL behavior unchanged.
+      const nativeStream = await streamFromNativeR2(
+        request,
+        audio.objectKey,
+        ready ? 'ODDIO_STREAMING' : 'ODDIO_ORIGINALS',
+        contentTypeFor(audio.format),
+      );
+      if (nativeStream) return nativeStream;
+
       const response = NextResponse.redirect(
         ready ? presignR2Get(audio.objectKey) : presignR2OriginalGet(audio.objectKey),
         307,

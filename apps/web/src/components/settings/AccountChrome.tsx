@@ -60,6 +60,14 @@ export function AccountSidebar({
   const [open, setOpen] = useState(false);
   const [compact, setCompact] = useState(false);
   const pathname = usePathname();
+  useEffect(() => {
+    // Keep workspace offset reactive without styled-jsx dynamic globals, which
+    // can stall Webpack compilation when this component joins the full shell.
+    document.documentElement.style.setProperty('--oddio-account-sidebar-width', compact ? '82px' : '224px');
+    return () => {
+      document.documentElement.style.removeProperty('--oddio-account-sidebar-width');
+    };
+  }, [compact]);
   const ar = locale === 'ar';
   useEffect(() => {
     setOpen(false);
@@ -220,13 +228,7 @@ export function AccountSidebar({
           </aside>
         </div>
       ) : null}
-      <style jsx global>{`
-        @media (min-width: 1024px) {
-          .ac-live-workspace {
-            padding-inline-start: ${compact ? '82px' : '224px'} !important;
-          }
-        }
-      `}</style>
+      
     </>
   );
 }

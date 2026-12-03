@@ -6,6 +6,16 @@ export function demoAuthSecret(): string {
   return process.env.DEMO_AUTH_SECRET || DEFAULT_DEV_SECRET;
 }
 
+/** Live Cloudflare playback links must never use the documented demo secret. */
+function playbackTokenSecret(): string {
+  if (process.env.R2_NATIVE_BINDINGS === 'true' && process.env.DEMO_MODE === 'false') {
+    const secret = process.env.ODDIO_PLAYBACK_TOKEN_SECRET;
+    if (!secret || secret.length < 32) throw new Error('Playback signing secret is not configured');
+    return secret;
+  }
+  return demoAuthSecret();
+}
+
 interface TokenPayload {
   uid: string;
   exp: number;
@@ -27,7 +37,7 @@ export function signSessionToken(userId: string, ttlSeconds = 60 * 60 * 24 * 30)
 export function signPlaybackToken(trackId: string, ttlSeconds = 60 * 30): string {
   const exp = Date.now() + ttlSeconds * 1000;
   const body = base64url(JSON.stringify({ tid: trackId, exp, kind: 'playback' }));
-  const signature = createHmac('sha256', demoAuthSecret())
+  const signature = createHmac('sha256', playbackTokenSecret())
     .update(body)
     .digest('base64url');
   return `${body}.${signature}`;
@@ -37,7 +47,7 @@ export function verifyPlaybackToken(token: string | undefined): string | null {
   if (!token) return null;
   const [body, signature] = token.split('.');
   if (!body || !signature) return null;
-  const expected = createHmac('sha256', demoAuthSecret())
+  const expected = createHmac('sha256', playbackTokenSecret())
     .update(body)
     .digest('base64url');
   const a = Buffer.from(signature);
