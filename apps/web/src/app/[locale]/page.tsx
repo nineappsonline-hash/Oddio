@@ -5,10 +5,8 @@ import type { Locale } from '@ai-music/contracts';
 import { getHomeData } from '@/lib/data/queries';
 import { recommendTracks } from '@/lib/data/recommendations';
 import { getRecentHomeTracks } from '@/lib/data/home-recent';
-import { getFollowedArtistReleases } from '@/lib/data/followed-releases';
 import { DiscoveryMixShelf } from '@/components/music/DiscoveryMixShelf';
 import { ContinueListeningHome } from '@/components/music/ContinueListeningHome';
-import { FollowedReleasesHome } from '@/components/music/FollowedReleasesHome';
 import { readDb } from '@/lib/data/db';
 import { loadDbFromSupabase } from '@/lib/data/supabase-store';
 import { demoMode } from '@/lib/env';
@@ -24,6 +22,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { notFound } from 'next/navigation';
 import { OddioGlyph } from '@/components/ui/OddioGlyph';
 import '../oddio-magicpath.css';
+import '../home-minimal.css';
 
 export async function generateMetadata({
   params,
@@ -68,7 +67,6 @@ export default async function HomePage({
     ? recommendTracks(db, { userId: null, roles: [] }, 20)
     : recommended;
   const recentTracks = getRecentHomeTracks(db, viewer, 8);
-  const followedReleases = getFollowedArtistReleases(db, viewer, 8);
   const hero = data.hero;
   const heroQueue = hero
     ? [
