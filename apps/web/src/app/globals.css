@@ -3219,6 +3219,48 @@ body {
   }
 }
 
+/* Mobile fullscreen player: don't distribute unused space between the
+   title, badges and actions. Give that height to the lyrics stage instead. */
+@media (max-width: 1023px) {
+  .oddio-full-player .oddio-player-core {
+    justify-content: flex-start;
+  }
+
+  .oddio-full-player .oddio-player-core-lyrics {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    justify-content: flex-start;
+    gap: clamp(6px, 1.1dvh, 12px);
+  }
+
+  .oddio-full-player .oddio-player-core-lyrics .oddio-player-cover.oddio-lyrics-mode {
+    flex: 1 1 0%;
+    min-height: 0;
+    align-self: stretch;
+    max-height: none;
+    margin: 0 auto;
+  }
+
+  .oddio-full-player .oddio-player-core-lyrics .oddio-mobile-lyrics-stage {
+    flex: 1 1 0%;
+    min-height: 0;
+    padding-block: clamp(10px, 2dvh, 20px);
+  }
+
+  .oddio-full-player .oddio-player-core-lyrics .oddio-player-details {
+    flex: 0 0 auto;
+    min-height: 0;
+    margin: 0;
+  }
+
+  .oddio-full-player .oddio-player-details h1 .oddio-title-viewport {
+    max-width: 100%;
+    overflow: hidden;
+  }
+}
+
 /* Mobile immersive lyrics: replace the square cover instead of overlaying it.
    The lyric viewport flexes to leave song metadata and transport controls visible. */
 @media (max-width: 1023px) {
