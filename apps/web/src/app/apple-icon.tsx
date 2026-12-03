@@ -1,14 +1,14 @@
 import { ImageResponse } from 'next/og';
+import { Buffer } from 'node:buffer';
 
 export const size = { width: 180, height: 180 };
 export const contentType = 'image/png';
 export const alt = 'Oddio on carbon black';
 
-export default async function AppleIcon({ request }: { request: Request }) {
+export default async function AppleIcon() {
   // iOS needs a fully opaque touch icon: transparent logos can disappear
   // against the home-screen background. Preserve the actual Oddio play mark.
-  const sourceUrl = new URL('/glossy-gradient-play-loop-logo.png', request.url);
-  const source = await fetch(sourceUrl, { cache: 'force-cache' });
+  const source = await fetch('https://oddio.online/glossy-gradient-play-loop-logo.png', { cache: 'force-cache' });
   if (!source.ok) throw new Error('Oddio home-screen logo is unavailable');
   const logoBytes = await source.arrayBuffer();
   const logo = `data:image/png;base64,${Buffer.from(logoBytes).toString('base64')}`;
