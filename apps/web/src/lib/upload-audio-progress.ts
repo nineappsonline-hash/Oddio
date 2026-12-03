@@ -7,7 +7,7 @@ export function uploadAudioWithProgress(
   headers: Record<string, string>,
   onProgress: (percent: number) => void,
   onRequest?: (request: XMLHttpRequest | null) => void,
-): Promise<void> {
+): Promise<string | null> {
   return new Promise((resolve, reject) => {
     const request = new XMLHttpRequest();
     onRequest?.(request);
@@ -25,7 +25,7 @@ export function uploadAudioWithProgress(
       onRequest?.(null);
       if (request.status >= 200 && request.status < 300) {
         onProgress(100);
-        resolve();
+        resolve(request.getResponseHeader('ETag'));
       } else
         reject(new Error(`Audio storage rejected the upload (HTTP ${request.status}).`));
     };
