@@ -187,15 +187,22 @@ export async function POST(
             ? 'ai-music-originals'
             : 'ai-music-streaming';
           try {
-            const response = await fetch(presignR2Delete(bucket, key, id), {
-              method: 'DELETE',
-              signal: AbortSignal.timeout(12000),
-            });
-            if (!response.ok && response.status !== 404) {
-              console.error('Rejected track storage cleanup failed', {
-                trackId: id,
-                status: response.status,
+            const native = key.startsWith('incoming/')
+              ? getNativeOriginalBucket()
+              : getNativeStreamingBucket();
+            if (native) {
+              await native.delete(key);
+            } else {
+              const response = await fetch(presignR2Delete(bucket, key, id), {
+                method: 'DELETE',
+                signal: AbortSignal.timeout(12000),
               });
+              if (!response.ok && response.status !== 404) {
+                console.error('Rejected track storage cleanup failed', {
+                  trackId: id,
+                  status: response.status,
+                });
+              }
             }
           } catch (error) {
             console.error('Rejected track storage cleanup failed', {
