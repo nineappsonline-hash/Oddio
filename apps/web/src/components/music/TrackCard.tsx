@@ -5,7 +5,6 @@ import type { CatalogTrack } from '@/lib/data/queries';
 import { Artwork } from '@/components/ui/Artwork';
 import { AutoScrollTitle } from '@/components/ui/AutoScrollTitle';
 import { PlayButton } from '@/components/player/PlayButton';
-import { Badge } from '@/components/ui/Badge';
 import { Equalizer } from '@/components/visuals/Equalizer';
 import { usePlayer } from '@/lib/player-store';
 import { useLocale, useT } from '@/i18n/use-translator';
@@ -45,14 +44,6 @@ export function TrackCard({
         />
         <span className="art-sheen" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/0 to-black/0 opacity-70" />
-        {track.productionType === 'fully_ai' ? (
-          <Badge
-            tone="primary"
-            className="ai-shimmer absolute start-2 top-2 border-white/20 bg-black/40 text-white backdrop-blur"
-          >
-            AI
-          </Badge>
-        ) : null}
         {isCurrent ? (
           <span className="glass-pill absolute start-2 top-2 z-20 inline-flex items-center gap-1.5 rounded-full border border-[#3d8797]/70 bg-[#10262f]/95 px-2.5 py-1.5 text-[10px] font-bold text-white shadow-lg backdrop-blur-md">
             <Equalizer bars={3} paused={!isPlaying} className="h-2.5 text-primary" />
@@ -72,7 +63,7 @@ export function TrackCard({
         <Link
           prefetch={false}
           href={`/${locale}/tracks/${track.id}-${track.slug}`}
-          className="block min-w-0 rounded-sm text-sm font-semibold text-ink transition group-hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="block min-w-0 rounded-sm text-base font-semibold leading-snug text-ink transition group-hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <AutoScrollTitle text={track.title} lines={1} />
         </Link>
@@ -80,12 +71,12 @@ export function TrackCard({
           <Link
             prefetch={false}
             href={`/${locale}/artists/${track.artist.slug}`}
-            className="block truncate rounded-sm text-xs text-muted transition hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="block truncate rounded-sm text-sm leading-relaxed text-muted transition hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             {track.artist.name}
           </Link>
         ) : null}
-        <ListenCount count={track.qualifiedPlays} locale={locale} className="mt-2" />
+        <ListenCount count={track.qualifiedPlays} locale={locale} className="mt-2 !text-[13px]" />
       </div>
     </article>
   );
