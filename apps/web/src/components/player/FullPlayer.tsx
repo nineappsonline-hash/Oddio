@@ -513,7 +513,7 @@ export function FullPlayer() {
               </button>
             </div>
             <div className="oddio-player-core flex min-h-0 min-w-0 flex-1 flex-col justify-evenly gap-3 sm:gap-5 lg:grid lg:flex-none lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] lg:items-center lg:gap-5">
-              <div className="oddio-player-cover oddio-mobile-artwork relative mx-auto w-full max-w-[min(78vw,40dvh,320px)] sm:max-w-md lg:max-w-[330px] xl:max-w-[360px]">
+              <div className={cn('oddio-player-cover oddio-mobile-artwork relative mx-auto w-full max-w-[min(78vw,40dvh,320px)] sm:max-w-md lg:max-w-[330px] xl:max-w-[360px]', mobileLyricsOpen && !podcast && 'oddio-lyrics-mode')}>
                 <div
                   aria-hidden="true"
                   className="absolute -inset-2 rounded-[2.5rem] opacity-25 blur-2xl sm:-inset-4 sm:opacity-30 sm:blur-3xl"
@@ -522,7 +522,12 @@ export function FullPlayer() {
                       'radial-gradient(circle, rgba(210,210,210,0.24), transparent 70%)',
                   }}
                 />
-                <div className="relative overflow-hidden rounded-[20px] border border-white/[0.16] bg-white/[0.055] p-1 shadow-[0_15px_45px_rgba(0,0,0,.35)] backdrop-blur-xl sm:rounded-[26px] sm:p-1.5">
+                <div
+                  className={cn(
+                    'relative overflow-hidden rounded-[20px] border border-white/[0.16] bg-white/[0.055] p-1 shadow-[0_15px_45px_rgba(0,0,0,.35)] backdrop-blur-xl sm:rounded-[26px] sm:p-1.5',
+                    mobileLyricsOpen && !podcast && 'hidden lg:block',
+                  )}
+                >
                   <Artwork
                     title={track.title}
                     animated={isPlaying && !track.artwork.url}
@@ -535,80 +540,82 @@ export function FullPlayer() {
                     aria-hidden="true"
                     className="pointer-events-none absolute -inset-24 animate-spin-slow opacity-15 [background:conic-gradient(from_0deg,transparent_0deg,rgba(220,220,220,0.22)_70deg,transparent_140deg,rgba(255,255,255,0.16)_240deg,transparent_300deg)]"
                   />
-                  {!podcast && mobileLyricsOpen ? (
-                    <div
-                      id="oddio-mobile-lyrics"
-                      className="absolute inset-1.5 z-40 flex min-h-0 flex-col overflow-y-auto overscroll-contain rounded-[1.35rem] bg-[#121314]/95 p-3 backdrop-blur-xl sm:p-4 lg:hidden"
-                    >
-                      <div className="mb-2 flex items-center justify-between text-sm font-bold text-white">
-                        <span>🎤 {rtl ? 'كلمات الأغنية' : 'Lyrics'}</span>
-                        <button
-                          type="button"
-                          onClick={() => setMobileLyricsOpen(false)}
-                          aria-label={rtl ? 'إغلاق كلمات الأغنية' : 'Close lyrics'}
-                          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-white/10 px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-                        >
-                          {rtl ? 'إغلاق' : 'Close'}
-                        </button>
-                      </div>
-                      <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto">
-                        {lyricsLoading ? (
-                          <p className="text-sm text-white/70">
-                            {rtl ? 'جاري التحميل…' : 'Loading…'}
-                          </p>
-                        ) : cues.length ? (
-                          <div
-                            aria-live="off"
-                            className="flex w-full flex-col items-center justify-center px-2 text-center"
-                          >
-                            <div className="mb-5 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.24em] text-neutral-300/70">
-                              <Mic2 className="h-3.5 w-3.5" />{' '}
-                              {rtl ? 'كلمات متزامنة' : 'LIVE LYRICS'}
-                            </div>
-                            <p
-                              key={activeCue}
-                              dir="auto"
-                              className="oddio-synced-lyric-current text-balance text-center text-xl font-extrabold leading-relaxed text-white drop-shadow-[0_0_20px_rgba(8,76,97,0.65)] sm:text-2xl"
-                            >
-                              {activeCue >= 0 ? cues[activeCue]?.text : '♪'}
+                </div>
+                {!podcast && mobileLyricsOpen ? (
+                  <section
+                    id="oddio-mobile-lyrics"
+                    aria-label={rtl ? 'كلمات الأغنية' : 'Song lyrics'}
+                    className="oddio-mobile-lyrics-stage relative flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-[28px] border border-[#427789]/30 bg-[radial-gradient(ellipse_at_50%_30%,rgba(18,77,95,0.28),rgba(7,17,23,0.3)_70%)] px-5 py-5 shadow-[inset_0_1px_0_rgba(170,226,240,0.07)] lg:hidden"
+                  >
+                    <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#6caabe]/35 to-transparent" />
+                    <div className="relative z-10 flex items-center justify-between gap-3 text-[11px] font-bold uppercase tracking-[0.22em] text-[#a4c9d3]">
+                      <span className="inline-flex items-center gap-2">
+                        <Mic2 className="h-4 w-4" aria-hidden="true" />
+                        {rtl ? 'كلمات الأغنية' : 'LIVE LYRICS'}
+                      </span>
+                      {cues.length > 0 && (
+                        <span className="flex items-center gap-1.5 text-[10px] tracking-wider text-white/45">
+                          <span className={cn('h-1.5 w-1.5 rounded-full bg-[#71c2d5]', isPlaying && 'animate-pulse')} />
+                          {rtl ? 'متزامنة' : 'SYNCED'}
+                        </span>
+                      )}
+                    </div>
+                    <div className="relative z-10 flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden py-5">
+                      {lyricsLoading ? (
+                        <p role="status" className="text-center text-base text-white/65">
+                          {rtl ? 'جاري تحميل الكلمات…' : 'Loading lyrics…'}
+                        </p>
+                      ) : cues.length ? (
+                        <div key={activeCue} aria-live="off" className="oddio-lyrics-cue-stack flex w-full flex-col items-center justify-center gap-6 text-center">
+                          {activeCue > 0 ? (
+                            <p dir="auto" className="oddio-lyrics-adjacent line-clamp-2 max-w-full text-balance text-[clamp(15px,3.8vw,20px)] font-semibold leading-relaxed text-white/30">
+                              {cues[activeCue - 1]?.text}
                             </p>
-                          </div>
-                        ) : plainLyrics?.trim() ? (
+                          ) : null}
                           <p
-                            data-plain-lyrics
                             dir="auto"
-                            className="my-auto w-full self-start whitespace-pre-wrap break-words px-2 py-2 text-center text-base leading-relaxed text-white"
+                            className="oddio-lyrics-active max-w-full text-balance break-words text-center text-[clamp(28px,7.6vw,46px)] font-black leading-[1.3] tracking-tight text-white drop-shadow-[0_6px_30px_rgba(33,130,159,0.4)]"
                           >
+                            {activeCue >= 0 ? cues[activeCue]?.text : '♪'}
+                          </p>
+                          {activeCue >= 0 && activeCue + 1 < cues.length ? (
+                            <p dir="auto" className="oddio-lyrics-adjacent line-clamp-2 max-w-full text-balance text-[clamp(15px,3.8vw,20px)] font-semibold leading-relaxed text-white/35">
+                              {cues[activeCue + 1]?.text}
+                            </p>
+                          ) : null}
+                        </div>
+                      ) : plainLyrics?.trim() ? (
+                        <div className="oddio-lyrics-plain-scroll w-full min-h-0 overflow-y-auto overscroll-contain py-4">
+                          <p data-plain-lyrics dir="auto" className="whitespace-pre-wrap break-words text-center text-[clamp(22px,5.5vw,32px)] font-bold leading-[1.65] text-white/90">
                             {plainLyrics}
                           </p>
-                        ) : (
-                          <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
-                            <p className="text-sm text-white/80">
-                              {rtl ? 'مفيش كلمات محفوظة للأغنية' : 'No saved lyrics yet'}
-                            </p>
-                            <button
-                              type="button"
-                              disabled={generatingLyrics}
-                              onClick={generateLyrics}
-                              className="rounded-xl bg-white/20 px-3 py-2 text-sm font-bold text-white disabled:opacity-50"
-                            >
-                              {generatingLyrics
-                                ? rtl
-                                  ? 'جاري التوليد…'
-                                  : 'Generating…'
+                        </div>
+                      ) : (
+                        <div className="flex flex-col items-center justify-center gap-4 text-center">
+                          <Mic2 className="h-8 w-8 text-[#7cb6c6]/70" aria-hidden="true" />
+                          <p className="text-base font-semibold text-white/75">
+                            {rtl ? 'مفيش كلمات محفوظة للأغنية' : 'No lyrics available yet'}
+                          </p>
+                          <button
+                            type="button"
+                            disabled={generatingLyrics}
+                            onClick={generateLyrics}
+                            className="min-h-11 rounded-full border border-[#5b9daf]/40 bg-[#1a5365]/50 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#276b7e]/60 disabled:opacity-50"
+                          >
+                            {generatingLyrics
+                              ? rtl
+                                ? 'جاري التوليد…'
+                                : 'Generating…'
+                              : rtl
+                                ? '✨ إنشاء الكلمات'
                                 : '✨ Generate Lyrics'}
-                            </button>
-                            {lyricsMessage ? (
-                              <p role="status" className="text-xs text-white/80">
-                                {lyricsMessage}
-                              </p>
-                            ) : null}
-                          </div>
-                        )}
-                      </div>
+                          </button>
+                          {lyricsMessage && <p role="status" className="text-sm text-white/65">{lyricsMessage}</p>}
+                        </div>
+                      )}
                     </div>
-                  ) : null}
-                </div>
+                  </section>
+                ) : null}
                 {!podcast && (
                   <div className="relative z-30 mt-3 flex items-center justify-center lg:hidden">
                     <button
