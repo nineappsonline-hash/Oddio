@@ -43,6 +43,58 @@ body {
   font-family: var(--font-cairo), var(--font-inter), system-ui, sans-serif;
 }
 
+
+/* iOS / small-screen viewport stability.
+   Safari zooms the entire page when a focused text field computes below
+   16px, even if the page declares width=device-width. Keep pinch zoom
+   available for accessibility; prevent the accidental focus/double-tap zoom. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (max-width: 850px) {
+  html,
+  body {
+    overscroll-behavior-x: none;
+  }
+
+  /* A fixed background attachment can repaint and jump as Safari's
+     address/keyboard bars expand and collapse. */
+  body {
+    background-attachment: scroll;
+  }
+
+  :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']):not([type='hidden']):not([type='button']):not([type='submit']):not([type='reset']), textarea, select, [contenteditable='true']) {
+    font-size: 16px !important;
+  }
+
+  /* Disable only double-tap zoom on ordinary controls. Pinch zoom remains
+     enabled — don't set user-scalable=no or maximum-scale=1. */
+  :is(button, a, select, label, summary, [role='button'], [role='tab']) {
+    touch-action: manipulation;
+  }
+
+  /* Flex/grid children containing long track names, metadata, and filters
+     must be allowed to shrink within the visible mobile viewport. */
+  .oddio-workspace,
+  .oddio-workspace main,
+  .oddio-workspace :is(section, article, form) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .oddio-workspace :is(img, video, canvas, iframe) {
+    max-width: 100%;
+  }
+
+  /* Keep long, unbroken titles or URLs from sizing a card wider than the
+     phone. Don't globally disable horizontal scrolling in carousels. */
+  .oddio-workspace :is(h1, h2, h3, p) {
+    overflow-wrap: anywhere;
+  }
+}
+
 ::selection {
   background: rgba(80, 81, 83, 0.55);
   color: #f6f7f9;
