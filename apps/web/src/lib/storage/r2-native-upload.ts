@@ -16,7 +16,7 @@ export type NativeOriginalObject = {
 export type NativeOriginalBucket = {
   head(key: string): Promise<{ size: number } | null>;
   get(key: string): Promise<NativeOriginalObject | null>;
-  put(key: string, body: ReadableStream<Uint8Array>, options: { httpMetadata: { contentType: string } }): Promise<unknown>;
+  put(key: string, body: ReadableStream<Uint8Array> | ArrayBuffer, options: { httpMetadata: { contentType: string } }): Promise<unknown>;
   createMultipartUpload(key: string, options: { httpMetadata: { contentType: string } }): Promise<NativeMultipartUpload>;
   resumeMultipartUpload(key: string, uploadId: string): NativeMultipartUpload;
 };
