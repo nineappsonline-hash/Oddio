@@ -8,11 +8,30 @@ import {
 import { serviceClient } from '@/lib/data/supabase-store';
 import { presignR2Get } from '@/lib/storage/r2-presign';
 import { getNativeStreamingBucket } from '@/lib/storage/r2-native-upload';
+import { getCloudflareContext } from '@opennextjs/cloudflare';
+import { AppError } from '@/lib/errors';
+import { Buffer } from 'node:buffer';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
 
 type Segment = { start: number; end: number; text: string };
+type WhisperOutput = { text?: string; segments?: Segment[] };
+type CloudflareWhisper = {
+  run(
+    model: '@cf/openai/whisper-large-v3-turbo',
+    input: { audio: string; task: 'transcribe'; vad_filter: boolean },
+  ): Promise<WhisperOutput>;
+};
+function cloudflareWhisper(): CloudflareWhisper | null {
+  try {
+    const ai = getCloudflareContext().env.AI as CloudflareWhisper | undefined;
+    return ai && typeof ai.run === 'function' ? ai : null;
+  } catch {
+    return null; // Non-Cloudflare deployments can still use the Groq provider.
+  }
+}
+
 function timestamp(value: number) {
   const ms = Math.max(0, Math.floor(value * 1000));
   const hours = Math.floor(ms / 3600000);
@@ -70,10 +89,13 @@ export async function POST(
         srt: track.synced_lyrics_srt,
         text: track.lyrics_text,
       });
-    if (!process.env.GROQ_API_KEY)
+    // Prefer Cloudflare's own Whisper binding; no external API key needed.
+    // Non-Cloudflare hosts retain the optional Groq fallback.
+    const workerAI = cloudflareWhisper();
+    if (!workerAI && !process.env.GROQ_API_KEY)
       return jsonOk({
         status: 'unavailable',
-        message: 'Automatic lyrics require a transcription provider. Contact the Oddio administrator to configure GROQ_API_KEY.',
+        message: 'Automatic lyrics are temporarily unavailable. The transcription service is not configured.',
       });
     // Recover abandoned jobs after a function timeout; preserve completed jobs.
     await db
@@ -121,19 +143,40 @@ export async function POST(
     }
     if (bytes.byteLength > 24 * 1024 * 1024 || bytes.byteLength !== Number(asset.bytes))
       throw new Error('Audio exceeds transcription limit or has unexpected size');
-    const form = new FormData();
-    form.set('file', new Blob([bytes], { type: 'audio/mpeg' }), 'track.mp3');
-    form.set('model', 'whisper-large-v3');
-    form.set('response_format', 'verbose_json');
-    form.append('timestamp_granularities[]', 'segment');
-    const result = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
-      method: 'POST',
-      headers: { Authorization: 'Bearer ' + process.env.GROQ_API_KEY },
-      body: form,
-      signal: AbortSignal.timeout(35000),
-    });
-    if (!result.ok) throw new Error('Transcription provider returned ' + result.status);
-    const output = (await result.json()) as { text?: string; segments?: Segment[] };
+    let output: WhisperOutput;
+    if (workerAI) {
+      // Whisper accepts base64 MP3 data. Processing occurs inside Cloudflare
+      // using the existing private R2 binding and the shared audio clock.
+      // The model supplies real timestamps; we never invent line timings.
+      try {
+        output = await workerAI.run('@cf/openai/whisper-large-v3-turbo', {
+          audio: Buffer.from(bytes).toString('base64'),
+          task: 'transcribe',
+          vad_filter: false,
+        });
+      } catch (cause) {
+        console.error('[lyrics] Cloudflare Whisper failed', { trackId: id, cause });
+        throw new AppError(
+          'transcription_unavailable',
+          'Whisper could not process this song right now. Please try again.',
+          503,
+        );
+      }
+    } else {
+      const form = new FormData();
+      form.set('file', new Blob([bytes], { type: 'audio/mpeg' }), 'track.mp3');
+      form.set('model', 'whisper-large-v3');
+      form.set('response_format', 'verbose_json');
+      form.append('timestamp_granularities[]', 'segment');
+      const result = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + process.env.GROQ_API_KEY },
+        body: form,
+        signal: AbortSignal.timeout(35000),
+      });
+      if (!result.ok) throw new Error('Transcription provider returned ' + result.status);
+      output = (await result.json()) as WhisperOutput;
+    }
     const srt = makeSrt(output.segments ?? []);
     if (!srt) throw new Error('No synchronized lyrics detected');
     // Do not overwrite any lyrics the artist/admin saved while transcription ran.
