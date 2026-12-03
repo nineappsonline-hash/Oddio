@@ -37,6 +37,7 @@ export function getNativeOriginalBucket(): NativeOriginalBucket | null {
 
 export type NativeStreamingBucket = {
   delete(key: string): Promise<void>;
+  get(key: string): Promise<NativeOriginalObject | null>;
   put(
     key: string,
     body: ReadableStream<Uint8Array>,
