@@ -9,7 +9,7 @@
 .oddio-home-minimal .oddio-featured-waves { opacity: .27; }
 .oddio-home-minimal .oddio-dashboard-section { margin: 0; min-width: 0; }
 .oddio-home-minimal .oddio-section-title-row { margin-bottom: 12px; gap: 12px; align-items: center; }
-.oddio-home-minimal .oddio-section-title-row h2 { font-size: clamp(1.15rem, 1.7vw, 1.5rem); line-height: 1.2; margin: 0; }
+.oddio-home-minimal .oddio-section-title-row h2 { font-size: clamp(1.4rem, 2vw, 1.85rem); line-height: 1.2; margin: 0; }
 .oddio-home-minimal .oddio-home-minimal-eyebrow { display: none; }
 .oddio-home-minimal .oddio-home-minimal-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
 .oddio-home-minimal .oddio-release-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
@@ -18,8 +18,8 @@
 .oddio-home-minimal .oddio-home-minimal-discover:hover { background: #24383b; }
 .oddio-home-minimal .oddio-minimal-picks-header { display:flex; flex-wrap:wrap; justify-content:space-between; }
 .oddio-home-minimal .oddio-minimal-mixes { display:flex; flex-wrap:wrap; gap: 6px; }
-.oddio-home-minimal .oddio-minimal-mixes button { font-size: 12px; min-height: 36px; }
-.oddio-home-minimal .oddio-minimal-prefs { margin: 0 0 12px; width: fit-content; max-width: 100%; color: #8faeb2; font-size: 12px; }
+.oddio-home-minimal .oddio-minimal-mixes button { font-size: 14px; min-height: 40px; }
+.oddio-home-minimal .oddio-minimal-prefs { margin: 0 0 12px; width: fit-content; max-width: 100%; color: #a9c2c6; font-size: 14px; }
 .oddio-home-minimal .oddio-minimal-prefs summary { cursor:pointer; padding: 5px 0; }
 .oddio-home-minimal .oddio-minimal-prefs-content { display:flex; flex-wrap:wrap; align-items:center; gap: 12px; padding: 12px; margin-top: 6px; border: 1px solid #29383a; background:#161d1f; border-radius: 12px; }
 .oddio-home-minimal .oddio-minimal-prefs-content p { max-width: 320px; }
@@ -40,3 +40,7 @@
  .oddio-home-minimal .oddio-minimal-mixes > * { flex-shrink: 0; }
  .oddio-home-minimal .oddio-release-grid { gap: 10px; }
 }
+
+/* Card typography is readable at desktop and phone widths. */
+.oddio-home-minimal .oddio-section-action { font-size: 14px; }
+.oddio-home-minimal .oddio-minimal-prefs-content { font-size: 14px; }
