@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseStorySrt, storyLyricAt } from './story-lyrics';
+import { parseStorySrt, storyLyricAt, storyLyricFrame } from './story-lyrics';
 
 const example = `1
 00:00:02,000 --> 00:00:05,000
@@ -14,6 +14,25 @@ Before I knew your name
 وأنا معاك`;
 
 describe('Instagram story timed lyrics', () => {
+  it('renders large lyric frames from the media clock with surrounding cues', () => {
+    const cues = parseStorySrt(example);
+    const first = storyLyricFrame(cues, 2.3);
+    expect(first.current).toBe('Somewhere in the distance');
+    expect(first.next).toBe('Before I knew your name');
+    expect(first.age).toBeCloseTo(0.3);
+    const second = storyLyricFrame(cues, 5.2);
+    expect(second.previous).toBe('Somewhere in the distance');
+    expect(second.current).toBe('Before I knew your name');
+  });
+
+  it('keeps instrumental gaps free of words and respects offset', () => {
+    const cues = parseStorySrt(example);
+    expect(storyLyricFrame(cues, 8.6).current).toBeUndefined();
+    expect(storyLyricFrame(cues, 80.25).current).toBe('وأنا معاك');
+    expect(storyLyricFrame(cues, 82.25, 2).current).toBe('وأنا معاك');
+    expect(storyLyricFrame(cues, Number.NaN).current).toBeUndefined();
+  });
+
   it('keeps original timestamps and switches lines on the actual singing second', () => {
     const cues = parseStorySrt(example);
     expect(storyLyricAt(cues, 0)).toBeUndefined();
