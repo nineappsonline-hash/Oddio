@@ -97,9 +97,13 @@ export async function GET(request: Request) {
         const hasher = crypto.createHash('sha256');
         let seen = 0;
         let header = Buffer.alloc(0);
-        for await (const chunk of original.body) {
-          const bytes = Buffer.from(chunk);
-          if (header.length < 3) header = Buffer.concat([header, bytes.subarray(0, 3 - header.length)]);
+        const reader = original.body.getReader();
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const bytes = Buffer.from(value);
+          if (header.length < 3)
+            header = Buffer.concat([header, bytes.subarray(0, 3 - header.length)]);
           seen += bytes.length;
           if (seen > env.audioMaxUploadBytes) throw new Error('Original too large');
           hasher.update(bytes);
