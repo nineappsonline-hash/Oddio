@@ -7,6 +7,7 @@ on:
       - 'apps/web/**'
       - 'packages/**'
       - 'scripts/cloudflare-build-env.mjs'
+      - 'scripts/generate-ios-icons.mjs'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/cloudflare-github-deploy.yml'
