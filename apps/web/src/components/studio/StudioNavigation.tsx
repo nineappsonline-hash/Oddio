@@ -1,8 +1,7 @@
 'use client';
 import Link from 'next/link';
-import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   LayoutDashboard,
   Music2,
@@ -17,7 +16,6 @@ import {
   X,
   ChevronDown,
   ChevronRight,
-  Search,
   PenSquare,
 } from 'lucide-react';
 import type { Locale } from '@ai-music/contracts';
@@ -129,7 +127,6 @@ export function StudioNavigation({ locale }: { locale: Locale }) {
   const pathname = usePathname();
   const ar = locale === 'ar';
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [filter, setFilter] = useState('');
   const [closedGroups, setClosedGroups] = useState<string[]>([]);
   useEffect(() => {
     setMobileOpen(false);
@@ -142,71 +139,12 @@ export function StudioNavigation({ locale }: { locale: Locale }) {
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [mobileOpen]);
-  const visible = useMemo(
-    () =>
-      sections
-        .map((group) => ({
-          ...group,
-          items: group.items.filter((item) =>
-            (item.en + ' ' + item.ar + ' ' + group.en + ' ' + group.ar)
-              .toLocaleLowerCase()
-              .includes(filter.toLocaleLowerCase()),
-          ),
-        }))
-        .filter((group) => group.items.length),
-    [filter],
-  );
+  const visible = sections;
   const nav = (
     <>
-      <Link
-        href={`/${locale}`}
-        aria-label="Oddio"
-        className="mb-4 flex items-center rounded-xl border border-[#303e44] bg-[#12191c] px-3 py-2"
-      >
-        <Image
-          src="/oddio-gradient-play-logo.png"
-          alt="Oddio"
-          width={140}
-          height={47}
-          className="h-10 w-auto max-w-full object-contain object-left"
-        />
-      </Link>
-      <div className="mb-4 flex items-center gap-3 rounded-xl border border-[#35474e] bg-[#19242a] px-3 py-3">
-        <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#164b5c] text-[#b9e8f4]">
-          <Music2 size={18} />
-        </span>
-        <div className="min-w-0">
-          <strong className="block text-xs font-extrabold text-white">
-            {ar ? 'استوديو الفنان' : 'Artist Studio'}
-          </strong>
-          <span className="mt-1 block text-[9px] font-bold uppercase tracking-[0.14em] text-[#8dbdcb]">
-            {ar ? 'مساحة المبدعين' : 'CREATOR WORKSPACE'}
-          </span>
-        </div>
-      </div>
-      <label className="mb-5 flex h-10 items-center gap-2 rounded-xl border border-[#344149] bg-[#10171b] px-3 text-[#88b8c6] focus-within:border-[#78baca]">
-        <Search size={15} />
-        <span className="sr-only">{ar ? 'ابحث عن قسم' : 'Find a studio section'}</span>
-        <input
-          value={filter}
-          onChange={(event) => setFilter(event.target.value)}
-          type="search"
-          placeholder={ar ? 'ابحث عن قسم...' : 'Find a section...'}
-          className="min-w-0 flex-1 bg-transparent text-xs text-white outline-none placeholder:text-[#7b9aa6]"
-        />
-        {filter ? (
-          <button
-            type="button"
-            onClick={() => setFilter('')}
-            aria-label={ar ? 'مسح البحث' : 'Clear search'}
-          >
-            <X size={14} />
-          </button>
-        ) : null}
-      </label>
       <nav
         aria-label={ar ? 'أقسام استوديو الفنان' : 'Artist studio sections'}
-        className="space-y-4"
+        className="studio-clean-nav space-y-3"
       >
         {visible.map((group) => (
           <section key={group.en}>
@@ -220,7 +158,7 @@ export function StudioNavigation({ locale }: { locale: Locale }) {
                     : [...old, group.en],
                 )
               }
-              className="mb-1 flex w-full items-center justify-between px-2 py-1.5 text-start text-[10px] font-black tracking-[.13em] text-[#7d9da9] hover:text-[#b3d7e1]"
+              className="mb-1 flex w-full items-center justify-between px-2 py-1.5 text-start text-[11px] font-bold tracking-[.08em] text-[#7d9da9] hover:text-[#b3d7e1]"
             >
               <span>{ar ? group.ar : group.en}</span>
               <ChevronDown
@@ -244,7 +182,7 @@ export function StudioNavigation({ locale }: { locale: Locale }) {
                       key={item.id}
                       href={href}
                       aria-current={active ? 'page' : undefined}
-                      className={`group relative flex min-h-10 items-center gap-3 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${active ? 'border-[#356575] bg-[#193540] text-[#e9f9fd]' : 'border-transparent text-[#a2bdc7] hover:border-[#384c55] hover:bg-[#1a262c] hover:text-white'}`}
+                      className={`group relative flex min-h-10 items-center gap-3 rounded-xl border px-3 py-2 text-sm font-semibold transition-colors ${active ? 'border-[#356575] bg-[#193540] text-[#e9f9fd]' : 'border-transparent text-[#a2bdc7] hover:border-[#384c55] hover:bg-[#1a262c] hover:text-white'}`}
                     >
                       <Icon
                         size={17}
@@ -267,17 +205,7 @@ export function StudioNavigation({ locale }: { locale: Locale }) {
             ) : null}
           </section>
         ))}
-        {!visible.length ? (
-          <p className="px-3 py-4 text-xs text-[#a2bdc7]">
-            {ar ? 'لا توجد أقسام مطابقة' : 'No matching sections'}
-          </p>
-        ) : null}
       </nav>
-      <p className="mt-6 rounded-xl border border-[#303e44] bg-[#151e23] px-3 py-3 text-[10px] leading-relaxed text-[#95b9c6]">
-        {ar
-          ? 'أدواتك الفنية وإصداراتك وتحليلاتك في مكان واحد.'
-          : 'Your music, releases and insights in one place.'}
-      </p>
     </>
   );
   return (
