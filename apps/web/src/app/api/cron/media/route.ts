@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { serviceClient } from '@/lib/data/supabase-store';
 import { presignR2Head, presignR2StreamingPut } from '@/lib/storage/r2-presign';
 import { env } from '@/lib/env';
+import { getNativeOriginalBucket, getNativeStreamingBucket } from '@/lib/storage/r2-native-upload';
 import { expiredMediaLease, mayClaimMediaJob } from '@/lib/media/job-lease';
 
 export const runtime = 'nodejs';
@@ -77,32 +78,69 @@ export async function GET(request: Request) {
       ) {
         throw new Error('Invalid queued media key');
       }
-      const sourceUrl = presignR2Head(sourceKey);
-      const head = await fetch(sourceUrl, { method: 'HEAD' });
-      if (!head.ok) throw new Error('Original not found');
-      const size = Number(head.headers.get('content-length') || 0);
-      if (size < 1024 || size > env.audioMaxUploadBytes)
-        throw new Error('Invalid audio size');
-      const type = head.headers.get('content-type') || '';
-      if (!['audio/mpeg', 'audio/mp3'].includes(type))
-        throw new Error('Only MP3 is supported in serverless mode');
-      // A signed HEAD URL cannot authorize GET; use a dedicated GET signer for originals.
-      const { presignR2OriginalGet } = await import('@/lib/storage/r2-presign');
-      const response = await fetch(presignR2OriginalGet(sourceKey));
-      if (!response.ok) throw new Error('Could not read uploaded MP3');
-      const audio = Buffer.from(await response.arrayBuffer());
-      if (
-        audio.length !== size ||
-        (audio.subarray(0, 3).toString() !== 'ID3' && audio[0] !== 0xff)
-      ) {
-        throw new Error('Uploaded object is not a valid MP3 header');
+      const originalBucket = getNativeOriginalBucket();
+      let size: number;
+      let verifiedSha: string;
+      let key: string;
+      if (originalBucket) {
+        const original = await originalBucket.get(sourceKey);
+        if (!original?.body) throw new Error('Original not found');
+        size = original.size;
+        if (size < 1024 || size > env.audioMaxUploadBytes)
+          throw new Error('Invalid audio size');
+        const type = original.httpMetadata?.contentType || 'audio/mpeg';
+        if (!['audio/mpeg', 'audio/mp3'].includes(type))
+          throw new Error('Only MP3 is supported in serverless mode');
+
+        // Hash and validate the original in bounded memory. Do not buffer
+        // 100 MB files into a 128 MB Cloudflare Worker.
+        const hasher = crypto.createHash('sha256');
+        let seen = 0;
+        let header = Buffer.alloc(0);
+        for await (const chunk of original.body) {
+          const bytes = Buffer.from(chunk);
+          if (header.length < 3) header = Buffer.concat([header, bytes.subarray(0, 3 - header.length)]);
+          seen += bytes.length;
+          if (seen > env.audioMaxUploadBytes) throw new Error('Original too large');
+          hasher.update(bytes);
+        }
+        if (seen !== size || (header.toString() !== 'ID3' && header[0] !== 0xff))
+          throw new Error('Uploaded object is not a valid MP3');
+        verifiedSha = hasher.digest('hex');
+        key = `${trackId}/${verifiedSha}.mp3`;
+
+        // Fetch a fresh body after hashing so R2 can stream it directly into
+        // the private streaming bucket without uploading an in-memory buffer.
+        const source = await originalBucket.get(sourceKey);
+        if (!source?.body || source.size !== size)
+          throw new Error('Original changed during processing');
+        const target = getNativeStreamingBucket();
+        if (!target) throw new Error('Streaming bucket binding unavailable');
+        await target.put(key, source.body, { httpMetadata: { contentType: 'audio/mpeg' } });
+      } else {
+        const sourceUrl = presignR2Head(sourceKey);
+        const head = await fetch(sourceUrl, { method: 'HEAD' });
+        if (!head.ok) throw new Error('Original not found');
+        size = Number(head.headers.get('content-length') || 0);
+        if (size < 1024 || size > env.audioMaxUploadBytes)
+          throw new Error('Invalid audio size');
+        const type = head.headers.get('content-type') || '';
+        if (!['audio/mpeg', 'audio/mp3'].includes(type))
+          throw new Error('Only MP3 is supported in serverless mode');
+        const { presignR2OriginalGet } = await import('@/lib/storage/r2-presign');
+        const response = await fetch(presignR2OriginalGet(sourceKey));
+        if (!response.ok) throw new Error('Could not read uploaded MP3');
+        const audio = Buffer.from(await response.arrayBuffer());
+        if (
+          audio.length !== size || (audio.subarray(0, 3).toString() !== 'ID3' && audio[0] !== 0xff)
+        ) {
+          throw new Error('Uploaded object is not a valid MP3 header');
+        }
+        verifiedSha = crypto.createHash('sha256').update(audio).digest('hex');
+        key = `${trackId}/${verifiedSha}.mp3`;
+        const stored = await fetch(presignR2StreamingPut(key), { method: 'PUT', body: audio });
+        if (!stored.ok) throw new Error('Could not store streaming copy');
       }
-      const key = `${trackId}/${crypto.createHash('sha256').update(audio).digest('hex')}.mp3`;
-      const stored = await fetch(presignR2StreamingPut(key), {
-        method: 'PUT',
-        body: audio,
-      });
-      if (!stored.ok) throw new Error('Could not store streaming copy');
       const { data: changedAssets, error: assetError } = await db
         .from('audio_assets')
         .update({
@@ -110,7 +148,7 @@ export async function GET(request: Request) {
           object_key: key,
           format: 'mp3',
           bytes: size,
-          sha256: crypto.createHash('sha256').update(audio).digest('hex'),
+          sha256: verifiedSha,
           processing_status: 'ready',
         })
         .eq('track_id', trackId)
