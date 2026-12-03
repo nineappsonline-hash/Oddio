@@ -15,9 +15,9 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: '#101619',
     icons: [
       {
-        // The installed app only needs a compact icon, not the 688 KiB master.
-        src: '/oddio-home-icon-carbon-v2.png',
-        sizes: '96x96',
+        // Fully opaque, validated icons created from the official Oddio mark.
+        src: '/oddio-home-icon-v3.png',
+        sizes: '512x512',
         type: 'image/png',
         purpose: 'any',
       },
