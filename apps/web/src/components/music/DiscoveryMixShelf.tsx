@@ -268,29 +268,9 @@ export function DiscoveryMixShelf({
       className="oddio-dashboard-section mb-8"
       aria-label={ar ? 'اختيارات لك' : 'Music picks'}
     >
-      <div className="oddio-section-title-row flex-wrap gap-3">
-        <div>
-          <p className="oddio-micro-label">ODDIO PICKS</p>
-          <h2>
-            {showPersonalized
-              ? ar
-                ? 'مختارة على ذوقك'
-                : 'Picked for your taste'
-              : ar
-                ? 'ابدأ من هنا'
-                : 'Start listening here'}
-          </h2>
-          <p className="text-sm text-muted">
-            {showPersonalized
-              ? ar
-                ? 'حسب إعجاباتك واستماعك المكتمل.'
-                : 'Inspired by your likes and completed listens.'
-              : ar
-                ? 'اختيارات عامة لحد ما نعرف ذوقك.'
-                : 'Popular picks while you find your sound.'}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
+      <div className="oddio-section-title-row oddio-minimal-picks-header">
+        <h2>{ar ? 'مختارة ليك' : 'Made for you'}</h2>
+        <div className="oddio-minimal-mixes">
           <FlowButton
             tracks={visible}
             locale={locale}
@@ -306,55 +286,28 @@ export function DiscoveryMixShelf({
         </div>
       </div>
       {viewerId && personalizationLoaded ? (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.035] p-3">
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-ink">
-              {ar ? 'اختيارات على ذوقك' : 'Personalized picks'}
-            </p>
-            <p className="mt-1 text-xs leading-5 text-muted">
-              {personalizationEnabled
-                ? ar
-                  ? 'الاقتراحات بتعتمد على الأغاني اللي عجبتك والاستماع المكتمل. اقفلها لو تفضل اختيارات عامة.'
-                  : 'Suggestions use your likes and completed listens. Turn them off to browse general picks.'
-                : ar
-                  ? 'بتشوف اختيارات عامة مش مبنية على نشاط استماعك.'
-                  : 'You are seeing general picks, not based on your listening activity.'}
-            </p>
-            <p className="mt-1 text-[11px] text-muted">
-              {ar
-                ? 'الإعداد محفوظ على الجهاز ده. مش بيمسح سجل الاستماع.'
-                : 'Saved on this device. This does not delete listening history.'}
+        <details className="oddio-minimal-prefs">
+          <summary>{ar ? 'إعدادات الترشيحات' : 'Recommendation settings'}</summary>
+          <div className="oddio-minimal-prefs-content">
+            <p>{personalizationEnabled
+              ? ar ? 'الترشيحات مبنية على ذوقك واستماعك.' : 'Suggestions reflect your likes and listening.'
+              : ar ? 'بتشوف ترشيحات عامة.' : 'Showing general music picks.'}</p>
+            <button
+              type="button"
+              aria-pressed={personalizationEnabled}
+              onClick={() => turnPersonalization(!personalizationEnabled)}
+              className="min-h-10 rounded-full border border-primary/40 px-4 text-xs font-bold text-primary"
+            >
+              {personalizationEnabled ? ar ? 'إيقاف التخصيص' : 'Turn off personalization' : ar ? 'تشغيل التخصيص' : 'Turn on personalization'}
+            </button>
+            <p className="text-xs text-muted" role="status">
+              {viewerId && cloudSynced
+                ? ar ? 'اختيارات الاستبعاد متزامنة على حسابك.' : 'Hidden music synced to your account.'
+                : ar ? 'الاستبعادات محفوظة محليًا حاليًا.' : 'Hidden music is currently saved locally.'}
             </p>
           </div>
-          <button
-            type="button"
-            aria-pressed={personalizationEnabled}
-            onClick={() => turnPersonalization(!personalizationEnabled)}
-            className="min-h-11 shrink-0 rounded-full border border-primary/40 px-4 text-xs font-bold text-primary hover:bg-primary/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-          >
-            {personalizationEnabled
-              ? ar
-                ? 'إيقاف التخصيص'
-                : 'Turn off'
-              : ar
-                ? 'تشغيل التخصيص'
-                : 'Turn on'}
-          </button>
-        </div>
+        </details>
       ) : null}
-      <p className="mb-3 text-xs text-muted" role="status">
-        {viewerId
-          ? cloudSynced
-            ? ar
-              ? 'اختيارات الاستبعاد متزامنة على حسابك.'
-              : 'Hidden music synced to your account.'
-            : ar
-              ? 'الاستبعادات محفوظة على الجهاز ده حاليًا.'
-              : 'Hidden music is currently saved on this device.'
-          : ar
-            ? 'الاستبعادات المؤقتة محفوظة في التبويب ده.'
-            : 'Guest exclusions are saved in this tab.'}
-      </p>
       {cards.length ? (
         <div
           ref={gridRef}
