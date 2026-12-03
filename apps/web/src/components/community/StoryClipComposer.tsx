@@ -9,7 +9,7 @@ import { canonicalOddioShareUrl } from '@/lib/share-url';
 import { shortStorySharePath } from '@/lib/short-share-link';
 import { describeStoryVideo, selectStoryVideoType } from '@/lib/story-video-format';
 import { hasStoryAudioAdvanced, shouldPaintStoryFrame } from '@/lib/story-clip-timing';
-import { parseStorySrt, storyLyricAt, type StoryLyricCue } from '@/lib/story-lyrics';
+import { parseStorySrt, storyLyricAt, storyLyricFrame, type StoryLyricCue } from '@/lib/story-lyrics';
 import { useLocale } from '@/i18n/use-translator';
 import { usePlayer } from '@/lib/player-store';
 
@@ -87,7 +87,7 @@ function drawStory(
   seconds: number,
   length: number,
   ar: boolean,
-  lyric?: string,
+  lyric?: ReturnType<typeof storyLyricFrame>,
 ) {
   const { width, height } = ctx.canvas;
   ctx.clearRect(0, 0, width, height);
@@ -134,24 +134,85 @@ function drawStory(
   const coverX = 100;
   const coverY = 258;
   const coverSize = 520;
+  const lyricMode = lyric !== undefined && !isPodcastPlayback(track);
+  const glowShift = Math.sin(seconds * 0.7) * 14;
   ctx.save();
-  ctx.shadowColor = 'rgba(8,76,97,0.48)';
-  ctx.shadowBlur = 44;
+  ctx.shadowColor = 'rgba(8,76,97,0.45)';
+  ctx.shadowBlur = 38;
   ctx.fillStyle = '#084C61';
   ctx.beginPath();
-  ctx.roundRect(coverX - 3, coverY - 3, coverSize + 6, coverSize + 6, 29);
+  ctx.roundRect(coverX - 3, coverY - 3, coverSize + 6, coverSize + 6, 32);
   ctx.fill();
   ctx.restore();
 
   ctx.save();
   ctx.beginPath();
-  ctx.roundRect(coverX, coverY, coverSize, coverSize, 26);
+  ctx.roundRect(coverX, coverY, coverSize, coverSize, 28);
   ctx.clip();
-  if (cover?.complete && cover.naturalWidth > 0) {
-    const ratio = Math.max(
-      coverSize / cover.naturalWidth,
-      coverSize / cover.naturalHeight,
-    );
+  if (lyricMode) {
+    // The art is replaced by a spacious, animated lyrics stage.
+    const panel = ctx.createLinearGradient(coverX, coverY, coverX + 520, coverY + 520);
+    panel.addColorStop(0, '#0c2630');
+    panel.addColorStop(0.55, '#0b1b22');
+    panel.addColorStop(1, '#081218');
+    ctx.fillStyle = panel;
+    ctx.fillRect(coverX, coverY, coverSize, coverSize);
+    const light = ctx.createRadialGradient(360 + glowShift, 470, 12, 360, 500, 390);
+    light.addColorStop(0, 'rgba(36,119,143,0.24)');
+    light.addColorStop(1, 'rgba(10,36,46,0)');
+    ctx.fillStyle = light;
+    ctx.fillRect(coverX, coverY, coverSize, coverSize);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#9ec7d3';
+    ctx.font = '700 19px Arial, sans-serif';
+    ctx.fillText(ar ? 'كلمات الأغنية' : 'LIVE LYRICS', 360, 317);
+    // A soft entrance is driven by the same audio timeline as the recorded clip.
+    const entrance = Math.min(1, Math.max(0, (lyric?.age ?? 0) / 0.42));
+    const ease = 1 - Math.pow(1 - entrance, 3);
+    const current = lyric?.current?.trim();
+    if (current) {
+      if (lyric?.previous) {
+        ctx.font = '600 27px Arial, sans-serif';
+        ctx.fillStyle = 'rgba(196,221,229,0.35)';
+        const prior = wrapText(ctx, lyric.previous, 446, 2);
+        drawCenteredLines(ctx, prior, 360, prior.length > 1 ? 379 : 394, 35);
+      }
+      ctx.save();
+      ctx.globalAlpha = Math.max(0.2, ease);
+      ctx.translate(0, (1 - ease) * 24);
+      ctx.font = '900 60px Arial, sans-serif';
+      let lines = wrapText(ctx, current, 450, 4);
+      let size = 60;
+      while (lines.length > 3 && size > 42) {
+        size -= 4;
+        ctx.font = `900 ${size}px Arial, sans-serif`;
+        lines = wrapText(ctx, current, 450, 3);
+      }
+      if (lines.length === 0) lines = ['♪'];
+      // Center the current cue vertically rather than in a subtitle strip.
+      const lineHeight = size * 1.19;
+      const top = 535 - ((lines.length - 1) * lineHeight) / 2;
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = 'rgba(50,152,180,0.45)';
+      ctx.shadowBlur = 22;
+      drawCenteredLines(ctx, lines, 360, top, lineHeight);
+      ctx.restore();
+      if (lyric?.next) {
+        ctx.font = '600 27px Arial, sans-serif';
+        ctx.fillStyle = 'rgba(196,221,229,0.42)';
+        const nextLines = wrapText(ctx, lyric.next, 446, 2);
+        drawCenteredLines(ctx, nextLines, 360, nextLines.length > 1 ? 678 : 695, 35);
+      }
+    } else {
+      // Instrumental gaps remain empty: no premature or stale lyrics.
+      ctx.font = '900 55px Arial, sans-serif';
+      ctx.fillStyle = 'rgba(183,220,231,0.65)';
+      ctx.fillText('♪', 360, 545);
+    }
+    ctx.fillStyle = 'rgba(155,209,221,0.45)';
+    ctx.fillRect(298, 738, 124, 2);
+  } else if (cover?.complete && cover.naturalWidth > 0) {
+    const ratio = Math.max(coverSize / cover.naturalWidth, coverSize / cover.naturalHeight);
     const imageWidth = cover.naturalWidth * ratio;
     const imageHeight = cover.naturalHeight * ratio;
     ctx.drawImage(
@@ -167,9 +228,6 @@ function drawStory(
     fallback.addColorStop(1, '#162930');
     ctx.fillStyle = fallback;
     ctx.fillRect(coverX, coverY, coverSize, coverSize);
-    // When the release has no artwork (or the image can't be loaded),
-    // show Oddio's actual high-resolution wordmark in the cover square.
-    // Preserve its 3:1 aspect ratio instead of stretching into a square.
     if (logo?.complete && logo.naturalWidth > 0) {
       const wordmarkWidth = 370;
       const wordmarkHeight = (wordmarkWidth * logo.naturalHeight) / logo.naturalWidth;
@@ -200,26 +258,13 @@ function drawStory(
   const artist = track.artist?.name || 'Oddio';
   drawCenteredLines(ctx, wrapText(ctx, artist, 570, 1), 360, 946, 35);
 
-  if (lyric?.trim()) {
-    ctx.beginPath();
-    ctx.roundRect(58, 978, 604, 122, 22);
-    ctx.fillStyle = 'rgba(8,32,40,0.94)';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(93,158,177,0.55)';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '700 31px Arial, sans-serif';
-    const lyricLines = wrapText(ctx, lyric, 550, 2);
-    drawCenteredLines(ctx, lyricLines, 360, lyricLines.length > 1 ? 1027 : 1052, 39);
-  } else {
-    ctx.strokeStyle = 'rgba(105,153,165,0.3)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(245, 1024);
-    ctx.lineTo(475, 1024);
-    ctx.stroke();
-  }
+  // Metadata is intentionally separate from lyrics: no small subtitle overlay.
+  ctx.strokeStyle = 'rgba(105,153,165,0.3)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(245, 1027);
+  ctx.lineTo(475, 1027);
+  ctx.stroke();
 
   // Lightweight waveform keeps the clip alive without obstructing the text.
   const barCount = 32;
@@ -612,7 +657,7 @@ export function StoryClipComposer({
       await context.resume();
       // Paint a complete frame before capture. Safari/Chromium may otherwise
       // encode a black leading frame while canvas capture initializes.
-      drawStory(ctx, track, cover, logo, 0, effectiveLength, ar, lyricAt(start));
+      drawStory(ctx, track, cover, logo, 0, effectiveLength, ar, lyricCues.length ? storyLyricFrame(lyricCues, start, exportLyricOffset) : undefined);
       const captured = canvas.captureStream(0);
       const canvasTrack = captured.getVideoTracks()[0] as
         (MediaStreamTrack & { requestFrame?: () => void }) | undefined;
@@ -693,7 +738,7 @@ export function StoryClipComposer({
             const seconds = Math.max(0, position - start);
             if (shouldPaintStoryFrame(timestamp, lastFrameAt)) {
               lastFrameAt = timestamp;
-              drawStory(ctx, track, cover, logo, seconds, length, ar, lyricAt(position));
+              drawStory(ctx, track, cover, logo, seconds, length, ar, lyricCues.length ? storyLyricFrame(lyricCues, position, exportLyricOffset) : undefined);
               frameTrack?.requestFrame?.();
               // Avoid a full React dialog rerender on every animation frame.
               const progress = Math.round((100 * seconds) / length);
@@ -858,7 +903,15 @@ export function StoryClipComposer({
             <p className="mb-3 text-[9px] font-semibold uppercase tracking-widest text-[#b9dce3]">
               {podcast ? 'PODCAST' : 'MUSIC'}
             </p>
-            {track.artwork.url ? (
+            {!podcast && previewLyrics.length > 0 ? (
+              <div className="mx-auto flex aspect-square w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-lg border border-[#38798a]/60 bg-[radial-gradient(ellipse_at_50%_40%,#174251,#091820)] px-2 py-3">
+                <span className="text-[8px] font-bold tracking-[0.2em] text-[#9acbd9]">LIVE LYRICS</span>
+                <p dir="auto" className="line-clamp-4 w-full break-words text-center text-[clamp(13px,3vw,20px)] font-black leading-snug text-white">
+                  {storyLyricAt(previewLyrics, previewSeconds ?? start, lyricOffset) || '♪'}
+                </p>
+                <span className="text-[9px] text-[#8bbbc9]">— ODDIO —</span>
+              </div>
+            ) : track.artwork.url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={track.artwork.url}
