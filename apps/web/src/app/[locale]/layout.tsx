@@ -74,7 +74,7 @@ export async function generateMetadata({
         },
       ],
       shortcut: '/_next/image?url=%2Fglossy-gradient-play-loop-logo.png&w=64&q=75',
-      apple: '/_next/image?url=%2Fglossy-gradient-play-loop-logo.png&w=256&q=75',
+      apple: [{ url: '/apple-icon?v=carbon-20261203', sizes: '180x180', type: 'image/png' }],
     },
     alternates: {
       canonical: absoluteUrl(`/${safeLocale}`),
