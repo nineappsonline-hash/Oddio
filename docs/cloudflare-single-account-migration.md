@@ -48,9 +48,13 @@ After authorization, configure Workers Builds with:
 now handles authorized track and published podcast playback via Cloudflare R2 bindings.
 It supports full-body and single-byte Range requests. It only activates with
 `R2_NATIVE_BINDINGS=true` in the new account's Worker config. Vercel continues
-using the existing signed URLs. **Audio uploads and multipart processing still
-need a separate binding-based implementation** before fully secretless R2
-migration. All routes still need end-to-end smoke tests on the real app.
+using the existing signed URLs. The artist upload authorization and finalize
+routes now use native R2 bucket bindings; small MP3s use same-origin streaming
+PUT and larger MP3s use Workers' multipart upload API with browser part ETags.
+The client may re-upload parts when resuming on Cloudflare because the Workers
+binding does not provide a ListParts method. Both paths require authenticated
+artist-manager permission. Track upload, finalization and R2 multipart still
+need live end-to-end tests by an approved artist.
 
 ## Cutover gates
 1. Build + deploy actual Next.js Worker; verify `/en`, `/ar`, podcast, admin,
@@ -61,3 +65,11 @@ migration. All routes still need end-to-end smoke tests on the real app.
 4. Verify **both** `oddio.online` and `www.oddio.online` DNS + TLS after a
    separate domain migration decision. Current zone remains on a different
    Cloudflare account pointing to Vercel. Preserve production until complete.
+
+## Native staging security and current progress (2026-12-03)
+- `DEMO_MODE=false` and public Supabase configuration deployed to the staging Worker.
+- `SUPABASE_SERVICE_ROLE_KEY` present as a Cloudflare secret; do not commit or print.
+- Read-only discovery API returned 200 with production Supabase-backed artist/genre data; unauthenticated session API returned 200/null.
+- Added independent `ODDIO_PLAYBACK_TOKEN_SECRET` as a random Worker secret. Live Cloudflare playback tokens must never use the known demo secret.
+- Changes to native R2 upload/finalize/multipart and playback token signing are **not yet end-to-end verified on staging**; do not cut over production or allow widespread artist uploads until they pass.
+- Keep Vercel and existing `oddio.online` DNS until browser auth, real playback (including 206 byte ranges), upload + finalize, and media transcoding worker checks pass.
