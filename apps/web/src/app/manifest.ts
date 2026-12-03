@@ -11,13 +11,13 @@ export default function manifest(): MetadataRoute.Manifest {
     id: '/',
     display: 'standalone',
     orientation: 'any',
-    background_color: '#100C0D',
-    theme_color: '#100C0D',
+    background_color: '#101619',
+    theme_color: '#101619',
     icons: [
       {
         // The installed app only needs a compact icon, not the 688 KiB master.
-        src: '/_next/image?url=%2Fglossy-gradient-play-loop-logo.png&w=256&q=75',
-        sizes: '256x256',
+        src: '/apple-icon?v=carbon-20261203',
+        sizes: '180x180',
         purpose: 'any',
       },
     ],
