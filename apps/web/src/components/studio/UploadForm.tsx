@@ -990,7 +990,7 @@ export function UploadForm({
           ? 'التفاصيل بتتحفظ على الجهاز. لو رفع ملف MP3 بحجم 8 ميجابايت أو أكثر اتقطع، اختار نفس الملف تاني لاستكمال الأجزاء الناقصة لو جلسة الرفع لسه صالحة. الملفات الأقل من 8 ميجابايت بتبدأ من الأول. الغلاف لازم تختاره تاني.'
           : 'Details save on this device. For interrupted uploads of 8 MB or more, reselect the exact same MP3 to resume remaining R2 parts (if the session is still valid). Files under 8 MB restart from the beginning. Artwork must be selected again.'}
       </p>
-      <div className="sticky bottom-3 z-20 flex flex-wrap gap-3 rounded-2xl border border-[#3c6e80]/60 bg-[#142a33]/95 p-3 shadow-xl backdrop-blur">
+      <div className="sticky bottom-3 z-20 flex w-full min-w-0 flex-nowrap items-stretch gap-3 rounded-2xl border border-[#3c6e80]/60 bg-[#142a33]/95 p-3 shadow-xl backdrop-blur">
         {step > 1 && (
           <button
             type="button"
@@ -999,7 +999,7 @@ export function UploadForm({
               setStep(step === 3 ? 2 : 1);
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="rounded-xl border border-white/20 px-5 py-3 text-sm font-bold text-white"
+            className="min-h-11 shrink-0 rounded-xl border border-white/20 px-4 py-3 text-sm font-bold text-white sm:px-5"
           >
             {locale === 'ar' ? 'رجوع' : 'Back'}
           </button>
@@ -1049,7 +1049,7 @@ export function UploadForm({
               setStep(step === 1 ? 2 : 3);
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="w-full rounded-xl bg-gradient-to-r from-[#16536a] to-[#277a90] px-5 py-3 text-sm font-bold text-white"
+            className="min-h-11 min-w-0 flex-1 rounded-xl bg-gradient-to-r from-[#16536a] to-[#277a90] px-3 py-3 text-sm font-bold text-white sm:px-5"
           >
             {locale === 'ar' ? 'متابعة' : 'Continue →'}
           </button>
