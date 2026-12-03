@@ -7,6 +7,7 @@ import {
 } from '@/lib/api-helpers';
 import { serviceClient } from '@/lib/data/supabase-store';
 import { presignR2Get } from '@/lib/storage/r2-presign';
+import { getNativeStreamingBucket } from '@/lib/storage/r2-native-upload';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -50,11 +51,6 @@ export async function POST(
     const user = await requireUser();
     rateLimit('generate-lyrics:' + user.id, 3, 60 * 60_000);
     ({ id } = await params);
-    if (!process.env.GROQ_API_KEY)
-      return jsonOk({
-        status: 'unavailable',
-        message: 'AI transcription is not configured.',
-      });
     const db = serviceClient();
     const { data: track, error } = await db
       .from('tracks')
@@ -73,6 +69,11 @@ export async function POST(
         status: 'ready',
         srt: track.synced_lyrics_srt,
         text: track.lyrics_text,
+      });
+    if (!process.env.GROQ_API_KEY)
+      return jsonOk({
+        status: 'unavailable',
+        message: 'Automatic lyrics require a transcription provider. Contact the Oddio administrator to configure GROQ_API_KEY.',
       });
     // Recover abandoned jobs after a function timeout; preserve completed jobs.
     await db
@@ -102,13 +103,24 @@ export async function POST(
     // Groq's transcription endpoint accepts files up to 25 MB.
     if (Number(asset.bytes) > 24 * 1024 * 1024)
       throw new Error('Audio is too large for the transcription provider');
-    const audio = await fetch(presignR2Get(asset.object_key), {
-      signal: AbortSignal.timeout(20000),
-    });
-    if (!audio.ok) throw new Error('Audio download failed');
-    const bytes = await audio.arrayBuffer();
-    if (bytes.byteLength > 24 * 1024 * 1024)
-      throw new Error('Audio exceeds transcription limit');
+    const nativeBucket = getNativeStreamingBucket();
+    let bytes: ArrayBuffer;
+    if (nativeBucket) {
+      // Production Cloudflare Workers have private R2 bindings, not S3
+      // credentials. Reading from the binding also keeps audio off public URLs.
+      const object = await nativeBucket.get(asset.object_key);
+      if (!object?.body || object.size !== Number(asset.bytes))
+        throw new Error('Audio download failed');
+      bytes = await new Response(object.body).arrayBuffer();
+    } else {
+      const audio = await fetch(presignR2Get(asset.object_key), {
+        signal: AbortSignal.timeout(20000),
+      });
+      if (!audio.ok) throw new Error('Audio download failed');
+      bytes = await audio.arrayBuffer();
+    }
+    if (bytes.byteLength > 24 * 1024 * 1024 || bytes.byteLength !== Number(asset.bytes))
+      throw new Error('Audio exceeds transcription limit or has unexpected size');
     const form = new FormData();
     form.set('file', new Blob([bytes], { type: 'audio/mpeg' }), 'track.mp3');
     form.set('model', 'whisper-large-v3');
