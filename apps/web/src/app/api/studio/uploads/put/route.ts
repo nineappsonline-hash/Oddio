@@ -32,12 +32,20 @@ export async function PUT(request: Request) {
     if (!Number.isSafeInteger(declared) || declared < 1 || declared > env.audioMaxUploadBytes)
       throw Errors.invalid('Invalid audio size');
     if (!request.body) throw Errors.invalid('Missing audio body');
+    // R2 binding uploads require a known-length body. Next/OpenNext may
+    // expose the incoming request as a generic stream with unknown length.
+    // This route is only for files smaller than the 8-MiB multipart threshold.
+    if (declared >= 8 * 1024 * 1024)
+      throw Errors.invalid('Use multipart upload for files of 8 MiB or more');
+    const bytes = await request.arrayBuffer();
+    if (bytes.byteLength !== declared)
+      throw Errors.invalid('Audio upload length does not match Content-Length');
 
     const bucket = getNativeOriginalBucket();
     if (!bucket) throw new AppError('storage_unavailable', 'Storage unavailable.', 503);
     // Upload grants are random UUIDs; never overwrite an existing object.
     if (await bucket.head(key)) throw new AppError('upload_exists', 'Upload already exists.', 409);
-    await bucket.put(key, request.body, { httpMetadata: { contentType: type } });
+    await bucket.put(key, bytes, { httpMetadata: { contentType: type } });
     const stored = await bucket.head(key);
     if (!stored || stored.size !== declared)
       throw new AppError('upload_size_mismatch', 'Uploaded audio length mismatch.', 422);
