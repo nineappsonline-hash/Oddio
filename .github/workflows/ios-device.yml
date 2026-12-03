@@ -1,0 +1,50 @@
+name: Oddio iPhone IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/ios-device-package]
+    paths:
+      - 'apps/ios/**'
+      - '.github/workflows/ios-device.yml'
+permissions:
+  contents: read
+concurrency:
+  group: oddio-iphone-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  device:
+    runs-on: macos-15-intel
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify mobile behavior
+        run: |
+          node --test apps/ios/tests/*.test.mjs
+          python3 -m unittest discover -s apps/ios/tests -p 'test_*.py'
+          swiftc apps/ios/native/OddioQueuePolicy.swift apps/ios/tests/queue-policy/main.swift -o "$RUNNER_TEMP/oddio-policy"
+          "$RUNNER_TEMP/oddio-policy"
+      - name: Build unsigned physical iPhone package
+        env:
+          ODDIO_BUILD_NUMBER: ${{ github.run_number }}
+        run: bash apps/ios/native/build-device.sh "$RUNNER_TEMP/oddio-iphone"
+      - name: Upload iPhone IPA and installation instructions
+        uses: actions/upload-artifact@v4
+        with:
+          name: Oddio-iPhone-IPA
+          path: |
+            ${{ runner.temp }}/oddio-iphone/Oddio-unsigned.ipa
+            ${{ runner.temp }}/oddio-iphone/Oddio-unsigned.ipa.sha256
+            docs/ios-install-ar.md
+          if-no-files-found: error
+          retention-days: 14
+      - name: Retain compiler diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Oddio-iPhone-build-log
+          path: ${{ runner.temp }}/oddio-iphone/xcodebuild-device.log
+          if-no-files-found: warn
+          retention-days: 7
