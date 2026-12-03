@@ -1,0 +1,42 @@
+/* The home page deliberately puts music ahead of marketing copy. */
+.oddio-home-minimal { display: flex; flex-direction: column; gap: clamp(18px, 2.4vw, 28px); }
+.oddio-home-minimal .oddio-home-feature-grid { display: block; margin: 0; }
+.oddio-home-minimal .oddio-featured-stage { min-height: 215px; height: auto; padding: clamp(22px, 3vw, 36px); border-radius: 20px; }
+.oddio-home-minimal .oddio-featured-copy { max-width: min(65%, 690px); }
+.oddio-home-minimal .oddio-featured-copy h2 { font-size: clamp(1.55rem, 3vw, 2.65rem); line-height: 1.12; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.oddio-home-minimal .oddio-featured-subtitle { margin-top: 8px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.oddio-home-minimal .oddio-featured-visual { transform: scale(.75); transform-origin: right center; }
+.oddio-home-minimal .oddio-featured-waves { opacity: .27; }
+.oddio-home-minimal .oddio-dashboard-section { margin: 0; min-width: 0; }
+.oddio-home-minimal .oddio-section-title-row { margin-bottom: 12px; gap: 12px; align-items: center; }
+.oddio-home-minimal .oddio-section-title-row h2 { font-size: clamp(1.15rem, 1.7vw, 1.5rem); line-height: 1.2; margin: 0; }
+.oddio-home-minimal .oddio-home-minimal-eyebrow { display: none; }
+.oddio-home-minimal .oddio-home-minimal-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+.oddio-home-minimal .oddio-release-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+.oddio-home-minimal .oddio-explore-results-grid { gap: 12px; }
+.oddio-home-minimal .oddio-home-minimal-discover { display: inline-flex; align-items: center; justify-content: center; gap: 8px; align-self: center; min-height: 44px; border: 1px solid rgba(89,144,152,.35); border-radius: 999px; padding: 0 22px; color: #dce9e9; background: #172225; font-weight: 650; transition: background .15s; }
+.oddio-home-minimal .oddio-home-minimal-discover:hover { background: #24383b; }
+.oddio-home-minimal .oddio-minimal-picks-header { display:flex; flex-wrap:wrap; justify-content:space-between; }
+.oddio-home-minimal .oddio-minimal-mixes { display:flex; flex-wrap:wrap; gap: 6px; }
+.oddio-home-minimal .oddio-minimal-mixes button { font-size: 12px; min-height: 36px; }
+.oddio-home-minimal .oddio-minimal-prefs { margin: 0 0 12px; width: fit-content; max-width: 100%; color: #8faeb2; font-size: 12px; }
+.oddio-home-minimal .oddio-minimal-prefs summary { cursor:pointer; padding: 5px 0; }
+.oddio-home-minimal .oddio-minimal-prefs-content { display:flex; flex-wrap:wrap; align-items:center; gap: 12px; padding: 12px; margin-top: 6px; border: 1px solid #29383a; background:#161d1f; border-radius: 12px; }
+.oddio-home-minimal .oddio-minimal-prefs-content p { max-width: 320px; }
+@media(max-width: 850px) {
+ .oddio-home-minimal .oddio-home-minimal-grid { grid-template-columns: minmax(0,1fr); }
+ .oddio-home-minimal .oddio-featured-stage { min-height: 190px; }
+ .oddio-home-minimal .oddio-featured-copy { max-width: 75%; }
+ .oddio-home-minimal .oddio-featured-visual { opacity:.65; transform:scale(.58); }
+}
+@media(max-width: 560px) {
+ .oddio-home-minimal { gap: 22px; }
+ .oddio-home-minimal .oddio-featured-stage { min-height: 174px; padding: 20px; }
+ .oddio-home-minimal .oddio-featured-copy { max-width: 100%; position:relative; z-index:2; }
+ .oddio-home-minimal .oddio-featured-copy h2 { font-size: 1.55rem; max-width: 90%; }
+ .oddio-home-minimal .oddio-featured-visual { opacity:.2; transform:scale(.65); }
+ .oddio-home-minimal .oddio-featured-subtitle { max-width: 75%; }
+ .oddio-home-minimal .oddio-minimal-mixes { width:100%; overflow-x:auto; flex-wrap:nowrap; padding-bottom: 3px; }
+ .oddio-home-minimal .oddio-minimal-mixes > * { flex-shrink: 0; }
+ .oddio-home-minimal .oddio-release-grid { gap: 10px; }
+}
