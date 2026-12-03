@@ -6,6 +6,7 @@ import { demoMode } from '@/lib/env';
 import { serviceClient } from '@/lib/data/supabase-store';
 import { isPodcastId } from '@/lib/podcasts/catalog';
 import { presignR2Get } from '@/lib/storage/r2-presign';
+import { getNativeStreamingBucket } from '@/lib/storage/r2-native-upload';
 import { clientIp, rateLimit } from '@/lib/api-helpers';
 
 export const runtime = 'nodejs';
@@ -108,6 +109,38 @@ export async function GET(
       return NextResponse.json({ error: 'Invalid range' }, { status: 416 });
     }
 
+    const native = getNativeStreamingBucket();
+    if (native) {
+      // Production uses R2 bindings instead of S3 signed URLs. Browsers use
+      // byte ranges for metadata, seeking and canvas video capture.
+      const info = await native.head(objectKey);
+      if (!info || !Number.isSafeInteger(info.size) || info.size <= 0)
+        return NextResponse.json({ error: 'Audio stream unavailable' }, { status: 404 });
+      if (start >= info.size)
+        return new Response(null, {
+          status: 416,
+          headers: { 'Content-Range': `bytes */${info.size}`, 'Accept-Ranges': 'bytes' },
+        });
+      const last = Math.min(end, info.size - 1);
+      const length = last - start + 1;
+      const chunk = await native.get(objectKey, {
+        range: { offset: start, length },
+      });
+      if (!chunk?.body)
+        return NextResponse.json({ error: 'Audio stream unavailable' }, { status: 502 });
+      return new Response(chunk.body, {
+        status: 206,
+        headers: {
+          'Cache-Control': 'private, no-store',
+          'Accept-Ranges': 'bytes',
+          'Content-Type': info.httpMetadata?.contentType || 'audio/mpeg',
+          'Content-Range': `bytes ${start}-${last}/${info.size}`,
+          'Content-Length': String(length),
+          'X-Content-Type-Options': 'nosniff',
+        },
+      });
+    }
+    // Legacy hosts retain the presigned S3 path when R2 bindings are disabled.
     const upstream = await fetch(presignR2Get(objectKey), {
       headers: { Range: `bytes=${start}-${end}` },
       cache: 'no-store',
