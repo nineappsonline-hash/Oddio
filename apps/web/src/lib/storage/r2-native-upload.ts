@@ -11,6 +11,7 @@ export type NativeMultipartUpload = {
 export type NativeOriginalObject = {
   size: number;
   body: ReadableStream<Uint8Array>;
+  httpMetadata?: { contentType?: string };
 };
 export type NativeOriginalBucket = {
   head(key: string): Promise<{ size: number } | null>;
@@ -31,4 +32,24 @@ export function getNativeOriginalBucket(): NativeOriginalBucket | null {
     // Non-Cloudflare deployments continue to use the existing S3 URL backend.
   }
   throw new AppError('storage_unavailable', 'R2 original bucket binding is unavailable.', 503);
+}
+
+export type NativeStreamingBucket = {
+  put(
+    key: string,
+    body: ReadableStream<Uint8Array>,
+    options: { httpMetadata: { contentType: string } },
+  ): Promise<unknown>;
+};
+
+/** Private rendition writes never require S3 keys in the new Cloudflare account. */
+export function getNativeStreamingBucket(): NativeStreamingBucket | null {
+  if (process.env.R2_NATIVE_BINDINGS !== 'true') return null;
+  try {
+    const bucket = getCloudflareContext().env.ODDIO_STREAMING as NativeStreamingBucket | undefined;
+    if (bucket && typeof bucket.put === 'function') return bucket;
+  } catch {
+    // Legacy hosts keep their existing signed S3 upload behavior.
+  }
+  throw new AppError('storage_unavailable', 'R2 streaming bucket binding is unavailable.', 503);
 }
