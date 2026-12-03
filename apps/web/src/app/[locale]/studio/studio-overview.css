@@ -1,0 +1,40 @@
+/* Minimal Artist Studio: clear hierarchy, accessible sizes and fewer competing panels. */
+.studio-shell-clean { background: #101416; }
+.studio-clean-header { min-height: 68px; }
+.studio-header-primary, .studio-header-secondary {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 42px; padding: 0 16px; border-radius: 10px;
+  font-size: 14px; line-height: 1.25; font-weight: 750;
+  transition: background-color .16s ease;
+}
+.studio-header-primary { color: #102e34; background: #bddde0; border: 1px solid #bddde0; }
+.studio-header-primary:hover { background: #d6edf0; }
+.studio-header-secondary { color: #d2e5e9; background: #19272b; border: 1px solid #31464b; }
+.studio-header-secondary:hover { background: #22383c; }
+.studio-shell-clean .studio-console-content { min-width: 0; }
+.studio-shell-clean .studio-clean-nav section { min-width: 0; }
+.studio-shell-clean .studio-clean-nav a { min-height: 43px; }
+.studio-shell-clean .studio-dashboard-clean { max-width: 100%; }
+.studio-shell-clean .studio-dashboard-clean .oddio-ui-surface { border-radius: 13px; }
+.studio-overview-stats { margin-bottom: 3px; }
+.studio-overview-stats > * { min-width: 0; }
+.studio-overview-stats .card { min-height: 94px; }
+.studio-quota-details { border-top: 1px solid #293a3f; padding: 12px 2px; color: #9ebbc1; font-size: 13px; }
+.studio-quota-details summary { cursor: pointer; display: list-item; width: fit-content; min-height: 28px; font-weight: 650; }
+.studio-quota-body { padding: 10px 0 3px; display: flex; flex-wrap: wrap; gap: 12px 24px; color: #c2d5da; }
+.studio-recent-tracks .oddio-ui-list-row { padding-block: 15px; }
+.studio-recent-tracks .oddio-ui-list-row p:first-child { font-size: 15px; }
+.studio-track-preview { border-top: 1px solid #283a40; padding-top: 8px; color: #a6c3cb; font-size: 13px; }
+.studio-track-preview summary { cursor: pointer; display: list-item; width: fit-content; padding: 4px 0; }
+.studio-track-preview[open] { padding-bottom: 8px; }
+@media(max-width: 1023px) { .studio-shell-clean .studio-clean-nav { padding-bottom: 15px; } }
+@media(max-width: 640px) {
+ .studio-clean-header { gap: 14px; }
+ .studio-clean-header > div:last-child { width: 100%; }
+ .studio-header-primary, .studio-header-secondary { flex: 1; }
+ .studio-overview-stats { gap: 9px; }
+ .studio-shell-clean .studio-dashboard-clean { gap: 16px; }
+}
+@media(prefers-reduced-motion: reduce) {
+ .studio-header-primary, .studio-header-secondary { transition: none; }
+}
