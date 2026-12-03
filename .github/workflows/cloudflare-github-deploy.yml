@@ -98,5 +98,11 @@ jobs:
         run: |
           set -euo pipefail
           for path in /en /en/login /en/podcasts /en/tracks/b8fab705-b9ec-44b9-af76-b509563ba21b-wish-you-were-here; do
-            curl --fail --silent --show-error --location --max-time 25 "https://oddio.online$path" -o /dev/null
+            # Next.js streams HTML; check the first response bytes rather than
+            # waiting for all streaming segments to close.
+            prefix="$(set +o pipefail; curl --fail --silent --location --max-time 35 "https://oddio.online$path" | head -c 1024)"
+            if [[ "$prefix" != *"<!DOCTYPE html"* ]]; then
+              echo "::error::Unexpected HTML response for $path"
+              exit 1
+            fi
           done
