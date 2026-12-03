@@ -17,6 +17,7 @@ import {
 } from '@/lib/data/supabase-store';
 import { createTrackFromUpload } from '@/lib/data/mutations';
 import { presignR2Head, presignR2OriginalGet } from '@/lib/storage/r2-presign';
+import { getNativeOriginalBucket } from '@/lib/storage/r2-native-upload';
 
 export const runtime = 'nodejs';
 
@@ -78,13 +79,19 @@ export async function POST(request: Request) {
     if (!['audio/mpeg', 'audio/mp3'].includes(input.contentType)) {
       throw Errors.invalid('Unsupported audio format');
     }
-    const head = await fetch(presignR2Head(input.objectKey), {
-      method: 'HEAD',
-      cache: 'no-store',
-    });
-    if (!head.ok)
+    const nativeBucket = getNativeOriginalBucket();
+    // Cloudflare reads the private bucket binding; Vercel retains signed S3
+    // requests. Never expose the original file or its credentials publicly.
+    const nativeHead = nativeBucket ? await nativeBucket.head(input.objectKey) : null;
+    const signedHead = nativeBucket
+      ? null
+      : await fetch(presignR2Head(input.objectKey), {
+          method: 'HEAD',
+          cache: 'no-store',
+        });
+    if ((!nativeBucket && !signedHead?.ok) || (nativeBucket && !nativeHead))
       throw new AppError('upload_not_found', 'Audio upload was not found in R2.', 422);
-    const storedBytes = Number(head.headers.get('content-length'));
+    const storedBytes = nativeHead?.size ?? Number(signedHead?.headers.get('content-length'));
     if (
       !Number.isSafeInteger(storedBytes) ||
       storedBytes <= 0 ||
@@ -94,10 +101,10 @@ export async function POST(request: Request) {
     }
     // Hash the actual R2 bytes, never trust a client-supplied checksum.
     // Stream rather than buffering a potentially 100 MB audio file in memory.
-    const original = await fetch(presignR2OriginalGet(input.objectKey), {
-      cache: 'no-store',
-    });
-    if (!original.ok || !original.body) {
+    const original = nativeBucket
+      ? await nativeBucket.get(input.objectKey)
+      : await fetch(presignR2OriginalGet(input.objectKey), { cache: 'no-store' });
+    if (!original || !original.body || ('ok' in original && !original.ok)) {
       throw new AppError(
         'upload_unreadable',
         'Unable to verify the uploaded audio.',
