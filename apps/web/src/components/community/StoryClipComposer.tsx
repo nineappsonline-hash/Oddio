@@ -639,8 +639,6 @@ export function StoryClipComposer({
       // Keep lyrics on the same absolute media clock used by exported audio.
       // A clip beginning at 1:20 must show the 1:20 cue, not the 0:00 cue.
       const exportLyricOffset = lyricOffsetRef.current;
-      const lyricAt = (position: number) =>
-        storyLyricAt(lyricCues, position, exportLyricOffset);
       const source = context.createMediaElementSource(audio);
       const destination = context.createMediaStreamDestination();
       source.connect(destination);
