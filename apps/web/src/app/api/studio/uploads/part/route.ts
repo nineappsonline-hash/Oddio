@@ -35,11 +35,16 @@ export async function PUT(request: Request) {
     const length = Number(request.headers.get('content-length'));
     if (length !== multipartPartLength(totalBytes, partNumber) || !request.body)
       throw Errors.invalid('Multipart part length mismatch');
+    // An ArrayBuffer has an exact length for the R2 binding, unlike a
+    // generic request stream passed through the Next.js adapter.
+    const bytes = await request.arrayBuffer();
+    if (bytes.byteLength !== length)
+      throw Errors.invalid('Multipart part body length mismatch');
 
     const bucket = getNativeOriginalBucket();
     if (!bucket) throw new AppError('storage_unavailable', 'R2 unavailable.', 503);
     const multipart = bucket.resumeMultipartUpload(key, uploadId.slice(7));
-    const part = await multipart.uploadPart(partNumber, request.body);
+    const part = await multipart.uploadPart(partNumber, bytes);
     return new Response(null, {
       status: 204,
       headers: { 'ETag': part.etag, 'Cache-Control': 'private, no-store' },
