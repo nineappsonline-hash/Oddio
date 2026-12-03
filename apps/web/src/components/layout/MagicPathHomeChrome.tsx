@@ -310,19 +310,14 @@ export function MagicPathHomeSidebar({
             </nav>
           </>
         )}
-        <ShellLink href={`/${locale}/apply/artist`} className="mp2-artist-cta">
-          <span className="mp2-artist-cta-icon" aria-hidden="true">
-            <Sparkles size={19} />
-          </span>
-          <span className="mp2-artist-cta-copy">
-            <strong>{ar ? 'شارك موسيقاك' : 'Share your sound'}</strong>
-            <small>{ar ? 'انضم لفناني Oddio' : 'Join Oddio as an artist'}</small>
-            <span className="mp2-artist-cta-action">
-              {ar ? 'ابدأ الآن' : 'Get started'}
-              <ArrowUpLeft size={14} aria-hidden="true" />
-            </span>
-          </span>
-        </ShellLink>
+        <section className="mp2-creator-entry" aria-label={ar ? 'للفنانين' : 'For artists'}>
+          <span className="mp2-creator-kicker">{ar ? 'مساحة الفنانين' : 'FOR ARTISTS'}</span>
+          <strong className="mp2-creator-heading">{ar ? 'موسيقاك تستحق تتسمع.' : 'Make yourself heard.'}</strong>
+          <ShellLink href={`/${locale}/apply/artist`} className="mp2-creator-button">
+            <span>{ar ? 'انضم كفنان' : 'Join as an artist'}</span>
+            <ArrowUpLeft size={17} aria-hidden="true" />
+          </ShellLink>
+        </section>
         <div className="mp2-sidebar-footer">
           <ShellLink href={`/${locale}/notifications`}>
             <Bell size={17} /> {ar ? 'الإشعارات' : 'Notifications'}
