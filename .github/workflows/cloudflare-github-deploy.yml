@@ -80,24 +80,6 @@ jobs:
           test -s apps/web/public/oddio-apple-touch-v3.png
           test -s apps/web/public/oddio-home-icon-v3.png
           test -s apps/web/public/apple-touch-icon.png
-      # One-time transfer of public brand artwork into the tracked Git tree.
-      # Logs only PUBLIC image data (no configuration, tokens, or user data).
-      - name: Export generated public app icon PNGs for repository check-in
-        run: |
-          node --input-type=commonjs <<'NODE'
-          const {readFileSync}=require('node:fs');
-          for(const [name,path] of [
-            ['180','apps/web/public/oddio-apple-touch-v3.png'],
-            ['512','apps/web/public/oddio-home-icon-v3.png'],
-          ]){
-            const b64=readFileSync(path).toString('base64');
-            console.log('ODDIO_ICON_'+name+'_BEGIN');
-            for(let i=0;i<b64.length;i+=1800){
-              console.log('ODDIO_ICON_'+name+'_CHUNK:'+b64.slice(i,i+1800));
-            }
-            console.log('ODDIO_ICON_'+name+'_END');
-          }
-          NODE
       - name: Package Next.js for Cloudflare Workers
         timeout-minutes: 9
         working-directory: apps/web
