@@ -7,7 +7,7 @@ export function uploadAudioWithProgress(
   headers: Record<string, string>,
   onProgress: (percent: number) => void,
   onRequest?: (request: XMLHttpRequest | null) => void,
-): Promise<void> {
+): Promise<string | null> {
   return new Promise((resolve, reject) => {
     const request = new XMLHttpRequest();
     onRequest?.(request);
@@ -25,9 +25,30 @@ export function uploadAudioWithProgress(
       onRequest?.(null);
       if (request.status >= 200 && request.status < 300) {
         onProgress(100);
-        resolve();
-      } else
-        reject(new Error(`Audio storage rejected the upload (HTTP ${request.status}).`));
+        resolve(request.getResponseHeader('ETag'));
+      } else {
+        // Same-origin API responses include a safe error code and request ID.
+        // Preserve these for troubleshooting instead of hiding every failure
+        // behind the same generic HTTP 500 toast. Never display raw server logs.
+        let detail = '';
+        try {
+          if (new URL(url, window.location.href).origin === window.location.origin) {
+            const payload = JSON.parse(request.responseText) as {
+              error?: { message?: string };
+              requestId?: string;
+            };
+            const message = payload.error?.message;
+            if (message && typeof message === 'string') detail = ` ${message}`;
+          }
+        } catch {
+          // R2 or proxy errors can return non-JSON responses.
+        }
+        const requestId = request.getResponseHeader('x-request-id');
+        reject(new Error(
+          `Audio storage rejected the upload (HTTP ${request.status}).${detail}` +
+          (requestId ? ` Reference: ${requestId}.` : ''),
+        ));
+      }
     };
     request.onerror = () => {
       onRequest?.(null);
