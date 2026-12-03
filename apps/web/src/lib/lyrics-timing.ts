@@ -29,3 +29,46 @@ export function isCurrentLyricRequest(
 ): boolean {
   return Boolean(requestedTrackId) && requestedTrackId === activeTrackId;
 }
+
+/**
+ * Whisper sometimes returns a whole verse as one timed cue. For the mobile
+ * fullscreen player, split such cues into short, readable phrases. The
+ * recorded lyrics stay untouched; these are view-only estimated sub-timings.
+ */
+export function compactLyricCues(
+  cues: readonly TimedLyricCue[],
+  maxCharacters = 48,
+  maxWords = 8,
+): TimedLyricCue[] {
+  return cues.flatMap((cue) => {
+    const words = cue.text.trim().split(/\s+/u).filter(Boolean);
+    if (!words.length) return [];
+    const chunks: string[] = [];
+    let chunk = '';
+    let count = 0;
+    for (const word of words) {
+      const candidate = chunk ? `${chunk} ${word}` : word;
+      if (chunk && (candidate.length > maxCharacters || count >= maxWords)) {
+        chunks.push(chunk);
+        chunk = word;
+        count = 1;
+      } else {
+        chunk = candidate;
+        count += 1;
+      }
+    }
+    if (chunk) chunks.push(chunk);
+    if (chunks.length <= 1 || cue.end <= cue.start) return [{ ...cue }];
+    const totalWeight = chunks.reduce((sum, text) => sum + text.length, 0);
+    const span = cue.end - cue.start;
+    let allocated = 0;
+    return chunks.map((text, index) => {
+      const start = cue.start + (allocated / totalWeight) * span;
+      allocated += text.length;
+      const end = index === chunks.length - 1
+        ? cue.end
+        : cue.start + (allocated / totalWeight) * span;
+      return { start, end, text };
+    });
+  });
+}
