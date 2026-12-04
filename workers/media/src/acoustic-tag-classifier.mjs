@@ -40,9 +40,20 @@ function distance(a,b) {
   return Math.sqrt(total/weights);
 }
 function nearest(descriptor,examples,excludeArtist=null){
-  return examples.filter(row=>row.artistId!==excludeArtist)
+  const ranked=examples.filter(row=>row.artistId!==excludeArtist)
     .map(row=>({...row, distance:distance(descriptor,row.descriptor)}))
-    .sort((a,b)=>a.distance-b.distance).slice(0,7);
+    .sort((a,b)=>a.distance-b.distance);
+  // A single artist's near-duplicate tracks must not constitute
+  // independent consensus. Use only the closest track per artist.
+  const seenArtists=new Set();
+  const diverse=[];
+  for(const row of ranked){
+    if(seenArtists.has(row.artistId))continue;
+    seenArtists.add(row.artistId);
+    diverse.push(row);
+    if(diverse.length===7)break;
+  }
+  return diverse;
 }
 export function predictAcousticTags(descriptor,model,{excludeArtist=null}={}){
   if(!validAudioDescriptor(descriptor)||model?.schemaVersion!==2||
@@ -75,7 +86,7 @@ export function predictAcousticTags(descriptor,model,{excludeArtist=null}={}){
     if(m.artists.size>=3&&m.weight/best.weight>=.7)moods.push(mood);
     if(moods.length>=3)break;
   }
-  // Confidence is a calibrated vote score, NOT a guaranteed probability.
+  // Confidence is an UNCALIBRATED vote share, not a model probability.
   return {source:SOURCE,genreSlug:genre,moodSlugs:moods,
     confidence:Math.round(Math.min(.99,voteShare)*100)/100,
     evidenceCount:best.examples.length};
