@@ -26,6 +26,7 @@ import {
 import { usePlayer } from '@/lib/player-store';
 import { useLocale, useT } from '@/i18n/use-translator';
 import { Artwork } from '@/components/ui/Artwork';
+import { LyricsAdminEditor } from '@/components/player/LyricsAdminEditor';
 const PlayerQueueList = dynamic(
   () => import('@/components/player/PlayerQueueList').then((m) => m.PlayerQueueList),
   { ssr: false },
@@ -92,6 +93,7 @@ function parseSrt(source: string): LyricCue[] {
 export function FullPlayer() {
   const t = useT();
   const [srt, setSrt] = useState<string | null>(null);
+  const [canEditLyrics, setCanEditLyrics] = useState(false);
   const loadedLyricsForRef = useRef<string | null>(null);
   const [plainLyrics, setPlainLyrics] = useState<string | null>(null);
   const [plainLyricsPage, setPlainLyricsPage] = useState(0);
@@ -319,6 +321,7 @@ export function FullPlayer() {
   useEffect(() => {
     loadedLyricsForRef.current = null;
     setSrt(null);
+    setCanEditLyrics(false);
     setPlainLyrics(null);
     setPlainLyricsPage(0);
     setLyricsMessage('');
@@ -340,6 +343,7 @@ export function FullPlayer() {
           loadedLyricsForRef.current = id;
           setSrt(result?.data?.srt || null);
           setPlainLyrics(result?.data?.text || null);
+          setCanEditLyrics(Boolean(result?.data?.canEdit));
         }
       })
       .catch(() => {})
@@ -590,6 +594,13 @@ export function FullPlayer() {
                         </span>
                       )}
                     </div>
+                    {canEditLyrics && (
+                      <div className="relative z-20 mt-2 flex shrink-0 justify-center">
+                        <LyricsAdminEditor trackId={track.id} srt={srt} plainText={plainLyrics}
+                          cues={cues} rtl={rtl}
+                          onSaved={(updatedSrt, updatedText) => { setSrt(updatedSrt); setPlainLyrics(updatedText); }} />
+                      </div>
+                    )}
                     <div className="relative z-10 flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden py-5">
                       {lyricsLoading ? (
                         <p role="status" className="text-center text-base text-white/65">
@@ -1526,6 +1537,13 @@ export function FullPlayer() {
                 aria-label={rtl ? 'كلمات الأغنية' : 'Synchronized lyrics'}
                 className="scroll-thin min-h-0 flex-1 overflow-y-auto"
               >
+                {canEditLyrics && (
+                  <div className="relative mb-3 flex justify-center">
+                    <LyricsAdminEditor trackId={track.id} srt={srt} plainText={plainLyrics}
+                      cues={cues} rtl={rtl}
+                      onSaved={(updatedSrt, updatedText) => { setSrt(updatedSrt); setPlainLyrics(updatedText); }} />
+                  </div>
+                )}
                 {lyricsLoading ? (
                   <p className="rounded-xl border border-white/10 p-5 text-center text-sm text-muted">
                     {rtl ? 'جارٍ تحميل الكلمات…' : 'Loading lyrics…'}
