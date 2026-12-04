@@ -39,8 +39,8 @@ const LEGACY_GENRES: Record<number, string> = {
   145:'Classical',146:'Classical',147:'Classical'
 };
 const ALIASES: Record<string,string> = {
-  'hip hop':'hip hop','hiphop':'hip hop','hip-hop':'hip hop','rnb':'r b',
-  'rhythm and blues':'r b','r&b':'r b','electro':'electronic',
+  'hip hop':'hip hop','hiphop':'hip hop','hip-hop':'hip hop',
+  'rhythm and blues':'r and b','r&b':'r and b','rnb':'r and b','electro':'electronic',
   'electronica':'electronic','edm':'edm','alternative':'alternative rock',
   'alternative rock':'alternative rock','lofi':'lo fi','lo-fi':'lo fi',
   'drum and bass':'electronic','dnb':'electronic','trap music':'trap',
@@ -56,12 +56,18 @@ function normalize(label: string): string {
     .trim().replace(/\s+/g,' ');
 }
 function labels(raw: string): string[] {
-  const clean = raw.replace(/\0/g,' ').trim();
-  const values = clean.split(/[;,/]/g).map(x=>x.trim()).filter(Boolean);
-  const found: string[]=[];
-  for(const value of values){
-    // TCON supports "(13)" and bare "13" for ID3v1 genre codes.
-    const match = /^\(?(\d{1,3})\)?$/.exec(value);
+  const values = raw.replace(/\\0/g,';').split(/[;,/]/g).map(x=>x.trim()).filter(Boolean);
+  const found: string[] = [];
+  for (const value of values) {
+    // ID3v2 TCON: "(17)", "(17)Rock", "Rock", or NUL-separated genres.
+    const encoded = /^\\((\\d{1,3})\\)(.*)$/.exec(value);
+    if (encoded) {
+      const mapped = LEGACY_GENRES[Number(encoded[1])];
+      if (mapped) found.push(mapped);
+      if (encoded[2].trim()) found.push(encoded[2].trim());
+      continue;
+    }
+    const match = /^(\\d{1,3})$/.exec(value);
     found.push(match ? (LEGACY_GENRES[Number(match[1])] ?? '') : value);
   }
   return found.filter(Boolean);
