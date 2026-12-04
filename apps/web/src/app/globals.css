@@ -3868,7 +3868,7 @@ body {
    responsive visual width, without making short phones scroll horizontally. */
 @media (max-width: 1023px) {
   .oddio-full-player.oddio-player-redesign .oddio-player-core {
-    --oddio-player-visual-width: min(100%, 44dvh, 400px);
+    --oddio-player-visual-width: min(100%, 38dvh, 360px);
   }
 
   .oddio-full-player.oddio-player-redesign .oddio-player-core:not(.oddio-player-core-lyrics) .oddio-player-cover.oddio-mobile-artwork {
@@ -3879,5 +3879,24 @@ body {
   .oddio-full-player.oddio-player-redesign .oddio-player-cover.oddio-lyrics-mode {
     width: var(--oddio-player-visual-width);
     max-width: var(--oddio-player-visual-width) !important;
+  }
+
+  /* The lyrics tile must have the exact same outer width AND height as the
+     artwork tile; never grow to fill the leftover full-player height. */
+  .oddio-full-player.oddio-player-redesign .oddio-player-cover.oddio-lyrics-mode {
+    flex: 0 0 auto;
+    align-self: center;
+    height: auto;
+    max-height: none;
+  }
+
+  .oddio-full-player.oddio-player-redesign .oddio-player-cover.oddio-lyrics-mode .oddio-mobile-lyrics-stage {
+    box-sizing: border-box;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    flex: 0 0 auto;
+    min-height: 0;
+    max-height: none;
   }
 }
