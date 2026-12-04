@@ -34,7 +34,63 @@ import { AddToPlaylistButton } from '@/components/playlists/AddToPlaylistButton'
 import { LikeButton } from '@/components/community/LikeButton';
 import { DislikeButton } from '@/components/community/DislikeButton';
 import { ShareButton } from '@/components/community/ShareButton';
-import { PlayerVolumeControl } from '@/components/player/PlayerVolumeControl';
+
+function ScrollingTrackTitle({ title }: { title: string }) {
+  const viewportRef = useRef<HTMLSpanElement>(null);
+  const textRef = useRef<HTMLSpanElement>(null);
+  const [travel, setTravel] = useState(0);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    const text = textRef.current;
+    if (!viewport || !text) return;
+
+    const measure = () => {
+      const overflow = Math.max(0, text.scrollWidth - viewport.clientWidth);
+      const direction = window.getComputedStyle(text).direction;
+      setTravel(overflow > 1 ? (direction === 'rtl' ? overflow : -overflow) : 0);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(viewport);
+    observer.observe(text);
+    document.fonts?.ready.then(measure);
+    return () => observer.disconnect();
+  }, [title]);
+
+  return (
+    <span ref={viewportRef} className="block min-w-0 w-full overflow-hidden whitespace-nowrap">
+      <span
+        ref={textRef}
+        dir="auto"
+        className="inline-block max-w-none whitespace-nowrap motion-reduce:!animate-none"
+        title={title}
+        style={
+          travel
+            ? ({
+                '--oddio-title-travel': `${travel}px`,
+                animation: 'oddio-track-title-scroll 9s ease-in-out infinite',
+              } as React.CSSProperties)
+            : undefined
+        }
+      >
+        {title}
+      </span>
+      <style jsx global>{`
+        @keyframes oddio-track-title-scroll {
+          0%, 12% { transform: translateX(0); }
+          46%, 62% { transform: translateX(var(--oddio-title-travel)); }
+          96%, 100% { transform: translateX(0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .oddio-player-bar [style*="oddio-track-title-scroll"] {
+            animation: none !important;
+          }
+        }
+      `}</style>
+    </span>
+  );
+}
 
 export function PlayerBar({ podcastMode = false }: { podcastMode?: boolean }) {
   const t = useT();
@@ -179,7 +235,7 @@ export function PlayerBar({ podcastMode = false }: { podcastMode?: boolean }) {
             className="h-9 w-9 shrink-0"
             rounded="rounded-lg"
           />
-          <span className="min-w-0 truncate text-sm font-bold">{track.title}</span>
+          <span className="min-w-0 flex-1 text-sm font-bold"><ScrollingTrackTitle title={track.title} /></span>
           <ChevronUp className="h-4 w-4 shrink-0 text-white/70" />
         </button>
         <button
@@ -229,8 +285,8 @@ export function PlayerBar({ podcastMode = false }: { podcastMode?: boolean }) {
           rounded="rounded-lg"
         />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5 lg:w-auto lg:max-w-[245px] lg:flex-none">
-          <span dir="auto" className="truncate text-sm font-extrabold text-white">
-            {track.title}
+          <span className="min-w-0 w-full text-sm font-extrabold text-white">
+            <ScrollingTrackTitle title={track.title} />
           </span>
           <span dir="auto" className="truncate text-[11px] text-white/60">
             {track.artist?.name || (rtl ? 'فنان غير معروف' : 'Unknown artist')}
@@ -261,9 +317,6 @@ export function PlayerBar({ podcastMode = false }: { podcastMode?: boolean }) {
         >
           <SkipForward className="h-5 w-5" />
         </button>
-        <div className="hidden shrink-0 items-center border-s border-white/15 ps-2 lg:flex">
-          <PlayerVolumeControl rtl={rtl} label={t('player.volume')} />
-        </div>
         <button
           type="button"
           onClick={showQueue}
