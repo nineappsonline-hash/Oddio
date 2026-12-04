@@ -9,7 +9,7 @@ DATASET="benjamin-paine/free-music-archive-small"
 API="https://datasets-server.huggingface.co"
 START=int(os.environ.get("FMA_START","3000"))
 END=int(os.environ.get("FMA_END","5000"))
-if START<0 or END>7920 or START>=END or END-START>2200:
+if START<0 or END>7916 or START>=END or END-START>2200:
     raise SystemExit("Invalid bounded shard")
 OUT=pathlib.Path("artifacts/fma-shard-"+str(START));OUT.mkdir(parents=True,exist_ok=True)
 def fetch(path,params):
