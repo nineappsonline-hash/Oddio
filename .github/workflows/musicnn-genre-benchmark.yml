@@ -1,0 +1,46 @@
+name: Benchmark music-specialized genre embeddings
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/benchmark-musicnn-genre.py'
+      - '.github/workflows/musicnn-genre-benchmark.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU-only music inference dependencies
+        run: |
+          python -m pip install --disable-pip-version-check "torch==2.5.1+cpu" --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check "transformers==4.49.0" "numpy==1.26.4" "librosa==0.10.2.post1" "soundfile==0.12.1" "safetensors>=0.4.0"
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - name: Validate genre with true audio on artist-disjoint holdout
+        env:
+          HF_HUB_DISABLE_TELEMETRY: "1"
+          TOKENIZERS_PARALLELISM: "false"
+          HF_HUB_DISABLE_PROGRESS_BARS: "1"
+        run: python scripts/benchmark-musicnn-genre.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oddio-music-specialized-genre-comparison
+          path: artifacts/oddio-musicnn-genre/comparison-report.json
+          if-no-files-found: warn
+          retention-days: 14
