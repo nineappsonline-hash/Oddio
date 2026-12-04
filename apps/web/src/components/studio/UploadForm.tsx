@@ -16,6 +16,7 @@ import { useToast } from '@/components/providers/ToastProvider';
 import { Field } from '@/components/ui/Field';
 import { SearchableSelect } from '@/components/ui/SearchableSelect';
 import { FileDropzone } from '@/components/ui/FileDropzone';
+import { readMp3Genre, matchMp3Genre } from '@/lib/mp3-genre';
 
 export function UploadForm({
   artists,
@@ -45,6 +46,9 @@ export function UploadForm({
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
   const [selectedMoods, setSelectedMoods] = useState<string[]>([]);
   const [genreSearch, setGenreSearch] = useState('');
+  const [genreDetection, setGenreDetection] = useState<'idle' | 'reading' | 'found' | 'missing'>('idle');
+  const genreScanId = useRef(0);
+  const autoGenreId = useRef<string | null>(null);
   const [moodSearch, setMoodSearch] = useState('');
   const [languageCode, setLanguageCode] = useState('ar');
   const [countryCode, setCountryCode] = useState('');
@@ -252,6 +256,8 @@ export function UploadForm({
   const artistAlbums = albums.filter((album) => album.artistId === artistId);
 
   function toggleGenre(id: string) {
+    autoGenreId.current = null;
+    setGenreDetection('idle');
     setSelectedGenres((current) => {
       const next = current.includes(id)
         ? current.filter((item) => item !== id)
@@ -270,15 +276,40 @@ export function UploadForm({
   }
 
   function handleAudioFile(file: File | null) {
+    const scan = ++genreScanId.current;
     setAudioFile(file);
-    if (file && !title.trim())
-      setTitle(
-        file.name
-          .replace(/\.mp3$/i, '')
-          .replace(/[_-]+/g, ' ')
-          .trim()
-          .slice(0, 160),
-      );
+    const previouslyAutomatic = autoGenreId.current;
+    autoGenreId.current = null;
+    if (previouslyAutomatic) {
+      setSelectedGenres(current => current.filter(id => id !== previouslyAutomatic));
+      setGenreId(current => current === previouslyAutomatic ? '' : current);
+    }
+    if (!file) {
+      setGenreDetection('idle');
+      return;
+    }
+    if (!title.trim())
+      setTitle(file.name.replace(/\.mp3$/i, '').replace(/[_-]+/g, ' ').trim().slice(0, 160));
+    setGenreDetection('reading');
+    void readMp3Genre(file).then(raw => {
+      if (scan !== genreScanId.current) return;
+      const genre = raw ? matchMp3Genre(raw, genres) : null;
+      if (!genre) {
+        setGenreDetection('missing');
+        return;
+      }
+      if (selectedGenres.length && !previouslyAutomatic) {
+        setGenreDetection('idle');
+        return;
+      }
+      autoGenreId.current = genre.id;
+      setSelectedGenres([genre.id]);
+      setGenreId(genre.id);
+      setGenreDetection('found');
+      setGenreSearch('');
+    }).catch(() => {
+      if (scan === genreScanId.current) setGenreDetection('missing');
+    });
   }
 
   async function onSubmit(event: React.FormEvent) {
@@ -542,6 +573,17 @@ export function UploadForm({
               <input type="search" className="input mb-2 w-full" value={genreSearch} onChange={e => setGenreSearch(e.target.value)}
                 placeholder={locale === 'ar' ? 'ابحث عن النوع…' : 'Search genres…'}
                 aria-label={locale === 'ar' ? 'بحث في الأنواع' : 'Search genres'} />
+              {audioFile && (
+                <p role="status" className="mb-2 text-xs text-[#c4c4c4]">
+                  {genreDetection === 'reading'
+                    ? (locale === 'ar' ? 'بنفحص بيانات الأغنية لتحديد النوع تلقائيًا…' : 'Checking the MP3 genre tag…')
+                    : genreDetection === 'found'
+                      ? (locale === 'ar' ? '✓ النوع اتحدد من بيانات ملف MP3. تقدر تغيّره.' : '✓ Auto-filled from MP3 metadata. You can change it.')
+                      : genreDetection === 'missing'
+                        ? (locale === 'ar' ? 'الملف مفيهوش Genre معروف. اختار النوع بنفسك.' : 'No recognized genre tag found. Please choose a genre.')
+                        : (locale === 'ar' ? 'تقدر تغيّر النوع المختار.' : 'You can adjust the selected genre.')}
+                </p>
+              )}
               <div className="flex max-h-32 flex-wrap gap-2 overflow-y-auto rounded-xl border border-[#3d3d3d] bg-[#171717] p-3">
                 {genres.filter(genre => genre.active && `${genre.labelAr} ${genre.labelEn}`.toLocaleLowerCase().includes(genreSearch.trim().toLocaleLowerCase()))
                   .map(genre => {
