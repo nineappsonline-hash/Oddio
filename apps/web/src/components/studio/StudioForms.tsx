@@ -143,7 +143,7 @@ export function ArtistProfileForm({
       </Field>
       <p
         dir="ltr"
-        className="rounded-lg border border-[#355a68] bg-[#102732] px-3 py-2 text-xs text-[#a5d8e5]"
+        className="rounded-lg border border-[#484848] bg-[#171717] px-3 py-2 text-xs text-[#eeeeee]"
       >
         oddio.online/{locale}/artists/{slug || 'your-artist'}
       </p>
