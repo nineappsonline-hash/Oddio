@@ -111,7 +111,7 @@ for i,row in enumerate(selected):
         data.append({"id":row["id"],"artist":row["artist"],"genre":row["label"],
           "split":row["split"],"descriptor":desc["values"],"embedding":embed.tolist(),
           "sha256":hashlib.sha256(raw).hexdigest(),"license":row["license"]})
-    print("Acoustic feature extraction",i+1,"/",len(selected),row["genre"],row["split"],flush=True)
+    print("Acoustic feature extraction",i+1,"/",len(selected),row["label"],row["split"],flush=True)
 
 train=[x for x in data if x["split"]=="train"]
 holdout=[x for x in data if x["split"]=="test"]
