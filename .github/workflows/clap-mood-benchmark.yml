@@ -1,0 +1,45 @@
+name: Research pretrained CLAP audio embeddings
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/benchmark-clap-mood.py"
+      - "scripts/compare-clap-mood.mjs"
+      - ".github/workflows/clap-mood-benchmark.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU embedding inference dependencies
+        run: |
+          python -m pip install --disable-pip-version-check "transformers==4.49.0" "numpy==1.26.4" "torch==2.5.1" "sentencepiece==0.2.0"
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - name: Compare CLAP vs Oddio DSP on real CC BY human-rated music
+        env:
+          HF_HUB_DISABLE_TELEMETRY: "1"
+          TOKENIZERS_PARALLELISM: "false"
+        run: python scripts/benchmark-clap-mood.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oddio-clap-vs-dsp-research
+          path: artifacts/oddio-clap-benchmark/comparison-report.json
+          retention-days: 14
+          if-no-files-found: warn
