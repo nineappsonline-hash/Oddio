@@ -21,6 +21,10 @@ try:
  summary["splits"]=[{"config":s["config"],"split":s["split"],"num_rows":s.get("num_rows")}
                      for s in splits]
  config=splits[0]["config"];split=splits[0]["split"]
+ try:
+  first=api("/first-rows",{"dataset":DATASET,"config":config,"split":split})
+  summary["schemaFeatures"]=[x for x in first.get("features",[]) if x.get("name") in ("license","allow_commercial_use","allow_derivatives","genres")]
+ except Exception as e:summary["schemaError"]=str(e)[:200]
  # /rows pages may be limited because the audio field contains bytes;
  # request tiny pages and cap to avoid inadvertent audio bulk retrieval.
  rows=[]
