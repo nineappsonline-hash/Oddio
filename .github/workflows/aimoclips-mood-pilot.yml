@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/train-aimoclips-mood.py'
+      - 'scripts/evaluate-mood-descriptors.mjs'
       - '.github/workflows/aimoclips-mood-pilot.yml'
   workflow_dispatch:
 
