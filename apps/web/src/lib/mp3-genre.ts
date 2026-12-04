@@ -64,7 +64,7 @@ function labels(raw: string): string[] {
     if (encoded) {
       const mapped = LEGACY_GENRES[Number(encoded[1])];
       if (mapped) found.push(mapped);
-      if (encoded[2].trim()) found.push(encoded[2].trim());
+      if ((encoded[2] ?? '').trim()) found.push((encoded[2] ?? '').trim());
       continue;
     }
     const match = /^(\d{1,3})$/.exec(value);
@@ -79,8 +79,8 @@ function readText(payload: Uint8Array): string {
     if(format===0) return new TextDecoder('iso-8859-1').decode(data);
     if(format===3) return new TextDecoder('utf-8',{fatal:false}).decode(data);
     if(format===1 || format===2){
-      const bom=data[0]===0xff&&data[1]===0xfe?'utf-16le':
-        data[0]===0xfe&&data[1]===0xff?'utf-16be':null;
+      const bom=(data[0] ?? 0)===0xff&&(data[1] ?? 0)===0xfe?'utf-16le':
+        (data[0] ?? 0)===0xfe&&(data[1] ?? 0)===0xff?'utf-16be':null;
       const encoding=bom??(format===2?'utf-16be':'utf-16le');
       return new TextDecoder(encoding).decode(bom?data.subarray(2):data);
     }
@@ -88,17 +88,17 @@ function readText(payload: Uint8Array): string {
   return '';
 }
 function readSyncsafe(buffer: Uint8Array, index: number): number {
-  return ((buffer[index]&127)<<21)|((buffer[index+1]&127)<<14)|
-    ((buffer[index+2]&127)<<7)|(buffer[index+3]&127);
+  return (((buffer[index] ?? 0)&127)<<21)|(((buffer[index+1] ?? 0)&127)<<14)|
+    (((buffer[index+2] ?? 0)&127)<<7)|((buffer[index+3] ?? 0)&127);
 }
 function readUint32(buffer: Uint8Array,index:number):number {
-  return ((buffer[index]*16777216)+(buffer[index+1]<<16)+(buffer[index+2]<<8)+buffer[index+3])>>>0;
+  return (((buffer[index] ?? 0)*16777216)+((buffer[index+1] ?? 0)<<16)+((buffer[index+2] ?? 0)<<8)+(buffer[index+3] ?? 0))>>>0;
 }
 export async function readMp3Genre(file: File): Promise<string | null> {
   if(!/\.mp3$/i.test(file.name)) return null;
   const head=new Uint8Array(await file.slice(0,1024*256).arrayBuffer());
   if(head.length>=10 && String.fromCharCode(...head.subarray(0,3))==='ID3'){
-    const version=head[3];
+    const version=(head[3] ?? 0);
     if(version>=2&&version<=4 && head.slice(6,10).every(b=>b<128)){
       const size=readSyncsafe(head,6);
       // Capped tag scan: never trust unbounded frame sizes supplied by a file.
@@ -107,7 +107,7 @@ export async function readMp3Genre(file: File): Promise<string | null> {
           ?new Uint8Array(await file.slice(0,Math.min(size+10,1024*1024+10)).arrayBuffer())
           :head;
         let offset=10;
-        if(bytes[5]&0x40){
+        if((bytes[5] ?? 0)&0x40){
           if(version===3&&offset+4<=bytes.length)offset+=4+readUint32(bytes,offset);
           else if(version===4&&offset+4<=bytes.length)offset+=readSyncsafe(bytes,offset);
         }
@@ -116,13 +116,13 @@ export async function readMp3Genre(file: File): Promise<string | null> {
           const id=new TextDecoder('ascii').decode(bytes.subarray(offset,offset+(version===2?3:4)));
           if(!/^[A-Z0-9]{3,4}$/.test(id)) break;
           const length=version===2
-            ? (bytes[offset+3]<<16)|(bytes[offset+4]<<8)|bytes[offset+5]
+            ? ((bytes[offset+3] ?? 0)<<16)|((bytes[offset+4] ?? 0)<<8)|(bytes[offset+5] ?? 0)
             : version===4?readSyncsafe(bytes,offset+4):readUint32(bytes,offset+4);
           const bodyStart=offset+frameHeader;
           if(length<=0||bodyStart+length>bytes.length)break;
           // Skip compressed/encrypted frames rather than misread them.
-          const protectedFrame=version!==2 && ((version===3 && (bytes[offset+9]&0xc0)!==0)||
-            (version===4 && (bytes[offset+9]&0x0c)!==0));
+          const protectedFrame=version!==2 && ((version===3 && ((bytes[offset+9] ?? 0)&0xc0)!==0)||
+            (version===4 && ((bytes[offset+9] ?? 0)&0x0c)!==0));
           if((id==='TCON'||id==='TCO')&&!protectedFrame){
             const result=readText(bytes.subarray(bodyStart,bodyStart+length)).trim();
             if(result)return result;
@@ -136,7 +136,7 @@ export async function readMp3Genre(file: File): Promise<string | null> {
   if(file.size>=128){
     const tail=new Uint8Array(await file.slice(-128).arrayBuffer());
     if(String.fromCharCode(...tail.subarray(0,3))==='TAG'){
-      return LEGACY_GENRES[tail[127]]??null;
+      return LEGACY_GENRES[(tail[127] ?? 0)]??null;
     }
   }
   return null;
