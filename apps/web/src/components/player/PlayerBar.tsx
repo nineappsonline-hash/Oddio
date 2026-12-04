@@ -34,6 +34,7 @@ import { AddToPlaylistButton } from '@/components/playlists/AddToPlaylistButton'
 import { LikeButton } from '@/components/community/LikeButton';
 import { DislikeButton } from '@/components/community/DislikeButton';
 import { ShareButton } from '@/components/community/ShareButton';
+import { PlayerVolumeControl } from '@/components/player/PlayerVolumeControl';
 
 function ScrollingTrackTitle({ title }: { title: string }) {
   const viewportRef = useRef<HTMLSpanElement>(null);
@@ -317,6 +318,9 @@ export function PlayerBar({ podcastMode = false }: { podcastMode?: boolean }) {
         >
           <SkipForward className="h-5 w-5" />
         </button>
+        <div className="hidden shrink-0 items-center border-s border-white/15 ps-2 lg:flex">
+          <PlayerVolumeControl rtl={rtl} label={t('player.volume')} />
+        </div>
         <button
           type="button"
           onClick={showQueue}
