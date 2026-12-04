@@ -3798,35 +3798,68 @@ body {
   }
 }
 
-/* Desktop mini-player: keep the seek timeline and elapsed time INSIDE
-   the bordered player. Previously they shared the tightly packed flex row
-   and could wrap/overlap the frame on admin pages and narrow windows.
-   Do not clip overflow, because the player options menu must stay usable. */
+/* Desktop active mini-player: explicit TWO-ROW GRID, not an overlaid
+   seek positioned against the bottom border. The track/controls always live
+   in row 1; the time and complete seek slider live in row 2 with safe padding.
+   Overflow remains visible for the options popup and playback tooltips. */
 @media (min-width: 1024px) {
-  .oddio-player-bar.oddio-top-mini-player {
+  .oddio-player-bar.oddio-top-mini-player.oddio-player-expanded-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(48px, auto) 26px;
+    gap: 4px 14px;
+    min-height: 104px;
     box-sizing: border-box;
-    min-height: 88px;
-    max-width: 100%;
-    align-items: flex-start;
-  }
-
-  .oddio-player-bar.oddio-top-mini-player .oddio-player-desktop-seek {
-    position: absolute;
-    inset-inline-start: clamp(195px, 30%, 345px);
-    inset-inline-end: clamp(120px, 17%, 230px);
-    bottom: 9px;
-    min-width: 0;
-    height: 18px;
-    margin: 0;
+    padding: 10px 20px 12px;
     align-items: center;
-    gap: 10px;
+    max-width: 100%;
   }
 
-  .oddio-player-bar.oddio-top-mini-player .oddio-player-desktop-seek input[type='range'] {
-    display: block;
+  /* The duplicated desktop Oddio badge is expendable in narrow admin views;
+     the album artwork remains the track's visual identifier. */
+  .oddio-player-bar.oddio-player-expanded-bar > button:first-of-type {
+    display: none;
+  }
+
+  .oddio-player-bar.oddio-player-expanded-bar > button:nth-of-type(2) {
+    grid-column: 1;
+    grid-row: 1;
     min-width: 0;
+    max-width: none;
+    width: auto;
+    justify-self: stretch;
+  }
+
+  .oddio-player-bar.oddio-player-expanded-bar .oddio-player-main-controls {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    justify-self: end;
+  }
+
+  .oddio-player-bar.oddio-player-expanded-bar .oddio-player-desktop-seek {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    position: static;
+    inset: auto;
+    transform: none;
     width: 100%;
+    min-width: 0;
+    min-height: 24px;
+    height: 24px;
+    margin: 0;
+    padding: 0 2px;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .oddio-player-bar.oddio-player-expanded-bar .oddio-player-desktop-seek input[type='range'] {
+    display: block;
+    flex: 1 1 0%;
+    width: 100%;
+    min-width: 0;
     max-width: 100%;
-    flex: 1 1 0;
+    margin: 0;
   }
 }
