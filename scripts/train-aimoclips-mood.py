@@ -38,9 +38,9 @@ for label,records in groups.items():
   train=[r for r in records if r["model"] in training_models]
   test=[r for r in records if r["model"] in holdout_models]
   rng.shuffle(train);rng.shuffle(test)
-  if len(train)<18 or len(test)<4:
+  if len(train)<30 or len(test)<4:
     raise SystemExit(f"Insufficient human-rated clips {label}: {len(train)} train / {len(test)} holdout")
-  chosen.extend([(r,label,"train") for r in train[:18]])
+  chosen.extend([(r,label,"train") for r in train[:30]])
   chosen.extend([(r,label,"test") for r in test[:4]])
 extract_js="""
 import fs from 'node:fs';
