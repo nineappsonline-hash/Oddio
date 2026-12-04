@@ -1,0 +1,41 @@
+name: Oddio real-audio Mood research — AImoclips
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/train-aimoclips-mood.py'
+      - '.github/workflows/aimoclips-mood-pilot.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mood-evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install FFmpeg decoder if absent
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - name: Evaluate real CC BY audio with human mood ratings
+        run: python scripts/train-aimoclips-mood.py
+      - name: Archive experimental mood descriptors and holdout metrics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oddio-aimoclips-mood-experiment
+          path: artifacts/oddio-aimoclips-mood/*.json
+          if-no-files-found: warn
+          retention-days: 7
