@@ -1,0 +1,72 @@
+name: Expand rights-eligible FMA genre corpus
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/curate-fma-shard.py'
+      - 'scripts/summarize-fma-shards.py'
+      - '.github/workflows/expand-fma-genre-corpus.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  audit-shards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - start: 3000
+            end: 4700
+          - start: 4700
+            end: 6400
+          - start: 6400
+            end: 7920
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Inspect distinct recording metadata and reuse permissions
+        env:
+          FMA_START: ${{ matrix.start }}
+          FMA_END: ${{ matrix.end }}
+        run: python scripts/curate-fma-shard.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fma-shard-${{ matrix.start }}
+          path: artifacts/fma-shard-${{ matrix.start }}/
+          retention-days: 14
+          if-no-files-found: warn
+  consolidate:
+    runs-on: ubuntu-latest
+    needs: audit-shards
+    if: ${{ always() }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: oddio-full-genre-rights-manifest
+          repository: ${{ github.repository }}
+          run-id: 47330698282
+          github-token: ${{ github.token }}
+          path: artifacts/fma-first-3000
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fma-shard-*
+          path: artifacts/fma-later-shards
+      - name: Merge and quantify artist diversity without training or claiming rights
+        run: python scripts/summarize-fma-shards.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oddio-genre-full-candidate-manifest
+          path: artifacts/oddio-fma-combined/
+          retention-days: 14
+          if-no-files-found: warn
