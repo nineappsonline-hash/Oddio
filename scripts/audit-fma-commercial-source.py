@@ -39,7 +39,9 @@ try:
   lic=row.get("license")
   # If API exposes booleans or Yes/No as class labels. Do not infer permission
   # from integer encoding without obtaining the Features class-name mapping.
-  if isinstance(commercial,bool) and isinstance(derivatives,bool):
+  if type(commercial) is int and type(derivatives) is int:
+   ok=commercial==1 and derivatives==1
+  elif isinstance(commercial,bool) and isinstance(derivatives,bool):
    ok=commercial and derivatives
   elif isinstance(commercial,str) and isinstance(derivatives,str):
    ok=commercial.lower()=="yes" and derivatives.lower()=="yes"
@@ -50,6 +52,7 @@ try:
   languages[str(row.get("language") or "unknown")]+=1
  summary["genres"]=dict(counter);summary["languages"]=dict(languages)
  summary["licenseDistribution"]=dict(licenses);summary["metadataExamples"]=examples
+ summary["interpretation"]="FMA allow_commercial_use and allow_derivatives are integer 0/1. This audit is a candidate list, not a per-record rights warranty."
  summary["status"]="sampled" if rows else "empty"
  if not rows:raise RuntimeError("No metadata rows")
 except Exception as exc:
