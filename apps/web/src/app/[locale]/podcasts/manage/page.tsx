@@ -5,6 +5,8 @@ import { isLocale } from '@/i18n/config';
 import { buildMetadata } from '@/lib/seo';
 import { getPodcastCatalog, isPodcastId } from '@/lib/podcasts/catalog';
 import { PodcastPublisher } from '@/components/podcasts/PodcastPublisher';
+import { StudioNavigation } from '@/components/studio/StudioNavigation';
+import '../../studio/studio-charcoal.css';
 import { serviceClient } from '@/lib/data/supabase-store';
 
 export const dynamic = 'force-dynamic';
@@ -101,26 +103,31 @@ export default async function PodcastManagement({
     reason: e.rejection_reason,
   }));
   return (
-    <div className="oddio-compact-workspace studio-podcasts-workspace space-y-3 rounded-xl border border-[#305360] bg-[#0d1920] p-4 pb-9 text-white sm:p-4">
-      <header className="space-y-2 rounded-xl border border-[#30515c] bg-[#101e25] p-3 sm:p-4">
-        <Link
-          href={`/${locale}/studio`}
-          className="inline-flex items-center gap-2 rounded-lg border border-[#4c7585] bg-[#1a3540] px-3 py-2 text-xs font-bold text-[#b5e3ee] hover:bg-[#255567]"
-        >
-          ← {ar ? 'استوديو الفنان' : 'Artist Studio'}
+    <div dir={ar ? 'rtl' : 'ltr'} className="oddio-compact-workspace studio-shell studio-charcoal min-w-0 rounded-[20px] border border-[#303030] bg-[#101010] p-4 text-white sm:p-6">
+      <header className="studio-charcoal-header mb-7 flex flex-wrap items-center justify-between gap-4 border-b border-[#343434] pb-5">
+        <div>
+          <p className="text-[11px] font-bold tracking-[.16em] text-[#aaa]">ODDIO / ARTIST STUDIO</p>
+          <h1 className="mt-2 text-[30px] font-extrabold tracking-tight sm:text-[38px]">
+            {ar ? 'استوديو البودكاست' : 'Podcast Studio'}
+          </h1>
+        </div>
+        <Link href={`/${locale}/studio`} className="studio-charcoal-primary inline-flex min-h-11 items-center rounded-xl px-5 text-sm font-bold">
+          {ar ? 'العودة للاستوديو' : 'Studio overview'}
         </Link>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#94cddd]">
-          {ar ? 'ODDIO FOR CREATORS' : 'ODDIO FOR CREATORS'}
-        </p>
-        <h1 className="text-xl font-extrabold text-white sm:text-2xl">
-          {ar ? 'انشر بودكاستك بسهولة' : 'Make your podcast heard'}
-        </h1>
-        <p className="max-w-2xl text-sm leading-6 text-[#a5c0cb]">
-          {ar
-            ? 'كل اللي محتاجه اسم السلسلة وملف صوت. والباقي علينا.'
-            : 'Just give your series a name, then upload your audio. We handle the rest.'}
-        </p>
       </header>
+      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[215px_minmax(0,1fr)] xl:gap-7">
+        <div className="min-w-0 lg:sticky lg:top-24">
+          <StudioNavigation locale={locale} />
+        </div>
+        <main id="studio-content" className="studio-console-content min-w-0 space-y-5">
+          <div className="studio-podcasts-workspace space-y-5">
+            <header className="border-b border-[#353535] pb-4">
+              <p className="text-[11px] font-bold tracking-[.16em] text-[#aaa]">{ar ? 'إدارة المحتوى' : 'YOUR CONTENT'}</p>
+              <h2 className="mt-2 text-2xl font-extrabold">{ar ? 'برامجك وحلقاتك' : 'Your podcasts & episodes'}</h2>
+              <p className="mt-2 text-sm text-[#bbb]">
+                {ar ? 'أنشئ سلاسل البودكاست، وارفع الحلقات وتابع مراجعتها.' : 'Create podcast series, upload episodes, and manage their review status.'}
+              </p>
+            </header>
       {ready && !artistProfiles.length ? (
         <div className="space-y-3 rounded-2xl border border-[#416a7b] bg-[#193641] p-4">
           <h2 className="text-lg font-bold text-white">
@@ -158,6 +165,9 @@ export default async function PodcastManagement({
             : 'The podcast database migration has not been applied yet. Public categories are visible, but publishing is disabled until supabase/migrations/20261116010000_podcast_catalog.sql is applied.'}
         </div>
       ) : null}
+          </div>
+        </main>
+      </div>
     </div>
   );
 }
