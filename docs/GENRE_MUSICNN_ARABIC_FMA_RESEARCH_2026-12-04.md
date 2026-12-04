@@ -169,3 +169,19 @@ also be fully licensed before any commercial deployment.
 Do not scrape restricted recordings or infer a commercial grant from a CC
 license on collection metadata alone. Current manual artist-selected Genre/Mood
 remain the authoritative tags.
+
+
+## FMA Full source feasibility (additional metadata-only research)
+
+A larger source was identified, `benjamin-paine/free-music-archive-full`,
+describing roughly 106,000 real music recordings. We attempted a metadata-only
+rights audit without downloading copyrighted audio. The Hugging Face dataset
+server returned **HTTP 501 Not Implemented** when requesting the feature
+metadata for this large dataset; consequently **zero FMA Full tracks were
+qualified, downloaded, or used for training**.
+
+- [FMA Full source probe and explicit failure](https://github.com/nineappsonline-hash/Oddio/actions/runs/47334448708)
+- `scripts/audit-fma-full-source.py`
+- Future expansion requires a supported metadata export or an official
+  license index, with per-track recording rights verification. A collection
+  license does not automatically license underlying sound recordings.
