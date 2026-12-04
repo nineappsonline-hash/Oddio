@@ -1,0 +1,29 @@
+name: Audit CC0 audio with mood labels
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/probe-fma-mood.py'
+      - '.github/workflows/probe-fma-mood.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python scripts/probe-fma-mood.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oddio-cc0-mood-metadata-probe
+          path: artifacts/oddio-acoustic-data/
+          retention-days: 7
