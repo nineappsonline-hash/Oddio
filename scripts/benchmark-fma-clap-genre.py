@@ -161,8 +161,8 @@ train=[x for x in features if x["split"]=="train"]
 test=[x for x in features if x["split"]=="test"]
 def scores(query,reference,kind,k):
     a=np.asarray([x["embedding"] if kind=="clap" else x["dsp"] for x in reference])
-    b=np.asarray(query["embedding"] if kind=="musicnn" else query["dsp"])
-    if kind=="musicnn":dist=1-a@b
+    b=np.asarray(query["embedding"] if kind=="clap" else query["dsp"])
+    if kind=="clap":dist=1-a@b
     else:
         widths=np.maximum(.04,np.percentile(a,90,axis=0)-np.percentile(a,10,axis=0))
         dist=np.sqrt(np.mean(((a-b)/widths)**2,axis=1))
@@ -225,7 +225,7 @@ print("MULTIGENRE_EVALUATION:",json.dumps(report,indent=2),flush=True)
 # Supervised linear probes learn global genre boundaries from multiple artists,
 # unlike k=1 which falsely reports 100% neighbor-vote confidence.
 def fit_linear(reference,kind,C):
-    x=np.array([r["embedding"] if kind=="musicnn" else r["dsp"] for r in reference])
+    x=np.array([r["embedding"] if kind=="clap" else r["dsp"] for r in reference])
     y=np.array([r["genre"] for r in reference])
     if len(set(y))!=len(GENRES):return None
     model=make_pipeline(StandardScaler(),LogisticRegression(
@@ -238,7 +238,7 @@ def linear_predictions(items,reference,kind,C,minimum,exclude_artist=False):
         ref=[r for r in reference if not exclude_artist or r["artist"]!=item["artist"]]
         model=fit_linear(ref,kind,C)
         if model is None:raise RuntimeError("Training fold is missing a genre")
-        v=np.array(item["embedding"] if kind=="musicnn" else item["dsp"]).reshape(1,-1)
+        v=np.array(item["embedding"] if kind=="clap" else item["dsp"]).reshape(1,-1)
         predicted=model.predict_proba(v)[0]
         index=int(np.argmax(predicted))
         candidate=str(model.classes_[index])
@@ -261,7 +261,7 @@ for kind in ("dsp","clap"):
             validation=[train[i] for i in validation_indices]
             clf=fit_linear(fitted,kind,C)
             if clf is None:raise RuntimeError("Artist-disjoint fold lacks a genre")
-            x=np.asarray([r["embedding"] if kind=="musicnn" else r["dsp"] for r in validation])
+            x=np.asarray([r["embedding"] if kind=="clap" else r["dsp"] for r in validation])
             probs=clf.predict_proba(x)
             for row,p in zip(validation,probs):
                 index=int(np.argmax(p))
