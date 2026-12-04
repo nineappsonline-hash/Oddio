@@ -12,14 +12,14 @@ export const SESSION_COOKIE = 'aim_session';
 export const LOCALE_COOKIE = 'aim_locale';
 
 export function setDemoSession(response: NextResponse, userId: string): void {
-  response.cookies.set(SESSION_COOKIE, signSessionToken(userId), {
+  response.cookies.set(SESSION_COOKIE, signSessionToken(userId, 60 * 60 * 24 * 400), {
     httpOnly: true,
     sameSite: 'lax',
     // WebKit rejects Secure cookies on HTTP test origins. Keep them enabled
     // for every HTTPS deployment, including production and Vercel previews.
     secure: process.env.NODE_ENV === 'production' && env.siteUrl.startsWith('https://'),
     path: '/',
-    maxAge: 60 * 60 * 24 * 30,
+    maxAge: 60 * 60 * 24 * 400,
   });
 }
 
