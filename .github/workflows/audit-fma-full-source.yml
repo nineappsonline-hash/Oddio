@@ -1,0 +1,30 @@
+name: Verify commercial rights diversity in FMA Full
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/audit-fma-full-source.py'
+      - '.github/workflows/audit-fma-full-source.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Audit commercial and derivative rights from full-corpus sample
+        run: python scripts/audit-fma-full-source.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oddio-fma-full-commercial-metadata-probe
+          path: artifacts/oddio-fma-full-probe/
+          retention-days: 14
