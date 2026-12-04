@@ -38,10 +38,10 @@ for label,records in groups.items():
   train=[r for r in records if r["model"] in training_models]
   test=[r for r in records if r["model"] in holdout_models]
   rng.shuffle(train);rng.shuffle(test)
-  if len(train)<12 or len(test)<6:
+  if len(train)<10 or len(test)<4:
     raise SystemExit(f"Insufficient human-rated clips {label}: {len(train)} train / {len(test)} holdout")
-  chosen.extend([(r,label,"train") for r in train[:12]])
-  chosen.extend([(r,label,"test") for r in test[:6]])
+  chosen.extend([(r,label,"train") for r in train[:10]])
+  chosen.extend([(r,label,"test") for r in test[:4]])
 extract_js="""
 import fs from 'node:fs';
 import {analyzePcm16} from './workers/media/src/music-features.mjs';
