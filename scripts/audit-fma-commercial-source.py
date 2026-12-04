@@ -29,7 +29,7 @@ try:
          "split":split,"offset":offset,"length":20})
   rows += [x["row"] for x in result.get("rows",[])]
   if not result.get("rows"):break
- counter=collections.Counter();languages=collections.Counter();licenses=collections.Counter();examples=[]
+ counter=collections.Counter();languages=collections.Counter();licenses=collections.Counter();examples=[];audioReference=None
  for row in rows:
   summary["totalInspected"]+=1
   licenses[str(row.get("license"))]+=1
@@ -48,10 +48,16 @@ try:
   else:ok=False
   if not ok:continue
   summary["commercialDerivativeAllowed"]+=1
+  if audioReference is None:
+   audio=row.get("audio")
+   audioReference={"kind":type(audio).__name__,"keys":list(audio) if isinstance(audio,dict) else [],
+     "src":str(audio.get("src",""))[:250] if isinstance(audio,dict) else "",
+     "path":str(audio.get("path",""))[:130] if isinstance(audio,dict) else ""}
   for g in row.get("genres") or []:counter[str(g)]+=1
   languages[str(row.get("language") or "unknown")]+=1
  summary["genres"]=dict(counter);summary["languages"]=dict(languages)
  summary["licenseDistribution"]=dict(licenses);summary["metadataExamples"]=examples
+ summary["sampleAudioLocator"]=audioReference
  summary["interpretation"]="FMA allow_commercial_use and allow_derivatives are integer 0/1. This audit is a candidate list, not a per-record rights warranty."
  summary["status"]="sampled" if rows else "empty"
  if not rows:raise RuntimeError("No metadata rows")
