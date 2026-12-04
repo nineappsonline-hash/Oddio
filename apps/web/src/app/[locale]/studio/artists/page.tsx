@@ -47,14 +47,14 @@ export default async function StudioArtistsPage({
 
   return (
     <div className="studio-workspace space-y-4">
-      <header className="rounded-xl border border-[#3a5f6d] bg-[#101e25] p-3 sm:p-4">
-        <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#8fc6d5]">
+      <header className="rounded-xl border border-[#424242] bg-[#171717] p-3 sm:p-4">
+        <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#dedede]">
           ARTIST IDENTITY / PROFILES
         </p>
         <h2 className="mt-2 text-2xl font-black text-white">
           {locale === 'ar' ? 'ملفات الفنانين' : 'Artist profiles'}
         </h2>
-        <p className="mt-2 text-xs text-[#a0c0cb]">
+        <p className="mt-2 text-xs text-[#dedede]">
           {locale === 'ar'
             ? 'تحكم في أسماء الفنانين وصورهم وملفاتهم الشخصية.'
             : 'Manage your public artist profiles, names and images.'}
@@ -75,11 +75,11 @@ export default async function StudioArtistsPage({
           }
         />
       ) : (
-        <div className="divide-y divide-[#263d46] overflow-hidden rounded-xl border border-[#2e4c57] bg-[#0e1c22]">
+        <div className="divide-y divide-[#263d46] overflow-hidden rounded-xl border border-[#424242] bg-[#171717]">
           {artists.map((artist) => (
             <div
               key={artist.id}
-              className="flex flex-wrap items-center gap-3 p-3 transition-colors hover:bg-[#152831]"
+              className="flex flex-wrap items-center gap-3 p-3 transition-colors hover:bg-[#202020]"
             >
               <Artwork
                 title={artist.name}
