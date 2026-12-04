@@ -539,7 +539,7 @@ export default async function StudioTracksPage({
                       !['draft', 'ready_for_review', 'changes_requested'].includes(
                         track.reviewStatus,
                       ) ||
-                      suggestion?.source !== 'artist-reviewed-local-model-v1' ||
+                      !['artist-reviewed-local-model-v1', 'artist-reviewed-acoustic-model-v2'].includes(suggestion?.source ?? '') ||
                       typeof suggestion.genreSlug !== 'string' ||
                       !Array.isArray(suggestion.moodSlugs) ||
                       typeof suggestion.confidence !== 'number' ||
