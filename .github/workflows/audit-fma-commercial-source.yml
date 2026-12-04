@@ -1,0 +1,30 @@
+name: Audit wider real music genre data rights
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/audit-fma-commercial-source.py'
+      - '.github/workflows/audit-fma-commercial-source.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check genre metadata and recording rights, no audio downloads
+        run: python scripts/audit-fma-commercial-source.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oddio-real-genre-license-source-audit
+          path: artifacts/oddio-fma-license/
+          retention-days: 7
