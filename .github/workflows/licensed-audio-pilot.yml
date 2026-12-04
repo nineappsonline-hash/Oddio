@@ -23,8 +23,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Check FFmpeg availability
-        run: ffmpeg -hide_banner -version | head -n 1
+      - name: Install FFmpeg audio decoder
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          command -v ffmpeg
+          ffmpeg -hide_banner -version | head -n 1
       - name: Learn and evaluate actual licensed MP3 audio (non-production)
         run: python scripts/run-licensed-audio-pilot.py
       - uses: actions/upload-artifact@v4
