@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""Oddio 3-genre real-music benchmark using the previously rights-filtered FMA artifact.
+
+Non-production: all recording rights are metadata assertions; verify provenance
+before commercial release. Never publish model without sufficient artist-disjoint
+multi-genre evidence. No raw music or trained embeddings are archived.
+"""
+import collections,hashlib,json,os,pathlib,random,subprocess,tempfile,time,urllib.parse,urllib.request
+import numpy as np
+import torch
+from transformers import AutoModel
+
+ROOT=pathlib.Path("artifacts/oddio-musicnn-multigenre")
+ROOT.mkdir(parents=True,exist_ok=True)
+MANIFEST=pathlib.Path("fma-licensed-manifest/licensed-musical-tracks.json")
+DATASET="benjamin-paine/free-music-archive-small"
+API="https://datasets-server.huggingface.co"
+MODEL_ID="oriyonay/musicnn-pytorch"
+GENRES=("Electronic","Hip-Hop","Experimental")
+torch.set_num_threads(2)
+
+def request(url,limit=4*1024*1024):
+    req=urllib.request.Request(url,headers={"User-Agent":"Oddio-MusicNN-Rights-Safe-Evaluation/1.0"})
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req,timeout=50) as response:
+                body=response.read(limit+1)
+            if len(body)>limit:raise RuntimeError("Asset exceeded limit")
+            return body
+        except Exception as exc:
+            if attempt==3:raise
+            time.sleep(2*(attempt+1) if "429" not in str(exc) else 12*(attempt+1))
+def api(endpoint,params):
+    return json.loads(request(API+endpoint+"?"+urllib.parse.urlencode(params),5*1024*1024))
+
+if not MANIFEST.exists():raise SystemExit("License manifest artifact missing")
+candidates=json.loads(MANIFEST.read_text())
+if not isinstance(candidates,list) or len(candidates)<150:raise RuntimeError("Missing vetted license candidates")
+# Genre labels may be multi-valued. Keep unambiguous labels for this benchmark.
+pools={}
+for genre in GENRES:
+    items=[row for row in candidates if genre in row["genres"] and
+       not any(other in row["genres"] for other in GENRES if other!=genre)]
+    groups=collections.defaultdict(list)
+    for row in items:
+        if not row["license"].startswith(("CC-BY ","CC0 ")):continue
+        groups[row["artistKey"]].append(row)
+    if len(groups)<4:raise RuntimeError("Insufficient artists for "+genre)
+    pools[genre]=groups
+# Make globally disjoint artist sets; a multi-genre artist must not leak
+# into evaluation set via another genre.
+all_groups=collections.defaultdict(set)
+for genre,group in pools.items():
+    for artist in group:all_groups[artist].add(genre)
+rng=random.Random(20261204)
+test_artist_set=set()
+for genre in GENRES:
+    artists=sorted(pools[genre],key=lambda a:(len(all_groups[a]),a))
+    reserved=[artist for artist in artists if artist not in test_artist_set and len(all_groups[artist])==1]
+    if len(reserved)<2:raise RuntimeError("Insufficient independent test artists for "+genre)
+    test_artist_set.update(reserved[-2:])
+selected=[]
+for genre,group in pools.items():
+    training=[artist for artist in sorted(group) if artist not in test_artist_set]
+    testing=[artist for artist in sorted(group) if artist in test_artist_set]
+    if len(training)<2 or len(testing)<2:raise RuntimeError("Leakage / inadequate artists")
+    rng.shuffle(training);rng.shuffle(testing)
+    # Limit dominance by one artist, prefer 2 from 4 different artists.
+    n_train=0
+    for artist in training:
+        options=group[artist][:]
+        rng.shuffle(options)
+        for row in options[:min(3, max(1, 16//len(training)))]:
+            selected.append((row,genre,"train"));n_train+=1
+        if n_train>=12:break
+    n_test=0
+    for artist in testing:
+        options=group[artist][:]
+        rng.shuffle(options)
+        for row in options[:2]:
+            selected.append((row,genre,"test"));n_test+=1
+    if n_train<6 or n_test<2:raise RuntimeError("Insufficient track coverage "+genre)
+selected.sort(key=lambda x:(x[2],x[1],x[0]["offset"]))
+train_artists={r["artistKey"] for r,g,split in selected if split=="train"}
+test_artists={r["artistKey"] for r,g,split in selected if split=="test"}
+if train_artists & test_artists:raise RuntimeError("ARTIST LEAKAGE")
+print("Dataset candidate labels / artists:",[(g,len(pools[g])) for g in GENRES],flush=True)
+print("Selected",len(selected),"independent artists",len(train_artists),len(test_artists),flush=True)
+
+model=AutoModel.from_pretrained(MODEL_ID,trust_remote_code=True)
+model.eval()
+extract_js="""import fs from 'node:fs';
+import {analyzePcm16} from './workers/media/src/music-features.mjs';
+import {extractAudioDescriptor} from './workers/media/src/audio-descriptor.mjs';
+const pcm=fs.readFileSync(process.argv[1]);
+process.stdout.write(JSON.stringify(extractAudioDescriptor(pcm,11025,analyzePcm16(pcm,11025))));"""
+features=[]
+for i,(row,genre,split) in enumerate(selected):
+    # Re-query exact row and confirm per-record permissions & genre.
+    result=api("/rows",{"dataset":DATASET,"config":"default",
+       "split":"train","offset":row["offset"],"length":1})["rows"]
+    if len(result)!=1 or result[0]["row_idx"]!=row["offset"]:raise RuntimeError("Dataset locator mismatch")
+    src=result[0]["row"]
+    if src.get("allow_commercial_use")!=1 or src.get("allow_derivatives")!=1:
+        raise RuntimeError("Track rights changed; abort")
+    audio=src.get("audio")
+    if not isinstance(audio,list) or not audio or not isinstance(audio[0],dict):raise RuntimeError("Audio URL absent")
+    src_url=audio[0].get("src")
+    if not isinstance(src_url,str) or not src_url.startswith("https://datasets-server.huggingface.co/cached-assets/"):
+        raise RuntimeError("Unexpected media host")
+    raw=request(src_url,12*1024*1024)
+    if len(raw)<4000:raise RuntimeError("Truncated audio")
+    with tempfile.TemporaryDirectory(prefix="oddio-fma-genre-") as temp:
+        mp3=pathlib.Path(temp)/"track.mp3";mp3.write_bytes(raw)
+        pcm=subprocess.run(["ffmpeg","-nostdin","-loglevel","error","-i",str(mp3),
+             "-t","28","-ac","1","-ar","11025","-f","s16le","pipe:1"],
+             capture_output=True,check=True,timeout=35).stdout
+        pcmfile=pathlib.Path(temp)/"clip.pcm";pcmfile.write_bytes(pcm)
+        info=json.loads(subprocess.run(["node","--input-type=module","-e",extract_js,str(pcmfile)],
+             capture_output=True,check=True,text=True,timeout=35).stdout)
+        if not info:raise RuntimeError("Invalid audio sample")
+        with torch.inference_mode():
+            emb=model.extract_embeddings(str(mp3),layer="penultimate",pool="mean")
+        if isinstance(emb,torch.Tensor):emb=emb.detach().cpu().numpy()
+        emb=np.asarray(emb,dtype=float).ravel()
+        if len(emb)<16 or not np.isfinite(emb).all():raise RuntimeError("Corrupt embedding")
+        emb/=np.linalg.norm(emb)+1e-12
+    features.append({"id":str(row["offset"]),"artist":row["artistKey"],"genre":genre,
+       "split":split,"dsp":info["values"],"embedding":emb.tolist(),
+       "audioSha256":hashlib.sha256(raw).hexdigest()})
+    if (i+1)%5==0:print("Extracted",i+1,"/",len(selected),flush=True)
+
+train=[x for x in features if x["split"]=="train"]
+test=[x for x in features if x["split"]=="test"]
+def scores(query,reference,kind,k):
+    a=np.asarray([x["embedding"] if kind=="musicnn" else x["dsp"] for x in reference])
+    b=np.asarray(query["embedding"] if kind=="musicnn" else query["dsp"])
+    if kind=="musicnn":dist=1-a@b
+    else:
+        widths=np.maximum(.04,np.percentile(a,90,axis=0)-np.percentile(a,10,axis=0))
+        dist=np.sqrt(np.mean(((a-b)/widths)**2,axis=1))
+    votes=collections.defaultdict(float)
+    for idx in np.argsort(dist)[:k]:
+        votes[reference[idx]["genre"]]+=1/max(.05,float(dist[idx]))
+    values=sorted(votes.items(),key=lambda item:-item[1])
+    return values[0][0],values[0][1]/sum(votes.values())
+def assess(items,reference,kind,k,min_share,exclude_artist=False):
+    result=[]
+    for item in items:
+        ref=[r for r in reference if not exclude_artist or r["artist"]!=item["artist"]]
+        if len(ref)<k:raise RuntimeError("Not enough non-leaking neighbors")
+        genre,confidence=scores(item,ref,kind,k)
+        accepted=genre if confidence>=min_share else None
+        result.append({"id":item["id"],"actual":item["genre"],"prediction":accepted,
+            "candidate":genre,"voteShare":round(confidence,3)})
+    return result
+def summary(predictions):
+    accepted=[x for x in predictions if x["prediction"] is not None]
+    hits=sum(x["prediction"]==x["actual"] for x in accepted)
+    return {"total":len(predictions),"covered":len(accepted),"correct":hits,
+        "coverage":len(accepted)/len(predictions),
+        "precision":hits/len(accepted) if accepted else None,
+        "accuracyAll":hits/len(predictions),
+        "perGenre":{g:{"total":sum(x["actual"]==g for x in predictions),
+            "correct":sum(x["actual"]==g and x["prediction"]==g for x in predictions)} for g in GENRES}}
+report={"researchOnly":True,"productionApproved":False,
+  "recordingLicense":"Per-track CC BY or CC0, commercial and derivative reuse flags",
+  "modelCardLicense":"Apache-2.0; upstream checkpoint provenance requires review",
+  "training":len(train),"holdout":len(test),"trainingArtists":len(train_artists),
+  "testArtists":len(test_artists),"genres":GENRES}
+for kind in ["dsp","musicnn"]:
+    configs=[(k,t) for k in [1,3,5] for t in [.5,.65,.75,.85]]
+    candidate=[]
+    for k,t in configs:
+        cv=assess(train,train,kind,k,t,exclude_artist=True)
+        stats=summary(cv)
+        # Abstentions count as incorrect, so precision alone cannot win by refusing everything.
+        score=stats["accuracyAll"]
+        candidate.append((score,stats["coverage"],k,t,stats))
+    candidate.sort(key=lambda p:(-p[0],-p[1],p[2],p[3]))
+    _,_,k,t,validation=candidate[0]
+    final=summary(assess(test,train,kind,k,t))
+    report[kind]={"selected":{"neighbors":k,"minVoteShare":t},
+       "artistExcludedTrainingValidation":validation,
+       "untouchedArtistDisjointTest":final}
+(ROOT/"comparison-report.json").write_text(json.dumps(report,indent=2))
+print("MULTIGENRE_EVALUATION:",json.dumps(report,indent=2),flush=True)
