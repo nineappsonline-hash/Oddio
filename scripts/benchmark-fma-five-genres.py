@@ -12,6 +12,7 @@ from transformers import AutoModel
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import make_pipeline
+from sklearn.model_selection import GroupKFold
 
 ROOT=pathlib.Path("artifacts/oddio-musicnn-five-genres")
 ROOT.mkdir(parents=True,exist_ok=True)
@@ -235,14 +236,32 @@ def linear_predictions(items,reference,kind,C,minimum,exclude_artist=False):
             "prediction":candidate if confidence>=minimum else None,
             "candidate":candidate,"voteShare":round(confidence,3)})
     return rows
+# GroupKFold uses completely independent artists in each validation fold.
+# Fit once per fold/C, then evaluate every threshold from its cached scores:
+# don't retrain once per song/threshold, which is expensive and unnecessary.
 for kind in ("dsp","musicnn"):
     best=None
+    groups=[r["artist"] for r in train]
+    splits=list(GroupKFold(n_splits=4).split(train,groups=groups))
     for C in (.01,.1,1.0):
+        raw_predictions=[]
+        for fit_indices,validation_indices in splits:
+            fitted=[train[i] for i in fit_indices]
+            validation=[train[i] for i in validation_indices]
+            clf=fit_linear(fitted,kind,C)
+            if clf is None:raise RuntimeError("Artist-disjoint fold lacks a genre")
+            x=np.asarray([r["embedding"] if kind=="musicnn" else r["dsp"] for r in validation])
+            probs=clf.predict_proba(x)
+            for row,p in zip(validation,probs):
+                index=int(np.argmax(p))
+                raw_predictions.append({"id":row["id"],"actual":row["genre"],
+                  "candidate":str(clf.classes_[index]),"probability":float(p[index])})
         for minimum in (.2,.3,.4,.5):
-            cv=summary(linear_predictions(train,train,kind,C,minimum,True))
-            # Correct per-class recall matters more than generic majority hits.
-            macro=sum(
-                cv["perGenre"][g]["correct"]/max(1,cv["perGenre"][g]["total"])
+            predictions=[{"id":p["id"],"actual":p["actual"],
+                "prediction":p["candidate"] if p["probability"]>=minimum else None}
+                for p in raw_predictions]
+            cv=summary(predictions)
+            macro=sum(cv["perGenre"][g]["correct"]/max(1,cv["perGenre"][g]["total"])
                 for g in GENRES)/len(GENRES)
             score=macro*.8+cv["accuracyAll"]*.2
             key=(score,cv["coverage"],-C,-minimum)
@@ -250,7 +269,8 @@ for kind in ("dsp","musicnn"):
     _,C,minimum,validation=best
     final=summary(linear_predictions(test,train,kind,C,minimum))
     report["linear_"+kind]={
-        "selectedOnTrainingArtistsOnly":{"regularizationC":C,"minProbability":minimum},
+        "selectedOnTrainingArtistsOnly":{"regularizationC":C,
+            "minProbability":minimum,"crossValidation":"4-fold artist-disjoint"},
         "artistExcludedTrainingValidation":validation,
         "newIndependentArtistHoldout":final}
 # IMPORTANT: This test cohort was already inspected for the kNN baseline.
