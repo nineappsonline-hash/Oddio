@@ -75,7 +75,7 @@ export function LyricsAdminEditor({ trackId, srt, plainText, cues, rtl, onSaved 
           {notice && <span role="status" className="text-xs text-[#a4d7df]">{notice}</span>}
         </div>
       ) : (
-        <div className="absolute inset-0 z-40 flex min-h-0 flex-col gap-3 overflow-hidden rounded-[24px] border border-[#6da9b8]/40 bg-[#0a1e27] p-3 text-start shadow-2xl lg:static lg:mt-3 lg:max-h-[420px]">
+        <div className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] top-[max(12px,env(safe-area-inset-top))] z-[200] flex min-h-0 flex-col gap-3 overflow-hidden rounded-[24px] border border-[#6da9b8]/40 bg-[#0a1e27] p-3 text-start shadow-2xl lg:static lg:mt-3 lg:max-h-[420px]">
           <div className="flex shrink-0 items-center justify-between gap-2">
             <strong className="text-xs font-bold text-white">{rtl ? 'تعديل الكلمات' : 'Edit lyrics'}</strong>
             <button type="button" aria-label={rtl ? 'إلغاء' : 'Cancel'} onClick={() => setEditing(false)}
