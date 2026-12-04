@@ -56,7 +56,7 @@ export default async function ArtistInsightsPage({
   return (
     <main className="studio-workspace space-y-3 pb-8">
       <header className="space-y-2">
-        <p className="text-[10px] font-black uppercase tracking-[.19em] text-[#dedede]">
+        <p className="text-[10px] font-black uppercase tracking-[.19em] text-[#f3f3f3]">
           ODDIO ARTIST STUDIO
         </p>
         <h1 className="text-[27px] font-black tracking-tight text-white">
@@ -111,7 +111,7 @@ export default async function ArtistInsightsPage({
               title={`${item.date}: ${number(item.qualifiedPlays)}`}
             >
               <div
-                className="min-h-[2px] rounded-t bg-[#303030] transition-colors group-hover:bg-[#474747]"
+                className="min-h-[2px] rounded-t bg-[#202020] transition-colors group-hover:bg-[#303030]"
                 style={{ height: `${Math.max(2, (item.qualifiedPlays / max) * 100)}%` }}
               />
             </div>
