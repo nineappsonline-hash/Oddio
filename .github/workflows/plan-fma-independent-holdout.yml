@@ -1,0 +1,37 @@
+name: Plan wider five-genre artist-independent holdout
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/plan-fma-independent-holdout.py'
+      - '.github/workflows/plan-fma-independent-holdout.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Load previously audited candidate manifest
+        uses: actions/download-artifact@v4
+        with:
+          name: oddio-genre-full-candidate-manifest
+          run-id: 47333050910
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: fma-licensed-manifest
+      - name: Split globally by recording artist and balance genres
+        run: python scripts/plan-fma-independent-holdout.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oddio-bigger-independent-genre-holdout-plan
+          path: artifacts/oddio-fma-holdout-plan/
+          if-no-files-found: warn
+          retention-days: 14
