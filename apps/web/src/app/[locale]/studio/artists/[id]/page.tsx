@@ -49,10 +49,10 @@ export default async function EditArtistPage({
   return (
     <div className="studio-workspace space-y-5">
       <PageHeader title={t('studio.editArtist')} subtitle={artist.name} />
-      <div className="rounded-[20px] border border-[#365c69] bg-[#162d37] p-3 sm:p-5">
+      <div className="rounded-[20px] border border-[#424242] bg-[#202020] p-3 sm:p-5">
         <ArtistProfileForm locale={locale} artist={artist} />
       </div>
-      <div className="rounded-[20px] border border-[#365c69] bg-[#162d37] p-3 sm:p-5">
+      <div className="rounded-[20px] border border-[#424242] bg-[#202020] p-3 sm:p-5">
         <ArtistSearchAliases
           artistId={artist.id}
           initial={artist.searchAliases ?? []}
