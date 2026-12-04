@@ -86,6 +86,21 @@ train=[{k:v for k,v in f.items() if k not in ("split","source","license","licens
 test=[f for f in features if f["split"]=="test"]
 inputpath=ROOT/"pilot-descriptors.json"
 inputpath.write_text(json.dumps({"train":train,"test":test}))
+# Save a reproducible experimental descriptor index, NOT a deployable model.
+# Explicitly marked invalid for suggestAcousticTags() release gating.
+candidate={
+  "schemaVersion":2,
+  "source":"freetzan-uploader-genre-research-only",
+  "genreLabels":genres,
+  "moodLabels":[],
+  "examples":train,
+  "trainingDiagnostics":{"realAudioTracks":len(train),"genreClasses":len(genres),"moodGroundTruth":False},
+  "heldoutValidation":{"passed":False,"metrics":{"coverage":0,"precision":0,
+     "macroRecall":0,"moodPrecision":0,"moodRecall":0}},
+  "deploymentProhibited":True,
+  "reason":"Limited artist-disjoint heldout set and missing independently reviewed mood ground truth."
+}
+(ROOT/"research-only-candidate.json").write_text(json.dumps(candidate,indent=2))
 measure="""
 import fs from 'node:fs';
 import {predictAcousticTags} from './workers/media/src/acoustic-tag-classifier.mjs';
