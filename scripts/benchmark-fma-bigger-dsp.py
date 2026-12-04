@@ -37,6 +37,12 @@ def fetch(url,limit=14*1024*1024):
    time.sleep(3*(attempt+1) if "429" not in str(exc) else 14*(attempt+1))
 def query(params):
  return json.loads(fetch(API+"/rows?"+urllib.parse.urlencode(params),5*1024*1024))
+# Resolve the official label enum; never trust a displayed manifest license by itself.
+first=json.loads(fetch(API+"/first-rows?"+urllib.parse.urlencode(
+ {"dataset":DATASET,"config":"default","split":"train"}),5*1024*1024))
+schema={item["name"]:item["type"] for item in first["features"]}
+license_names=schema["license"]["names"]
+genre_names=schema["genres"]["feature"]["names"]
 node_js="""import fs from 'node:fs';
 import {analyzePcm16} from './workers/media/src/music-features.mjs';
 import {extractAudioDescriptor} from './workers/media/src/audio-descriptor.mjs';
@@ -54,6 +60,16 @@ for i,row in enumerate(both):
  if (src.get("artist") or "").strip().casefold()!=row["artist"]:raise RuntimeError("Artist changed")
  if src.get("allow_commercial_use")!=1 or src.get("allow_derivatives")!=1:
   raise RuntimeError("No recording reuse permission")
+ license_index=src.get("license")
+ if type(license_index) is not int or license_index>=len(license_names):
+  raise RuntimeError("Unknown license code")
+ license_name=license_names[license_index]
+ if not license_name.startswith(("CC-BY ","CC0 ")) or license_name!=row["license"]:
+  raise RuntimeError("Source license is not approved")
+ source_genres={genre_names[i] for i in (src.get("genres") or [])
+                if type(i) is int and 0<=i<len(genre_names)}
+ if row["genre"] not in source_genres:
+  raise RuntimeError("Source genre label changed")
  audio=src.get("audio")
  if not isinstance(audio,list) or not audio or not isinstance(audio[0],dict):raise RuntimeError("Missing audio")
  url=audio[0].get("src","")
