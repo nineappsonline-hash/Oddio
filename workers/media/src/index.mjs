@@ -29,6 +29,8 @@ import { promisify } from 'node:util';
 import { analyzePcm16 } from './music-features.mjs';
 import { fingerprintPcm16, compareFingerprints } from './audio-fingerprint.mjs';
 import { suggestArtistTags } from './music-classifier.mjs';
+import { extractAudioDescriptor } from './audio-descriptor.mjs';
+import { suggestAcousticTags } from './acoustic-tag-classifier.mjs';
 
 const execFileAsync = promisify(execFile);
 
@@ -180,15 +182,30 @@ async function extractMusicFeatures(inputPath) {
   );
   const analysis = analyzePcm16(stdout, sampleRate);
   const fingerprint = fingerprintPcm16(stdout, sampleRate);
+  const descriptor = extractAudioDescriptor(stdout, sampleRate, analysis);
   let tagSuggestion = null;
-  if (process.env.ODDIO_CLASSIFIER_MODEL_PATH && fingerprint) {
+  // Explicit configuration only: an unvalidated/absent model must abstain.
+  // V2 uses timbre, energy and rhythm, not a same-song fingerprint.
+  if (process.env.ODDIO_ACOUSTIC_MODEL_PATH && descriptor) {
+    try {
+      const model = JSON.parse(
+        await fsp.readFile(process.env.ODDIO_ACOUSTIC_MODEL_PATH, 'utf8'),
+      );
+      tagSuggestion = suggestAcousticTags(descriptor, model);
+    } catch (error) {
+      log('warn', 'optional acoustic classifier unavailable', {
+        reason: error instanceof Error ? error.name : 'invalid_model',
+      });
+    }
+  }
+  if (!tagSuggestion && process.env.ODDIO_CLASSIFIER_MODEL_PATH && fingerprint) {
     try {
       const model = JSON.parse(
         await fsp.readFile(process.env.ODDIO_CLASSIFIER_MODEL_PATH, 'utf8'),
       );
       tagSuggestion = suggestArtistTags(fingerprint, model);
     } catch (error) {
-      log('warn', 'optional reviewed classifier unavailable', {
+      log('warn', 'optional reviewed fingerprint classifier unavailable', {
         reason: error instanceof Error ? error.name : 'invalid_model',
       });
     }
