@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   benchmark:
@@ -20,6 +21,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Load successfully audited FMA music and license manifest
+        uses: actions/download-artifact@v4
+        with:
+          name: oddio-full-genre-rights-manifest
+          run-id: 47330698282
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: fma-licensed-manifest
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
