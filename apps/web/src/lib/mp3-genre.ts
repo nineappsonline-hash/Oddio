@@ -56,18 +56,18 @@ function normalize(label: string): string {
     .trim().replace(/\s+/g,' ');
 }
 function labels(raw: string): string[] {
-  const values = raw.replace(/\\0/g,';').split(/[;,/]/g).map(x=>x.trim()).filter(Boolean);
+  const values = raw.replace(/\0/g,';').split(/[;,/]/g).map(x=>x.trim()).filter(Boolean);
   const found: string[] = [];
   for (const value of values) {
     // ID3v2 TCON: "(17)", "(17)Rock", "Rock", or NUL-separated genres.
-    const encoded = /^\\((\\d{1,3})\\)(.*)$/.exec(value);
+    const encoded = /^\((\d{1,3})\)(.*)$/.exec(value);
     if (encoded) {
       const mapped = LEGACY_GENRES[Number(encoded[1])];
       if (mapped) found.push(mapped);
       if (encoded[2].trim()) found.push(encoded[2].trim());
       continue;
     }
-    const match = /^(\\d{1,3})$/.exec(value);
+    const match = /^(\d{1,3})$/.exec(value);
     found.push(match ? (LEGACY_GENRES[Number(match[1])] ?? '') : value);
   }
   return found.filter(Boolean);
