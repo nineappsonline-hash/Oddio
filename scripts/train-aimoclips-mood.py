@@ -38,9 +38,9 @@ for label,records in groups.items():
   train=[r for r in records if r["model"] in training_models]
   test=[r for r in records if r["model"] in holdout_models]
   rng.shuffle(train);rng.shuffle(test)
-  if len(train)<10 or len(test)<4:
+  if len(train)<18 or len(test)<4:
     raise SystemExit(f"Insufficient human-rated clips {label}: {len(train)} train / {len(test)} holdout")
-  chosen.extend([(r,label,"train") for r in train[:10]])
+  chosen.extend([(r,label,"train") for r in train[:18]])
   chosen.extend([(r,label,"test") for r in test[:4]])
 extract_js="""
 import fs from 'node:fs';
@@ -79,29 +79,9 @@ candidate={"schemaVersion":2,"source":"AImoclips human-rated CC BY 4.0 research 
 # A production model requires a separate, bigger, independent test, approved labels
 # and reviewed rights before release. These are pilot descriptors only.
 (OUT/"experimental-descriptors.json").write_text(json.dumps(candidate,indent=2))
-measure_js="""
-import fs from 'node:fs';
-const d=JSON.parse(fs.readFileSync(process.argv[1]));
-const dist=(a,b)=>Math.sqrt(a.values.reduce((s,v,i)=>s+(v-b.values[i])**2,0)/a.values.length);
-const predictions=d.holdout.map(row=>{
-  const close=d.train.map(item=>({distance:dist(row.descriptor,item.descriptor),label:item.label}))
-    .sort((a,b)=>a.distance-b.distance).slice(0,5);
-  const votes={};for(const x of close)votes[x.label]=(votes[x.label]||0)+1/Math.max(.05,x.distance);
-  const ranked=Object.entries(votes).sort((a,b)=>b[1]-a[1]);
-  const best=ranked[0];const sum=ranked.reduce((n,r)=>n+r[1],0);
-  const confidence=best[1]/sum;
-  const predicted=confidence>=.65?best[0]:null;
-  return {id:row.id,sourceModel:row.model,actual:row.label,predicted,confidence:+confidence.toFixed(3)};
-});
-const classified=predictions.filter(x=>x.predicted);
-const right=classified.filter(x=>x.actual===x.predicted);
-const n=predictions.length;
-console.log(JSON.stringify({total:n,covered:classified.length,correct:right.length,
-  coverage:classified.length/n,precisionOnCovered:classified.length?right.length/classified.length:null,
-  classes:d.mood_labels,predictions},null,2));
-"""
 filepath=OUT/"experimental-descriptors.json"
-p=subprocess.run(["node","--input-type=module","-e",measure_js,str(filepath)],capture_output=True,text=True,check=True,timeout=30)
+p=subprocess.run(["node","scripts/evaluate-mood-descriptors.mjs",str(filepath)],
+    capture_output=True,text=True,check=True,timeout=30)
 report=json.loads(p.stdout)
 report.update({"dataset":"HunRotation/AImoclips","license":"CC BY 4.0","train":len(candidate["train"]),
  "holdout":len(candidate["holdout"]),"generator_holdout_models":sorted(holdout_models),
