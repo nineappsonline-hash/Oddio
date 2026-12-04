@@ -125,21 +125,30 @@ def neighbors(q,examples,method):
         dist=np.sqrt(np.mean(((ref-vec)/scale)**2,axis=1))
     return [(examples[i],float(dist[i])) for i in np.argsort(dist)]
 def infer(q,examples,method,k,minimum_share):
-    nearby=neighbors(q,examples,method)[:k]
-    weight=collections.Counter()
-    for item,distance in nearby:weight[item["genre"]]+=1/max(.06,distance)
-    winner,w=weight.most_common(1)[0]
-    share=w/sum(weight.values())
-    return winner if share>=minimum_share else None
+    # One neighbour PER ARTIST: do not let an album of near-identical tracks
+    # masquerade as independent agreement or produce fake 100% confidence.
+    unique=[]
+    seen=set()
+    for item,d in neighbors(q,examples,method):
+        if item["artist"] in seen:continue
+        unique.append((item,d));seen.add(item["artist"])
+        if len(unique)>=k:break
+    if len(unique)<k:return None
+    weights=collections.Counter()
+    for item,d in unique:weights[item["genre"]]+=1/max(.06,d)
+    candidate,votes=weights.most_common(1)[0]
+    share=votes/sum(weights.values())
+    # Share is only an uncalibrated vote agreement metric, not probability.
+    return candidate if share>=minimum_share else None
 report={"productionApproved":False,"researchOnly":True,"source":DATASET,
   "sourceLicense":"Per-track CC BY/CC0 plus affirmative commercial and derivative permission",
   "checkpoint":MODEL_ID,"checkpointUpstreamRightsApproved":False,
   "genreClasses":list(TARGETS),"trainCount":len(train),"testCount":len(holdout),
   "trainArtists":len(train_ids),"testArtists":len(test_ids),
-  "warning":"Small holdout; no production accuracy claim."}
+  "warning":"Small holdout; no production accuracy claim. Voting consensus across separate artists, NOT calibrated probability."}
 for method in ("dsp","musicnn"):
     ranked=[]
-    for k in (1,3,5):
+    for k in (3,5):
         for margin in (.55,.7,.85):
             validation=[]
             for row in train:
