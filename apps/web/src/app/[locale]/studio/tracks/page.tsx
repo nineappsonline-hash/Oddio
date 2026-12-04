@@ -552,7 +552,7 @@ export default async function StudioTracksPage({
                         trackId={track.id}
                         locale={locale}
                         proposal={{
-                          source: suggestion.source,
+                          source: suggestion.source!,
                           genreSlug: suggestion.genreSlug,
                           moodSlugs: suggestion.moodSlugs,
                           confidence: suggestion.confidence,
