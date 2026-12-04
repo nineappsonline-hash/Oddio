@@ -3797,3 +3797,36 @@ body {
     padding: 8px 10px;
   }
 }
+
+/* Desktop mini-player: keep the seek timeline and elapsed time INSIDE
+   the bordered player. Previously they shared the tightly packed flex row
+   and could wrap/overlap the frame on admin pages and narrow windows.
+   Do not clip overflow, because the player options menu must stay usable. */
+@media (min-width: 1024px) {
+  .oddio-player-bar.oddio-top-mini-player {
+    box-sizing: border-box;
+    min-height: 88px;
+    max-width: 100%;
+    align-items: flex-start;
+  }
+
+  .oddio-player-bar.oddio-top-mini-player .oddio-player-desktop-seek {
+    position: absolute;
+    inset-inline-start: clamp(195px, 30%, 345px);
+    inset-inline-end: clamp(120px, 17%, 230px);
+    bottom: 9px;
+    min-width: 0;
+    height: 18px;
+    margin: 0;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .oddio-player-bar.oddio-top-mini-player .oddio-player-desktop-seek input[type='range'] {
+    display: block;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    flex: 1 1 0;
+  }
+}
