@@ -1,0 +1,32 @@
+name: Audit licensed music for Oddio classifier
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/audit-open-audio.py'
+      - '.github/workflows/audit-open-audio.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit-license:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Inspect per-track reuse rights without downloading audio
+        run: python scripts/audit-open-audio.py
+      - name: Save audit and allowed track ids
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oddio-licensed-dataset-audit
+          path: artifacts/oddio-acoustic-data/
+          retention-days: 7
+          if-no-files-found: warn
