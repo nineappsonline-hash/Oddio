@@ -69,7 +69,7 @@ export function StudioTrackActions({
             aria-modal="true"
             aria-labelledby="studio-submit-title"
             dir={ar ? 'rtl' : 'ltr'}
-            className="w-full max-w-md rounded-[20px] border border-[#426c7c] bg-[#142b35] p-5 text-white shadow-2xl sm:p-6"
+            className="w-full max-w-md rounded-[20px] border border-[#484848] bg-[#171717] p-5 text-white shadow-2xl sm:p-6"
             onKeyDown={(event) => {
               if (event.key === 'Escape') setConfirmOpen(false);
             }}
@@ -77,7 +77,7 @@ export function StudioTrackActions({
             <h2 id="studio-submit-title" className="text-lg font-black">
               {ar ? 'إرسال الأغنية للمراجعة؟' : 'Send track for review?'}
             </h2>
-            <p className="mt-3 text-sm leading-6 text-[#b2ccd5]">
+            <p className="mt-3 text-sm leading-6 text-[#eeeeee]">
               {ar
                 ? 'هيتم إرسال الأغنية لفريق المراجعة. تأكد من بياناتها وحقوق استخدامها قبل التأكيد.'
                 : 'This sends your track to the moderation team. Check its details and distribution rights first.'}
@@ -87,7 +87,7 @@ export function StudioTrackActions({
                 type="button"
                 autoFocus
                 onClick={() => setConfirmOpen(false)}
-                className="min-h-11 rounded-xl border border-[#4a6571] bg-[#223a44] px-4 text-sm font-bold text-white"
+                className="min-h-11 rounded-xl border border-[#484848] bg-[#262626] px-4 text-sm font-bold text-white"
               >
                 {ar ? 'إلغاء' : 'Cancel'}
               </button>
@@ -95,7 +95,7 @@ export function StudioTrackActions({
                 type="button"
                 disabled={pending}
                 onClick={() => void onClick()}
-                className="min-h-11 rounded-xl border border-[#5a9bae] bg-[#1b637b] px-4 text-sm font-extrabold text-white disabled:opacity-50"
+                className="min-h-11 rounded-xl border border-[#484848] bg-[#262626] px-4 text-sm font-extrabold text-white disabled:opacity-50"
               >
                 {ar ? 'تأكيد الإرسال' : 'Confirm submission'}
               </button>
