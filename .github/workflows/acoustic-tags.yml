@@ -1,0 +1,27 @@
+name: Acoustic genre and mood checks
+
+on:
+  push:
+    branches: [main, cloudflare-migration]
+    paths:
+      - 'workers/media/src/audio-descriptor.mjs'
+      - 'workers/media/src/acoustic-tag-classifier.mjs'
+      - 'scripts/acoustic-tag-classifier.test.mjs'
+      - 'scripts/train-acoustic-tags.mjs'
+      - '.github/workflows/acoustic-tags.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unit tests — audio features, genre and mood prediction gates
+        run: node --test scripts/acoustic-tag-classifier.test.mjs
