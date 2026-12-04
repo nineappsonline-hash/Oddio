@@ -48,13 +48,13 @@ export default async function StudioArtistsPage({
   return (
     <div className="studio-workspace space-y-4">
       <header className="rounded-xl border border-[#424242] bg-[#171717] p-3 sm:p-4">
-        <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#dedede]">
+        <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#f3f3f3]">
           ARTIST IDENTITY / PROFILES
         </p>
         <h2 className="mt-2 text-2xl font-black text-white">
           {locale === 'ar' ? 'ملفات الفنانين' : 'Artist profiles'}
         </h2>
-        <p className="mt-2 text-xs text-[#dedede]">
+        <p className="mt-2 text-xs text-[#f3f3f3]">
           {locale === 'ar'
             ? 'تحكم في أسماء الفنانين وصورهم وملفاتهم الشخصية.'
             : 'Manage your public artist profiles, names and images.'}
@@ -79,7 +79,7 @@ export default async function StudioArtistsPage({
           {artists.map((artist) => (
             <div
               key={artist.id}
-              className="flex flex-wrap items-center gap-3 p-3 transition-colors hover:bg-[#202020]"
+              className="flex flex-wrap items-center gap-3 p-3 transition-colors hover:bg-[#171717]"
             >
               <Artwork
                 title={artist.name}
