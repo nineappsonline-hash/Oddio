@@ -56,7 +56,7 @@ export default async function ArtistInsightsPage({
   return (
     <main className="studio-workspace space-y-3 pb-8">
       <header className="space-y-2">
-        <p className="text-[10px] font-black uppercase tracking-[.19em] text-[#8fc8d8]">
+        <p className="text-[10px] font-black uppercase tracking-[.19em] text-[#dedede]">
           ODDIO ARTIST STUDIO
         </p>
         <h1 className="text-[27px] font-black tracking-tight text-white">
@@ -76,7 +76,7 @@ export default async function ArtistInsightsPage({
         {cards.map(({ label, value }) => (
           <div
             key={label}
-            className="rounded-xl border border-[#355563] bg-[#101e25] p-4"
+            className="rounded-xl border border-[#424242] bg-[#171717] p-4"
           >
             <p className="text-xs text-muted">{label}</p>
             <p className="mt-2 text-2xl font-extrabold tabular-nums text-ink">
@@ -86,7 +86,7 @@ export default async function ArtistInsightsPage({
         ))}
       </section>
 
-      <section className="rounded-xl border border-[#355563] bg-[#101e25] p-3">
+      <section className="rounded-xl border border-[#424242] bg-[#171717] p-3">
         <div className="mb-5">
           <h2 className="text-xl font-bold">
             {ar ? 'الاستماعات اليومية · آخر 30 يوم' : 'Daily listens · last 30 days'}
@@ -111,7 +111,7 @@ export default async function ArtistInsightsPage({
               title={`${item.date}: ${number(item.qualifiedPlays)}`}
             >
               <div
-                className="min-h-[2px] rounded-t bg-[#3a8399] transition-colors group-hover:bg-[#75bdd0]"
+                className="min-h-[2px] rounded-t bg-[#303030] transition-colors group-hover:bg-[#474747]"
                 style={{ height: `${Math.max(2, (item.qualifiedPlays / max) * 100)}%` }}
               />
             </div>
@@ -128,7 +128,7 @@ export default async function ArtistInsightsPage({
         </p>
       </section>
 
-      <section className="rounded-xl border border-[#355563] bg-[#101e25] p-3">
+      <section className="rounded-xl border border-[#424242] bg-[#171717] p-3">
         <div className="mb-5 flex flex-wrap justify-between gap-3">
           <h2 className="text-xl font-bold">
             {ar ? 'أداء كل أغنية' : 'Track performance'}
@@ -141,7 +141,7 @@ export default async function ArtistInsightsPage({
           </Link>
         </div>
         {report.tracks.length ? (
-          <div className="overflow-x-auto rounded-xl border border-[#385967]">
+          <div className="overflow-x-auto rounded-xl border border-[#424242]">
             <table className="w-full min-w-[520px] text-start text-sm">
               <thead className="border-b border-white/10 text-xs text-muted">
                 <tr>
