@@ -19,7 +19,7 @@ export const PlayerSeekProgress = memo(function PlayerSeekProgress({
   const seek = usePlayer((state) => state.seek);
   const progress = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
   return (
-    <div className="hidden min-w-0 flex-1 items-center gap-3 lg:flex">
+    <div className="oddio-player-desktop-seek hidden min-w-0 items-center gap-3 lg:flex">
       <span className="shrink-0 text-xs tabular-nums text-white/75">
         {formatDuration(currentTime * 1000)} / {formatDuration(duration * 1000)}
       </span>
