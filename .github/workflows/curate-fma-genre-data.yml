@@ -1,0 +1,30 @@
+name: Curate FMA licensed real music genres
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/curate-fma-genre-data.py'
+      - '.github/workflows/curate-fma-genre-data.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  curate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Resolve rights across FMA music corpus (metadata only)
+        run: python scripts/curate-fma-genre-data.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oddio-full-genre-rights-manifest
+          path: artifacts/oddio-fma-curation/
+          retention-days: 14
