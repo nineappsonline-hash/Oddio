@@ -73,3 +73,19 @@ test('bad heldout metrics never allow production suggestions',()=>{
   }};
   assert.equal(suggestAcousticTags(descriptor(.18),model),null);
 });
+
+test('repeated tracks from one artist cannot fake independent genre consensus',()=>{
+  const rows=[
+    ...Array.from({length:4},(_,i)=>({
+      id:'clone-'+i,artistId:'same-artist',genreSlug:'electronic',
+      moodSlugs:[],descriptor:descriptor(.201)})),
+    ...Array.from({length:3},(_,i)=>({
+      id:'other-electronic-'+i,artistId:'electronic-artist-'+i,
+      genreSlug:'electronic',moodSlugs:[],descriptor:descriptor(.202)})),
+    ...Array.from({length:7},(_,i)=>({
+      id:'ambient-'+i,artistId:'ambient-artist-'+i,
+      genreSlug:'ambient',moodSlugs:[],descriptor:descriptor(.211)})),
+  ];
+  const model={schemaVersion:2,examples:rows};
+  assert.equal(predictAcousticTags(descriptor(.2),model),null);
+});
