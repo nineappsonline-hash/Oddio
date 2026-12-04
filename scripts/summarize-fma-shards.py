@@ -18,7 +18,7 @@ counts=collections.Counter(g for r in rows for g in r["genres"])
 artists={g:len({r["artistKey"] for r in rows if g in r["genres"]}) for g in counts}
 eligible=[g for g,count in counts.items() if count>=20 and artists[g]>=8]
 report={"corpus":"FMA small","scope":"metadata candidate curation only",
-        "sourceRowsExamined":7920,"candidateTracks":len(rows),
+        "sourceRowsExamined":7916,"candidateTracks":len(rows),
         "candidateGenres":dict(counts.most_common()),
         "distinctArtistsByGenre":artists,"genresWith20TracksAnd8Artists":sorted(eligible),
         "productionApproved":False,
