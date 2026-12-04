@@ -9,7 +9,7 @@ const catalog = [
 ] as Genre[];
 
 function sample(bytes: Uint8Array): File {
-  const blob = new Blob([bytes], { type: 'audio/mpeg' });
+  const blob = new Blob([bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer], { type: 'audio/mpeg' });
   return Object.assign(blob, { name: 'demo.mp3' }) as File;
 }
 function tagged(text: string): File {
