@@ -178,16 +178,16 @@ export default async function StudioTracksPage({
 
   return (
     <div className="studio-workspace space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#28434c] bg-[#0b171c] p-3 sm:p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#424242] bg-[#171717] p-3 sm:p-4">
         <div className="flex items-center gap-4">
-          <div className="grid h-10 w-10 place-items-center rounded-lg border border-[#176977] bg-[#07333d] text-[#32d4e0]">
+          <div className="grid h-10 w-10 place-items-center rounded-lg border border-[#424242] bg-[#202020] text-[#dedede]">
             <Music2 size={25} />
           </div>
           <div>
             <h1 className="text-xl font-black text-white sm:text-2xl">
               {locale === 'ar' ? 'أغانيك' : 'Your Tracks'}
             </h1>
-            <p className="mt-1 text-xs text-[#a2b9c2]">
+            <p className="mt-1 text-xs text-[#dedede]">
               {locale === 'ar'
                 ? 'تابع أغانيك وحالة المراجعة والنشر.'
                 : 'Manage your music, reviews, and publishing status.'}
@@ -195,7 +195,7 @@ export default async function StudioTracksPage({
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-xs text-[#8caeba]">
+          <span className="text-xs text-[#dedede]">
             {t('studio.quotaRemaining', {
               remaining: String(data.quota.remaining),
               limit: String(data.quota.dailyLimit),
@@ -203,7 +203,7 @@ export default async function StudioTracksPage({
           </span>
           <Link
             href={`/${locale}/studio/tracks/new`}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#128a9e] bg-[#086779] px-4 text-sm font-bold text-white transition hover:bg-[#087f90]"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#424242] bg-[#303030] px-4 text-sm font-bold text-white transition hover:bg-[#303030]"
           >
             <UploadCloud size={17} />
             {t('studio.uploadTrack')}
@@ -217,7 +217,7 @@ export default async function StudioTracksPage({
             label: locale === 'ar' ? 'كل الأغاني' : 'Total tracks',
             count: data.tracks.length,
             icon: <Music2 size={21} />,
-            color: 'text-cyan-300 border-[#315363] bg-[#10252d]',
+            color: 'text-cyan-300 border-[#424242] bg-[#171717]',
           },
           {
             key: 'approved',
@@ -245,7 +245,7 @@ export default async function StudioTracksPage({
             label: locale === 'ar' ? 'غير منشورة' : 'Unpublished',
             count: unpublishedCount,
             icon: <EyeOff size={21} />,
-            color: 'text-slate-300 border-[#344652] bg-[#172027]',
+            color: 'text-slate-300 border-[#424242] bg-[#171717]',
           },
         ].map((stat, index) => (
           <Link
@@ -268,9 +268,9 @@ export default async function StudioTracksPage({
       <form
         method="get"
         role="search"
-        className="flex flex-wrap items-end gap-2 rounded-xl border border-[#29444e] bg-[#101d23] p-2.5"
+        className="flex flex-wrap items-end gap-2 rounded-xl border border-[#424242] bg-[#171717] p-2.5"
       >
-        <label className="min-w-0 flex-[2_1_190px] text-xs font-semibold text-[#a4c3ce]">
+        <label className="min-w-0 flex-[2_1_190px] text-xs font-semibold text-[#dedede]">
           {locale === 'ar' ? 'ابحث عن أغنية' : 'Find a track'}
           <input
             name="q"
@@ -280,15 +280,15 @@ export default async function StudioTracksPage({
             placeholder={
               locale === 'ar' ? 'اسم الأغنية أو الفنان...' : 'Title, artist or ID...'
             }
-            className="mt-2 min-h-11 w-full rounded-xl border border-[#35515c] bg-[#091418] px-3 text-sm text-white outline-none focus:border-[#8cc9d9]"
+            className="mt-2 min-h-11 w-full rounded-xl border border-[#424242] bg-[#171717] px-3 text-sm text-white outline-none focus:border-[#424242]"
           />
         </label>
-        <label className="min-w-[125px] flex-1 text-xs font-semibold text-[#a4c3ce]">
+        <label className="min-w-[125px] flex-1 text-xs font-semibold text-[#dedede]">
           {locale === 'ar' ? 'حالة المراجعة' : 'Review status'}
           <select
             name="status"
             defaultValue={status}
-            className="mt-2 min-h-11 w-full rounded-xl border border-[#35515c] bg-[#091418] px-3 text-sm text-white"
+            className="mt-2 min-h-11 w-full rounded-xl border border-[#424242] bg-[#171717] px-3 text-sm text-white"
           >
             <option value="all">{locale === 'ar' ? 'كل الحالات' : 'All statuses'}</option>
             <option value="approved">{locale === 'ar' ? 'مقبولة' : 'Approved'}</option>
@@ -305,12 +305,12 @@ export default async function StudioTracksPage({
             </option>
           </select>
         </label>
-        <label className="min-w-[125px] flex-1 text-xs font-semibold text-[#a4c3ce]">
+        <label className="min-w-[125px] flex-1 text-xs font-semibold text-[#dedede]">
           {locale === 'ar' ? 'الترتيب' : 'Sort'}
           <select
             name="sort"
             defaultValue={sort}
-            className="mt-2 min-h-11 w-full rounded-xl border border-[#35515c] bg-[#091418] px-3 text-sm text-white"
+            className="mt-2 min-h-11 w-full rounded-xl border border-[#424242] bg-[#171717] px-3 text-sm text-white"
           >
             <option value="newest">
               {locale === 'ar' ? 'الأحدث أولًا' : 'Newest first'}
@@ -322,13 +322,13 @@ export default async function StudioTracksPage({
         </label>
         <button
           type="submit"
-          className="min-h-11 rounded-xl border border-[#128a9e] bg-[#086779] px-5 text-sm font-bold text-white hover:bg-[#26788f]"
+          className="min-h-11 rounded-xl border border-[#424242] bg-[#303030] px-5 text-sm font-bold text-white hover:bg-[#303030]"
         >
           {locale === 'ar' ? 'تطبيق' : 'Apply'}
         </button>
       </form>
       {data.tracks.length > 0 ? (
-        <p className="text-xs text-[#8caebb]">
+        <p className="text-xs text-[#dedede]">
           {locale === 'ar'
             ? `عرض ${filteredTracks.length} من ${data.tracks.length} أغنية`
             : `Showing ${filteredTracks.length} of ${data.tracks.length} tracks`}
@@ -344,9 +344,9 @@ export default async function StudioTracksPage({
           }
         />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-[#28424c] bg-[#0b161b]">
+        <div className="overflow-hidden rounded-2xl border border-[#424242] bg-[#171717]">
           {filteredTracks.length === 0 ? (
-            <div className="rounded-xl border border-[#385866] bg-[#142b34] p-6 text-center text-sm text-[#a4bfca]">
+            <div className="rounded-xl border border-[#424242] bg-[#202020] p-6 text-center text-sm text-[#dedede]">
               {locale === 'ar'
                 ? 'لا توجد أغاني مطابقة. غيّر الفلاتر وجرب مرة أخرى.'
                 : 'No tracks match these filters. Try a different search.'}
@@ -355,10 +355,10 @@ export default async function StudioTracksPage({
           {filteredTracks.map((track) => (
             <article
               key={track.id}
-              className="border-b border-[#253d46] transition-colors last:border-b-0 hover:bg-[#11242b]"
+              className="border-b border-[#424242] transition-colors last:border-b-0 hover:bg-[#171717]"
             >
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 sm:px-3">
-                <div className="h-10 w-10 shrink-0 overflow-hidden rounded-md border border-[#32535f] bg-[#142c36]">
+                <div className="h-10 w-10 shrink-0 overflow-hidden rounded-md border border-[#424242] bg-[#202020]">
                   {track.artwork?.url ? (
                     <img
                       src={track.artwork.url}
@@ -389,7 +389,7 @@ export default async function StudioTracksPage({
                 </Link>
 
                 <span
-                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-bold ${track.reviewStatus === 'approved' ? 'border-emerald-700 bg-emerald-950/50 text-emerald-300' : track.reviewStatus === 'rejected' || track.reviewStatus === 'changes_requested' ? 'border-rose-700 bg-rose-950/50 text-rose-300' : ['pending_review', 'ready_for_review'].includes(track.reviewStatus) ? 'border-amber-700 bg-amber-950/50 text-amber-300' : 'border-[#475866] bg-[#1c2a31] text-slate-300'}`}
+                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-bold ${track.reviewStatus === 'approved' ? 'border-emerald-700 bg-emerald-950/50 text-emerald-300' : track.reviewStatus === 'rejected' || track.reviewStatus === 'changes_requested' ? 'border-rose-700 bg-rose-950/50 text-rose-300' : ['pending_review', 'ready_for_review'].includes(track.reviewStatus) ? 'border-amber-700 bg-amber-950/50 text-amber-300' : 'border-[#424242] bg-[#202020] text-slate-300'}`}
                 >
                   <span aria-hidden="true">
                     {track.reviewStatus === 'approved'
@@ -400,15 +400,15 @@ export default async function StudioTracksPage({
                   </span>
                   {t(`studio.status.${track.reviewStatus}`)}
                 </span>
-                <span className="whitespace-nowrap rounded-full border border-[#2e4b56] bg-[#152932] px-2.5 py-1 text-[10px] font-medium text-[#92b5c1]">
+                <span className="whitespace-nowrap rounded-full border border-[#424242] bg-[#202020] px-2.5 py-1 text-[10px] font-medium text-[#dedede]">
                   {t(`studio.publish.${track.publishStatus}`)}
                 </span>
-                <span className="whitespace-nowrap text-xs tabular-nums text-[#9fb5bf]">
+                <span className="whitespace-nowrap text-xs tabular-nums text-[#dedede]">
                   {formatNumber(track.qualifiedPlays, locale)} {t('common.plays')}
                 </span>
               </div>
               <details className="group/details px-3 pb-1.5 sm:px-3">
-                <summary className="flex min-h-7 cursor-pointer list-none items-center justify-between rounded-md px-2 text-xs font-bold text-[#8ed3e2] transition hover:bg-[#1b343d] [&::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-7 cursor-pointer list-none items-center justify-between rounded-md px-2 text-xs font-bold text-[#dedede] transition hover:bg-[#202020] [&::-webkit-details-marker]:hidden">
                   <span>
                     {locale === 'ar' ? 'التفاصيل والإجراءات' : 'Details & actions'}
                   </span>
@@ -417,15 +417,15 @@ export default async function StudioTracksPage({
                     className="transition-transform group-open/details:rotate-180"
                   />
                 </summary>
-                <div className="mt-2 space-y-3 rounded-xl border border-[#244e5b] bg-[#10252d] p-3">
+                <div className="mt-2 space-y-3 rounded-xl border border-[#424242] bg-[#171717] p-3">
                   <div
                     className={`w-full rounded-xl border px-4 py-3 text-xs leading-6 ${
                       track.reviewStatus === 'changes_requested' ||
                       track.reviewStatus === 'rejected'
-                        ? 'border-[#755345] bg-[#342b27] text-[#f0c9ae]'
+                        ? 'border-[#755345] bg-[#202020] text-[#f0c9ae]'
                         : track.reviewStatus === 'approved'
-                          ? 'border-[#356658] bg-[#1b3936] text-[#acdcca]'
-                          : 'border-[#3b5c6c] bg-[#172f3b] text-[#b3d5e0]'
+                          ? 'border-[#356658] bg-[#202020] text-[#dedede]'
+                          : 'border-[#424242] bg-[#202020] text-[#dedede]'
                     }`}
                     role="status"
                   >
@@ -465,8 +465,8 @@ export default async function StudioTracksPage({
                                 : 'This track is still a draft. Check the details before submitting.'}
                   </div>
                   {!demoMode ? (
-                    <details className="group w-full rounded-xl border border-[#345766] bg-[#10252e] p-3 open:border-[#65a1b4]">
-                      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-bold text-[#b0dae5] marker:hidden">
+                    <details className="group w-full rounded-xl border border-[#424242] bg-[#171717] p-3 open:border-[#424242]">
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-bold text-[#dedede] marker:hidden">
                         <span>
                           {locale === 'ar'
                             ? 'الكلمات والغلاف · عرض وإدارة الطلبات'
