@@ -52,7 +52,10 @@ try:
    audio=row.get("audio")
    audioReference={"kind":type(audio).__name__,"keys":list(audio) if isinstance(audio,dict) else [],
      "src":str(audio.get("src",""))[:250] if isinstance(audio,dict) else "",
-     "path":str(audio.get("path",""))[:130] if isinstance(audio,dict) else ""}
+     "path":str(audio.get("path",""))[:130] if isinstance(audio,dict) else "",
+     "count":len(audio) if isinstance(audio,list) else None,
+     "firstItemType":type(audio[0]).__name__ if isinstance(audio,list) and audio else None,
+     "firstItemSummary":{k:str(v)[:200] for k,v in audio[0].items()} if isinstance(audio,list) and audio and isinstance(audio[0],dict) else str(audio[0])[:200] if isinstance(audio,list) and audio else None}
   for g in row.get("genres") or []:counter[str(g)]+=1
   languages[str(row.get("language") or "unknown")]+=1
  summary["genres"]=dict(counter);summary["languages"]=dict(languages)
