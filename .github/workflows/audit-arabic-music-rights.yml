@@ -1,0 +1,29 @@
+name: Audit Arabic real-music genre corpus rights
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/audit-arabic-music-rights.py'
+      - '.github/workflows/audit-arabic-music-rights.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python scripts/audit-arabic-music-rights.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oddio-yemeni-genre-recording-rights
+          path: artifacts/oddio-arabic-rights/
+          retention-days: 7
