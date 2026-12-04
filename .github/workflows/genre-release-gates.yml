@@ -1,0 +1,24 @@
+name: Verify genre classification release gates
+
+on:
+  push:
+    branches: [main, cloudflare-migration]
+    paths:
+      - 'scripts/genre-release-readiness.mjs'
+      - 'scripts/genre-release-readiness.test.mjs'
+      - '.github/workflows/genre-release-gates.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test scripts/genre-release-readiness.test.mjs
