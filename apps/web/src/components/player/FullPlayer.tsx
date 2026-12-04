@@ -31,10 +31,7 @@ const PlayerQueueList = dynamic(
   { ssr: false },
 );
 import { AutoScrollTitle } from '@/components/ui/AutoScrollTitle';
-import {
-  CompactPlayerVolumeControl,
-  PlayerVolumeControl,
-} from '@/components/player/PlayerVolumeControl';
+import { PlayerVolumeControl } from '@/components/player/PlayerVolumeControl';
 import { SaveQueueAsPlaylist } from '@/components/player/SaveQueueAsPlaylist';
 import { AddToPlaylistButton } from '@/components/playlists/AddToPlaylistButton';
 import { Badge } from '@/components/ui/Badge';
@@ -1335,10 +1332,7 @@ export function FullPlayer() {
                       </div>
                     ) : null}
                   </div>
-                  <div className="shrink-0 sm:hidden">
-                    <CompactPlayerVolumeControl rtl={rtl} label={t('player.volume')} />
-                  </div>
-                  <div className="hidden shrink-0 items-center sm:flex">
+                  <div className="hidden shrink-0 items-center lg:flex">
                     <PlayerVolumeControl rtl={rtl} label={t('player.volume')} />
                   </div>
                 </div>
