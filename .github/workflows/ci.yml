@@ -23,6 +23,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Install Cloudflare adapter for application type checking
+        run: npm install --no-save --no-package-lock @opennextjs/cloudflare@latest wrangler@latest sharp@0.34.5
       - run: npm run typecheck
       - name: Verify media worker credentials and Cloudflare signing safety
         run: node --test scripts/media-worker-safety.test.mjs
