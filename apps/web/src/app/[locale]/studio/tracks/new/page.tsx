@@ -9,7 +9,6 @@ import { env } from '@/lib/env';
 import { createTranslator } from '@/i18n/dictionaries';
 import { isLocale } from '@/i18n/config';
 import { buildMetadata } from '@/lib/seo';
-import { PageHeader } from '@/components/ui/PageHeader';
 import { UploadForm } from '@/components/studio/UploadForm';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ButtonLink } from '@/components/ui/Button';
@@ -60,9 +59,8 @@ export default async function UploadTrackPage({
   }
 
   return (
-    <div className="studio-workspace space-y-3">
-      <PageHeader title={t('studio.uploadTrack')} subtitle={t('studio.uploadSubtitle')} />
-      <div className="oddio-ui-surface min-w-0 p-3 sm:p-4">
+    <div className="studio-workspace">
+      <div className="min-w-0">
         <UploadForm
           artists={data.artists}
           albums={data.albums.map((album) => ({
