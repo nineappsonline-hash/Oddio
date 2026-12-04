@@ -43,10 +43,19 @@ commercial/derivative flags.
 
 The first attempt to scan all ~8,000 records stopped after ~3,000 records with
 HTTP 429 rate limiting; at that point it had identified 220 conservatively
-licensed musical candidates. The subsequent version uses a bounded 3,000-row
-audit, backoff and a reproducible candidate manifest. Report is authoritative
-only when its GitHub Action completes successfully; no model is trained from
-that unverified intermediate scan.
+licensed musical candidates. The bounded **3,000-row rights audit completed successfully**. It found
+**211 candidate musical tracks** after excluding CC-NC, CC-ND, share-alike,
+custom licenses, field recordings and unclassifiable audio. Candidates are
+distributed across Electronic (45), Hip-Hop (40), Experimental (26),
+Techno (21), Experimental Pop (17), etc. **Artist diversity is very weak**:
+Electronic and Hip-Hop each have only 7 distinct artists; Techno 1.
+**No genre met the strict initial minimum of 8 artists and 15 tracks.**
+This is a data-quality blocker, NOT a successful training corpus. Each
+candidate also needs final recording-level rights verification.
+
+- [Successful 3,000-row curation](https://github.com/nineappsonline-hash/Oddio/actions/runs/47330698282)
+- 211-track candidate metadata saved in workflow artifacts for 14 days.
+
 
 - Sampled source audit:
   https://github.com/nineappsonline-hash/Oddio/actions/runs/47329554956
