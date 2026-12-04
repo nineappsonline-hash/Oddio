@@ -77,7 +77,11 @@ export async function middleware(request: NextRequest) {
         getAll() {
           return request.cookies.getAll();
         },
-        setAll(items) {
+        setAll(items: Array<{
+          name: string;
+          value: string;
+          options?: Record<string, unknown>;
+        }>) {
           // Keep the refreshed session visible to the downstream RSC in this
           // request, and persist it to the user's browser for the next visit.
           for (const { name, value, options } of items) {
