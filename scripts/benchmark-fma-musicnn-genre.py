@@ -28,57 +28,39 @@ def api(url, limit=14000000):
             time.sleep(10*(attempt+1))
 def query(route, params):
     return json.loads(api(BASE+route+"?"+urllib.parse.urlencode(params)))
-splits=query("/splits",{"dataset":DATASET})["splits"]
-config=splits[0]["config"];split=splits[0]["split"]
-features={row["name"]:row["type"] for row in query("/first-rows",{"dataset":DATASET,"config":config,"split":split})["features"]}
-g_names=features["genres"]["feature"]["names"]
-l_names=features["license"]["names"]
-target_ids={g_names.index(g):g for g in TARGETS}
-licensed={i for i,v in enumerate(l_names) if v.startswith("CC-BY ") or v.startswith("CC0 ")}
-# Pick from separated dataset locations to avoid artist/album runs and rate limits.
-# This probes 24 pages * 25 = at most 600 different metadata rows.
-offsets=[i*125 for i in range(24)]
-candidates=[]
-for n,offset in enumerate(offsets):
-    page=query("/rows",{"dataset":DATASET,"config":config,"split":split,"offset":offset,"length":25})
-    for entry in page.get("rows",[]):
-        row=entry["row"]
-        labels=[target_ids[i] for i in row.get("genres",[]) if i in target_ids]
-        # Use a single unambiguous target label; reject tracks tagged as both.
-        if len(labels)!=1 or row.get("allow_commercial_use")!=1 or row.get("allow_derivatives")!=1:continue
-        if row.get("license") not in licensed:continue
-        audio=row.get("audio")
-        if not isinstance(audio,list) or not audio or not isinstance(audio[0],dict):continue
-        src=audio[0].get("src")
-        if not isinstance(src,str) or not src.startswith("https://datasets-server.huggingface.co/"):continue
-        artist=(row.get("artist") or "").strip()
-        if not artist:continue
-        candidates.append({"id":str(entry["row_idx"]),"artist":artist.casefold(),"label":labels[0],
-           "src":src,"license":l_names[row["license"]]})
-    if n%6==0:print("Inspected pages",n+1,"candidates",len(candidates),flush=True)
-    time.sleep(.4)
+# Reuse rights-screened, annotated metadata from a successful dataset audit.
+# Never infer artist diversity from sparse sampled API pages.
+MANIFEST=pathlib.Path("fma-licensed-manifest/licensed-musical-tracks.json")
+if not MANIFEST.exists():raise RuntimeError("Curated rights manifest is required")
+candidates=json.loads(MANIFEST.read_text())
 groups=collections.defaultdict(list)
-for c in candidates:groups[c["label"]].append(c)
+for row in candidates:
+    labels=[name for name in TARGETS if name in row.get("genres",[])]
+    if len(labels)!=1:continue
+    if not row.get("license","").startswith(("CC-BY ","CC0 ")):continue
+    artist=row.get("artistKey","").strip()
+    if not artist:continue
+    groups[labels[0]].append({"id":str(row["offset"]),"offset":row["offset"],
+       "artist":artist,"label":labels[0],"license":row["license"]})
 selected=[]
 for label in TARGETS:
-    artists=collections.defaultdict(list)
-    for row in groups[label]:artists[row["artist"]].append(row)
-    if len(artists)<5:raise RuntimeError(f"Need 5 artists for {label}, found {len(artists)}")
-    rng=random.Random(SEED)
-    artist_names=sorted(artists)
-    rng.shuffle(artist_names)
-    test_artists=artist_names[:2];train_artists=artist_names[2:]
-    # At most 3 tracks per artist; don't reward artist duplicates.
-    label_examples=[]
+    by_artist=collections.defaultdict(list)
+    for item in groups[label]:by_artist[item["artist"]].append(item)
+    if len(by_artist)<5:raise RuntimeError(f"Need 5 artists for {label}, found {len(by_artist)}")
+    artist_names=sorted(by_artist)
+    random.Random(SEED).shuffle(artist_names)
+    test_artists=artist_names[:2]
+    train_artists=artist_names[2:]
+    # Cap artist dominance: no more than 3 songs per training artist.
+    training=[]
     for artist in train_artists:
-        label_examples.extend(artists[artist][:3])
-        if len(label_examples)>=12:break
-    if len(label_examples)<8:raise RuntimeError("Not enough independent training examples: "+label)
-    for c in label_examples: selected.append({**c,"split":"train"})
-    for artist in test_artists:selected.append({**artists[artist][0],"split":"test"})
+        training.extend(by_artist[artist][:3])
+    if len(training)<8:raise RuntimeError("Too few tracks for "+label)
+    selected.extend({**item,"split":"train"} for item in training[:18])
+    selected.extend({**by_artist[artist][0],"split":"test"} for artist in test_artists)
 train_ids={x["artist"] for x in selected if x["split"]=="train"}
 test_ids={x["artist"] for x in selected if x["split"]=="test"}
-if train_ids & test_ids:raise RuntimeError("Artist leakage between splits")
+if train_ids & test_ids:raise RuntimeError("Artist leakage")
 print("Selected",len(selected),"clips across",len(train_ids),"train artists and",len(test_ids),"test artists",flush=True)
 
 model=AutoModel.from_pretrained(MODEL_ID,trust_remote_code=True).eval()
@@ -92,7 +74,25 @@ process.stdout.write(JSON.stringify(extractAudioDescriptor(pcm,11025,analyzePcm1
 """
 data=[]
 for i,row in enumerate(selected):
-    raw=api(row["src"],8*1024*1024)
+    entry=query("/rows",{"dataset":DATASET,"config":"default",
+        "split":"train","offset":row["offset"],"length":1})["rows"]
+    if len(entry)!=1 or entry[0]["row_idx"]!=row["offset"]:
+        raise RuntimeError("FMA recording locator mismatched")
+    payload=entry[0]["row"]
+    if payload.get("allow_commercial_use")!=1 or payload.get("allow_derivatives")!=1:
+        raise RuntimeError("License metadata changed, abort")
+    # Official FMA class IDs for CC-BY: 0-4, CC0: 30; also verify against
+    # rights-reviewed manifest's displayed license before downloading.
+    license_id=payload.get("license")
+    if not (type(license_id) is int and license_id in (0,1,2,3,4,30)):
+        raise RuntimeError("Source license cannot be used")
+    items=payload.get("audio")
+    if not isinstance(items,list) or not items or not isinstance(items[0],dict):
+        raise RuntimeError("Missing media locator")
+    source=items[0].get("src","")
+    if not source.startswith("https://datasets-server.huggingface.co/cached-assets/"):
+        raise RuntimeError("Unexpected media source")
+    raw=api(source,12*1024*1024)
     if len(raw)<10000:raise ValueError("Invalid audio")
     with tempfile.TemporaryDirectory(prefix="oddio-fma-") as temp:
         p=pathlib.Path(temp)/"track.mp3";p.write_bytes(raw)
