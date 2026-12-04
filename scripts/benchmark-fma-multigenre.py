@@ -9,6 +9,9 @@ import collections,hashlib,json,os,pathlib,random,subprocess,tempfile,time,urlli
 import numpy as np
 import torch
 from transformers import AutoModel
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
 
 ROOT=pathlib.Path("artifacts/oddio-musicnn-multigenre")
 ROOT.mkdir(parents=True,exist_ok=True)
@@ -169,7 +172,7 @@ report={"researchOnly":True,"productionApproved":False,
   "training":len(train),"holdout":len(test),"trainingArtists":len(train_artists),
   "testArtists":len(test_artists),"genres":GENRES}
 for kind in ["dsp","musicnn"]:
-    configs=[(k,t) for k in [1,3,5] for t in [.5,.65,.75,.85]]
+    configs=[(k,t) for k in [3,5,7] for t in [.5,.65,.75,.85]]
     candidate=[]
     for k,t in configs:
         cv=assess(train,train,kind,k,t,exclude_artist=True)
@@ -185,3 +188,54 @@ for kind in ["dsp","musicnn"]:
        "untouchedArtistDisjointTest":final}
 (ROOT/"comparison-report.json").write_text(json.dumps(report,indent=2))
 print("MULTIGENRE_EVALUATION:",json.dumps(report,indent=2),flush=True)
+
+
+# Supervised linear probes learn global genre boundaries from multiple artists,
+# unlike k=1 which falsely reports 100% neighbor-vote confidence.
+def fit_linear(reference,kind,C):
+    x=np.array([r["embedding"] if kind=="musicnn" else r["dsp"] for r in reference])
+    y=np.array([r["genre"] for r in reference])
+    if len(set(y))!=len(GENRES):return None
+    model=make_pipeline(StandardScaler(),LogisticRegression(
+        C=C,max_iter=600,class_weight="balanced",random_state=2026))
+    model.fit(x,y)
+    return model
+def linear_predictions(items,reference,kind,C,minimum,exclude_artist=False):
+    rows=[]
+    for item in items:
+        ref=[r for r in reference if not exclude_artist or r["artist"]!=item["artist"]]
+        model=fit_linear(ref,kind,C)
+        if model is None:raise RuntimeError("Training fold is missing a genre")
+        v=np.array(item["embedding"] if kind=="musicnn" else item["dsp"]).reshape(1,-1)
+        predicted=model.predict_proba(v)[0]
+        index=int(np.argmax(predicted))
+        candidate=str(model.classes_[index])
+        confidence=float(predicted[index])
+        rows.append({"id":item["id"],"actual":item["genre"],
+            "prediction":candidate if confidence>=minimum else None,
+            "candidate":candidate,"voteShare":round(confidence,3)})
+    return rows
+for kind in ("dsp","musicnn"):
+    best=None
+    for C in (.01,.1,1.0,10.0):
+        for minimum in (.34,.45,.55,.65):
+            cv=summary(linear_predictions(train,train,kind,C,minimum,True))
+            # Correct per-class recall matters more than generic majority hits.
+            macro=sum(
+                cv["perGenre"][g]["correct"]/max(1,cv["perGenre"][g]["total"])
+                for g in GENRES)/len(GENRES)
+            score=macro*.8+cv["accuracyAll"]*.2
+            key=(score,cv["coverage"],-C,-minimum)
+            if best is None or key>best[0]:best=(key,C,minimum,cv)
+    _,C,minimum,validation=best
+    final=summary(linear_predictions(test,train,kind,C,minimum))
+    report["linear_"+kind]={
+        "selectedOnTrainingArtistsOnly":{"regularizationC":C,"minProbability":minimum},
+        "artistExcludedTrainingValidation":validation,
+        "previouslyUsedArtistDisjointTestExploratory":final}
+# IMPORTANT: This test cohort was already inspected for the kNN baseline.
+# It is NOT an untouched holdout for the new linear probe; we require
+# a new independent, artist-separated cohort before production approval.
+report["posthocWarning"]="The 11-track holdout was previously evaluated; new model scores on it are exploratory, not release validation."
+(ROOT/"comparison-report.json").write_text(json.dumps(report,indent=2))
+print("SUPERVISED_MULTIGENRE:",json.dumps(report,indent=2),flush=True)
