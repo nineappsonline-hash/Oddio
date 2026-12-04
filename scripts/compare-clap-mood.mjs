@@ -8,7 +8,7 @@ import fs from "node:fs";
 function quadrants(v,a){return (v>=5?"positive":"negative")+"_"+(a>=5?"energetic":"calm")}
 const LABELS=["positive_energetic","positive_calm","negative_energetic","negative_calm"];
 const params=[];
-for(const method of ["dsp","clap"])for(const k of [3,5,9])
+for(const method of ["dsp","clap","blend25","blend50","blend75"])for(const k of [3,5,9])
 for(const power of [1,2])for(const threshold of [0,.1,.3,.5])
 params.push({method,k,power,threshold});
 function scales(train) {
@@ -28,17 +28,27 @@ function distance(a,b,method,spread){
  }
  return Math.sqrt(sum/left.length);
 }
-function predict(item,train,param,spread) {
- const nearest=train.map(r=>({r,dist:distance(item,r,param.method,spread)}))
+function regress(item,train,param,spread) {
+ const nn=train.map(r=>({r,dist:distance(item,r,param.method,spread)}))
     .sort((a,b)=>a.dist-b.dist).slice(0,param.k);
  let v=0,a=0,total=0;
- for(const {r,dist} of nearest) {
+ for(const {r,dist} of nn) {
    const weight=1/Math.pow(Math.max(.04,dist),param.power);
    v+=r.valence*weight;a+=r.arousal*weight;total+=weight;
  }
- v/=total;a/=total;
- const confidence=Math.min(Math.abs(v-5),Math.abs(a-5));
- return {predicted:confidence>=param.threshold?quadrants(v,a):null,confidence};
+ return {v:v/total,a:a/total};
+}
+function predict(item,train,param,spread) {
+ let point;
+ if(param.method.startsWith("blend")){
+   const ratio=Number(param.method.slice(5))/100;
+   const acoustic=regress(item,train,{...param,method:"dsp"},spread);
+   const contextual=regress(item,train,{...param,method:"clap"},spread);
+   point={v:acoustic.v*(1-ratio)+contextual.v*ratio,
+      a:acoustic.a*(1-ratio)+contextual.a*ratio};
+ } else point=regress(item,train,param,spread);
+ const confidence=Math.min(Math.abs(point.v-5),Math.abs(point.a-5));
+ return {predicted:confidence>=param.threshold?quadrants(point.v,point.a):null,confidence};
 }
 function report(results) {
  const eligible=results.filter(x=>x.predicted!==null);
@@ -93,13 +103,19 @@ export function compare(data) {
     throw Error("Missing real embedding");
  const output={productionApproved:false,selection:"leave-one-generator-out on training only",
     unseenTestGenerators:[...new Set(test.map(x=>x.model))]};
- for(const method of ["dsp","clap"]) {
+ for(const method of ["dsp","clap","blend25","blend50","blend75"]) {
    const chosen=select(train,method);
    output[method]={selected:{k:chosen.param.k,power:chosen.param.power,
        threshold:chosen.param.threshold},
        crossValidation:chosen.cv,holdout:report(evaluate(train,test,chosen.param))};
  }
  output.changeInHoldoutAccuracy=output.clap.holdout.accuracy-output.dsp.holdout.accuracy;
+ output.bestByCrossValidation=["dsp","clap","blend25","blend50","blend75"].sort((a,b)=>{
+   const score=x=>{const cv=output[x].crossValidation;
+     const macro=Object.values(cv.perClass).reduce((v,c)=>v+(c.correct/(c.total||1)),0)/LABELS.length;
+     return cv.accuracy*.6+macro*.4};
+   return score(b)-score(a);
+ })[0];
  output.warnings=["Small test set and synthetic music are insufficient for production.",
     "Checkpoint license does not independently license all source recordings.",
     "Do not tune hyperparameters on test results."];
