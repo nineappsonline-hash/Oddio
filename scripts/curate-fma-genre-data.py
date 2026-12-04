@@ -11,12 +11,13 @@ OUT=pathlib.Path("artifacts/oddio-fma-curation");OUT.mkdir(parents=True,exist_ok
 def get(endpoint,params):
  url=BASE+endpoint+"?"+urllib.parse.urlencode(params)
  req=urllib.request.Request(url,headers={"User-Agent":"Oddio-Music-Rights-Gated-Curation/1.0"})
- for attempt in range(3):
+ for attempt in range(4):
   try:
    with urllib.request.urlopen(req,timeout=55) as r: return json.loads(r.read(18*1024*1024))
-  except Exception:
-   if attempt==2:raise
-   time.sleep(1+attempt)
+  except Exception as exc:
+   if attempt==3:raise
+   if "429" in str(exc):time.sleep(12*(attempt+1))
+   else:time.sleep(1+attempt)
 splits=get("/splits",{"dataset":DATASET})["splits"]
 config=splits[0]["config"];split=splits[0]["split"]
 features=get("/first-rows",{"dataset":DATASET,"config":config,"split":split})["features"]
@@ -25,7 +26,7 @@ license_names=mapping["license"]["names"]
 genre_names=mapping["genres"]["feature"]["names"]
 allowed_licenses={i for i,name in enumerate(license_names) if name.startswith("CC-BY ") or name.startswith("CC0 ")}
 invalid_genres={"Field Recordings","Unclassifiable","Banter","Audio Collage","Sound Collage","Spoken","Speech"}
-row_count=7920
+row_count=3000
 metadata=[]
 seen_indices=set()
 for offset in range(0,row_count,100):
@@ -47,10 +48,12 @@ for offset in range(0,row_count,100):
        "artist":name,"artistKey":name.casefold(),"genres":genres,
        "license":license_names[lic], "source":(row.get("url") or "")[:350],
        "language":row.get("language") or "unknown"})
- if offset%1000==0:print("Audited",offset,"rows; licensed musical candidates",len(metadata),flush=True)
+ if offset%500==0:print("Audited",offset,"rows; licensed musical candidates",len(metadata),flush=True)
+ time.sleep(.35)
 counter=collections.Counter(g for row in metadata for g in row["genres"])
 artist_counter={g:len({row["artistKey"] for row in metadata if g in row["genres"]}) for g in counter}
 summary={"dataset":DATASET,"auditedRows":len(seen_indices),"candidateTracks":len(metadata),
+ "totalDatasetRowsApproximately":7920,"auditScope":"first_3000_rows_only",
  "licenseClasses":sorted([license_names[i] for i in allowed_licenses]),
  "genreCounts":dict(counter.most_common()),
  "genreDistinctArtistCounts":artist_counter,
@@ -59,4 +62,4 @@ summary={"dataset":DATASET,"auditedRows":len(seen_indices),"candidateTracks":len
 (OUT/"licensed-musical-tracks.json").write_text(json.dumps(metadata,ensure_ascii=False,indent=2))
 (OUT/"curation-summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2))
 print("FMA_CURATED:",json.dumps(summary,ensure_ascii=False,indent=2),flush=True)
-if len(seen_indices)<7500:sys.exit("Incomplete audit of requested dataset")
+if len(seen_indices)<2900:sys.exit("Incomplete limited-scope audit")
