@@ -1,0 +1,36 @@
+name: Oddio licensed real-audio training pilot
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/run-licensed-audio-pilot.py'
+      - '.github/workflows/licensed-audio-pilot.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check FFmpeg availability
+        run: ffmpeg -hide_banner -version | head -n 1
+      - name: Learn and evaluate actual licensed MP3 audio (non-production)
+        run: python scripts/run-licensed-audio-pilot.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oddio-real-audio-classifier-pilot
+          path: artifacts/oddio-acoustic-pilot/audit-report.json
+          if-no-files-found: warn
+          retention-days: 7
