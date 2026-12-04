@@ -2,22 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import {
-  LayoutDashboard,
-  Music2,
-  Disc3,
-  Mic2,
-  BarChart3,
-  TrendingUp,
-  UserRound,
-  ShieldCheck,
-  UploadCloud,
-  Menu,
-  X,
-  ChevronDown,
-  ChevronRight,
-  PenSquare,
-} from 'lucide-react';
+import { LayoutDashboard, Music2, Disc3, Mic2, BarChart3, TrendingUp, UserRound, ShieldCheck, UploadCloud, Menu, X, PenSquare } from 'lucide-react';
 import type { Locale } from '@ai-music/contracts';
 
 type NavigationItem = {
@@ -123,14 +108,12 @@ const sections: { en: string; ar: string; items: NavigationItem[] }[] = [
     ],
   },
 ];
+
 export function StudioNavigation({ locale }: { locale: Locale }) {
   const pathname = usePathname();
   const ar = locale === 'ar';
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [closedGroups, setClosedGroups] = useState<string[]>([]);
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
+  useEffect(() => setMobileOpen(false), [pathname]);
   useEffect(() => {
     if (!mobileOpen) return;
     const onKey = (event: KeyboardEvent) => {
@@ -139,115 +122,42 @@ export function StudioNavigation({ locale }: { locale: Locale }) {
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [mobileOpen]);
-  const visible = sections;
   const nav = (
-    <>
-      <nav
-        aria-label={ar ? 'أقسام استوديو الفنان' : 'Artist studio sections'}
-        className="studio-clean-nav space-y-3"
-      >
-        {visible.map((group) => (
-          <section key={group.en}>
-            <button
-              type="button"
-              aria-expanded={!closedGroups.includes(group.en)}
-              onClick={() =>
-                setClosedGroups((old) =>
-                  old.includes(group.en)
-                    ? old.filter((k) => k !== group.en)
-                    : [...old, group.en],
-                )
-              }
-              className="mb-1 flex w-full items-center justify-between px-2 py-1.5 text-start text-[11px] font-bold tracking-[.08em] text-[#7d9da9] hover:text-[#b3d7e1]"
-            >
-              <span>{ar ? group.ar : group.en}</span>
-              <ChevronDown
-                size={13}
-                className={closedGroups.includes(group.en) ? '-rotate-90' : ''}
-              />
-            </button>
-            {!closedGroups.includes(group.en) ? (
-              <div className="space-y-0.5">
-                {group.items.map((item) => {
-                  const href = `/${locale}${item.href}`;
-                  const active =
-                    pathname === href ||
-                    (pathname.startsWith(href + '/') &&
-                      item.id !== 'overview' &&
-                      item.id !== 'tracks' &&
-                      item.id !== 'artists');
-                  const Icon = item.icon;
-                  return (
-                    <Link
-                      key={item.id}
-                      href={href}
-                      aria-current={active ? 'page' : undefined}
-                      className={`group relative flex min-h-10 items-center gap-3 rounded-xl border px-3 py-2 text-sm font-semibold transition-colors ${active ? 'border-[#356575] bg-[#193540] text-[#e9f9fd]' : 'border-transparent text-[#a2bdc7] hover:border-[#384c55] hover:bg-[#1a262c] hover:text-white'}`}
-                    >
-                      <Icon
-                        size={17}
-                        strokeWidth={1.9}
-                        className={active ? 'text-[#a0d9e6]' : 'text-[#81aab9]'}
-                      />
-                      <span className="min-w-0 flex-1">{ar ? item.ar : item.en}</span>
-                      {active ? (
-                        <span className="absolute inset-y-2 start-0 w-[3px] rounded-full bg-[#8cd2e4]" />
-                      ) : (
-                        <ChevronRight
-                          size={13}
-                          className="opacity-0 group-hover:opacity-60"
-                        />
-                      )}
-                    </Link>
-                  );
-                })}
-              </div>
-            ) : null}
-          </section>
-        ))}
-      </nav>
-    </>
+    <nav className="studio-charcoal-nav" aria-label={ar ? 'أقسام استوديو الفنان' : 'Artist Studio navigation'}>
+      <p className="studio-charcoal-nav-label">{ar ? 'مساحة الفنان' : 'ARTIST WORKSPACE'}</p>
+      {sections.flatMap(group => group.items).map(item => {
+        const href = `/${locale}${item.href}`;
+        const active = pathname === href || (
+          item.id !== 'overview' && item.id !== 'tracks' && item.id !== 'artists' &&
+          pathname.startsWith(href + '/')
+        );
+        const Icon = item.icon;
+        return (
+          <Link href={href} key={item.id} aria-current={active ? 'page' : undefined}
+            className={`studio-charcoal-nav-item ${active ? 'is-active' : ''}`}>
+            <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+            <span>{ar ? item.ar : item.en}</span>
+          </Link>
+        );
+      })}
+    </nav>
   );
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setMobileOpen(true)}
-        aria-expanded={mobileOpen}
-        className="flex min-h-11 w-full items-center justify-between rounded-xl border border-[#344a53] bg-[#17282f] px-4 text-sm font-bold text-white lg:hidden"
-      >
-        <span className="flex items-center gap-2">
-          <Menu size={18} />
-          {ar ? 'أقسام استوديو الفنان' : 'Studio sections'}
-        </span>
-        <ChevronDown size={17} />
+      <button type="button" onClick={() => setMobileOpen(true)} aria-expanded={mobileOpen}
+        className="studio-charcoal-mobile-toggle lg:hidden">
+        <Menu size={19} aria-hidden="true" />
+        {ar ? 'أقسام الاستوديو' : 'Studio menu'}
       </button>
-      <aside className="hidden max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-[22px] border border-[#303b41] bg-[#111619] p-3 lg:block">
-        {nav}
-      </aside>
+      <aside className="studio-charcoal-sidebar hidden lg:block">{nav}</aside>
       {mobileOpen ? (
-        <div
-          className="fixed inset-0 z-[300] bg-black/75 backdrop-blur-sm lg:hidden"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setMobileOpen(false);
-          }}
-        >
-          <aside
-            role="dialog"
-            aria-modal="true"
-            aria-label={ar ? 'أقسام الاستوديو' : 'Studio sections'}
-            className="absolute inset-y-0 start-0 w-[min(325px,90vw)] overflow-y-auto border-e border-[#334248] bg-[#101416] p-4 shadow-2xl"
-          >
-            <div className="mb-3 flex justify-end">
-              <button
-                type="button"
-                aria-label={ar ? 'إغلاق' : 'Close'}
-                onClick={() => setMobileOpen(false)}
-                className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white"
-              >
-                <X size={18} />
-              </button>
-            </div>
+        <div className="fixed inset-0 z-[300] bg-black/80 lg:hidden"
+          onMouseDown={event => { if (event.target === event.currentTarget) setMobileOpen(false); }}>
+          <aside role="dialog" aria-modal="true" aria-label={ar ? 'قائمة الاستوديو' : 'Studio menu'}
+            className="absolute inset-y-0 start-0 w-[min(310px,90vw)] overflow-y-auto border-e border-[#383838] bg-[#161616] p-4 shadow-2xl">
+            <button type="button" className="mb-5 flex min-h-11 w-full justify-end" onClick={() => setMobileOpen(false)} aria-label={ar ? 'إغلاق' : 'Close'}>
+              <X size={21} />
+            </button>
             {nav}
           </aside>
         </div>
