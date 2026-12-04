@@ -24,14 +24,16 @@ try:
  # /rows pages may be limited because the audio field contains bytes;
  # request tiny pages and cap to avoid inadvertent audio bulk retrieval.
  rows=[]
- for offset in (0,50,100,150):
+ for offset in (0,500,1000,1500,2000,2500,3000,3500,4000,4500,5000,5500,6000,6500,7000,7500):
   result=api("/rows",{"dataset":DATASET,"config":config,
-         "split":split,"offset":offset,"length":5})
+         "split":split,"offset":offset,"length":20})
   rows += [x["row"] for x in result.get("rows",[])]
   if not result.get("rows"):break
- counter=collections.Counter();languages=collections.Counter()
+ counter=collections.Counter();languages=collections.Counter();licenses=collections.Counter();examples=[]
  for row in rows:
   summary["totalInspected"]+=1
+  licenses[str(row.get("license"))]+=1
+  if len(examples)<3:examples.append({k:v for k,v in row.items() if k not in ("audio","url","copyright","tags")})
   commercial=row.get("allow_commercial_use")
   derivatives=row.get("allow_derivatives")
   lic=row.get("license")
@@ -47,6 +49,7 @@ try:
   for g in row.get("genres") or []:counter[str(g)]+=1
   languages[str(row.get("language") or "unknown")]+=1
  summary["genres"]=dict(counter);summary["languages"]=dict(languages)
+ summary["licenseDistribution"]=dict(licenses);summary["metadataExamples"]=examples
  summary["status"]="sampled" if rows else "empty"
  if not rows:raise RuntimeError("No metadata rows")
 except Exception as exc:
