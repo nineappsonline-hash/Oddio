@@ -137,6 +137,7 @@ export default async function LocaleLayout({
         <AppShell locale={locale} user={user} contentLanguage={contentLanguage}>
           {children}
         </AppShell>
+        <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"c71bb4190bc841298eb13207e70aebe2"}' />
       </body>
     </html>
   );
