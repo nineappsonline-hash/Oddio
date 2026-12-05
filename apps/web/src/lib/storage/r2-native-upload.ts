@@ -25,7 +25,7 @@ export type NativeOriginalBucket = {
 export function getNativeOriginalBucket(): NativeOriginalBucket | null {
   if (process.env.R2_NATIVE_BINDINGS !== 'true') return null;
   try {
-    const bucket = getCloudflareContext().env.ODDIO_ORIGINALS as NativeOriginalBucket | undefined;
+    const bucket = (getCloudflareContext().env as CloudflareEnv & { ODDIO_ORIGINALS?: NativeOriginalBucket }).ODDIO_ORIGINALS;
     if (bucket && typeof bucket.head === 'function' && typeof bucket.get === 'function') {
       return bucket;
     }
@@ -50,7 +50,7 @@ export type NativeStreamingBucket = {
 export function getNativeStreamingBucket(): NativeStreamingBucket | null {
   if (process.env.R2_NATIVE_BINDINGS !== 'true') return null;
   try {
-    const bucket = getCloudflareContext().env.ODDIO_STREAMING as NativeStreamingBucket | undefined;
+    const bucket = (getCloudflareContext().env as CloudflareEnv & { ODDIO_STREAMING?: NativeStreamingBucket }).ODDIO_STREAMING;
     if (bucket && typeof bucket.put === 'function') return bucket;
   } catch {
     // Legacy hosts keep their existing signed S3 upload behavior.
