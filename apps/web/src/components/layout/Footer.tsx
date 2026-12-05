@@ -121,6 +121,7 @@ export function Footer({ locale }: { locale: Locale }) {
       </div>
       <div className="relative mx-auto mt-6 max-w-7xl border-t border-white/10 pt-4">
         <p className="text-muted/60">{t('footer.rights', { year })}</p>
+        <a href="https://nineapps.online" rel="nofollow" className="mt-2 inline-block text-muted hover:text-ink underline underline-offset-4">{locale === 'ar' ? 'تطوير Nine Apps' : 'Developed by Nine Apps'} ↗</a>
       </div>
     </footer>
   );
