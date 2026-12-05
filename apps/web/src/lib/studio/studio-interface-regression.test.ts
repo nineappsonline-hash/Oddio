@@ -81,19 +81,20 @@ describe('Artist Studio access, data and navigation regressions', () => {
     expectCode(podcast).toContain(') : !ready ? (');
   });
 
-  it('uses the official Oddio logo and no purple defaults in new artist uploads', () => {
+  it('uses the charcoal Studio navigation and preserves artwork accent defaults', () => {
     const navigation = fromSource('components/studio/StudioNavigation.tsx');
     const form = fromSource('components/studio/StudioForms.tsx');
     const upload = fromSource('components/studio/UploadForm.tsx');
-    expectCode(navigation).toContain('/oddio-gradient-play-logo.png');
+    expectCode(navigation).toContain('studio-charcoal-nav');
+    expectCode(navigation).toContain('aria-current={active');
     expectCode(form).toContain('#084C61');
     expectCode(upload).toContain('#084C61');
   });
   it('keeps the final upload action accessible with a daily quota guard', () => {
     const upload = fromSource('components/studio/UploadForm.tsx');
     expectCode(upload).toContain('quotaRemaining <= 0');
-    expectCode(upload).toContain('Confirm & upload track');
-    expectCode(upload).toContain('step === 3 ? (');
+    expectCode(upload).toContain('Submit track for review');
+    expectCode(upload).toContain('disabled={pending || isOffline || quotaRemaining <= 0');
   });
 
   it('validates creator profile links before saving', () => {
@@ -104,12 +105,15 @@ describe('Artist Studio access, data and navigation regressions', () => {
     expectCode(form).toContain('normalizedSlug');
   });
 
-  it('does not bypass upload steps when Enter submits the form', () => {
+  it('validates all required fields on form submission, including Enter', () => {
     const upload = fromSource('components/studio/UploadForm.tsx');
-    expectCode(upload).toContain('if (step === 1) {');
-    expectCode(upload).toContain('if (step === 2) {');
-    expectCode(upload).toContain('if (!title.trim() || !selectedGenres.length)');
-    expectCode(upload).toContain('setStep(3)');
+    expectCode(upload).toContain('event.preventDefault();');
+    expectCode(upload).toContain('if (!artistId || !title.trim())');
+    expectCode(upload).toContain('if (!rightsConfirmed || !voiceConfirmed)');
+    expectCode(upload).toContain('if (!audioFile)');
+    expectCode(upload).toContain('if (!selectedGenres.length)');
+    expectCode(upload).toContain('if (quotaRemaining <= 0)');
+    expectCode(upload).toContain('if (isOffline)');
   });
 
   it('filters music library by review status and preserves localized track links', () => {
@@ -120,14 +124,15 @@ describe('Artist Studio access, data and navigation regressions', () => {
     expectCode(page).toContain('href={`/${locale}/tracks/${track.id}-${track.slug}`}');
   });
 
-  it('explains resumable upload limits and avoids duplicate submit buttons', () => {
+  it('explains file reselection and avoids duplicate submit buttons', () => {
     const form = fromSource('components/studio/UploadForm.tsx');
     expectCode(form).toContain('beforeunload');
     expectCode(form).toContain("window.addEventListener('offline', syncNetwork)");
-    expectCode(form).toContain('Files under 8 MB restart from the beginning');
+    expectCode(form).toContain('Files must be reselected after reloading');
     expectCode(form).toContain('isOffline || quotaRemaining <= 0');
-    expectCode(form).toContain('Confirm & upload track');
+    expectCode(form).toContain('Submit track for review');
     expectCode(form).not.toContain("{t('studio.upload')}");
+    expect(form.match(/type="submit"/g)).toHaveLength(1);
   });
 
   it('requires explicit confirmation before sending music for review', () => {
@@ -153,9 +158,9 @@ describe('Artist Studio access, data and navigation regressions', () => {
     expectCode(tracks).toContain("track.reviewStatus === 'rejected'");
   });
 
-  it('keeps podcast publisher in petroleum palette', () => {
+  it('keeps podcast publisher in charcoal palette', () => {
     const publisher = fromSource('components/podcasts/PodcastPublisher.tsx');
-    expectCode(publisher).toContain('#16586e');
+    expectCode(publisher).toContain('#484848');
     expectCode(publisher).not.toContain('#7c4dff');
   });
 });
