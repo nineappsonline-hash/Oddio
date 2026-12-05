@@ -25,7 +25,7 @@ type CloudflareWhisper = {
 };
 function cloudflareWhisper(): CloudflareWhisper | null {
   try {
-    const ai = getCloudflareContext().env.AI as CloudflareWhisper | undefined;
+    const ai = (getCloudflareContext().env as CloudflareEnv & { AI?: CloudflareWhisper }).AI;
     return ai && typeof ai.run === 'function' ? ai : null;
   } catch {
     return null; // Non-Cloudflare deployments can still use the Groq provider.
