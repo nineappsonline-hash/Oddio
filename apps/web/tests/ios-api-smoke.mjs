@@ -73,7 +73,7 @@ assert.equal((await call('/api/playlists/'+playlistId,{method:'DELETE'})).delete
 const deletionAvailability=await call('/api/auth/delete-account');
 assert.equal(deletionAvailability.enabled,false);
 assert.equal(deletionAvailability.status,null);
-await call('/api/auth/delete-account',{method:'POST',body:{password:'demo1234',confirm:true},status:400});
+await call('/api/auth/delete-account',{method:'POST',body:{password:'demo1234',confirm:true},status:422});
 await call('/api/auth/logout',{method:'POST'});
 assert.equal(await call('/api/auth/session'),null);
 await call('/api/library',{status:401});
