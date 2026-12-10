@@ -1,0 +1,724 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:just_audio_background/just_audio_background.dart';
+
+import '../../../services/youtube_service.dart';
+
+import 'package:video_player/video_player.dart';
+
+import '../../../domain/services/video_sync_policy.dart';
+import '../../../l10n/l10n.dart';
+import '../../../models/song.dart';
+import '../../../providers/providers.dart';
+import '../../../providers/settings_provider.dart';
+import '../../../services/audio_player_manager.dart';
+import '../../components/favorite_heart_button.dart';
+import '../../components/pressable.dart';
+import '../../components/song_actions.dart';
+import '../../components/track_swipe_switcher.dart';
+import '../../player_panel/player_morph.dart';
+import '../../tokens/player_tokens.dart';
+import '../../widgets/album_art_image.dart';
+import '../../widgets/beat_reactive_cover.dart';
+import '../../widgets/clickable_artist_text.dart';
+import '../../widgets/now_playing_lyric_peek.dart';
+import '../../widgets/player_motion.dart';
+import '../../widgets/shrink_then_wrap_text.dart';
+import '../../motion/motion.dart';
+
+/// Center pane. Content only — the shell owns the backdrop, header, pill and
+/// transport dock. Do not add a Scaffold, AppBar or background here.
+class NowPlayingPane extends ConsumerStatefulWidget {
+  final Song song;
+  final Color accent;
+
+  /// Owned by the shell — the cover shares it with the particle field.
+  final PlayerMotionController motion;
+
+  /// Marks the artwork box so the shell's glow layer can find it. The glow is
+  /// painted up there rather than here so it can spill past this pane.
+  final GlobalKey coverKey;
+
+  /// Whether this pane is the one on screen. The pane is kept alive across
+  /// swipes, so without this a video would go on decoding behind the Queue.
+  final ValueListenable<bool> paneVisible;
+
+  const NowPlayingPane({
+    super.key,
+    required this.song,
+    required this.accent,
+    required this.motion,
+    required this.coverKey,
+    required this.paneVisible,
+  });
+
+  @override
+  ConsumerState<NowPlayingPane> createState() => _NowPlayingPaneState();
+}
+
+class _NowPlayingPaneState extends ConsumerState<NowPlayingPane>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+
+    final audioManager = ref.watch(audioPlayerManagerProvider);
+    final coverSizing = ref.watch(
+      settingsProvider.select((s) => s.coverSizingMode),
+    );
+
+    // The cover is the flexible element: the title block is laid out in full
+    // first and the artwork takes whatever is left. Sizing the cover up front
+    // and scrolling the overflow is what used to clip the album line.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final coverCap = constraints.maxHeight * PlayerTokens.coverMaxFraction;
+
+        return Column(
+          children: [
+            const SizedBox(height: PlayerTokens.s4),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: PlayerTokens.s5,
+                ),
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final side = math
+                        .min(box.maxWidth, box.maxHeight)
+                        .clamp(0.0, coverCap);
+
+                    return _CoverStage(
+                      song: widget.song,
+                      accent: widget.accent,
+                      size: side,
+                      boxWidth: box.maxWidth,
+                      boxHeight: box.maxHeight,
+                      coverSizing: coverSizing,
+                      audioManager: audioManager,
+                      motion: widget.motion,
+                      coverKey: widget.coverKey,
+                      paneVisible: widget.paneVisible,
+                    );
+                  },
+                ),
+              ),
+            ),
+            if (widget.song.hasVideo) ...[
+              const SizedBox(height: PlayerTokens.s3),
+              _VideoModeToggle(
+                accent: widget.accent,
+                audioManager: audioManager,
+              ),
+            ],
+            const SizedBox(height: PlayerTokens.s4),
+            _buildTitleBlock(context),
+            const SizedBox(height: PlayerTokens.s2),
+            NowPlayingLyricPeek(
+              song: widget.song,
+              accent: widget.accent,
+              paneVisible: widget.paneVisible,
+            ),
+            const SizedBox(height: PlayerTokens.s2),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildTitleBlock(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: PlayerTokens.s5),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ShrinkThenWrapText(
+                  widget.song.title,
+                  maxLines: 2,
+                  minFontSize: 16,
+                  style: PlayerTokens.paneTitle(context).copyWith(fontSize: 22),
+                ),
+                const SizedBox(height: PlayerTokens.s1),
+                ClickableArtistText(
+                  artist: widget.song.artist,
+                  style: PlayerTokens.trackSubtitle(context)
+                      .copyWith(fontSize: 14),
+                  onArtistTap: (artistName) => songActionGoToArtistByName(
+                    context,
+                    ref,
+                    artistName,
+                    remote: widget.song.isRemote,
+                  ),
+                ),
+                if (widget.song.album.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Pressable(
+                    alignment: Alignment.centerLeft,
+                    onTap: () => songActionGoToAlbum(context, ref, widget.song),
+                    child: Text(
+                      widget.song.album,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: PlayerTokens.meta(context),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: PlayerTokens.s3),
+          // The heart sits here rather than only in the quick action row: it
+          // is the one action people look for without configuring anything.
+          FavoriteHeartButton(
+            filename: widget.song.filename,
+            title: widget.song.title,
+            song: widget.song,
+            accent: widget.accent,
+            inactiveColor: Colors.white.withValues(
+              alpha: PlayerTokens.aSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The artwork, or the video surface when the track has video and video mode is
+/// on. The toggle lives outside it as [_VideoModeToggle], so the pane can hand
+/// this the whole leftover box.
+///
+/// Artwork is square, as it always was. Video is not: it lays out at its own
+/// aspect ratio inside the box, so a phone recording stays portrait and a music
+/// video stays wide instead of both being letterboxed into the artwork's square.
+class _CoverStage extends ConsumerWidget {
+  final Song song;
+  final Color accent;
+
+  /// The artwork's side. Also what the video surface falls back to before it
+  /// knows its own dimensions.
+  final double size;
+
+  /// The whole box the stage may use. Only video spreads into it.
+  final double boxWidth;
+  final double boxHeight;
+
+  final PlayerCoverSizingMode coverSizing;
+  final AudioPlayerManager audioManager;
+  final PlayerMotionController motion;
+  final GlobalKey coverKey;
+  final ValueListenable<bool> paneVisible;
+
+  const _CoverStage({
+    required this.song,
+    required this.accent,
+    required this.size,
+    required this.boxWidth,
+    required this.boxHeight,
+    required this.coverSizing,
+    required this.audioManager,
+    required this.motion,
+    required this.coverKey,
+    required this.paneVisible,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final beatReactive = ref.watch(
+      settingsProvider.select((s) => s.beatReactiveCoverEnabled),
+    );
+    // With pane swiping on, the cover keeps its track animation but stops
+    // claiming horizontal drags, so the pager behind it receives them.
+    final swipePanes = ref.watch(
+      settingsProvider.select((s) => s.playerSwipeChangesPane),
+    );
+
+    return ValueListenableBuilder<PlaybackMediaMode>(
+      valueListenable: audioManager.effectiveMediaModeNotifier,
+      builder: (context, mode, _) {
+        final isVideo = mode == PlaybackMediaMode.video;
+
+        return SizedBox(
+          width: boxWidth,
+          height: boxHeight,
+          // Centred outside the switcher, so each branch is free to size itself
+          // — which is the whole point for video — and so the switcher still
+          // sees two differently-typed children and crossfades between them.
+          child: Center(
+            child: AnimatedSwitcher(
+              duration: PlayerTokens.dBase,
+              switchInCurve: PlayerTokens.cStandard,
+              child: isVideo
+                  ? _VideoSurface(
+                      key: ValueKey('video_${song.filename}'),
+                      song: song,
+                      audioManager: audioManager,
+                      paneVisible: paneVisible,
+                      placeholderSize: size,
+                    )
+                  : SizedBox(
+                      width: size,
+                      height: size,
+                      child: TrackSwipeSwitcher<Song>(
+                        item: song,
+                        idOf: (s) => s.filename,
+                        audioManager: audioManager,
+                        travel: 1.25,
+                        fade: 0,
+                        swipeEnabled: !swipePanes,
+                        canSwipe: (direction) => direction > 0
+                            ? audioManager.player.hasNext
+                            : audioManager.player.hasPrevious,
+                        onSwipe: (direction) {
+                          if (direction > 0) {
+                            audioManager.player.seekToNext();
+                          } else {
+                            audioManager.player.seekToPrevious();
+                          }
+                        },
+                        builder: (context, s, current) => _buildCover(
+                          context,
+                          beatReactive,
+                          forSong: s,
+                          current: current,
+                        ),
+                      ),
+                    ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildCover(
+    BuildContext context,
+    bool beatReactive, {
+    required Song forSong,
+    required bool current,
+  }) {
+    final BoxFit fit = coverFitFor(coverSizing);
+    return BeatReactiveCover(
+      controller: motion,
+      enabled: beatReactive && current,
+      child: PlayerCoverAnchor(
+        key: current ? coverKey : null,
+        radius: PlayerTokens.rLg,
+        shadow: true,
+        fit: fit,
+        child: AlbumArtImage(
+          url: forSong.coverUrl ?? '',
+          filename: forSong.filename,
+          cacheVersion: forSong.mtime,
+          width: size,
+          height: size,
+          fadeDuration: Duration.zero,
+          filterQuality: FilterQuality.high,
+          memCacheWidth:
+              (size * MediaQuery.devicePixelRatioOf(context)).round(),
+          fit: fit,
+        ),
+      ),
+    );
+  }
+}
+
+/// Switches the cover between artwork and video. Watches the media mode itself
+/// so it can sit beside [_CoverStage] rather than inside it.
+class _VideoModeToggle extends StatelessWidget {
+  final Color accent;
+  final AudioPlayerManager audioManager;
+
+  const _VideoModeToggle({required this.accent, required this.audioManager});
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<PlaybackMediaMode>(
+      valueListenable: audioManager.effectiveMediaModeNotifier,
+      builder: (context, mode, _) {
+        final isVideo = mode == PlaybackMediaMode.video;
+
+        return TextButton.icon(
+          onPressed: () {
+            MotionHaptics.selection();
+            audioManager.setPreferredMediaMode(
+              isVideo ? PlaybackMediaMode.audio : PlaybackMediaMode.video,
+            );
+          },
+          icon: Icon(
+            isVideo ? Icons.album_rounded : Icons.movie_outlined,
+            size: 18,
+          ),
+          label: Text(
+            isVideo
+                ? context.l10n.playerShowArtwork
+                : context.l10n.playerShowVideo,
+          ),
+          style: TextButton.styleFrom(
+            foregroundColor: isVideo ? accent : Colors.white70,
+            padding: const EdgeInsets.symmetric(
+              horizontal: PlayerTokens.s4,
+              vertical: PlayerTokens.s2,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Muted video synced to the audio player.
+///
+/// just_audio stays the single source of audio truth — the video is always
+/// silent and is corrected toward the audio clock, never the other way round.
+///
+/// Decoding video is the most expensive thing this app ever does, so the surface
+/// only runs when someone can actually see it: not while the app is backgrounded
+/// (the audio keeps going through just_audio_background regardless), and not
+/// while the pane has been swiped away. Correction timing lives in
+/// [resolveVideoSync] rather than here.
+class _VideoSurface extends StatefulWidget {
+  final Song song;
+  final AudioPlayerManager audioManager;
+
+  /// Whether this pane is the one on screen. Owned by the shell, which is where
+  /// the pane ordering lives.
+  final ValueListenable<bool> paneVisible;
+
+  /// Fallback square for the placeholder and error states, which have no video
+  /// dimensions to lay out against yet.
+  final double placeholderSize;
+
+  const _VideoSurface({
+    super.key,
+    required this.song,
+    required this.audioManager,
+    required this.paneVisible,
+    required this.placeholderSize,
+  });
+
+  @override
+  State<_VideoSurface> createState() => _VideoSurfaceState();
+}
+
+class _VideoSurfaceState extends State<_VideoSurface>
+    with WidgetsBindingObserver {
+  /// Sync is checked on a timer rather than off `positionStream`: that stream
+  /// emits every 200ms, while the video's own position only refreshes from a
+  /// 100ms platform poll, so comparing them any faster than this mostly measures
+  /// the gap between two clocks rather than any real drift.
+  static const Duration _syncInterval = Duration(seconds: 1);
+
+  VideoPlayerController? _controller;
+  Timer? _syncTimer;
+  StreamSubscription<PlayerState>? _stateSub;
+  bool _initialized = false;
+  Object? _error;
+
+  /// Read once after initialize, never from a listener: the controller notifies
+  /// on every 100ms position poll, so rebuilding off it would rebuild the
+  /// subtree ten times a second for nothing.
+  double _aspectRatio = 1;
+
+  bool _appResumed = true;
+  bool _visible = true;
+  bool _seeking = false;
+  final Stopwatch _sinceLastSeek = Stopwatch();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _appResumed = WidgetsBinding.instance.lifecycleState == null ||
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+    _visible = widget.paneVisible.value;
+    widget.paneVisible.addListener(_onPaneVisibilityChanged);
+    _setUp();
+  }
+
+  @override
+  void didUpdateWidget(_VideoSurface oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.paneVisible != widget.paneVisible) {
+      oldWidget.paneVisible.removeListener(_onPaneVisibilityChanged);
+      widget.paneVisible.addListener(_onPaneVisibilityChanged);
+    }
+    if (oldWidget.song.filename != widget.song.filename) {
+      _tearDown();
+      _setUp();
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.paneVisible.removeListener(_onPaneVisibilityChanged);
+    WidgetsBinding.instance.removeObserver(this);
+    _tearDown();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    final resumed = state == AppLifecycleState.resumed;
+    if (resumed == _appResumed) return;
+    _appResumed = resumed;
+    // Coming back, the audio has moved on without the video, so a plain resume
+    // would start from wherever it was paused. Resync before playing.
+    _applyPlayState(resync: resumed);
+  }
+
+  void _onPaneVisibilityChanged() {
+    final visible = widget.paneVisible.value;
+    if (visible == _visible) return;
+    _visible = visible;
+    // Same as coming back from the background: the audio ran on while the video
+    // sat paused, so it has to be put back in place before it resumes.
+    _applyPlayState(resync: visible);
+  }
+
+  String? _resolveVideoPath() {
+    // The manager writes a directly playable path into the MediaItem — on iOS
+    // that may be a transcoded proxy rather than the original file.
+    final tag = widget.audioManager.player.sequenceState.currentSource?.tag;
+    if (tag is MediaItem) {
+      final path = tag.extras?['videoPath'];
+      if (path is String && path.isNotEmpty) return path;
+    }
+    if (widget.song.isYoutube) return null;
+    final url = widget.song.url;
+    return widget.song.hasVideo && url.isNotEmpty ? url : null;
+  }
+
+  Future<void> _setUp() async {
+    // video_player has no Linux/Windows implementation; the FFmpeg thumbnail
+    // fallback in the cover widget covers those platforms. Bail early so we
+    // never construct a controller that can only throw MissingPluginException.
+    if (Platform.isLinux || Platform.isWindows) return;
+    final path = _resolveVideoPath();
+    final videoId = widget.song.isYoutube ? widget.song.remoteId : null;
+    if (path == null && videoId == null) return;
+
+    // Without these options the video's own ExoPlayer requests audio focus the
+    // moment it plays, and the system duly tells just_audio it has lost focus —
+    // the music ducks or stops. Muting the video does not prevent that; only
+    // declining to handle focus does.
+    final options = VideoPlayerOptions(mixWithOthers: true);
+    late final VideoPlayerController controller;
+    if (path != null) {
+      controller = VideoPlayerController.file(
+        File(path),
+        videoPlayerOptions: options,
+      );
+    } else {
+      // YouTube video is fetched straight into the platform player's own RAM
+      // buffer and never written to disk. The audio cache already keeps the
+      // track; a second copy of the pixels would dwarf it, and a music video is
+      // rarely rewatched.
+      try {
+        final stream = await YouTubeService.instance.resolveVideoStream(
+          videoId!,
+        );
+        controller = VideoPlayerController.networkUrl(
+          stream.url,
+          videoPlayerOptions: options,
+        );
+      } on Object catch (error) {
+        if (mounted) setState(() => _error = error);
+        return;
+      }
+    }
+    _controller = controller;
+
+    try {
+      await controller.initialize();
+      await controller.setVolume(0);
+    } catch (e) {
+      if (mounted) setState(() => _error = e);
+      return;
+    }
+
+    if (!mounted || _controller != controller) {
+      await controller.dispose();
+      return;
+    }
+
+    final player = widget.audioManager.player;
+    await controller.seekTo(player.position);
+    _sinceLastSeek
+      ..reset()
+      ..start();
+
+    _stateSub = player.playerStateStream.listen((_) {
+      if (_controller != controller) return;
+      _applyPlayState();
+    });
+
+    await _applyPlayState();
+
+    if (mounted) {
+      setState(() {
+        _aspectRatio = videoDisplayAspectRatio(
+          controller.value.aspectRatio,
+          controller.value.rotationCorrection,
+        );
+        _initialized = true;
+      });
+    }
+  }
+
+  /// The one place that decides whether the video is running.
+  ///
+  /// Three things can veto playback — the audio being paused, the app being
+  /// backgrounded, the pane being swiped away — and routing all of them through
+  /// here is what stops them from contradicting each other.
+  Future<void> _applyPlayState({bool resync = false}) async {
+    final controller = _controller;
+    if (controller == null || !controller.value.isInitialized) return;
+
+    _syncSyncTimer();
+
+    final player = widget.audioManager.player;
+    final shouldPlay = player.playing && _appResumed && _visible;
+
+    if (!shouldPlay) {
+      if (controller.value.isPlaying) await controller.pause();
+      return;
+    }
+
+    if (resync) await _seekTo(player.position);
+    if (_controller != controller) return;
+    if (!controller.value.isPlaying) await controller.play();
+  }
+
+  /// Runs the drift check only while there is a video on screen to drift.
+  ///
+  /// [_syncToAudio] already bailed out when the app was backgrounded or the
+  /// pane swiped away, but a timer that fires every second to decide it has
+  /// nothing to do is still a wakeup every second — for as long as a video
+  /// track plays with the screen off.
+  void _syncSyncTimer() {
+    final wanted = _controller != null && _appResumed && _visible;
+    if (wanted == (_syncTimer != null)) return;
+
+    if (wanted) {
+      _syncTimer = Timer.periodic(_syncInterval, (_) => _syncToAudio());
+    } else {
+      _syncTimer?.cancel();
+      _syncTimer = null;
+    }
+  }
+
+  Future<void> _syncToAudio() async {
+    final controller = _controller;
+    if (controller == null || !controller.value.isInitialized) return;
+    if (!_appResumed || !_visible) return;
+
+    final player = widget.audioManager.player;
+    final action = resolveVideoSync(
+      audioPosition: player.position,
+      videoPosition: controller.value.position,
+      audioPlaying: player.playing,
+      videoBuffering: controller.value.isBuffering,
+      seekInFlight: _seeking,
+      msSinceLastSeek: _sinceLastSeek.isRunning
+          ? _sinceLastSeek.elapsedMilliseconds.toDouble()
+          : double.infinity,
+    );
+    if (action == VideoSyncAction.none) return;
+
+    await _seekTo(player.position);
+  }
+
+  /// Seeks with a reentrancy guard: an exact seek can take a while on a slow
+  /// decoder, and stacking them up is how the old sync loop stalled playback.
+  Future<void> _seekTo(Duration position) async {
+    final controller = _controller;
+    if (controller == null || _seeking) return;
+
+    _seeking = true;
+    try {
+      await controller.seekTo(position);
+    } catch (_) {
+      // A seek that lands after disposal is not worth surfacing.
+    } finally {
+      _seeking = false;
+      _sinceLastSeek
+        ..reset()
+        ..start();
+    }
+  }
+
+  void _tearDown() {
+    _syncTimer?.cancel();
+    _syncTimer = null;
+    _stateSub?.cancel();
+    _stateSub = null;
+    _controller?.dispose();
+    _controller = null;
+    _initialized = false;
+    _seeking = false;
+    _sinceLastSeek.stop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = _controller;
+
+    if (_error != null || (controller == null && _resolveVideoPath() == null)) {
+      return _buildPlaceholder(const Icon(Icons.videocam_off_rounded));
+    }
+
+    if (!_initialized || controller == null) {
+      return _buildPlaceholder(
+        const SizedBox(
+          width: 26,
+          height: 26,
+          child: CircularProgressIndicator(strokeWidth: 2.4),
+        ),
+      );
+    }
+
+    // Sized to the video rather than boxed into the artwork's square, so there
+    // is nothing to letterbox — the shell's backdrop shows through around it.
+    // The repaint boundary keeps the beat-reactive chrome painting beside this
+    // from pulling the video texture into its repaints every frame.
+    return RepaintBoundary(
+      child: ClipRRect(
+        borderRadius: PlayerTokens.brLg,
+        child: AspectRatio(
+          aspectRatio: _aspectRatio,
+          child: VideoPlayer(controller),
+        ),
+      ),
+    );
+  }
+
+  /// Square, because until the controller reports its dimensions there is no
+  /// video shape to lay out against and a guess would only make things jump.
+  Widget _buildPlaceholder(Widget child) {
+    return SizedBox(
+      width: widget.placeholderSize,
+      height: widget.placeholderSize,
+      child: ClipRRect(
+        borderRadius: PlayerTokens.brLg,
+        child: Container(
+          color: Colors.black.withValues(alpha: 0.55),
+          child: Center(child: child),
+        ),
+      ),
+    );
+  }
+}

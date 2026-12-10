@@ -1,0 +1,78 @@
+# Misc & macOS
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+._*
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Python
+.pytest_cache/
+**/__pycache__/
+
+# Local Music Data/Caches
+/gru_cache_v2/
+/songs/
+
+# Android Caches
+.gradle/
+.kotlin/
+
+# Keystore (contains private key)
+/android/upload-keystore.jks
+
+# Keystore properties (contains passwords)
+/android/key.properties
+android/build/reports/problems/problems-report.html
+
+# others
+/temp
+/.opencode
+*.jks
+
+# Rust core: build output and generated link config
+/rust/target/
+/android/app/src/main/jniLibs/
+/macos/Runner/Configs/libwispie_core.a
+/macos/Runner/Configs/RustCore.xcconfig
+/ios/Flutter/libwispie_core.a
+/ios/Flutter/RustCore.xcconfig
