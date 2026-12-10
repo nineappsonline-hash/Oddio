@@ -51,6 +51,7 @@ const SimilarPlayerPanel = dynamic(
 import { Sparkles } from 'lucide-react';
 import { Equalizer } from '@/components/visuals/Equalizer';
 import { cn, formatDuration, formatNumber } from '@/lib/utils';
+import './full-player-reference.css';
 
 type LyricCue = { start: number; end: number; text: string };
 function parseSrt(source: string): LyricCue[] {
@@ -439,7 +440,7 @@ export function FullPlayer() {
     <div
       ref={dialogRef}
       tabIndex={-1}
-      className="oddio-full-player oddio-player-redesign fixed inset-0 z-[120] h-[100dvh] w-full max-w-full overflow-hidden overscroll-none bg-[#090e12] text-white"
+      className="oddio-full-player oddio-player-redesign oddio-reference-player fixed inset-0 z-[120] h-[100dvh] w-full max-w-full overflow-hidden overscroll-none bg-[#090e12] text-white"
       role="dialog"
       aria-modal="true"
       aria-label={t('player.fullPlayer')}
