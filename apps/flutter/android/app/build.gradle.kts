@@ -29,8 +29,8 @@ dependencies {
 
 android {
     namespace = "com.sillygru.wispie"
-    // permission_handler_android 14 requires compileSdk 37; minSdk stays 24 for Android 7.0/8 compat.
-    compileSdk = 37
+    // Keep Android 7.0 compatibility while compiling against the available stable SDK.
+    compileSdk = 36
     ndkVersion = "28.2.13676358"  // Use a fully installed NDK version
 
     compileOptions {
@@ -44,7 +44,7 @@ android {
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = 24
-        targetSdk = flutter.targetSdkVersion
+        targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
 
