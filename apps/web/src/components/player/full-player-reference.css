@@ -235,3 +235,211 @@
     padding: 6px 12px;
   }
 }
+
+/* Reference-accurate card composition: a single floating artwork,
+   centered metadata, oversized five-button control row, then timeline.
+   Extra Oddio features remain available in the slide-in auxiliary panel. */
+.oddio-reference-player .oddio-reference-topbar { display: none; }
+@media (min-width: 1024px) {
+  .oddio-reference-player {
+    background: radial-gradient(ellipse 62% 78% at 50% 27%, #233942 0%, #101d24 47%, #080e14 100%);
+  }
+  .oddio-reference-player .oddio-player-shell {
+    max-width: none;
+    padding: clamp(12px,2vh,22px) 30px;
+  }
+  .oddio-reference-player .oddio-player-toolbar,
+  .oddio-reference-player .oddio-player-intro {
+    display: none !important;
+  }
+  .oddio-reference-player .oddio-reference-topbar {
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 auto;
+    width: min(100%, 1100px);
+    min-height: 44px;
+  }
+  .oddio-reference-player .oddio-reference-brand {
+    display: inline-flex;
+    gap: 10px;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -.04em;
+  }
+  .oddio-reference-player .oddio-reference-top-actions { display: flex; gap: 9px; }
+  .oddio-reference-player .oddio-reference-top-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 39px;
+    padding: 0 13px;
+    border-radius: 11px;
+    border: 1px solid rgba(179,213,222,.16);
+    background: rgba(14,27,34,.72);
+    font-size: 12px;
+    font-weight: 650;
+    color: #dbe9ed;
+    transition: background 160ms ease;
+  }
+  .oddio-reference-player .oddio-reference-top-actions button:hover,
+  .oddio-reference-player .oddio-reference-top-actions button[aria-expanded="true"] {
+    background: #244c5a;
+  }
+  .oddio-reference-player .oddio-player-stage {
+    display: flex;
+    position: relative;
+    overflow: visible;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(30px, 6vh, 64px) 0 8px;
+    gap: 0;
+  }
+  .oddio-reference-player .oddio-player-main {
+    position: relative;
+    width: min(100%, 492px);
+    max-width: 492px;
+    height: auto;
+    max-height: calc(100dvh - 125px);
+    margin: 0;
+    padding: clamp(14px, 2vh, 21px) clamp(20px, 3vw, 34px) 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    overflow: visible;
+    border: 1px solid rgba(143,183,195,.20);
+    border-radius: 22px;
+    background: linear-gradient(155deg,#182c36 0%,#112028 48%,#0d1920 100%);
+    box-shadow: 0 28px 80px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .oddio-reference-player .oddio-player-core {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    width: 100%;
+    gap: 0;
+    min-height: 0;
+  }
+  .oddio-reference-player .oddio-player-cover {
+    position: relative;
+    flex: 0 0 auto;
+    width: min(100%, 345px, 32dvh);
+    max-width: min(100%, 345px, 32dvh);
+    margin: clamp(-64px,-6vh,-28px) auto 0;
+    z-index: 1;
+  }
+  .oddio-reference-player .oddio-player-cover > div:nth-child(2) {
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid rgba(190,222,229,.20);
+    box-shadow: 0 14px 42px rgba(0,0,0,.66), 0 30px 55px rgba(16,88,104,.22);
+  }
+  .oddio-reference-player .oddio-player-cover > div:nth-child(2) > div:first-child,
+  .oddio-reference-player .oddio-player-cover img {
+    border-radius: 15px;
+  }
+  .oddio-reference-player .oddio-player-details {
+    width: 100%;
+    max-width: 100%;
+    flex: 0 0 auto;
+    gap: 6px;
+    text-align: center;
+    align-items: center;
+    margin: 10px 0 0;
+  }
+  .oddio-reference-player .oddio-player-details > div { width: 100%; }
+  .oddio-reference-player .oddio-player-details a { margin-inline: auto; color: #b9cbd3; }
+  .oddio-reference-player .oddio-player-details h1 {
+    font-size: clamp(20px, 2.7vh, 26px);
+    font-weight: 750;
+    letter-spacing: -.035em;
+    line-height: 1.22;
+  }
+  .oddio-reference-player .oddio-player-details .flex.flex-wrap { justify-content: center; }
+  .oddio-reference-player .oddio-player-details .flex.flex-wrap.items-center.gap-1\\.5 {
+    margin-top: 3px;
+  }
+  .oddio-reference-player .oddio-player-transport {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    flex: 0 0 auto;
+    margin: 8px 0 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    background: transparent;
+    padding: 0;
+  }
+  .oddio-reference-player .oddio-mobile-playback-controls {
+    order: -2;
+    margin: 0 0 8px;
+    gap: 5px;
+    justify-items: center;
+  }
+  .oddio-reference-player .oddio-mobile-playback-controls > * {
+    justify-self: center;
+  }
+  .oddio-reference-player .oddio-player-primary-play {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: linear-gradient(145deg,#368aa0,#125368);
+    box-shadow: 0 12px 25px rgba(3,16,20,.46);
+  }
+  .oddio-reference-player .oddio-player-transport > input[type="range"] {
+    order: 0;
+    height: 6px;
+    margin-top: 6px;
+    border-radius: 20px;
+  }
+  .oddio-reference-player .oddio-player-transport > input[type="range"] + div {
+    order: 1;
+    margin: 9px 0 0;
+    font-size: 12px;
+  }
+  .oddio-reference-player .oddio-player-transport > div:last-child {
+    order: 2;
+    margin-top: 10px;
+  }
+  .oddio-reference-player .oddio-player-side-panel {
+    position: absolute;
+    z-index: 8;
+    top: clamp(30px, 6vh, 64px);
+    right: clamp(12px,3vw,46px);
+    bottom: 0;
+    width: min(365px, 32vw);
+    height: auto;
+    max-height: 100%;
+    display: none !important;
+    border: 1px solid rgba(150,197,209,.22);
+    background: #111f28;
+    box-shadow: 0 20px 65px rgba(0,0,0,.55);
+  }
+  .oddio-reference-player .oddio-player-side-panel[data-desktop-open="true"] {
+    display: flex !important;
+  }
+}
+@media (min-width: 1024px) and (max-height: 750px) {
+  .oddio-reference-player .oddio-player-shell { padding-top: 8px; padding-bottom: 8px; }
+  .oddio-reference-player .oddio-reference-topbar { min-height: 35px; }
+  .oddio-reference-player .oddio-player-stage { padding-top: 34px; }
+  .oddio-reference-player .oddio-player-main { padding-top: 8px; padding-bottom: 9px; }
+  .oddio-reference-player .oddio-player-cover {
+    width: min(100%, 230px, 27dvh);
+    max-width: min(100%, 230px, 27dvh);
+    margin-top: -34px;
+  }
+  .oddio-reference-player .oddio-player-details { margin-top: 5px; gap: 3px; }
+  .oddio-reference-player .oddio-player-details h1 { font-size: 21px; }
+  .oddio-reference-player .oddio-mobile-playback-controls { margin-bottom: 4px; }
+  .oddio-reference-player .oddio-player-primary-play { width: 56px; height: 56px; }
+  .oddio-reference-player .oddio-player-transport > div:last-child { margin-top: 5px; }
+}
