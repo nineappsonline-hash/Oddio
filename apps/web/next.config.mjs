@@ -30,7 +30,8 @@ const nextConfig = {
   typedRoutes: false,
   // Emit coarse-grained Webpack progress for diagnosed CI and Cloudflare builds.
   // This reveals which compiler phase hangs without changing production output.
-  webpack(config, { webpack, isServer }) {
+  // Cloudflare needs the default Webpack pipeline; avoid custom hooks in production.
+  webpack: process.env.ODDIO_CLOUDFLARE_BUILD === '1' ? undefined : function webpack(config, { webpack, isServer }) {
     if (process.env.ODDIO_CLOUDFLARE_BUILD !== '1') {
       config.resolve.alias = {
         ...config.resolve.alias,
