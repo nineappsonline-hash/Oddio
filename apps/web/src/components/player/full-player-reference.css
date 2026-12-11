@@ -758,3 +758,41 @@
     padding-bottom: 3px;
   }
 }
+
+/* Mobile spacing refinement: free a little vertical room from artwork and
+   guarantee distinct hit areas for track actions and transport controls. */
+@media (max-width: 1023px) {
+  .oddio-reference-player .oddio-player-cover:not(.oddio-lyrics-mode) {
+    width: min(64vw,24dvh,245px);
+    max-width: min(64vw,24dvh,245px);
+  }
+  .oddio-reference-player .oddio-reference-track-actions {
+    column-gap: 9px;
+    row-gap: 9px;
+    min-height: 48px;
+    margin-bottom: 10px;
+    padding: 4px 0 6px;
+    flex-shrink: 0;
+  }
+  .oddio-reference-player .oddio-reference-track-actions > div,
+  .oddio-reference-player .oddio-reference-track-actions button {
+    flex-shrink: 0;
+  }
+  .oddio-reference-player .oddio-player-transport {
+    margin-top: auto;
+    padding-top: 7px;
+    flex-shrink: 0;
+  }
+  .oddio-reference-player .oddio-mobile-playback-controls {
+    margin-top: 4px;
+  }
+}
+@media (max-width: 1023px) and (max-height: 740px) {
+  .oddio-reference-player .oddio-player-cover:not(.oddio-lyrics-mode) {
+    width: min(56vw,20dvh,180px);
+    max-width: min(56vw,20dvh,180px);
+  }
+  .oddio-reference-player .oddio-reference-track-actions {
+    margin-bottom: 7px;
+  }
+}
