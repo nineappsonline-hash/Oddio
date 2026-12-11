@@ -703,3 +703,58 @@
     gap: 2px;
   }
 }
+
+/* Fix: the core's overflow:hidden clipped the 40px track-action buttons
+   when the artwork/lyrics section exceeded the available flex height. */
+@media (max-width: 1023px) {
+  .oddio-reference-player .oddio-player-core {
+    overflow: visible;
+    flex: 0 1 auto;
+    min-height: 0;
+    justify-content: flex-start;
+    gap: clamp(6px,1dvh,10px);
+  }
+  .oddio-reference-player .oddio-player-cover:not(.oddio-lyrics-mode) {
+    width: min(69vw,27dvh,270px);
+    max-width: min(69vw,27dvh,270px);
+  }
+  .oddio-reference-player .oddio-player-details {
+    flex-shrink: 0;
+    gap: 4px;
+  }
+  .oddio-reference-player .oddio-reference-track-actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    width: 100%;
+    min-height: 46px;
+    padding-top: 2px;
+    padding-bottom: 4px;
+    overflow: visible;
+    row-gap: 6px;
+  }
+  .oddio-reference-player .oddio-reference-track-actions button {
+    flex-shrink: 0;
+  }
+  .oddio-reference-player .oddio-player-transport {
+    margin-top: auto;
+    padding-top: 4px;
+  }
+  /* Lyrics mode still uses the flexible height for the lyrics viewport. */
+  .oddio-reference-player .oddio-player-core.oddio-player-core-lyrics {
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+}
+@media (max-width: 1023px) and (max-height: 740px) {
+  .oddio-reference-player .oddio-player-cover:not(.oddio-lyrics-mode) {
+    width: min(60vw,22dvh,195px);
+    max-width: min(60vw,22dvh,195px);
+  }
+  .oddio-reference-player .oddio-reference-track-actions {
+    min-height: 44px;
+    padding-bottom: 3px;
+  }
+}
