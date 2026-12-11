@@ -1,19 +1,28 @@
-# Oddio iOS foundation
+# Oddio iOS development
 
-This branch establishes an isolated Capacitor iOS shell, not a release-ready app.
-Bundle identifier proposal: online.oddio.app (verify availability before signing).
-The existing Next.js server remains on Vercel; its server routes cannot be bundled as static assets. Extract a client-only mobile entry point using shared UI/audio/contracts packages and explicit HTTPS API calls. Do not ship a remote website wrapper or embed service-role credentials.
+The active app is `apps/ios`: a bundled Capacitor client with a native Swift AVPlayer bridge, background audio configuration, lock-screen controls, Arabic/English UI, accounts, search, discovery, library and podcasts. `mobile/ios` is an older WebView scaffold and is not the app to build. The backend remains the real `https://oddio.online` service.
 
-## Build
-Use a standard GitHub-hosted macOS runner for unsigned simulator builds only. Keep workflow manual, with a time limit and short artifact retention. No paid runner or signing credentials are required for this stage.
-The placeholder must be replaced before distribution.
+## Physical iPhone package
 
-## Next milestones
-- Audit server/client boundaries, authentication and audio state.
-- Reuse responsive UI in a bundled client application.
-- Integrate Swift AVPlayer, AVAudioSession and MPRemoteCommandCenter, with native queue and playback events.
-- Validate background transitions, qualified plays, interruptions and real-device behavior.
-- Configure signing, privacy declarations, universal links and App Store submission later.
+Run **Oddio iPhone IPA** in GitHub Actions or `bash apps/ios/native/build-device.sh` on a Mac with Xcode and Node.js 22. The independent mobile lockfile is installed with `npm ci`. The build produces `Oddio-unsigned.ipa` and a SHA-256 checksum, verifies iPhoneOS/ARM64 and the privacy manifest, and rejects test-backend configuration. No Apple account credentials are used by this build.
+
+An unsigned IPA must be signed before installation. For a free Apple account, follow [the Arabic installation guide](ios-install-ar.md) using Sideloadly on Windows or macOS; personal signing needs renewal every seven days. Downloading the IPA in Safari alone does not install it. Simulator artifacts cannot run on physical iPhones.
+
+## Remaining release acceptance
+
+- Verify actual playback, lock-screen controls, interruptions, headphone/Bluetooth changes and recovery on a physical iPhone. A compiled package and policy tests do not establish runtime acceptance.
+- Complete and validate real server-side account deletion before public store distribution; it remains disabled.
+- Configure distribution signing, universal-link association and App Store privacy declarations when preparing a public release. This build does not upload to TestFlight or the App Store.
+
+## Build investigation, December 3, 2026
+
+Run [46694105798](https://github.com/nineappsonline-hash/Oddio/actions/runs/46694105798) successfully compiled the simulator app. Its smoke step failed because the simulator did not finish booting within 240 seconds, before app launch. The separate Swift policy job failed because `setup-swift@v2` does not support the `ubuntu-latest` runner's Ubuntu 26.04 image. Swift workflows now use Ubuntu 24.04 explicitly. The physical-device build uses Xcode's installed Swift and does not require simulator boot.
+
+The entries below record earlier implementation and verification history; their pending-build statements describe those earlier sessions.
+
+### Confirmed physical-device build
+
+[Run 47010777516](https://github.com/nineappsonline-hash/Oddio/actions/runs/47010777516) passed all 25 Node tests, five Python package-validation tests and the complete standalone Swift policy assertions, then successfully compiled the Release iPhoneOS app with Xcode. The generated IPA passed ARM64/platform, production configuration and privacy-resource validation. [Download the build artifact](https://github.com/nineappsonline-hash/Oddio/actions/runs/47010777516/artifacts/15675535475); artifact retention is 14 days. SHA-256 of `Oddio-unsigned.ipa`: `40ca256053cd285b17bb74eadfd781908f165173c84f53c1ffad1cf43b4c6208`. Physical-device installation and audio acceptance remain unverified.
 
 ## Independent iOS dependencies and web CI (December 1, 2026)
 
