@@ -440,6 +440,7 @@ export function FullPlayer() {
     <div
       ref={dialogRef}
       tabIndex={-1}
+      data-player-layout="mobile-spaced-v4"
       className="oddio-full-player oddio-player-redesign oddio-reference-player fixed inset-0 z-[120] h-[100dvh] w-full max-w-full overflow-hidden overscroll-none bg-[#090e12] text-white"
       role="dialog"
       aria-modal="true"
