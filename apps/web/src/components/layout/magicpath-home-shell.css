@@ -734,125 +734,125 @@
 /* Graphite Blue: blue only for navigation, controls, focus and microcopy. */
 .mp2-sidebar-heading,
 .mp2-listening-meta > span {
-  color: #6597a0;
+  color: #868686;
 }
 .mp2-nav-active,
 .mp2-nav-item[aria-current='page'] {
-  background: linear-gradient(110deg, rgba(8, 76, 97, 0.45), rgba(32, 38, 46, 0.9));
-  box-shadow: inset 3px 0 0 #084c61;
+  background: linear-gradient(110deg, rgba(48, 48, 48, 0.45), rgba(38, 38, 38, 0.9));
+  box-shadow: inset 3px 0 0 #303030;
   color: #f7faff;
 }
 [dir='rtl'] .mp2-nav-active,
 [dir='rtl'] .mp2-nav-item[aria-current='page'] {
-  box-shadow: inset -3px 0 0 #084c61;
+  box-shadow: inset -3px 0 0 #303030;
 }
 .mp2-nav-active svg,
 .mp2-sidebar-footer a:hover,
 .mp2-queue-item:hover svg {
-  color: #6597a0;
+  color: #868686;
 }
 .mp2-nav-item:hover,
 .mp2-nav-item:focus-visible {
-  background: rgba(8, 76, 97, 0.18);
+  background: rgba(48, 48, 48, 0.18);
 }
 .mp2-search:focus-within {
-  border-color: #084c61;
-  box-shadow: 0 0 0 3px rgba(69, 130, 143, 0.13);
+  border-color: #303030;
+  box-shadow: 0 0 0 3px rgba(112, 112, 112, 0.13);
 }
 .mp2-search input {
   color: #f6f8fc;
 }
 .mp2-artist-cta {
-  background: linear-gradient(120deg, #20353a, #1b2027);
-  border-color: #326877;
+  background: linear-gradient(120deg, #303030, #212121);
+  border-color: #595959;
 }
 .mp2-artist-cta > svg:first-child,
 .mp2-listening h2 svg,
 .mp2-listening-discover {
-  color: #6597a0;
+  color: #868686;
 }
 .mp2-listening-cover {
-  border-color: #42616b;
+  border-color: #565656;
 }
 .mp2-listening-rule,
 .mp2-player {
-  border-color: rgba(74, 120, 130, 0.4);
+  border-color: rgba(105, 105, 105, 0.4);
 }
 .mp2-queue-item:hover {
-  background: #153d48;
-  border-color: #357589;
+  background: #303030;
+  border-color: #646464;
 }
 .mp2-header-account {
-  background: #084c61;
-  border-color: #56848e;
+  background: #303030;
+  border-color: #757575;
   color: #f8fbff;
 }
 .mp2-player-controls > button.mp2-main-play {
-  background: linear-gradient(135deg, #084c61, #063747);
+  background: linear-gradient(135deg, #303030, #2e2e2e);
   color: #f8fbff;
-  box-shadow: 0 3px 16px rgba(8, 76, 97, 0.22) !important;
+  box-shadow: 0 3px 16px rgba(48, 48, 48, 0.22) !important;
 }
 .mp2-player-controls > button.mp2-active {
-  color: #6597a0;
+  color: #868686;
 }
 .mp2-player-controls > button:hover {
-  background: #143c48;
+  background: #303030;
 }
 .mp2-mobile-menu-trigger {
-  border-color: #446a74;
+  border-color: #5e5e5e;
 }
 .mp2-player :focus-visible,
 .mp2-header :focus-visible,
 .mp2-sidebar :focus-visible {
-  outline-color: #6597a0;
+  outline-color: #868686;
 }
 
 /* Deep Blue transport buttons: keep glyphs white on cobalt. */
 .mp2-player-controls > button.mp2-main-play {
-  background: linear-gradient(135deg, #084c61, #063747);
+  background: linear-gradient(135deg, #303030, #2e2e2e);
   color: #fff;
-  box-shadow: 0 3px 14px rgba(22, 66, 73, 0.2) !important;
+  box-shadow: 0 3px 14px rgba(48, 48, 48, 0.2) !important;
 }
 .mp2-header-account {
-  background: #084c61;
-  border-color: #56848e;
+  background: #303030;
+  border-color: #757575;
   color: #fff;
 }
 
 /* Oddio petrol: subtle teal-dark-blue active surfaces and white controls. */
 .mp2-nav-active,
 .mp2-nav-item[aria-current='page'] {
-  background: linear-gradient(110deg, rgba(8, 76, 97, 0.55), rgba(28, 38, 42, 0.92));
-  box-shadow: inset 3px 0 0 #084c61;
+  background: linear-gradient(110deg, rgba(48, 48, 48, 0.55), rgba(37, 37, 37, 0.92));
+  box-shadow: inset 3px 0 0 #303030;
   color: #f7fafb;
 }
 [dir='rtl'] .mp2-nav-active,
 [dir='rtl'] .mp2-nav-item[aria-current='page'] {
-  box-shadow: inset -3px 0 0 #084c61;
+  box-shadow: inset -3px 0 0 #303030;
 }
 .mp2-nav-active svg,
 .mp2-sidebar-heading,
 .mp2-listening-meta > span {
-  color: #7fa7af;
+  color: #979797;
 }
 .mp2-player-controls > button.mp2-main-play {
-  background: linear-gradient(135deg, #084c61, #063747);
+  background: linear-gradient(135deg, #303030, #2e2e2e);
   color: #fff;
   box-shadow: 0 3px 13px rgba(0, 0, 0, 0.25) !important;
 }
 .mp2-header-account {
-  background: #084c61;
-  border-color: #4a7b85;
+  background: #303030;
+  border-color: #6b6b6b;
   color: white;
 }
 .mp2-search:focus-within {
-  border-color: #4a838e;
-  box-shadow: 0 0 0 3px rgba(8, 76, 97, 0.16);
+  border-color: #727272;
+  box-shadow: 0 0 0 3px rgba(48, 48, 48, 0.16);
 }
 .mp2-sidebar a:focus-visible,
 .mp2-player button:focus-visible,
 .mp2-header :focus-visible {
-  outline-color: #81abb4;
+  outline-color: #9b9b9b;
 }
 
 /* Shared 2.0 transport treatment: high contrast without obscuring cover art. */
@@ -861,14 +861,14 @@
   width: 46px;
   height: 46px;
   background: #eff6f5;
-  color: #173f46;
+  color: #303030;
   border: 1px solid #c9dedc;
   box-shadow: 0 3px 12px #060d1066 !important;
 }
 .mp2-workspace .art-frame button.oddio-card-play:hover,
 .mp2-player-controls > button.mp2-main-play:hover:not(:disabled) {
   background: #d7eeeb;
-  color: #132f36;
+  color: #2a2a2a;
 }
 .mp2-workspace .art-frame button.oddio-card-play > svg {
   width: 17px;
@@ -884,12 +884,12 @@
 
 /* Player finishing pass: readable transport and compact touch targets. */
 .mp2-player {
-  border-top-color: rgba(70, 120, 130, 0.54);
+  border-top-color: rgba(105, 105, 105, 0.54);
   background: linear-gradient(
     110deg,
-    rgba(21, 26, 29, 0.98),
-    rgba(27, 33, 36, 0.99),
-    rgba(18, 23, 26, 0.98)
+    rgba(28, 28, 28, 0.98),
+    rgba(34, 34, 34, 0.99),
+    rgba(25, 25, 25, 0.98)
   );
 }
 .mp2-player-track-name strong {
@@ -901,20 +901,20 @@
   color: #b7c6cf;
 }
 .mp2-player-controls > button.mp2-active {
-  color: #95c1c9;
+  color: #afafaf;
 }
 .mp2-player-controls > button.mp2-main-play {
-  background: linear-gradient(135deg, #084c61, #063747);
+  background: linear-gradient(135deg, #303030, #2e2e2e);
   color: #fff;
-  border: 1px solid #6195a0;
+  border: 1px solid #848484;
   box-shadow: 0 3px 14px rgba(0, 0, 0, 0.35) !important;
 }
 .mp2-player-controls > button.mp2-main-play:hover:not(:disabled) {
-  background: linear-gradient(135deg, #0b6078, #084c61);
+  background: linear-gradient(135deg, #4c4c4c, #303030);
   color: #fff;
 }
 .mp2-player button:focus-visible {
-  outline: 2px solid #a2cbd2;
+  outline: 2px solid #b9b9b9;
   outline-offset: 3px;
 }
 @media (max-width: 640px) {
@@ -947,13 +947,13 @@
     bottom: max(8px, env(safe-area-inset-bottom, 0px));
     height: 76px;
     padding: 8px 10px;
-    border: 1px solid rgba(89, 143, 157, 0.52);
+    border: 1px solid rgba(126, 126, 126, 0.52);
     border-radius: 18px;
-    background: linear-gradient(110deg, #19252b, #1b2428 55%, #141d22);
+    background: linear-gradient(110deg, #242424, #232323 55%, #1d1d1d);
     box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
   }
   .mp2-player-art {
-    border: 1px solid rgba(90, 141, 155, 0.4);
+    border: 1px solid rgba(124, 124, 124, 0.4);
     border-radius: 11px;
   }
   .mp2-player-track-name strong {
@@ -981,24 +981,24 @@
     grid-template-columns: minmax(0, 1fr) minmax(240px, 1.12fr) minmax(0, 0.75fr);
     gap: 12px;
     padding: 9px 18px;
-    border: 1px solid rgba(83, 141, 157, 0.48);
+    border: 1px solid rgba(124, 124, 124, 0.48);
     border-radius: 20px;
-    background: linear-gradient(115deg, #19262c, #162127 58%, #101b20);
+    background: linear-gradient(115deg, #252525, #212121 58%, #1c1c1c);
     box-shadow: 0 16px 54px rgba(0, 0, 0, 0.68);
   }
   .mp2-player-art {
-    border: 1px solid rgba(86, 144, 160, 0.35);
+    border: 1px solid rgba(126, 126, 126, 0.35);
     border-radius: 12px;
   }
   .mp2-player-controls > button.mp2-main-play {
     width: 46px;
     height: 46px;
-    border: 1px solid rgba(145, 202, 217, 0.75);
-    background: #084c61;
-    box-shadow: 0 5px 20px rgba(8, 76, 97, 0.35) !important;
+    border: 1px solid rgba(181, 181, 181, 0.75);
+    background: #303030;
+    box-shadow: 0 5px 20px rgba(48, 48, 48, 0.35) !important;
   }
   .mp2-player-main [role='slider'] {
-    accent-color: #a8d5df;
+    accent-color: #c2c2c2;
   }
 }
 @media (min-width: 641px) and (max-width: 920px) {
@@ -1016,7 +1016,7 @@
   padding-inline-start: 224px !important;
   padding-inline-end: 0 !important;
   padding-bottom: 105px;
-  background: #090b0d;
+  background: #0f0f0f;
   color: #edf1f3;
 }
 .ac-live-workspace .ac-main-content {
@@ -1031,36 +1031,36 @@
 .ac-live-workspace .ac-live-account input:not([type='checkbox']),
 .ac-live-workspace .ac-live-account select {
   color: #eef2f3;
-  background: #0e1215;
-  border-color: #343f45;
+  background: #151515;
+  border-color: #303030;
   min-height: 46px;
 }
 .ac-live-workspace .ac-live-account input:focus-visible,
 .ac-live-workspace .ac-live-account select:focus-visible {
-  border-color: #5b929f;
-  outline-color: #5b929f;
+  border-color: #808080;
+  outline-color: #808080;
 }
 .ac-live-workspace .ac-live-account input:disabled {
-  background: #101417;
+  background: #161616;
   opacity: 1;
   color: #829199;
   -webkit-text-fill-color: #829199;
 }
 .ac-live-workspace .ac-live-account button[type='submit'] {
-  background: #164b5c;
-  border: 1px solid #397785;
+  background: #303030;
+  border: 1px solid #666666;
   color: white;
 }
 .ac-live-workspace .ac-live-account button[type='submit']:hover {
-  background: #1f6377;
+  background: #525252;
 }
 .ac-live-workspace .ac-live-account .card {
-  border-color: #323b40;
-  background: #13191c;
+  border-color: #303030;
+  background: #1b1b1b;
   box-shadow: none;
 }
 .ac-live-workspace .oddio-footer {
-  background: #090b0d;
+  background: #0f0f0f;
 }
 @media (max-width: 1023px) {
   .ac-live-workspace {
@@ -1083,7 +1083,7 @@
   min-height: 100vh;
   padding-inline: 0 !important;
   padding-bottom: 110px;
-  background: #090b0d;
+  background: #0f0f0f;
   color: #ecf2f4;
 }
 .admin-live-workspace .admin-live-content {
@@ -1092,16 +1092,16 @@
   padding-inline: clamp(14px, 2.1vw, 38px);
 }
 .admin-live-workspace .admin-console-shell {
-  background: #101416;
-  border-color: #2d383e;
+  background: #161616;
+  border-color: #303030;
   box-shadow: 0 16px 55px rgba(0, 0, 0, 0.22);
 }
 .admin-live-workspace .admin-console-shell .admin-console-content {
   min-width: 0;
 }
 .admin-live-workspace .admin-console-shell .card {
-  border-color: #32434a;
-  background: #171d21;
+  border-color: #303030;
+  background: #1e1e1e;
 }
 .admin-live-workspace .admin-console-shell input,
 .admin-live-workspace .admin-console-shell select,
@@ -1121,43 +1121,43 @@
 /* Oddio operations palette: neutral matte black with restrained deep petroleum.
    Scope exclusively to Admin so player, public music, and creator styles stay intact. */
 .admin-live-workspace {
-  background: #090b0d;
+  background: #0f0f0f;
 }
 .admin-live-workspace .admin-console-shell {
-  background: #101416;
-  border-color: #2b353a;
+  background: #161616;
+  border-color: #303030;
 }
 .admin-live-workspace .admin-console-content .card {
-  background: #171c20;
-  border-color: #333e44;
+  background: #1d1d1d;
+  border-color: #303030;
 }
 .admin-live-workspace
   .admin-console-shell
   input:not([type='checkbox']):not([type='radio']),
 .admin-live-workspace .admin-console-shell select,
 .admin-live-workspace .admin-console-shell textarea {
-  background-color: #0f161a;
-  border-color: #37464d;
+  background-color: #181818;
+  border-color: #303030;
   color: #eef3f5;
 }
 .admin-live-workspace .admin-console-shell input:focus-visible,
 .admin-live-workspace .admin-console-shell select:focus-visible,
 .admin-live-workspace .admin-console-shell textarea:focus-visible {
-  outline-color: #538b9b;
-  border-color: #538b9b;
+  outline-color: #7a7a7a;
+  border-color: #7a7a7a;
 }
 .admin-live-workspace .admin-console-shell a:focus-visible,
 .admin-live-workspace .admin-console-shell button:focus-visible {
-  outline: 2px solid #669fad;
+  outline: 2px solid #8d8d8d;
   outline-offset: 2px;
 }
 .admin-live-workspace .admin-console-shell [aria-current='page'] {
-  background: #193540;
-  border-color: #326574;
+  background: #2f2f2f;
+  border-color: #565656;
   color: #f2f8fa;
 }
 .admin-live-workspace .admin-console-shell [aria-current='page'] svg {
-  color: #a0cad6;
+  color: #b8b8b8;
 }
 
 /* Admin playback must never float over review actions, tables or dashboard cards.
@@ -1170,7 +1170,7 @@
   z-index: 5;
   width: 100%;
   padding: 10px clamp(14px, 2.1vw, 38px) 0;
-  background: #090b0d;
+  background: #0f0f0f;
 }
 .admin-live-workspace .admin-player-dock .mp2-player {
   position: relative;
@@ -1185,9 +1185,9 @@
   min-height: 66px;
   margin-inline: auto;
   padding: 7px 16px;
-  border: 1px solid #303f45;
+  border: 1px solid #303030;
   border-radius: 15px;
-  background: #151b1e;
+  background: #1c1c1c;
   box-shadow: none;
   grid-template-columns: minmax(0, 1fr) minmax(225px, 1.25fr) minmax(0, 0.7fr);
   gap: 14px;
@@ -1197,8 +1197,8 @@
   height: 40px;
   min-width: 40px;
   min-height: 40px;
-  border-color: #427c8c;
-  background: #164b5c;
+  border-color: #6b6b6b;
+  background: #303030;
   box-shadow: none !important;
 }
 .admin-live-workspace .admin-player-dock .mp2-player-track-name strong {
@@ -1245,7 +1245,7 @@
   min-height: 100vh;
   padding-inline: 0 !important;
   padding-bottom: 24px;
-  background: #090b0d;
+  background: #0f0f0f;
   color: #edf2f4;
 }
 .studio-live-workspace .studio-live-content {
@@ -1254,32 +1254,32 @@
   padding-inline: clamp(14px, 2.1vw, 38px);
 }
 .studio-live-workspace .studio-shell {
-  background: #101416;
-  border-color: #2d383e;
+  background: #161616;
+  border-color: #303030;
   box-shadow: 0 16px 55px rgba(0, 0, 0, 0.2);
 }
 .studio-live-workspace .studio-shell .studio-console-content {
   min-width: 0;
 }
 .studio-live-workspace .studio-shell .card {
-  background: #171c20;
-  border-color: #333e44;
+  background: #1d1d1d;
+  border-color: #303030;
 }
 .studio-live-workspace .studio-shell input:not([type='checkbox']):not([type='radio']),
 .studio-live-workspace .studio-shell select,
 .studio-live-workspace .studio-shell textarea {
   max-width: 100%;
-  background-color: #10171b;
-  border-color: #38484f;
+  background-color: #191919;
+  border-color: #303030;
   color: #eef4f6;
 }
 .studio-live-workspace .studio-shell :is(input, select, textarea):focus-visible {
-  border-color: #5b919f;
-  outline-color: #5b919f;
+  border-color: #808080;
+  outline-color: #808080;
 }
 .studio-live-workspace .studio-shell [aria-current='page'] {
-  background: #193540;
-  border-color: #326574;
+  background: #2f2f2f;
+  border-color: #565656;
   color: #f2f8fa;
 }
 .studio-live-workspace .studio-player-dock {
@@ -1287,7 +1287,7 @@
   z-index: 5;
   width: 100%;
   padding: 10px clamp(14px, 2.1vw, 38px) 0;
-  background: #090b0d;
+  background: #0f0f0f;
 }
 .studio-live-workspace .studio-player-dock .mp2-player {
   position: relative;
@@ -1302,9 +1302,9 @@
   min-height: 66px;
   margin-inline: auto;
   padding: 7px 16px;
-  border: 1px solid #303f45;
+  border: 1px solid #303030;
   border-radius: 15px;
-  background: #151b1e;
+  background: #1c1c1c;
   box-shadow: none;
   grid-template-columns: minmax(0, 1fr) minmax(225px, 1.25fr) minmax(0, 0.7fr);
   gap: 14px;
@@ -1314,8 +1314,8 @@
   height: 40px;
   min-width: 40px;
   min-height: 40px;
-  border-color: #427c8c;
-  background: #164b5c;
+  border-color: #6b6b6b;
+  background: #303030;
   box-shadow: none !important;
 }
 @media (max-width: 640px) {
@@ -1363,7 +1363,7 @@
 .mp2-sidebar .mp2-creator-entry {
   margin-top: auto;
   padding: 19px 3px 0;
-  border-top: 1px solid rgba(130, 160, 165, .25);
+  border-top: 1px solid rgba(146, 146, 146, .25);
   background: transparent;
   display: flex;
   flex-direction: column;
@@ -1371,7 +1371,7 @@
   gap: 9px;
 }
 .mp2-sidebar .mp2-creator-kicker {
-  color: #7fabb3;
+  color: #9a9a9a;
   letter-spacing: .13em;
   font-size: 10px;
   line-height: 1.4;
@@ -1397,7 +1397,7 @@
   border-radius: 10px;
   background: #e6f0ef;
   border: 1px solid #e6f0ef;
-  color: #142c32;
+  color: #282828;
   font-size: 13px;
   font-weight: 850;
   text-decoration: none;
@@ -1408,7 +1408,7 @@
   border-color: #c2e1df;
 }
 .mp2-sidebar .mp2-creator-button:focus-visible {
-  outline: 2px solid #92c8d0;
+  outline: 2px solid #b4b4b4;
   outline-offset: 3px;
 }
 .mp2-sidebar .mp2-creator-button svg { flex-shrink: 0; }
