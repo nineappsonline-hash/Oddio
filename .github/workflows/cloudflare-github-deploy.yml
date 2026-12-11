@@ -2,7 +2,7 @@ name: Publish Oddio to Cloudflare (GitHub runner)
 
 on:
   push:
-    branches: [main, cloudflare-migration]
+    branches: [cloudflare-migration]
     paths:
       - 'apps/web/**'
       - 'packages/**'
