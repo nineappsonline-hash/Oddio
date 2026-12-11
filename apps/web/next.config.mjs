@@ -1,13 +1,22 @@
-/** @type {import('next').NextConfig} */
-const isolatedBuild = process.env.DEMO_MODE === 'true' || process.env.ODDIO_CLOUDFLARE_BUILD === '1';
+import { fileURLToPath } from 'node:url';
 
+/** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  // Isolate CI and Cloudflare builds from the Webpack worker hangs seen in CI.
+  // Preserve the standalone workspace tracing required by OpenNext on Cloudflare.
+  ...(process.env.ODDIO_CLOUDFLARE_BUILD === '1'
+    ? {
+        output: 'standalone',
+        outputFileTracingRoot: fileURLToPath(new URL('../../', import.meta.url)),
+      }
+    : {}),
+  // Restore Cloudflare's previously successful worker / memory settings.
   experimental: {
-    webpackMemoryOptimizations: true,
-    cpus: isolatedBuild ? 1 : 2,
-    ...(isolatedBuild ? { webpackBuildWorker: false } : {}),
+    webpackMemoryOptimizations: process.env.ODDIO_CLOUDFLARE_BUILD === '1' ? false : true,
+    cpus: process.env.ODDIO_CLOUDFLARE_BUILD === '1' ? 2 : (process.env.DEMO_MODE === 'true' ? 1 : 2),
+    ...(process.env.ODDIO_CLOUDFLARE_BUILD === '1'
+      ? { webpackBuildWorker: true }
+      : process.env.DEMO_MODE === 'true' ? { webpackBuildWorker: false } : {}),
   },
   transpilePackages: [
     '@ai-music/contracts',
@@ -22,7 +31,15 @@ const nextConfig = {
   // Emit coarse-grained Webpack progress for diagnosed CI and Cloudflare builds.
   // This reveals which compiler phase hangs without changing production output.
   webpack(config, { webpack, isServer }) {
-    if (isolatedBuild && process.env.ODDIO_BUILD_DIAGNOSTICS === '1') {
+    if (process.env.ODDIO_CLOUDFLARE_BUILD !== '1') {
+      config.resolve.alias = {
+        ...config.resolve.alias,
+        '@opennextjs/cloudflare': fileURLToPath(
+          new URL('./src/lib/storage/cloudflare-context-stub.ts', import.meta.url),
+        ),
+      };
+    }
+    if (process.env.DEMO_MODE === 'true' && process.env.ODDIO_BUILD_DIAGNOSTICS === '1') {
       // Mark compilation lifecycle hooks so a 65% build stall can be located
       // between finishModules, sealing, optimization and asset emission.
       config.plugins.push({
