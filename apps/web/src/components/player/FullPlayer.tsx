@@ -781,7 +781,7 @@ export function FullPlayer() {
                   </div>
                 </div>
                 {!podcast && (
-                  <div className="flex flex-wrap items-center gap-3">
+                  <div className="oddio-reference-track-actions flex flex-wrap items-center gap-3">
                     <div className="hidden sm:block">
                       <AddToPlaylistButton
                         trackId={track.id}
