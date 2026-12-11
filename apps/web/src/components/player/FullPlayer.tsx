@@ -699,6 +699,28 @@ export function FullPlayer() {
                     </div>
                   </section>
                 ) : null}
+
+                <div className="mt-3 hidden h-8 items-end justify-center gap-1 sm:flex lg:hidden">
+                  <Equalizer
+                    bars={28}
+                    paused={!isPlaying}
+                    className="h-full w-full max-w-xs text-neutral-300/70"
+                  />
+                </div>
+              </div>
+              <div className="oddio-player-details flex min-w-0 shrink-0 flex-col justify-start gap-2 sm:gap-3 lg:mt-0">
+                <div className="oddio-mobile-artist-lyrics flex w-full min-w-0 items-center justify-between gap-3 lg:hidden">
+                  <div className="min-w-0 flex-1">
+                    {track.artist ? (
+                      <Link
+                        href={podcast ? `/${rtl ? 'ar' : 'en'}/podcasts/shows/${track.artist.slug}` : `/${rtl ? 'ar' : 'en'}/artists/${track.artist.slug}`}
+                        dir="auto"
+                        className="block max-w-full truncate text-sm font-bold text-[#c9c9c9]"
+                      >
+                        {track.artist.name}
+                      </Link>
+                    ) : null}
+                  </div>
                 {!podcast && (
                   <div className="oddio-reference-lyrics-toggle relative z-30 mt-3 flex items-center justify-center lg:hidden">
                     <button
@@ -736,15 +758,7 @@ export function FullPlayer() {
                     </button>
                   </div>
                 )}
-                <div className="mt-3 hidden h-8 items-end justify-center gap-1 sm:flex lg:hidden">
-                  <Equalizer
-                    bars={28}
-                    paused={!isPlaying}
-                    className="h-full w-full max-w-xs text-neutral-300/70"
-                  />
                 </div>
-              </div>
-              <div className="oddio-player-details flex min-w-0 shrink-0 flex-col justify-start gap-2 sm:gap-3 lg:mt-0">
                 <div className="min-w-0">
                   {track.artist ? (
                     <Link
@@ -754,7 +768,7 @@ export function FullPlayer() {
                           : `/${rtl ? 'ar' : 'en'}/artists/${track.artist.slug}`
                       }
                       dir="auto"
-                      className="mb-0.5 block w-fit max-w-full truncate text-sm font-bold text-[#c9c9c9] transition hover:text-white sm:mb-1 sm:text-base"
+                      className="mb-0.5 hidden w-fit max-w-full truncate text-sm font-bold text-[#c9c9c9] transition hover:text-white lg:block sm:mb-1 sm:text-base"
                     >
                       {track.artist.name}
                     </Link>
