@@ -147,3 +147,91 @@
   .oddio-reference-player .oddio-player-cover,
   .oddio-reference-player .oddio-player-details { transition: none !important; }
 }
+
+/* Keep artwork, track actions and transport in the same viewport.
+   The previous desktop lg:block layout allowed the core to grow behind
+   the bottom transport, while overflow:hidden silently clipped controls. */
+@media (min-width: 1024px) {
+  .oddio-reference-player .oddio-player-intro {
+    display: none;
+  }
+  .oddio-reference-player .oddio-player-toolbar {
+    margin-bottom: 12px;
+  }
+  .oddio-reference-player .oddio-player-stage {
+    height: auto;
+    min-height: 0;
+    align-items: stretch;
+  }
+  .oddio-reference-player .oddio-player-main {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 0;
+    height: 100%;
+    max-height: 100%;
+    padding: clamp(12px, 1.6vh, 20px);
+    gap: clamp(6px, 1vh, 12px);
+  }
+  .oddio-reference-player .oddio-player-core {
+    flex: 1 1 auto;
+    min-height: 0;
+    justify-content: center;
+    gap: clamp(5px, .8vh, 11px);
+  }
+  .oddio-reference-player .oddio-player-cover {
+    flex: 0 1 auto;
+    width: min(100%, 29dvh, 280px);
+    max-width: min(100%, 29dvh, 280px);
+    min-height: 0;
+  }
+  .oddio-reference-player .oddio-player-cover > div:nth-child(2) {
+    overflow: hidden;
+  }
+  .oddio-reference-player .oddio-player-cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .oddio-reference-player .oddio-player-details {
+    flex: 0 1 auto;
+    gap: clamp(3px, .6vh, 8px);
+  }
+  .oddio-reference-player .oddio-player-details h1 {
+    font-size: clamp(20px, 2.4vh, 28px);
+  }
+  .oddio-reference-player .oddio-player-details .flex.flex-wrap {
+    column-gap: 8px;
+    row-gap: 4px;
+  }
+  .oddio-reference-player .oddio-player-transport {
+    flex: 0 0 auto;
+    margin-top: 0;
+    padding: 9px 14px;
+  }
+  .oddio-reference-player .oddio-player-side-panel {
+    height: 100%;
+  }
+}
+@media (min-width: 1024px) and (max-height: 760px) {
+  .oddio-reference-player .oddio-player-toolbar {
+    margin-bottom: 7px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+  .oddio-reference-player .oddio-player-cover {
+    width: min(100%, 22dvh, 210px);
+    max-width: min(100%, 22dvh, 210px);
+  }
+  .oddio-reference-player .oddio-player-main {
+    padding: 10px 14px;
+    gap: 3px;
+  }
+  .oddio-reference-player .oddio-player-details {
+    gap: 2px;
+  }
+  .oddio-reference-player .oddio-player-transport {
+    padding: 6px 12px;
+  }
+}
