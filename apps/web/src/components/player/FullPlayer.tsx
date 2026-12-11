@@ -516,6 +516,14 @@ export function FullPlayer() {
           </button>
         </div>
 
+        <nav className="oddio-reference-topbar" aria-label={rtl ? 'خيارات المشغل' : 'Player navigation'}>
+          <span className="oddio-reference-brand"><OddioPlayIcon size={25} /> Oddio</span>
+          <div className="oddio-reference-top-actions">
+            {!podcast && <button type="button" onClick={() => { setSideTab('lyrics'); setDesktopPanelOpen((value) => sideTab !== 'lyrics' || !value); }} aria-label={rtl ? 'عرض كلمات الأغنية' : 'Open lyrics'} aria-expanded={desktopPanelOpen && sideTab === 'lyrics'}><Mic2 size={19} /> <span>{rtl ? 'الكلمات' : 'Lyrics'}</span></button>}
+            <button type="button" onClick={() => { setSideTab('queue'); setDesktopPanelOpen((value) => sideTab !== 'queue' || !value); }} aria-label={t('player.queue')} aria-expanded={desktopPanelOpen && sideTab === 'queue'}><ListMusic size={19} /> <span>{rtl ? 'القائمة' : 'Queue'}</span></button>
+            <button type="button" onClick={() => setExpanded(false)} aria-label={t('player.minimize')}><ChevronDown size={21} /></button>
+          </div>
+        </nav>
         <div className="oddio-player-intro mb-4 hidden lg:block">
           <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#cacaca]">
             {rtl ? 'قيد التشغيل' : 'NOW PLAYING'}
