@@ -1,12 +1,13 @@
 /** @type {import('next').NextConfig} */
+const isolatedBuild = process.env.DEMO_MODE === 'true' || process.env.ODDIO_CLOUDFLARE_BUILD === '1';
+
 const nextConfig = {
   reactStrictMode: true,
-  // Isolate iOS demo/staging builds from Webpack worker hangs seen in CI/Vercel.
-  // The normal production configuration remains unchanged (2 CPUs, worker enabled).
+  // Isolate CI and Cloudflare builds from the Webpack worker hangs seen in CI.
   experimental: {
     webpackMemoryOptimizations: true,
-    cpus: process.env.DEMO_MODE === 'true' ? 1 : 2,
-    ...(process.env.DEMO_MODE === 'true' ? { webpackBuildWorker: false } : {}),
+    cpus: isolatedBuild ? 1 : 2,
+    ...(isolatedBuild ? { webpackBuildWorker: false } : {}),
   },
   transpilePackages: [
     '@ai-music/contracts',
@@ -18,10 +19,10 @@ const nextConfig = {
     ignoreDuringBuilds: false,
   },
   typedRoutes: false,
-  // Emit coarse-grained Webpack progress only in isolated iOS demo CI.
+  // Emit coarse-grained Webpack progress for diagnosed CI and Cloudflare builds.
   // This reveals which compiler phase hangs without changing production output.
   webpack(config, { webpack, isServer }) {
-    if (process.env.DEMO_MODE === 'true' && process.env.ODDIO_BUILD_DIAGNOSTICS === '1') {
+    if (isolatedBuild && process.env.ODDIO_BUILD_DIAGNOSTICS === '1') {
       // Mark compilation lifecycle hooks so a 65% build stall can be located
       // between finishModules, sealing, optimization and asset emission.
       config.plugins.push({
