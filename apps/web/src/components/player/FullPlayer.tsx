@@ -544,15 +544,15 @@ export function FullPlayer() {
               sideTab === 'queue' ? 'hidden lg:block' : 'flex',
             )}
           >
-            <div className="mb-3 flex items-center justify-start gap-2 lg:hidden">
+            <div className="oddio-reference-mobile-header mb-3 flex items-center justify-start gap-2 lg:hidden">
               <button
                 type="button"
                 onClick={() => setExpanded(false)}
                 aria-label={t('player.minimize')}
                 title={t('player.minimize')}
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/[0.08] text-white transition hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                className="oddio-reference-minimize inline-flex h-11 w-11 shrink-0 items-center justify-center text-white transition hover:text-[#a6d4df] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
               >
-                <ChevronDown className="h-5 w-5" aria-hidden="true" />
+                <ChevronDown className="h-6 w-6" strokeWidth={1.65} aria-hidden="true" />
               </button>
             </div>
             <div className={cn('oddio-player-core flex min-h-0 min-w-0 flex-1 flex-col justify-start gap-2 sm:gap-3 lg:grid lg:flex-none lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] lg:items-center lg:gap-5', mobileLyricsOpen && !podcast && 'oddio-player-core-lyrics')}>
@@ -699,7 +699,7 @@ export function FullPlayer() {
                   </section>
                 ) : null}
                 {!podcast && (
-                  <div className="relative z-30 mt-3 flex items-center justify-center lg:hidden">
+                  <div className="oddio-reference-lyrics-toggle relative z-30 mt-3 flex items-center justify-center lg:hidden">
                     <button
                       type="button"
                       aria-expanded={mobileLyricsOpen}
