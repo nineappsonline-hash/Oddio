@@ -137,7 +137,7 @@ export default async function GenrePage({
         {ar ? '← كل أنواع الموسيقى' : '← All genres'}
       </Link>
 
-      <header className="relative isolate flex min-h-48 flex-col justify-end overflow-hidden rounded-xl border border-[#29444e] bg-[#101c22] p-4 sm:min-h-64 sm:p-6">
+      <header className="relative isolate flex min-h-40 flex-col justify-end overflow-hidden rounded-xl border border-[#41415d] bg-[#202035] p-4 sm:min-h-56 sm:p-6">
         <GenreArtwork slug={page.genre.slug} index={0} />
         <div
           className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/50 to-black/10"
@@ -195,7 +195,7 @@ export default async function GenrePage({
           <h2 id="about-genre" className="text-lg font-bold text-ink sm:text-xl">
             {ar ? `تعرف على موسيقى ${label}` : `About ${label} music`}
           </h2>
-          <p className="text-sm leading-8 text-muted">{editorial}</p>
+          <p className="text-sm leading-6 text-muted">{editorial}</p>
           {featuredArtists.length > 0 ? (
             <p className="text-sm leading-7 text-muted">
               {ar ? 'فنانين في القسم: ' : 'Explore artists in this category: '}

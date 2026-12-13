@@ -88,9 +88,9 @@ export default async function MoodPage({
       {editorial ? (
         <section
           aria-label={locale === 'ar' ? 'عن المود الموسيقي' : 'About this listening mood'}
-          className="mb-6 max-w-4xl space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-5"
+          className="mb-4 max-w-4xl space-y-2 rounded-2xl border border-white/10 bg-white/[0.03] p-5"
         >
-          <p className="text-sm leading-8 text-muted">{editorial}</p>
+          <p className="text-sm leading-6 text-muted">{editorial}</p>
           {artists.length > 0 ? (
             <p className="text-sm leading-7 text-muted">
               {locale === 'ar' ? 'اكتشف فنانين: ' : 'Discover artists: '}

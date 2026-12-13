@@ -138,12 +138,12 @@ export default async function TrackPage({
         })}
       />
 
-      <section className="oddio-v2-release-hero mb-10 grid gap-6 sm:grid-cols-[auto_minmax(0,1fr)]">
+      <section className="oddio-v2-release-hero mb-6 grid gap-4 sm:grid-cols-[auto_minmax(0,1fr)]">
         <Artwork
           title={track.title}
           url={track.artwork.url}
           accent={track.artwork.accent}
-          className="h-56 w-56 sm:h-64 sm:w-64"
+          className="h-44 w-44 sm:h-64 sm:w-64"
           rounded="rounded-3xl"
         />
         <div className="flex flex-col justify-end">
@@ -168,7 +168,7 @@ export default async function TrackPage({
           </div>
           <h1
             dir="auto"
-            className="text-3xl font-black tracking-tight text-ink sm:text-4xl"
+            className="text-2xl font-bold tracking-tight text-ink sm:text-4xl"
           >
             {track.title}
           </h1>
@@ -186,7 +186,7 @@ export default async function TrackPage({
             {formatNumber(track.likeCount, locale)} {t('common.like')} ·{' '}
             {formatDate(track.releaseAt, locale)}
           </p>
-          <div className="mt-5 flex flex-wrap items-center gap-2">
+          <div className="mt-3 flex flex-wrap items-center gap-2">
             <PlayButton track={track} queue={[track, ...related]} size="lg" />
             <FlowButton
               kind="song"
@@ -218,7 +218,7 @@ export default async function TrackPage({
         </div>
       </section>
 
-      <div className="oddio-v2-release-details grid gap-10 lg:grid-cols-[1.5fr_0.5fr]">
+      <div className="oddio-v2-release-details grid gap-5 lg:grid-cols-[1.5fr_0.5fr]">
         <div className="space-y-8">
           {track.lyrics ? (
             <section className="card p-5">

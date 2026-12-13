@@ -179,12 +179,12 @@ export default async function GenresPage({
     });
   }
   return (
-    <div className="space-y-8 pb-12">
+    <div className="oddio-genre-directory space-y-5 pb-8">
       <header className="space-y-3">
         <p className="oddio-micro-label">
           <Compass size={15} /> {ar ? 'عالم أوديو الموسيقي' : 'THE SOUND ATLAS'}
         </p>
-        <h1 className="text-3xl font-black tracking-tight text-ink sm:text-5xl">
+        <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-4xl">
           {ar ? 'كل أنواع الموسيقى' : 'Explore all genres'}
         </h1>
         <p className="text-sm text-muted sm:text-base">
@@ -198,16 +198,16 @@ export default async function GenresPage({
       </header>
 
       {genres.length ? (
-        <div className="space-y-10">
+        <div className="space-y-6">
           <nav
             aria-label={ar ? 'مجموعات الأنواع الموسيقية' : 'Genre collections'}
-            className="flex flex-wrap gap-2"
+            className="oddio-scroll-tabs flex gap-2"
           >
             {groups.map((group) => (
               <a
                 key={group.key}
                 href={`#genre-group-${group.key}`}
-                className="inline-flex min-h-11 items-center rounded-full border border-white/15 bg-[#30263a] px-4 text-sm font-semibold text-ink transition hover:border-primary/70 hover:bg-[#44304f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                className="inline-flex min-h-11 items-center rounded-full border border-white/15 bg-[#343353] px-4 text-sm font-semibold text-ink transition hover:border-primary/70 hover:bg-[#45456a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
               >
                 {ar ? group.ar : group.en}
               </a>

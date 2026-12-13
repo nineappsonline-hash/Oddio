@@ -154,7 +154,7 @@ export function StudioNavigation({ locale }: { locale: Locale }) {
         <div className="fixed inset-0 z-[300] bg-black/80 lg:hidden"
           onMouseDown={event => { if (event.target === event.currentTarget) setMobileOpen(false); }}>
           <aside role="dialog" aria-modal="true" aria-label={ar ? 'قائمة الاستوديو' : 'Studio menu'}
-            className="absolute inset-y-0 start-0 w-[min(310px,90vw)] overflow-y-auto border-e border-[#383838] bg-[#161616] p-4 shadow-2xl">
+            className="absolute inset-y-0 start-0 w-[min(310px,90vw)] overflow-y-auto border-e border-[#393951] bg-[#202035] p-4 shadow-2xl">
             <button type="button" className="mb-5 flex min-h-11 w-full justify-end" onClick={() => setMobileOpen(false)} aria-label={ar ? 'إغلاق' : 'Close'}>
               <X size={21} />
             </button>

@@ -34,13 +34,13 @@ export default async function StudioLayout({
       />
     );
   return (
-    <div dir={locale === 'ar' ? 'rtl' : 'ltr'} className="oddio-compact-workspace studio-shell studio-charcoal min-w-0 rounded-[20px] border border-[#303030] bg-[#101010] p-4 text-white sm:p-6">
-      <header className="studio-charcoal-header mb-7 flex flex-wrap items-center justify-between gap-4 border-b border-[#343434] pb-5">
+    <div dir={locale === 'ar' ? 'rtl' : 'ltr'} className="oddio-compact-workspace studio-shell studio-charcoal min-w-0 rounded-[20px] border border-[#393951] bg-[#202035] p-4 text-white sm:p-6">
+      <header className="studio-charcoal-header mb-4 flex flex-wrap items-center justify-between gap-4 border-b border-[#393951] pb-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-bold tracking-[.16em] text-[#a7a7a7]">
+          <p className="text-[11px] font-bold tracking-[.16em] text-[#a5a5bb]">
             {locale === 'ar' ? 'ODDIO / استوديو الفنان' : 'ODDIO / ARTIST STUDIO'}
           </p>
-          <h1 className="mt-2 text-[30px] font-extrabold tracking-tight text-white sm:text-[38px]">
+          <h1 className="mt-2 text-[24px] font-extrabold tracking-tight text-white sm:text-[30px]">
             {locale === 'ar' ? 'استوديو الفنان' : 'Artist Studio'}
           </h1>
         </div>
@@ -52,7 +52,7 @@ export default async function StudioLayout({
         <div className="min-w-0 lg:sticky lg:top-24">
           <StudioNavigation locale={locale} />
         </div>
-        <main id="studio-content" className="studio-console-content min-w-0 space-y-5">
+        <main id="studio-content" className="studio-console-content min-w-0 space-y-3">
           {children}
         </main>
       </div>

@@ -160,17 +160,17 @@ export function ShareButton({
           role="menu"
           aria-label="Share options"
           onKeyDown={handleMenuKeys}
-          className="absolute bottom-full end-0 z-[100] mb-3 w-[min(340px,calc(100vw-24px))] overflow-hidden rounded-[24px] border border-[#365763] bg-[linear-gradient(150deg,#21323a,#101b20_62%,#0c1519)] p-4 text-sm text-white shadow-[0_25px_80px_rgba(0,0,0,0.7)] backdrop-blur-xl"
+          className="absolute bottom-full end-0 z-[100] mb-3 w-[min(340px,calc(100vw-24px))] overflow-y-auto max-h-[min(70dvh,520px)] rounded-[24px] border border-[#41415d] bg-[linear-gradient(150deg,#30304e,#101b20_62%,#15151f)] p-4 text-sm text-white shadow-[0_25px_80px_rgba(0,0,0,0.7)] backdrop-blur-xl"
         >
           <div className="mb-4 flex items-start justify-between gap-2 border-b border-white/10 pb-3">
             <div className="min-w-0">
-              <div className="text-[10px] font-extrabold tracking-[.19em] text-[#91c9d9]">
+              <div className="text-[10px] font-extrabold tracking-[.19em] text-[#d0fa52]">
                 SPREAD THE SOUND
               </div>
               <h3 className="mt-1 text-lg font-black tracking-tight text-white">
-                Share this track<span className="text-[#6eaabd]">.</span>
+                Share this track<span className="text-[#d0fa52]">.</span>
               </h3>
-              <p dir="auto" className="mt-1 truncate text-xs text-[#adbec5]">
+              <p dir="auto" className="mt-1 truncate text-xs text-[#a5a5bb]">
                 {title}
               </p>
             </div>
@@ -191,21 +191,21 @@ export function ShareButton({
                 setOpen(false);
                 setStoryOpen(true);
               }}
-              className="mb-4 flex w-full items-center gap-3 rounded-2xl border border-[#487486] bg-[linear-gradient(120deg,#244956,#14303c)] p-3 text-start hover:border-[#92c7d9]"
+              className="mb-4 flex w-full items-center gap-3 rounded-2xl border border-[#41415d] bg-[linear-gradient(120deg,#343353,#25253b)] p-3 text-start hover:border-[#d0fa52]"
             >
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#1b5a70] text-[#c8edf7]">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#343353] text-[#d0fa52]">
                 <Video size={23} />
               </span>
               <span className="min-w-0 flex-1">
                 <strong className="block text-sm">Create Video</strong>
-                <small className="mt-1 block text-[11px] text-[#aecbd4]">
+                <small className="mt-1 block text-[11px] text-[#c5c3df]">
                   Stories · audio · synced lyrics
                 </small>
               </span>
-              <span className="text-xl text-[#91c9d9]">→</span>
+              <span className="text-xl text-[#d0fa52]">→</span>
             </button>
           ) : null}
-          <p className="mb-3 text-[10px] font-extrabold tracking-[.17em] text-[#93aeb8]">
+          <p className="mb-3 text-[10px] font-extrabold tracking-[.17em] text-[#a5a5bb]">
             SHARE VIA
           </p>
           <div className="mb-4 grid grid-cols-5 gap-1">
@@ -265,19 +265,19 @@ export function ShareButton({
               X
             </button>
           </div>
-          <p className="mb-2 text-[10px] font-extrabold tracking-[.17em] text-[#93aeb8]">
+          <p className="mb-2 text-[10px] font-extrabold tracking-[.17em] text-[#a5a5bb]">
             OR COPY LINK
           </p>
           <button
             type="button"
             role="menuitem"
             onClick={copyLink}
-            className="flex w-full items-center gap-2 rounded-xl border border-[#365b68] bg-[#0a161c] px-3 py-2.5 text-start text-xs hover:bg-[#173744]"
+            className="flex w-full items-center gap-2 rounded-xl border border-[#41415d] bg-[#15151f] px-3 py-2.5 text-start text-xs hover:bg-[#343353]"
           >
-            <span className="min-w-0 flex-1 truncate text-[#bad3dc]">
+            <span className="min-w-0 flex-1 truncate text-[#c5c3df]">
               oddio.online · {title}
             </span>
-            <span className="flex shrink-0 items-center gap-1 rounded-lg bg-[#18566b] px-2.5 py-2 font-bold text-white">
+            <span className="flex shrink-0 items-center gap-1 rounded-lg bg-[#343353] px-2.5 py-2 font-bold text-white">
               {copied ? <Check size={15} /> : <Copy size={15} />}{' '}
               {copied ? 'Copied' : 'Copy'}
             </span>

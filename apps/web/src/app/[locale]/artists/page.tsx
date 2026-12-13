@@ -54,7 +54,7 @@ export default async function ArtistsPage({
   const artists = await publicArtists();
   const number = new Intl.NumberFormat(ar ? 'ar-EG' : 'en');
   return (
-    <section className="oddio-v2-artists mx-auto max-w-6xl space-y-4 pb-8">
+    <section className="oddio-v2-artists mx-auto max-w-6xl space-y-3 pb-6">
       <header className="oddio-v2-artists-hero rounded-xl p-3 sm:p-4">
         <p className="oddio-v2-artists-kicker text-xs font-bold uppercase tracking-widest">
           Oddio / {ar ? 'الفنانون' : 'Artists'}
@@ -62,12 +62,12 @@ export default async function ArtistsPage({
         <h1 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
           {ar ? 'فنانو الموسيقى بالذكاء الاصطناعي' : 'Discover AI music artists'}
         </h1>
-        <p className="oddio-v2-artists-description mt-3 max-w-2xl text-sm leading-7 sm:text-base">
+        <p className="oddio-v2-artists-description mt-2 max-w-2xl text-sm leading-5 sm:text-base">
           {ar
             ? 'اتعرّف على الفنانين اللي بينشروا موسيقى أصلية على Oddio، واستمع لأغانيهم من صفحة كل فنان. لو بتدور على صوت معيّن، ابدأ من أنواع الموسيقى.'
             : 'Meet the artists publishing original AI music on Oddio. Open an artist profile to play their releases, or browse by genre to find a sound you like.'}
         </p>
-        <div className="mt-5 flex flex-wrap gap-3 text-sm font-semibold">
+        <div className="mt-3 flex flex-wrap gap-2 text-sm font-semibold">
           <Link
             className="oddio-v2-artists-link"
             prefetch={false}

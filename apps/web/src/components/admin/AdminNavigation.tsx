@@ -212,8 +212,8 @@ export function AdminNavigation({
   }, [mobileOpen]);
   const navContent = (
     <>
-      <div className="mb-4 flex items-center gap-3 rounded-xl border border-[#303d42] bg-[#171e22] px-3 py-3">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#164b5c] text-[#a8deec]">
+      <div className="mb-4 flex items-center gap-3 rounded-xl border border-[#393951] bg-[#25253b] px-3 py-3">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#343353] text-[#d0fa52]">
           <ShieldCheck size={18} />
         </span>
         <span className="min-w-0">
@@ -225,7 +225,7 @@ export function AdminNavigation({
           </span>
         </span>
       </div>
-      <label className="mb-5 flex h-10 items-center gap-2 rounded-xl border border-[#313e43] bg-[#101518] px-3 text-[#93bac8] focus-within:border-[#6da8b9]">
+      <label className="mb-3 flex h-10 items-center gap-2 rounded-xl border border-[#41415d] bg-[#15151f] px-3 text-[#a5a5bb] focus-within:border-[#d0fa52]">
         <Search size={16} />
         <span className="sr-only">
           {ar ? 'ابحث في أقسام الإدارة' : 'Search admin sections'}
@@ -235,7 +235,7 @@ export function AdminNavigation({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={ar ? 'ابحث عن قسم...' : 'Find a section...'}
-          className="min-w-0 flex-1 bg-transparent text-xs text-white outline-none placeholder:text-[#7995a1]"
+          className="min-w-0 flex-1 bg-transparent text-xs text-white outline-none placeholder:text-[#a5a5bb]"
         />
         {query ? (
           <button
@@ -246,14 +246,14 @@ export function AdminNavigation({
             <X size={14} />
           </button>
         ) : (
-          <span className="rounded border border-[#34434a] px-1.5 py-0.5 text-[9px]">
+          <span className="rounded border border-[#393951] px-1.5 py-0.5 text-[9px]">
             ⌕
           </span>
         )}
       </label>
       <nav
         aria-label={ar ? 'التنقل في لوحة الإدارة' : 'Admin navigation'}
-        className="space-y-4"
+        className="space-y-2"
       >
         {visible.map((group) => (
           <section key={group.en}>
@@ -266,7 +266,7 @@ export function AdminNavigation({
                     : [...prev, group.en],
                 )
               }
-              className="mb-1 flex w-full items-center justify-between px-2 py-1.5 text-start text-[10px] font-extrabold tracking-[0.14em] text-[#86969c] hover:text-[#b5d9e4]"
+              className="mb-1 flex w-full items-center justify-between px-2 py-1.5 text-start text-[10px] font-extrabold tracking-[0.14em] text-[#a5a5bb] hover:text-[#f5f5fa]"
             >
               <span>{ar ? group.ar : group.en}</span>
               <ChevronDown
@@ -287,16 +287,16 @@ export function AdminNavigation({
                       key={item.href}
                       href={href}
                       aria-current={active ? 'page' : undefined}
-                      className={`group relative flex min-h-10 items-center gap-3 rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8dccda] ${active ? 'border-[#2e5967] bg-[linear-gradient(100deg,#173841,#151f24)] text-[#e7faff]' : 'border-transparent text-[#a2b9c3] hover:border-[#33434a] hover:bg-[#1b2429] hover:text-white'}`}
+                      className={`group relative flex min-h-10 items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#d0fa52] ${active ? 'border-[#626e35] bg-[linear-gradient(100deg,#343353,#25253b)] text-[#f5f5fa]' : 'border-transparent text-[#a5a5bb] hover:border-[#393951] hover:bg-[#343353] hover:text-white'}`}
                     >
                       <Icon
                         size={17}
-                        className={active ? 'text-[#9cddec]' : 'text-[#83a5b1]'}
+                        className={active ? 'text-[#d0fa52]' : 'text-[#a5a5bb]'}
                         strokeWidth={1.8}
                       />
                       <span className="min-w-0 flex-1">{ar ? item.ar : item.en}</span>
                       {active ? (
-                        <span className="absolute inset-y-2 start-0 w-[3px] rounded-full bg-[#84d2e4]" />
+                        <span className="absolute inset-y-2 start-0 w-[3px] rounded-full bg-[#d0fa52]" />
                       ) : (
                         <ChevronRight
                           size={13}
@@ -311,17 +311,17 @@ export function AdminNavigation({
           </section>
         ))}
         {visible.length === 0 ? (
-          <p className="px-3 py-5 text-xs text-[#9cafb8]">
+          <p className="px-3 py-5 text-xs text-[#a5a5bb]">
             {ar ? 'لا توجد أقسام مطابقة' : 'No matching sections'}
           </p>
         ) : null}
       </nav>
-      <div className="mt-6 rounded-xl border border-[#303e44] bg-[#12191d] p-3 text-[10px] text-[#a2bec9]">
-        <div className="flex items-center gap-2 font-bold text-[#c8e5ed]">
+      <div className="mt-6 rounded-xl border border-[#393951] bg-[#202035] p-3 text-[10px] text-[#a5a5bb]">
+        <div className="flex items-center gap-2 font-bold text-[#f5f5fa]">
           <span className="h-1.5 w-1.5 rounded-full bg-[#83c9bc]" />
           {ar ? 'إجراءات حسب الصلاحيات' : 'Role-based access'}
         </div>
-        <p className="mt-2 leading-relaxed text-[#819da9]">
+        <p className="mt-2 leading-relaxed text-[#a5a5bb]">
           {ar
             ? 'الأقسام المتاحة تظهر حسب صلاحيات حسابك.'
             : 'Only sections permitted for your staff role are shown.'}
@@ -335,7 +335,7 @@ export function AdminNavigation({
         <button
           type="button"
           onClick={() => setMobileOpen(true)}
-          className="flex h-11 w-full items-center justify-between rounded-xl border border-[#3a4a50] bg-[#171f23] px-4 text-sm font-bold text-white"
+          className="flex h-11 w-full items-center justify-between rounded-xl border border-[#41415d] bg-[#25253b] px-4 text-sm font-bold text-white"
         >
           <span className="flex items-center gap-2">
             <Menu size={17} />
@@ -344,7 +344,7 @@ export function AdminNavigation({
           <ChevronDown size={17} />
         </button>
       </div>
-      <aside className="hidden max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-[22px] border border-[#303a40] bg-[#101416] p-3 shadow-[0_20px_60px_rgba(0,0,0,.15)] lg:block">
+      <aside className="hidden max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-[22px] border border-[#393951] bg-[#202035] p-3 shadow-[0_20px_60px_rgba(0,0,0,.15)] lg:block">
         {navContent}
       </aside>
       {mobileOpen ? (
@@ -358,7 +358,7 @@ export function AdminNavigation({
             role="dialog"
             aria-modal="true"
             aria-label={ar ? 'أقسام الإدارة' : 'Admin sections'}
-            className="absolute inset-y-0 start-0 w-[min(325px,90vw)] overflow-y-auto border-e border-[#33474f] bg-[#111619] p-4 shadow-2xl"
+            className="absolute inset-y-0 start-0 w-[min(325px,90vw)] overflow-y-auto border-e border-[#393951] bg-[#202035] p-4 shadow-2xl"
           >
             <div className="mb-4 flex justify-end">
               <button

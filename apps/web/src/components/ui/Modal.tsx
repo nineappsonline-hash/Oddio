@@ -49,7 +49,7 @@ export function Modal({
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className={cn('card w-full max-w-lg p-5 sm:p-6', className)}>
+      <div className={cn('card oddio-modal-panel w-full max-w-lg p-4 sm:p-5', className)}>
         <div className="mb-4 flex items-center justify-between gap-4">
           <h2 className="text-lg font-bold text-ink">{title}</h2>
           <button

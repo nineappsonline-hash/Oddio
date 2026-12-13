@@ -135,9 +135,9 @@ export default async function ArtistPage({
           description: artist.bio,
         })}
       />
-      <section className="oddio-v2-artist-cover relative mb-8 overflow-hidden rounded-card border">
+      <section className="oddio-v2-artist-cover relative mb-5 overflow-hidden rounded-card border">
         <div
-          className="h-36 w-full sm:h-48"
+          className="h-28 w-full sm:h-44"
           style={{
             backgroundImage: `radial-gradient(ellipse at 80% 15%, ${artist.accent}30, transparent 55%), linear-gradient(125deg, #1f373d, #15191b 75%)`,
           }}
@@ -147,7 +147,7 @@ export default async function ArtistPage({
             title={artist.name}
             url={artist.avatarUrl || artist.coverUrl}
             accent={artist.accent}
-            className="h-28 w-28 shrink-0 border-4 border-background sm:h-36 sm:w-36"
+            className="h-24 w-24 shrink-0 border-4 border-background sm:h-36 sm:w-36"
             rounded="rounded-full"
           />
           <div className="min-w-0 flex-1">
@@ -197,7 +197,7 @@ export default async function ArtistPage({
 
       <section
         aria-label={locale === 'ar' ? 'هوية الفنان الموسيقية' : 'Artist sound identity'}
-        className="oddio-v2-artist-identity mb-9 rounded-[1.5rem] border p-5 sm:p-7"
+        className="oddio-v2-artist-identity mb-5 rounded-[1.5rem] border p-4 sm:p-5"
       >
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -277,7 +277,7 @@ export default async function ArtistPage({
         </section>
       ) : null}
 
-      <div className="grid gap-10 lg:grid-cols-[1.6fr_0.4fr]">
+      <div className="grid gap-5 lg:grid-cols-[1.6fr_0.4fr]">
         <div>
           <SectionHeader title={t('artist.popular')} />
           {tracks.length === 0 ? (

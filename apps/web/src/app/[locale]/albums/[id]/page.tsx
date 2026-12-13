@@ -117,12 +117,12 @@ export default async function AlbumPage({
           })),
         })}
       />
-      <section className="oddio-v2-release-hero mb-10 flex flex-col gap-6 sm:flex-row sm:items-end">
+      <section className="oddio-v2-release-hero mb-6 flex flex-col gap-4 sm:flex-row sm:items-end">
         <Artwork
           title={album.title}
           url={album.artworkUrl}
           accent={artist.accent}
-          className="h-56 w-56 shrink-0 sm:h-64 sm:w-64"
+          className="h-44 w-44 shrink-0 sm:h-64 sm:w-64"
           rounded="rounded-3xl"
         />
         <div className="min-w-0">
@@ -131,7 +131,7 @@ export default async function AlbumPage({
           </p>
           <h1
             dir="auto"
-            className="mt-1 text-3xl font-black tracking-tight text-ink sm:text-4xl"
+            className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-4xl"
           >
             {album.title}
           </h1>
@@ -149,7 +149,7 @@ export default async function AlbumPage({
           {album.description ? (
             <p className="mt-3 max-w-2xl text-sm text-muted">{album.description}</p>
           ) : null}
-          <div className="mt-5">
+          <div className="mt-3">
             <AlbumPlaybackActions tracks={tracks} locale={locale} />
           </div>
         </div>

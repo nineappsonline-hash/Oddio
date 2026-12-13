@@ -72,7 +72,7 @@ export function NotificationsClient({
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1.5fr_0.5fr]">
+    <div className="grid gap-4 lg:grid-cols-[1.5fr_0.5fr]">
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3">
           <p className="text-sm text-muted">
@@ -95,7 +95,7 @@ export function NotificationsClient({
             {notifications.map((notification) => (
               <li
                 key={notification.id}
-                className={`card p-4 ${notification.readAt ? 'opacity-70' : ''}`}
+                className={`card p-3 ${notification.readAt ? 'opacity-70' : ''}`}
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-semibold text-ink">
@@ -115,7 +115,7 @@ export function NotificationsClient({
         )}
       </section>
 
-      <aside className="card h-fit p-5">
+      <aside className="card h-fit p-4">
         <h2 className="mb-4 text-sm font-bold uppercase tracking-wide text-muted">
           {t('notifications.preferences')}
         </h2>
