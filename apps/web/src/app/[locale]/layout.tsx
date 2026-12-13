@@ -25,7 +25,7 @@ const cairo = Cairo({
 });
 
 export const viewport: Viewport = {
-  themeColor: '#0E0F11',
+  themeColor: '#15151F',
   width: 'device-width',
   initialScale: 1,
   colorScheme: 'dark',

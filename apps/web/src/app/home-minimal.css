@@ -14,14 +14,14 @@
 .oddio-home-minimal .oddio-home-minimal-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
 .oddio-home-minimal .oddio-release-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
 .oddio-home-minimal .oddio-explore-results-grid { gap: 12px; }
-.oddio-home-minimal .oddio-home-minimal-discover { display: inline-flex; align-items: center; justify-content: center; gap: 8px; align-self: center; min-height: 44px; border: 1px solid rgba(89,144,152,.35); border-radius: 999px; padding: 0 22px; color: #dce9e9; background: #172225; font-weight: 650; transition: background .15s; }
-.oddio-home-minimal .oddio-home-minimal-discover:hover { background: #24383b; }
+.oddio-home-minimal .oddio-home-minimal-discover { display: inline-flex; align-items: center; justify-content: center; gap: 8px; align-self: center; min-height: 44px; border: 1px solid rgba(89,144,152,.35); border-radius: 999px; padding: 0 22px; color: #dce9e9; background: #181b2d; font-weight: 650; transition: background .15s; }
+.oddio-home-minimal .oddio-home-minimal-discover:hover { background: #1d2339; }
 .oddio-home-minimal .oddio-minimal-picks-header { display:flex; flex-wrap:wrap; justify-content:space-between; }
 .oddio-home-minimal .oddio-minimal-mixes { display:flex; flex-wrap:wrap; gap: 6px; }
 .oddio-home-minimal .oddio-minimal-mixes button { font-size: 14px; min-height: 40px; }
-.oddio-home-minimal .oddio-minimal-prefs { margin: 0 0 12px; width: fit-content; max-width: 100%; color: #a9c2c6; font-size: 14px; }
+.oddio-home-minimal .oddio-minimal-prefs { margin: 0 0 12px; width: fit-content; max-width: 100%; color: #d8e258; font-size: 14px; }
 .oddio-home-minimal .oddio-minimal-prefs summary { cursor:pointer; padding: 5px 0; }
-.oddio-home-minimal .oddio-minimal-prefs-content { display:flex; flex-wrap:wrap; align-items:center; gap: 12px; padding: 12px; margin-top: 6px; border: 1px solid #29383a; background:#161d1f; border-radius: 12px; }
+.oddio-home-minimal .oddio-minimal-prefs-content { display:flex; flex-wrap:wrap; align-items:center; gap: 12px; padding: 12px; margin-top: 6px; border: 1px solid #1f2338; background:#18192a; border-radius: 12px; }
 .oddio-home-minimal .oddio-minimal-prefs-content p { max-width: 320px; }
 @media(max-width: 850px) {
  .oddio-home-minimal .oddio-home-minimal-grid { grid-template-columns: minmax(0,1fr); }

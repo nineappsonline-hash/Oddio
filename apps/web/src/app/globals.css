@@ -23,7 +23,7 @@ body {
   max-width: 100%;
   min-height: 100dvh;
   overflow-x: clip;
-  background-color: #131416;
+  background-color: #171625;
   background-image:
     radial-gradient(1100px 600px at 12% -10%, rgba(80, 81, 83, 0.17), transparent 60%),
     radial-gradient(900px 500px at 90% 0%, rgba(73, 74, 76, 0.1), transparent 55%),
@@ -223,10 +223,10 @@ input[type='range']::-moz-range-thumb {
   background-size: 64px 64px;
   -webkit-mask-image: radial-gradient(
     ellipse 80% 65% at 50% 0%,
-    #0b0c0e 10%,
+    #131321 10%,
     transparent 78%
   );
-  mask-image: radial-gradient(ellipse 80% 65% at 50% 0%, #0b0c0e 10%, transparent 78%);
+  mask-image: radial-gradient(ellipse 80% 65% at 50% 0%, #131321 10%, transparent 78%);
 }
 
 .ambient-stars {
@@ -392,12 +392,12 @@ input[type='range']::-moz-range-thumb {
     rgba(154, 155, 157, 0.35)
   );
   -webkit-mask:
-    linear-gradient(#0b0c0e 0 0) content-box,
-    linear-gradient(#0b0c0e 0 0);
+    linear-gradient(#131321 0 0) content-box,
+    linear-gradient(#131321 0 0);
   -webkit-mask-composite: xor;
   mask:
-    linear-gradient(#0b0c0e 0 0) content-box,
-    linear-gradient(#0b0c0e 0 0);
+    linear-gradient(#131321 0 0) content-box,
+    linear-gradient(#131321 0 0);
   mask-composite: exclude;
   opacity: 0;
   transition: opacity 400ms ease;
@@ -550,8 +550,8 @@ input[type='range']::-moz-range-thumb {
     rgba(176, 177, 179, 0.45) 240deg,
     transparent 300deg
   );
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1px), #0b0c0e 0);
-  mask: radial-gradient(farthest-side, transparent calc(100% - 1px), #0b0c0e 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1px), #131321 0);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 1px), #131321 0);
   animation: spin-slow 20s linear infinite;
 }
 
@@ -578,11 +578,11 @@ input[type='range']::-moz-range-thumb {
   -webkit-mask-image: linear-gradient(
     90deg,
     transparent,
-    #0b0c0e 7%,
-    #0b0c0e 93%,
+    #131321 7%,
+    #131321 93%,
     transparent
   );
-  mask-image: linear-gradient(90deg, transparent, #0b0c0e 7%, #0b0c0e 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #131321 7%, #131321 93%, transparent);
 }
 
 .marquee-track {
@@ -765,7 +765,7 @@ input[type='range']::-moz-range-thumb {
   color-scheme: dark;
 }
 body {
-  background-color: #0b0c0e;
+  background-color: #131321;
   background-image:
     radial-gradient(850px 520px at 83% -12%, rgba(61, 62, 64, 0.24), transparent 69%),
     radial-gradient(900px 650px at 0% 100%, rgba(130, 131, 133, 0.08), transparent 72%);
@@ -793,7 +793,7 @@ body {
 .oddio-editorial-hero {
   background:
     radial-gradient(ellipse at 79% 24%, rgba(127, 128, 130, 0.16), transparent 58%),
-    linear-gradient(125deg, #141517 4%, #1d1e20 60%, #0e0f11 100%);
+    linear-gradient(125deg, #171626 4%, #1b1a2b 60%, #151423 100%);
   border: 1px solid rgba(196, 197, 199, 0.22);
 }
 .oddio-editorial-kicker {
@@ -834,10 +834,10 @@ body {
 
 /* Warm primary surfaces require dark icon/text contrast. */
 [class~='bg-primary'][class~='text-white'] {
-  color: #131416;
+  color: #171625;
 }
 [class~='bg-primary'][class~='text-white']:hover {
-  color: #131416;
+  color: #171625;
 }
 
 /* =====================================================================
@@ -845,14 +845,14 @@ body {
    Obsidian / Oxblood / Copper. A music workspace, not a banner landing.
    ===================================================================== */
 :root {
-  --oddio-canvas: #0b0c0e;
-  --oddio-sidebar: #0b0c0e;
-  --oddio-panel: #101113;
+  --oddio-canvas: #131321;
+  --oddio-sidebar: #131321;
+  --oddio-panel: #151524;
   --oddio-border: rgba(218, 219, 221, 0.1);
   --oddio-cream: #f6f7f9;
   --oddio-secondary: #bcbdbf;
   --oddio-copper: #e9eaec;
-  --oddio-burgundy: #3e3f41;
+  --oddio-burgundy: #28253c;
 }
 
 body {
@@ -907,8 +907,8 @@ body {
   max-width: 580px;
   height: 46px;
   padding: 0 17px;
-  background: #18191b;
-  border: 1px solid #2e2f31;
+  background: #191828;
+  border: 1px solid #211f33;
   border-radius: 999px;
   color: var(--oddio-secondary);
 }
@@ -959,14 +959,14 @@ body {
 }
 .oddio-topbar-discover {
   color: #eff0f2;
-  border: 1px solid #434446;
-  background: #202123;
+  border: 1px solid #2a273e;
+  background: #1c1b2c;
 }
 .oddio-topbar-discover:hover {
-  background: #2f3032;
+  background: #222034;
 }
 .oddio-topbar-account {
-  color: #151618;
+  color: #171726;
   background: var(--oddio-copper);
 }
 .oddio-topbar-account:hover {
@@ -985,9 +985,9 @@ body {
   overflow-y: auto;
   overscroll-behavior: contain;
   border-inline-start: 1px solid var(--oddio-border);
-  background: linear-gradient(175deg, #0f1012 0%, #0d0e10 62%, #121315 100%);
+  background: linear-gradient(175deg, #151523 0%, #141422 62%, #161625 100%);
   scrollbar-width: thin;
-  scrollbar-color: #3a3b3d transparent;
+  scrollbar-color: #26243a transparent;
 }
 .oddio-rail-heading {
   display: flex;
@@ -1007,7 +1007,7 @@ body {
   place-items: center;
   color: #f4f5f7;
   border: 1px solid #e9eaec3d;
-  background: #232426;
+  background: #1d1c2e;
   border-radius: 13px;
   height: 37px;
   width: 37px;
@@ -1087,7 +1087,7 @@ body {
   height: 43px;
   border-radius: 50%;
   background: var(--oddio-copper);
-  color: #17181a;
+  color: #181728;
 }
 .oddio-rail-play-logo {
   width: 76px;
@@ -1133,10 +1133,10 @@ body {
   color: #e9eaec;
   background: repeating-radial-gradient(
     circle at 50% 50%,
-    #17181a,
-    #17181a 9px,
-    #1f2022 10px,
-    #1f2022 11px
+    #181728,
+    #181728 9px,
+    #1b1a2c 10px,
+    #1b1a2c 11px
   );
   box-shadow:
     inset 0 0 0 1px #f6f7f915,
@@ -1287,7 +1287,7 @@ body {
   min-width: 0;
   overflow: hidden;
   border-radius: 21px;
-  background: radial-gradient(ellipse at 73% 45%, #3e3f41 0%, #1b1c1e 43%, #111214 82%);
+  background: radial-gradient(ellipse at 73% 45%, #28253c 0%, #1a192a 43%, #161524 82%);
   border: 1px solid #e9eaec20;
 }
 .oddio-featured-stage::after {
@@ -1348,7 +1348,7 @@ body {
   width: 48px !important;
   height: 48px !important;
   background: #eff0f2 !important;
-  color: #18191b !important;
+  color: #191828 !important;
   box-shadow: 0 8px 25px #0b0c0e33 !important;
 }
 .oddio-stage-secondary {
@@ -1385,7 +1385,7 @@ body {
   transform: translateY(-50%);
   opacity: 0.55;
   border: 1px solid #e9eaec3a;
-  background: repeating-radial-gradient(circle, #141517 0 9px, #292a2c 10px 11px);
+  background: repeating-radial-gradient(circle, #171626 0 9px, #1f1e31 10px 11px);
   box-shadow:
     0 0 0 22px #e9eaec08,
     0 0 0 50px #e9eaec05;
@@ -1437,7 +1437,7 @@ body {
   padding: 20px;
   border: 1px solid #74757740;
   border-radius: 21px;
-  background: radial-gradient(circle at 90% 0%, #4a4b4d 0%, #262729 50%, #151618 98%);
+  background: radial-gradient(circle at 90% 0%, #4a4b4d 0%, #1e1d2f 50%, #171726 98%);
   transition: transform 0.25s;
 }
 .oddio-featured-tile:hover {
@@ -1667,7 +1667,7 @@ body {
   border-radius: 16px;
   padding: 25px;
   color: #dadbdd;
-  background: linear-gradient(145deg, #202123, #141517);
+  background: linear-gradient(145deg, #1c1b2c, #171626);
 }
 .oddio-curated-empty strong {
   color: #f6f7f9;
@@ -1696,11 +1696,11 @@ body {
   padding: 18px 20px;
   border: 1px solid #e9eaec2c;
   border-radius: 16px;
-  background: linear-gradient(120deg, #202123, #161719);
+  background: linear-gradient(120deg, #1c1b2c, #181727);
   transition: background 0.2s;
 }
 .oddio-creator-banner:hover {
-  background: #252628;
+  background: #1e1c2f;
 }
 .oddio-creator-icon {
   display: grid;
@@ -1910,7 +1910,7 @@ body {
   flex-shrink: 0;
   border-radius: 11px;
   color: #e8e9eb;
-  background: linear-gradient(135deg, #2e2f31, #1a1b1d);
+  background: linear-gradient(135deg, #211f33, #191829);
   border: 1px solid #e9eaec30;
 }
 .oddio-idle-details {
@@ -1945,7 +1945,7 @@ body {
   height: 40px;
   border-radius: 50%;
   background: #e9eaec;
-  color: #191a1c;
+  color: #191829;
 }
 .oddio-idle-track {
   display: none;
@@ -1953,7 +1953,7 @@ body {
   max-width: 190px;
   height: 3px;
   border-radius: 99px;
-  background: #323335;
+  background: #232136;
 }
 .oddio-idle-track span {
   display: block;
@@ -2076,22 +2076,22 @@ body {
   color: #f6f7f9;
 }
 .oddio-explore-shortcut-0 {
-  background: linear-gradient(135deg, #494a4c, #202123);
+  background: linear-gradient(135deg, #494a4c, #1c1b2c);
 }
 .oddio-explore-shortcut-1 {
-  background: linear-gradient(135deg, #4b4c4e, #1d1e20);
+  background: linear-gradient(135deg, #4b4c4e, #1b1a2b);
 }
 .oddio-explore-shortcut-2 {
-  background: linear-gradient(135deg, #404143, #1b1c1e);
+  background: linear-gradient(135deg, #29263d, #1a192a);
 }
 .oddio-explore-shortcut-3 {
-  background: linear-gradient(135deg, #4c4d4f, #202123);
+  background: linear-gradient(135deg, #4c4d4f, #1c1b2c);
 }
 .oddio-explore-shortcut-4 {
-  background: linear-gradient(135deg, #505153, #212224);
+  background: linear-gradient(135deg, #505153, #1c1b2d);
 }
 .oddio-explore-shortcut-5 {
-  background: linear-gradient(135deg, #515254, #202123);
+  background: linear-gradient(135deg, #515254, #1c1b2c);
 }
 .oddio-explore-filter-label {
   display: flex;
@@ -2106,18 +2106,18 @@ body {
 .oddio-explore-filter-card {
   border: 1px solid #e9eaec24;
   border-radius: 18px;
-  background: #121315;
+  background: #161625;
   padding: 22px;
 }
 .oddio-explore-filter-card .input {
   border-radius: 11px;
-  background: #0c0d0f;
-  border-color: #3d3e40;
+  background: #141422;
+  border-color: #27253b;
   color: #f6f7f9;
 }
 .oddio-explore-filter-card button[type='submit'] {
   background: #e9eaec;
-  color: #161719;
+  color: #181727;
   border-radius: 10px;
 }
 .oddio-explore-filter-card button[type='submit']:hover {
@@ -2141,16 +2141,16 @@ body {
   gap: 10px;
   border: 1px solid #e9eaec29;
   border-radius: 17px;
-  background: #121315;
+  background: #161625;
 }
 .oddio-search-input {
-  border: 1px solid #454648;
-  background: #0b0c0e;
+  border: 1px solid #2b283f;
+  background: #131321;
   border-radius: 11px;
   color: #f6f7f9;
 }
 .oddio-search-submit {
-  color: #161719;
+  color: #181727;
   background: #e9eaec;
   border-radius: 11px;
 }
@@ -2216,90 +2216,90 @@ body {
 /* ODDIO Midnight: fidelity to the monochrome Music Desk Figma concept.
    Keep album art itself in full color; only UI chrome is monochrome. */
 :root {
-  --oddio-black: #0b0c0e;
-  --oddio-sidebar: #101113;
-  --oddio-panel: #131416;
-  --oddio-raised: #202123;
-  --oddio-line: #343537;
+  --oddio-black: #131321;
+  --oddio-sidebar: #151524;
+  --oddio-panel: #171625;
+  --oddio-raised: #1c1b2c;
+  --oddio-line: #242237;
   --oddio-copper: #f1f2f4;
-  --oddio-border: #343537;
+  --oddio-border: #242237;
 }
 body {
-  background: #0b0c0e !important;
+  background: #131321 !important;
   color: #f6f7f9;
 }
 .oddio-workspace,
 .oddio-main-content {
-  background: #0b0c0e;
+  background: #131321;
 }
 .oddio-topbar {
   background: #0b0c0ef2;
-  border-color: #292a2c;
+  border-color: #1f1e31;
 }
 .oddio-topbar-search,
 .oddio-topbar-history button,
 .oddio-topbar-icon,
 .oddio-topbar-account {
-  background-color: #1e1f21;
-  border-color: #303133;
+  background-color: #1b1a2b;
+  border-color: #222035;
 }
 .oddio-listening-rail {
-  background: #131416;
-  border-color: #303133;
+  background: #171625;
+  border-color: #222035;
 }
 .oddio-featured-stage {
-  background: linear-gradient(115deg, #222325 0%, #303133 62%, #17181a 100%);
-  border-color: #444547;
+  background: linear-gradient(115deg, #1d1b2d 0%, #222035 62%, #181728 100%);
+  border-color: #2a273f;
 }
 .oddio-featured-disc {
-  background: repeating-radial-gradient(circle, #161719 0 9px, #343537 10px 11px);
+  background: repeating-radial-gradient(circle, #181727 0 9px, #242237 10px 11px);
 }
 .oddio-featured-tile,
 .oddio-creator-banner,
 .oddio-curated-empty {
-  background: linear-gradient(130deg, #242527, #151618);
-  border-color: #38393b;
+  background: linear-gradient(130deg, #1d1c2e, #171726);
+  border-color: #252339;
 }
 .oddio-featured-tile:hover,
 .oddio-creator-banner:hover {
-  background: #292a2c;
+  background: #1f1e31;
 }
 .oddio-featured-tile .oddio-tile-icon {
-  background: #343537;
+  background: #242237;
   border-color: #555658;
 }
 .oddio-explore-shortcut-0 {
-  background: linear-gradient(135deg, #424345, #202123);
+  background: linear-gradient(135deg, #29263e, #1c1b2c);
 }
 .oddio-explore-shortcut-1 {
-  background: linear-gradient(135deg, #37383a, #18191b);
+  background: linear-gradient(135deg, #252338, #191828);
 }
 .oddio-explore-shortcut-2 {
-  background: linear-gradient(135deg, #545557, #27282a);
+  background: linear-gradient(135deg, #545557, #1f1d30);
 }
 .oddio-explore-shortcut-3 {
-  background: linear-gradient(135deg, #303133, #151618);
+  background: linear-gradient(135deg, #222035, #171726);
 }
 .oddio-explore-shortcut-4 {
-  background: linear-gradient(135deg, #48494b, #202123);
+  background: linear-gradient(135deg, #2c2941, #1c1b2c);
 }
 .oddio-explore-shortcut-5 {
-  background: linear-gradient(135deg, #38393b, #191a1c);
+  background: linear-gradient(135deg, #252339, #191829);
 }
 .oddio-rail-play:not(.oddio-rail-play-logo),
 .oddio-stage-play,
 .oddio-idle-play,
 .oddio-search-submit {
   background: #f2f3f5 !important;
-  color: #111214 !important;
+  color: #161524 !important;
 }
 .oddio-player-bar,
 .oddio-idle-player {
   background: #18191bf7 !important;
-  border-color: #343537;
+  border-color: #242237;
 }
 .oddio-idle-cover {
-  background: linear-gradient(135deg, #444547, #1d1e20);
+  background: linear-gradient(135deg, #2a273f, #1b1a2b);
 }
 .oddio-rail-queue-item:hover,
 .oddio-genre-tile:hover,
@@ -2323,12 +2323,12 @@ body {
   place-items: center;
   width: 32px;
   height: 32px;
-  border: 1px solid #363739;
+  border: 1px solid #252238;
   border-radius: 10px;
-  background: #1a1b1d;
+  background: #191829;
 }
 [aria-current='page'] .oddio-glyph-frame {
-  background: #424345;
+  background: #29263e;
   border-color: #77787a;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2344,7 +2344,7 @@ body {
 .oddio-topbar .oddio-topbar-account,
 .oddio-login-cta {
   color: #f6f7f9;
-  background: linear-gradient(115deg, #28292b 0%, #2c2d2f 50%, #37383a 100%);
+  background: linear-gradient(115deg, #1f1d30 0%, #211f32 50%, #252338 100%);
   border: 1px solid #606163;
   border-radius: 13px;
   box-shadow:
@@ -2366,7 +2366,7 @@ body {
 .oddio-topbar .oddio-topbar-account:hover,
 .oddio-login-cta:hover {
   color: #f6f7f9;
-  background: linear-gradient(115deg, #38393b 0%, #38393b 50%, #464749 100%);
+  background: linear-gradient(115deg, #252339 0%, #252339 50%, #2b2840 100%);
   border-color: #858688;
   box-shadow:
     inset 0 1px 0 rgba(246, 247, 249, 0.22),
@@ -2682,7 +2682,7 @@ body {
   --oddio-v2-violet: #505153;
   --oddio-v2-pink: #494a4c;
   --oddio-v2-sky: #7b7c7e;
-  --oddio-v2-surface: #161719;
+  --oddio-v2-surface: #181727;
   gap: clamp(22px, 3vw, 38px);
 }
 .oddio-home-dashboard .oddio-home-intro h1 {
@@ -2713,7 +2713,7 @@ body {
   background:
     radial-gradient(ellipse at 21% 30%, rgba(73, 74, 76, 0.33), transparent 38%),
     radial-gradient(ellipse at 79% 50%, rgba(48, 49, 51, 0.52), transparent 48%),
-    linear-gradient(116deg, #191a1c 0%, #17181a 58%, #161719 100%);
+    linear-gradient(116deg, #191829 0%, #181728 58%, #181727 100%);
   border-color: rgba(114, 115, 117, 0.26);
   border-radius: 24px;
   box-shadow: 0 28px 70px -40px rgba(59, 60, 62, 0.42);
@@ -2730,7 +2730,7 @@ body {
 .oddio-home-dashboard .oddio-featured-disc {
   opacity: 0.73;
   border-color: rgba(146, 147, 149, 0.23);
-  background: repeating-radial-gradient(circle, #151618 0 9px, #292a2c 10px 11px);
+  background: repeating-radial-gradient(circle, #171726 0 9px, #1f1e31 10px 11px);
   box-shadow:
     0 0 0 22px rgba(75, 76, 78, 0.07),
     0 0 0 50px rgba(73, 74, 76, 0.035);
@@ -2760,17 +2760,17 @@ body {
 }
 .oddio-home-dashboard .oddio-featured-tile {
   border-color: rgba(114, 115, 117, 0.25);
-  background: linear-gradient(130deg, #1c1d1f 0%, #161719 82%);
+  background: linear-gradient(130deg, #1a192a 0%, #181727 82%);
 }
 .oddio-home-dashboard .oddio-featured-tile:hover {
-  background: linear-gradient(130deg, #212224, #18191b);
+  background: linear-gradient(130deg, #1c1b2d, #191828);
 }
 @media (max-width: 640px) {
   .oddio-home-dashboard .oddio-featured-stage {
     border-radius: 19px;
     background:
       radial-gradient(ellipse at 100% 0%, rgba(73, 74, 76, 0.27), transparent 55%),
-      linear-gradient(125deg, #191a1c, #151618);
+      linear-gradient(125deg, #191829, #171726);
   }
   .oddio-home-dashboard .oddio-featured-copy h2 {
     text-wrap: pretty;
@@ -2850,7 +2850,7 @@ body {
   background:
     radial-gradient(ellipse 50% 85% at 87% 49%, rgba(51, 52, 54, 0.45), transparent 75%),
     radial-gradient(ellipse 55% 78% at 25% 92%, rgba(32, 33, 35, 0.39), transparent 78%),
-    linear-gradient(112deg, #141517 0%, #161719 52%, #151618 100%);
+    linear-gradient(112deg, #171626 0%, #181727 52%, #171726 100%);
   box-shadow:
     0 16px 80px rgba(22, 23, 25, 0.36),
     inset 0 1px 0 rgba(246, 247, 249, 0.07);
@@ -2934,7 +2934,7 @@ body {
   min-width: 65px;
   min-height: 56px;
   border-radius: 18px;
-  background: linear-gradient(135deg, #464749, #58595b);
+  background: linear-gradient(135deg, #2b2840, #58595b);
   box-shadow: 0 6px 32px rgba(67, 68, 70, 0.42);
   color: white;
 }
@@ -3016,7 +3016,7 @@ body {
   aspect-ratio: 1;
   transform: rotate(15deg) translate(6%, -4%);
   border-radius: 32px;
-  background: linear-gradient(145deg, #505153, #222325 48%, #17181a);
+  background: linear-gradient(145deg, #505153, #1d1b2d 48%, #181728);
   box-shadow:
     0 22px 90px rgba(64, 65, 67, 0.34),
     inset 0 1px 2px #a7a8aa;
@@ -3161,7 +3161,7 @@ body {
 /* Oddio Matte Graphite: finish with flat black / neutral dark surfaces.
    Existing audio artwork keeps its own color for recognizability. */
 body {
-  background-color: #0e0f11;
+  background-color: #151423;
   background-image: none;
   color: #f1f2f3;
 }
@@ -3180,7 +3180,7 @@ body {
 }
 .card,
 .surface {
-  background: linear-gradient(145deg, #252629, #18191c);
+  background: linear-gradient(145deg, #1e1c2f, #191829);
   border-color: rgba(190, 190, 190, 0.12);
 }
 .oddio-v2-cinematic-hero,
@@ -3336,7 +3336,7 @@ body {
   max-height: 100dvh;
   overflow: hidden !important;
   overscroll-behavior: none;
-  background: radial-gradient(ellipse at 50% -15%, #163b48 0%, #0d2027 43%, #090e12 85%);
+  background: radial-gradient(ellipse at 50% -15%, #2c2a4a 0%, #141a2e 43%, #131423 85%);
 }
 .oddio-full-player > .relative {
   height: 100%;
@@ -3398,9 +3398,9 @@ body {
   .oddio-player-redesign {
     background: radial-gradient(
       ellipse at 50% -24%,
-      #183b48 0%,
-      #0d2129 42%,
-      #090e12 83%
+      #2c2a4a 0%,
+      #141b2f 42%,
+      #131423 83%
     );
   }
   .oddio-player-redesign .oddio-player-shell {
@@ -3470,7 +3470,7 @@ body {
   }
   .oddio-player-redesign .oddio-player-cover > div:nth-child(2) {
     border-color: rgba(75, 138, 154, 0.45);
-    background: linear-gradient(140deg, #12343f, #091a20);
+    background: linear-gradient(140deg, #16213b, #13182b);
   }
   .oddio-player-redesign .oddio-player-details {
     flex: 0 0 auto;
@@ -3512,7 +3512,7 @@ body {
     box-shadow: 0 12px 35px rgba(0, 0, 0, 0.17);
   }
   .oddio-player-redesign .oddio-player-transport input[type='range'] {
-    accent-color: #9cd8e6;
+    accent-color: #e4ee5d;
   }
   .oddio-player-redesign .oddio-mobile-playback-controls {
     gap: 14px;
@@ -3568,9 +3568,9 @@ body {
   .oddio-player-redesign {
     background: radial-gradient(
       ellipse at 50% -15%,
-      #163b48 0%,
-      #0d2028 44%,
-      #090e12 86%
+      #2c2a4a 0%,
+      #141a2f 44%,
+      #131423 86%
     );
   }
   .oddio-player-redesign .oddio-player-shell {
@@ -3589,7 +3589,7 @@ body {
   }
   .oddio-player-redesign .oddio-player-cover > div:nth-child(2) {
     border-color: rgba(89, 149, 166, 0.45);
-    background: linear-gradient(145deg, #153b48, #091a20);
+    background: linear-gradient(145deg, #2c2a4a, #13182b);
     box-shadow: 0 20px 48px rgba(0, 0, 0, 0.42);
   }
   .oddio-player-redesign .oddio-player-details h1 {
@@ -3605,7 +3605,7 @@ body {
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.15);
   }
   .oddio-player-redesign .oddio-mobile-playback-controls button[aria-pressed='true'] {
-    color: #97d4e2;
+    color: #e2ec5d;
   }
   .oddio-player-redesign .oddio-player-side-panel {
     height: 100%;
@@ -3656,13 +3656,13 @@ body {
 .oddio-player-redesign .oddio-player-primary-play {
   width: clamp(54px, 7.2dvh, 68px);
   height: clamp(54px, 7.2dvh, 68px);
-  background: #084c61;
+  background: #d0fa52;
   color: #fff;
-  border-color: #79b5c6;
+  border-color: #d8e258;
   box-shadow: 0 6px 24px rgba(8, 76, 97, 0.4);
 }
 .oddio-player-redesign .oddio-player-primary-play:hover {
-  background: #0b6078;
+  background: #e0ff85;
 }
 @media (max-height: 690px) {
   .oddio-player-redesign .oddio-mobile-playback-controls {
@@ -3676,9 +3676,9 @@ body {
 
 /* Oddio Compact UI: unified dark petroleum density for staff and creator surfaces. */
 .oddio-compact-workspace {
-  --oddio-compact-surface: #101e25;
-  --oddio-compact-border: #2c4650;
-  --oddio-compact-accent: #176478;
+  --oddio-compact-surface: #151a2d;
+  --oddio-compact-border: #2e2b4d;
+  --oddio-compact-accent: #bcc64a;
 }
 .oddio-compact-workspace :is(.admin-workspace, .studio-workspace) > header {
   border-radius: 12px;
@@ -3701,7 +3701,7 @@ body {
 .oddio-compact-workspace
   :is(.admin-workspace, .studio-workspace)
   :is(button, a):focus-visible {
-  outline: 2px solid #69b9c9;
+  outline: 2px solid #d9e358;
   outline-offset: 2px;
 }
 @media (max-width: 639px) {
@@ -3713,12 +3713,12 @@ body {
 /* Shared matte-black + petroleum compact density tokens, used by artist,
    account, podcast and admin workspaces. Interactive targets remain >= 40px. */
 :root {
-  --oddio-matte: #0e1417;
-  --oddio-panel: #111e24;
-  --oddio-panel-raised: #172a31;
-  --oddio-petroleum: #176276;
-  --oddio-line: #2d4650;
-  --oddio-muted: #9eb7c1;
+  --oddio-matte: #151626;
+  --oddio-panel: #161a2d;
+  --oddio-panel-raised: #181e33;
+  --oddio-petroleum: #bbc549;
+  --oddio-line: #2e2b4d;
+  --oddio-muted: #d6e057;
   --oddio-density-row: 56px;
   --oddio-density-gap: 12px;
   --oddio-density-radius: 12px;
@@ -3762,7 +3762,7 @@ body {
   width: 36px;
   height: 36px;
   border-radius: 9px;
-  color: #aadbe7;
+  color: #e4ee5e;
   background: var(--oddio-panel-raised);
 }
 .oddio-ui-action {
@@ -3772,19 +3772,19 @@ body {
   gap: 8px;
   min-height: 40px;
   padding: 0 14px;
-  border: 1px solid #398497;
+  border: 1px solid #c7d14f;
   border-radius: 10px;
   color: #ecfcff;
-  background: #155568;
+  background: #333055;
   font-size: 12px;
   font-weight: 700;
 }
 .oddio-ui-action:hover {
-  background: #1b6c81;
+  background: #bfc94b;
 }
 .oddio-ui-action:focus-visible,
 .oddio-ui-list-row a:focus-visible {
-  outline: 2px solid #85d9ea;
+  outline: 2px solid #e5ef5e;
   outline-offset: 2px;
 }
 @media (max-width: 639px) {
@@ -3900,3 +3900,27 @@ body {
     max-height: none;
   }
 }
+
+/* TuneHive-inspired Oddio theme: shared visual foundation, layout-safe overrides. */
+:root { --oddio-lime:#d0fa52; --oddio-night:#15151f; --oddio-panel:#202035; --oddio-muted:#a5a5bb; }
+html body { background-color:var(--oddio-night); background-image:radial-gradient(ellipse at 50% 0%,#292944 0%,transparent 62%); color:#f5f5fa; }
+html :focus-visible { outline-color:var(--oddio-lime); }
+html .oddio-workspace :is(.card,.surface) { border-radius:18px; border-color:#35354d; box-shadow:none; }
+html :is(.chip-active,.mp2-nav-active,.mp2-nav-item[aria-current="page"]) { background:#d0fa52 !important; color:#15151f !important; border-color:#d0fa52 !important; }
+html :is(.mp2-nav-active,.mp2-nav-item[aria-current="page"]) svg { color:#15151f !important; }
+html :is(.mp2-sidebar,.mp2-listening,.mp2-header,.mp2-player,.oddio-player-bar) { background-color:#202035; border-color:#393951; }
+html .mp2-player { background:linear-gradient(125deg,#292944,#1b1b2a) !important; border-color:#444464 !important; }
+html :is(.mp2-player-controls > button.mp2-main-play,.oddio-player-primary-play,.oddio-card-play) { background:#d0fa52 !important; border-color:#d0fa52 !important; color:#15151f !important; box-shadow:0 0 22px #d0fa5240 !important; }
+html :is(.mp2-main-play,.oddio-player-primary-play,.oddio-card-play) svg { color:inherit !important; }
+html .oddio-reference-player.oddio-full-player { background:radial-gradient(ellipse at 50% 0%,#30304e,#15151f 66%) !important; }
+html .oddio-reference-player .oddio-player-main { background:linear-gradient(160deg,#242438,#171722) !important; border-color:#393951 !important; }
+html .oddio-reference-player .oddio-player-transport { background:radial-gradient(ellipse at 50% 90%,#53602555,transparent 70%),#1b1b28 !important; border-color:#393951; }
+html .oddio-reference-player .oddio-player-primary-play { box-shadow:0 0 0 5px #30351c,0 0 0 9px #d0fa5229,0 0 28px #d0fa5260 !important; }
+html input[type="range"] { accent-color:#d0fa52; }
+html input[type="range"]::-webkit-slider-thumb { background:#d0fa52; }
+html input[type="range"]::-moz-range-thumb { background:#d0fa52; }
+html :is(button,a).bg-primary { color:#15151f; }
+html :is(.admin-live-workspace,.studio-live-workspace,.ac-live-workspace) { background:#15151f; }
+html :is(.admin-live-workspace,.studio-live-workspace,.ac-live-workspace) [aria-current="page"] { background:#343353; border-color:#d0fa52; color:#f5f5fa; }
+html .oddio-home-minimal .oddio-featured-stage { background-color:#25253c; }
+@media(max-width:640px) { html .oddio-home-minimal { gap:20px; } html .oddio-home-minimal .oddio-section-title-row h2 { font-size:1.2rem; } html .oddio-home-minimal .oddio-featured-stage { min-height:155px; } }

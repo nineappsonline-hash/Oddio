@@ -2,7 +2,7 @@
    Presentation only: playback, lyrics, queue, accessibility and gestures
    remain owned by the existing FullPlayer component. */
 .oddio-reference-player {
-  background: radial-gradient(ellipse 75% 65% at 50% -12%, #18323c 0%, #0c171d 42%, #080d11 100%);
+  background: radial-gradient(ellipse 75% 65% at 50% -12%, #192139 0%, #141729 42%, #121423 100%);
   color: #f5f8fa;
 }
 .oddio-reference-player .oddio-player-shell {
@@ -18,7 +18,7 @@
 }
 .oddio-reference-player .oddio-player-main {
   position: relative;
-  background: linear-gradient(156deg, #182831 0%, #111d24 48%, #0d151b 100%);
+  background: linear-gradient(156deg, #191d33 0%, #16192d 48%, #141628 100%);
   border: 1px solid rgba(140,191,203,.17);
   border-radius: 30px;
   box-shadow: 0 25px 70px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.07);
@@ -48,11 +48,11 @@
   -webkit-tap-highlight-color: transparent;
 }
 .oddio-reference-player .oddio-player-main button:focus-visible {
-  outline: 2px solid #77bac9;
+  outline: 2px solid #d9e358;
   outline-offset: 3px;
 }
 .oddio-reference-player .oddio-player-main input[type="range"] {
-  accent-color: #5f9dae;
+  accent-color: #d0da53;
 }
 @media (min-width: 1024px) {
   .oddio-reference-player .oddio-player-stage {
@@ -105,7 +105,7 @@
   }
   .oddio-reference-player .oddio-player-main {
     border-radius: 26px;
-    background: linear-gradient(170deg,#17272f 0%,#0f1b22 65%,#0b141a 100%);
+    background: linear-gradient(170deg,#181d32 0%,#15182c 65%,#131628 100%);
   }
   .oddio-reference-player .oddio-player-core {
     gap: clamp(9px,2dvh,18px);

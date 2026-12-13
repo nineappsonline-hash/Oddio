@@ -2,8 +2,8 @@
 .oddio-v2-discover,
 .oddio-v2-artists,
 .oddio-v2-artist-profile {
-  --oddio-v2-accent: #084c61;
-  --oddio-v2-highlight: #92b9c1;
+  --oddio-v2-accent: #d0fa52;
+  --oddio-v2-highlight: #d6e057;
   --oddio-v2-stroke: rgba(91, 143, 153, 0.28);
   color: #f0f3f4;
   min-width: 0;
@@ -14,7 +14,7 @@
   padding: clamp(22px, 3vw, 38px);
   background:
     radial-gradient(ellipse at 88% 15%, rgba(8, 76, 97, 0.21), transparent 45%),
-    linear-gradient(115deg, #19282d, #141719 70%);
+    linear-gradient(115deg, #191d31, #171727 70%);
 }
 .oddio-v2-discover .oddio-explore-heading h1 {
   color: #f6f8f9;
@@ -39,7 +39,7 @@
 .oddio-v2-discover .oddio-explore-mood-link:hover,
 .oddio-v2-artists .oddio-v2-artists-link:hover {
   background: rgba(8, 76, 97, 0.45);
-  border-color: #82b0b8;
+  border-color: #d3dd55;
 }
 .oddio-v2-discover .oddio-explore-shortcut {
   border: 1px solid rgba(100, 145, 153, 0.28);
@@ -47,29 +47,29 @@
   overflow: hidden;
 }
 .oddio-v2-discover .oddio-explore-shortcut:hover {
-  border-color: #78a8b5;
+  border-color: #d2dc55;
 }
 .oddio-v2-discover .oddio-explore-filter-card {
   border: 1px solid var(--oddio-v2-stroke);
   border-radius: 18px;
-  background: linear-gradient(140deg, #20272a, #15181a);
+  background: linear-gradient(140deg, #1c1d30, #171728);
 }
 .oddio-v2-discover .oddio-explore-filter-card .input {
-  background: #121719;
+  background: #161727;
   border-color: rgba(112, 143, 151, 0.3);
   color: #f1f5f6;
 }
 .oddio-v2-discover .oddio-explore-filter-card .input:focus {
-  border-color: #78a8b5;
+  border-color: #d2dc55;
   box-shadow: 0 0 0 3px rgba(8, 76, 97, 0.2);
 }
 .oddio-v2-discover .oddio-v2-discover-submit {
-  background: linear-gradient(115deg, #084c61, #063747);
-  border: 1px solid #497f8a;
+  background: linear-gradient(115deg, #d0fa52, #2c2a4a);
+  border: 1px solid #c3cd4d;
   color: #fff;
 }
 .oddio-v2-discover .oddio-v2-discover-submit:hover {
-  background: #0b6078;
+  background: #e0ff85;
 }
 .oddio-v2-discover .oddio-explore-track-list {
   background: rgba(26, 31, 34, 0.8);
@@ -77,16 +77,16 @@
   border-radius: 18px;
 }
 .oddio-v2-discover .oddio-v2-artist-result {
-  background: #1c292d;
+  background: #1a1d31;
   border-color: rgba(88, 143, 153, 0.32);
 }
 .oddio-v2-discover .oddio-v2-artist-result:hover {
-  border-color: #79a6af;
+  border-color: #d0da54;
 }
 .oddio-v2-artists .oddio-v2-artists-hero {
   background:
     radial-gradient(ellipse at 85% 0%, rgba(8, 76, 97, 0.22), transparent 52%),
-    linear-gradient(125deg, #1b3035, #15191b 75%);
+    linear-gradient(125deg, #1a2036, #171828 75%);
   border: 1px solid var(--oddio-v2-stroke);
 }
 .oddio-v2-artists .oddio-v2-artists-kicker,
@@ -94,7 +94,7 @@
   color: var(--oddio-v2-highlight);
 }
 .oddio-v2-artists .oddio-v2-artist-card {
-  background: linear-gradient(130deg, #202629, #171b1d);
+  background: linear-gradient(130deg, #1c1c2f, #181829);
   border: 1px solid rgba(102, 141, 149, 0.24);
   transition:
     transform 160ms ease,
@@ -102,20 +102,20 @@
     background 160ms ease;
 }
 .oddio-v2-artists .oddio-v2-artist-card:hover {
-  border-color: #709da7;
-  background: #223137;
+  border-color: #cdd752;
+  background: #1d2037;
   transform: translateY(-2px);
 }
 .oddio-v2-artist-profile .oddio-v2-artist-cover {
-  background: linear-gradient(135deg, #20383e, #121719 75%);
+  background: linear-gradient(135deg, #1c233a, #161727 75%);
   border-color: var(--oddio-v2-stroke);
 }
 .oddio-v2-artist-profile .oddio-v2-artist-identity {
-  background: linear-gradient(120deg, #1c2c31, #171b1e);
+  background: linear-gradient(120deg, #1a1e33, #18182a);
   border-color: var(--oddio-v2-stroke);
 }
 .oddio-v2-artist-profile .oddio-v2-artist-series {
-  background: linear-gradient(125deg, #1d2a30, #171b1e);
+  background: linear-gradient(125deg, #1b1e33, #18182a);
   border-color: var(--oddio-v2-stroke);
 }
 .oddio-v2-artist-profile .oddio-v2-artist-series-description {
@@ -124,7 +124,7 @@
 .oddio-v2-discover :is(a, button, input, select):focus-visible,
 .oddio-v2-artists a:focus-visible,
 .oddio-v2-artist-profile :is(a, button):focus-visible {
-  outline: 2px solid #a2ccd4;
+  outline: 2px solid #dde75a;
   outline-offset: 3px;
 }
 @media (max-width: 700px) {
