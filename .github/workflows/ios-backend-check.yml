@@ -26,7 +26,7 @@ jobs:
       - name: Verify storage ownership policy
         run: node --experimental-strip-types --test apps/web/src/lib/auth/deletion-storage-policy.test.mts apps/web/src/lib/auth/deletion-fixture-adapter.test.mts apps/web/src/lib/auth/deletion-inventory-policy.test.mts apps/web/src/lib/auth/deletion-request-status.test.mjs
       - name: Install Cloudflare adapter for application type checking
-        run: npm install --no-save --no-package-lock next@15.5.18 @opennextjs/cloudflare@latest wrangler@latest sharp@0.34.5 && node -e "const v=require('next/package.json').version; if (v !== '15.5.18') throw new Error('Unexpected Next.js '+v); console.log('Next.js '+v)"
+        run: npm install --no-save --no-package-lock next@15.5.29 @opennextjs/cloudflare@latest wrangler@latest sharp@0.34.5 && node -e "const v=require('next/package.json').version; if (v !== '15.5.29') throw new Error('Unexpected Next.js '+v); console.log('Next.js '+v)"
       - run: npm run typecheck
       - name: Check remote font dependency independently
         run: |
