@@ -12,10 +12,10 @@ const nextConfig = {
     : {}),
   // Restore Cloudflare's previously successful worker / memory settings.
   experimental: {
-    webpackMemoryOptimizations: true,
+    webpackMemoryOptimizations: false,
     cpus: 2,
     // Keep Webpack in-process: surface the failing module/phase directly in CI logs.
-    webpackBuildWorker: false,
+    webpackBuildWorker: process.env.ODDIO_CLOUDFLARE_BUILD === '1',
   },
   transpilePackages: [
     '@ai-music/contracts',
