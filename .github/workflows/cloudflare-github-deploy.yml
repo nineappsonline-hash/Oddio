@@ -60,7 +60,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Install existing OpenNext adapter for this build
-        run: npm install --no-save --no-package-lock next@15.5.29 @opennextjs/cloudflare@latest wrangler@latest sharp@0.34.5 && node -e "const v=require('next/package.json').version; if (v !== '15.5.29') throw new Error('Unexpected Next.js '+v); console.log('Next.js '+v)"
+        run: npm install --no-save --no-package-lock next@16.5.1 @opennextjs/cloudflare@latest wrangler@latest sharp@0.34.5 && node -e "const v=require('next/package.json').version; if (v !== '16.5.1') throw new Error('Unexpected Next.js '+v); console.log('Next.js '+v)"
       - name: Validate TypeScript
         run: npm run typecheck --workspace @ai-music/web
       - name: Prepare production public build-time configuration

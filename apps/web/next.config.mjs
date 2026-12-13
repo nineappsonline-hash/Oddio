@@ -11,12 +11,15 @@ const nextConfig = {
       }
     : {}),
   // Restore Cloudflare's previously successful worker / memory settings.
-  experimental: {
-    webpackMemoryOptimizations: false,
-    cpus: 2,
-    // Keep Webpack in-process: surface the failing module/phase directly in CI logs.
-    webpackBuildWorker: process.env.ODDIO_CLOUDFLARE_BUILD === '1',
-  },
+  ...(process.env.ODDIO_CLOUDFLARE_BUILD === '1'
+    ? { turbopack: {} }
+    : {
+        experimental: {
+          webpackMemoryOptimizations: false,
+          cpus: 2,
+          webpackBuildWorker: false,
+        },
+      }),
   transpilePackages: [
     '@ai-music/contracts',
     '@ai-music/db',
@@ -30,7 +33,7 @@ const nextConfig = {
   // Emit coarse-grained Webpack progress for diagnosed CI and Cloudflare builds.
   // This reveals which compiler phase hangs without changing production output.
   // Cloudflare needs the default Webpack pipeline; avoid custom hooks in production.
-  webpack: function webpack(config, { webpack, isServer }) {
+  webpack: process.env.ODDIO_CLOUDFLARE_BUILD === '1' ? undefined : function webpack(config, { webpack, isServer }) {
     if (process.env.ODDIO_CLOUDFLARE_BUILD !== '1') {
       config.resolve.alias = {
         ...config.resolve.alias,
