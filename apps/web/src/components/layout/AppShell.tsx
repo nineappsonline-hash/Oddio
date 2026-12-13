@@ -12,6 +12,7 @@ import { DesktopTopBar } from '@/components/layout/DesktopTopBar';
 import { DesktopChrome } from '@/components/layout/DesktopChrome';
 import {
   MagicPathHomeSidebar,
+  OddioMobileDock,
   MagicPathHomeHeader,
   MagicPathHomeListeningRail,
   MagicPathHomeBottomPlayer,
@@ -200,6 +201,7 @@ export function AppShell({
           {useMagicPathShell && !adminMode && !studioMode ? (
             <MagicPathHomeBottomPlayer locale={locale} podcastMode={podcastMode} />
           ) : null}
+          {useMagicPathShell && !adminMode && !studioMode && !accountMode ? <OddioMobileDock locale={locale} user={user} podcastMode={podcastMode} /> : null}
           <DeferredFullPlayer />
           {!useMagicPathShell ? <MobileNav /> : null}
           {user ? (

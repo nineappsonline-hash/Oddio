@@ -989,6 +989,7 @@ export function FullPlayer() {
               </div>
             ) : null}
             <div className="oddio-player-transport mt-2 shrink-0 rounded-[20px] border border-white/[0.13] bg-white/[0.045] px-3 py-2.5 backdrop-blur-xl sm:mt-4 sm:rounded-[22px] sm:px-6 sm:py-4 lg:px-4 lg:py-2.5">
+              <div className="oddio-arc-progress" aria-hidden="true"><svg viewBox="0 0 240 64" preserveAspectRatio="none"><path d="M 8 58 Q 120 -48 232 58" pathLength="100" fill="none" stroke="#44445e" strokeWidth="2" strokeLinecap="round"/><path d="M 8 58 Q 120 -48 232 58" pathLength="100" fill="none" stroke="#d0fa52" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${progress} 100`} transform={rtl ? 'translate(240 0) scale(-1 1)' : undefined}/></svg></div>
               <input
                 type="range"
                 min={0}
@@ -1000,7 +1001,7 @@ export function FullPlayer() {
                 aria-label={t('player.seek')}
                 title={t('player.seek')}
                 style={{
-                  background: `linear-gradient(to ${rtl ? 'left' : 'right'}, #9cd8e6 ${progress}%, rgba(132,173,185,0.28) ${progress}%)`,
+                  background: `linear-gradient(to ${rtl ? 'left' : 'right'}, #d0fa52 ${progress}%, rgba(132,173,185,0.28) ${progress}%)`,
                 }}
               />
               <div className="mt-0.5 flex justify-between text-[10px] tabular-nums text-muted sm:mt-1.5 sm:text-[11px]">
@@ -1070,7 +1071,7 @@ export function FullPlayer() {
                   onClick={toggle}
                   aria-label={isPlaying ? t('common.pause') : t('common.play')}
                   title={isPlaying ? t('common.pause') : t('common.play')}
-                  className="oddio-player-primary-play grid h-[62px] w-[62px] shrink-0 place-items-center rounded-full border border-[#89bbca] bg-[#084c61] text-white shadow-[0_8px_24px_rgba(8,76,97,0.40)] transition hover:bg-[#0b6078] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#95cdd9] active:scale-[0.97] sm:h-[68px] sm:w-[68px]"
+                  className="oddio-player-primary-play grid h-[62px] w-[62px] shrink-0 place-items-center rounded-full border border-[#d0fa52] bg-[#d0fa52] text-white shadow-[0_8px_24px_rgba(8,76,97,0.40)] transition hover:bg-[#e0ff85] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#95cdd9] active:scale-[0.97] sm:h-[68px] sm:w-[68px]"
                 >
                   {isPlaying ? (
                     <Pause className="h-7 w-7" fill="currentColor" aria-hidden="true" />

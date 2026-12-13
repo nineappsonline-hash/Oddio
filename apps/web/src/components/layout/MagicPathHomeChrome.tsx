@@ -711,3 +711,18 @@ export function MagicPathHomeBottomPlayer({
     </section>
   );
 }
+
+export function OddioMobileDock({ locale, user, podcastMode = false }: ChromeProps & { podcastMode?: boolean }) {
+  const pathname = usePathname();
+  const ar = locale === 'ar';
+  const items = [
+    { path: podcastMode ? '/podcasts' : '', icon: Home, label: ar ? 'الرئيسية' : 'Home' },
+    { path: '/search', icon: Search, label: ar ? 'بحث' : 'Search' },
+    { path: podcastMode ? '/podcasts/following' : '/library', icon: Heart, label: ar ? 'مكتبتي' : 'Library' },
+    { path: user ? '/settings' : '/login', icon: Settings, label: ar ? 'حسابي' : 'Account' },
+  ];
+  return <nav className="oddio-lime-dock" aria-label={ar ? 'التنقل السريع' : 'Quick navigation'}>{items.map(({path,icon:Icon,label}) => {
+    const active = pathname === '/' + locale + path || (!path && pathname === '/' + locale + '/');
+    return <ShellLink key={path} href={'/' + locale + path} aria-label={label} aria-current={active ? 'page' : undefined} title={label}><Icon size={22} aria-hidden="true" /><span className="sr-only">{label}</span></ShellLink>;
+  })}</nav>;
+}

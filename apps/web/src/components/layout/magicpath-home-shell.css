@@ -1408,3 +1408,8 @@
 @media (prefers-reduced-motion: reduce) {
   .mp2-sidebar .mp2-creator-button { transition: none; }
 }
+
+.oddio-lime-dock{display:none}@media(max-width:1023px){.oddio-lime-dock{display:flex;position:fixed;z-index:81;bottom:calc(8px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(92vw,360px);height:60px;align-items:center;justify-content:space-evenly;gap:8px;background:#25253e;border:1px solid #444464;border-radius:999px;box-shadow:0 8px 30px #0008;padding:5px 12px}.oddio-lime-dock a{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#343353;color:#e3e2f6;flex-shrink:0}.oddio-lime-dock a[aria-current="page"]{background:#d0fa52;color:#15151f}.mp2-workspace:has(~ .oddio-lime-dock){padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}body:has(.oddio-lime-dock) .mp2-player{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}body:has(.oddio-lime-dock) .mp2-player-volume-mobile{display:none!important}.mp2-header .mp2-header-actions> :first-child{display:flex}.mp2-header-history{display:none}}
+.ac-live-workspace {background:#15151f;}
+
+.oddio-arc-progress{display:none}@media(max-width:1023px){.oddio-arc-progress{display:block;height:26px;margin:0 12px -2px;pointer-events:none}.oddio-arc-progress svg{width:100%;height:100%;overflow:visible}.oddio-reference-player .oddio-mobile-playback-controls{grid-template-columns:repeat(5,minmax(0,1fr));justify-items:center}.oddio-reference-player .oddio-player-primary-play{max-width:100%;aspect-ratio:1}.oddio-reference-player .oddio-player-transport{padding-top:6px}}@media(max-height:720px){.oddio-arc-progress{display:none}}

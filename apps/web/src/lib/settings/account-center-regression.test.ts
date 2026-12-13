@@ -64,14 +64,14 @@ describe('Oddio Account Center production integration', () => {
     expectCode(logout).toContain('window.location.assign');
   });
 
-  it('keeps shortcuts permission-aware and palette matte black', () => {
+  it('keeps shortcuts permission-aware and palette midnight violet', () => {
     const tabs = read('components/settings/AccountSections.tsx');
     const sidebar = read('components/settings/AccountChrome.tsx');
     const style = read('components/layout/magicpath-home-shell.css');
     expectCode(tabs).toContain('user.isArtistManager');
     expectCode(tabs).toContain("['admin','super_admin','moderator'].includes(role)");
-    expectCode(sidebar).toContain('bg-[#0e1113]');
+    expectCode(sidebar).toContain('bg-[#202035]');
     expectCode(style).toContain('.ac-live-workspace');
-    expectCode(style).toContain('background: #090b0d');
+    expectCode(style).toContain('background: #15151f');
   });
 });

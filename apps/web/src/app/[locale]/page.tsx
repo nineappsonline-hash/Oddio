@@ -16,7 +16,6 @@ import { isLocale } from '@/i18n/config';
 import { buildMetadata } from '@/lib/seo';
 import { Artwork } from '@/components/ui/Artwork';
 import { TrackCard } from '@/components/music/TrackCard';
-import { TrackRow } from '@/components/music/TrackRow';
 import { PlayButton } from '@/components/player/PlayButton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { notFound } from 'next/navigation';
@@ -78,6 +77,8 @@ export default async function HomePage({
 
   return (
     <div className="oddio-home-dashboard oddio-magicpath-home oddio-home-minimal">
+      <header className="oddio-home-welcome"><h1>{ar ? 'اكتشف موسيقاك' : 'Discover your sound'}</h1><p>{ar ? 'اختار اللي يناسب مزاجك' : 'Find something for your mood'}</p></header>
+      <nav className="oddio-home-category-dock" aria-label={ar ? 'تصنيفات الموسيقى' : 'Music categories'}><Link href={`/${locale}/discover`} className="oddio-category-all">{ar ? 'الكل' : 'All'}</Link>{db.genres.filter(g => g.active).slice(0, 12).map(g => <Link key={g.id} href={`/${locale}/genres/${g.slug}`}>{ar ? g.labelAr : g.labelEn}</Link>)}</nav>
       <div className="oddio-home-feature-grid">
         <section
           className="oddio-featured-stage"
@@ -200,17 +201,7 @@ export default async function HomePage({
             </Link>
           </div>
           {data.trending.length ? (
-            <div className="oddio-track-list">
-              {data.trending.slice(0, 5).map((track, index) => (
-                <TrackRow
-                  key={track.id}
-                  track={track}
-                  queue={data.trending}
-                  index={index}
-                  locale={locale}
-                />
-              ))}
-            </div>
+            <div className="oddio-home-popular-shelf">{data.trending.slice(0, 8).map(track => <TrackCard key={track.id} track={track} queue={data.trending} />)}</div>
           ) : (
             <EmptyState title={t('common.noResults')} />
           )}

@@ -199,7 +199,7 @@ export function AccountSidebar({
         <Menu size={19} />
       </button>
       <aside
-        className={`ac-sidebar fixed inset-y-0 start-0 z-[52] hidden flex-col overflow-hidden border-e border-[#293136] bg-[#0e1113] lg:flex ${compact ? 'w-[82px]' : 'w-[224px]'}`}
+        className={`ac-sidebar fixed inset-y-0 start-0 z-[52] hidden flex-col overflow-hidden border-e border-[#293136] bg-[#202035] lg:flex ${compact ? 'w-[82px]' : 'w-[224px]'}`}
       >
         {content}
       </aside>
@@ -214,7 +214,7 @@ export function AccountSidebar({
             role="dialog"
             aria-modal="true"
             aria-label={ar ? 'القائمة' : 'Navigation'}
-            className="absolute inset-y-0 start-0 flex w-[min(310px,88vw)] flex-col overflow-hidden border-e border-[#35454d] bg-[#0e1113]"
+            className="absolute inset-y-0 start-0 flex w-[min(310px,88vw)] flex-col overflow-hidden border-e border-[#35454d] bg-[#202035]"
           >
             {content}
           </aside>

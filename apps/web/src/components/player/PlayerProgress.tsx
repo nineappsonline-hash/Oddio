@@ -31,9 +31,9 @@ export const PlayerSeekProgress = memo(function PlayerSeekProgress({
         value={Math.min(currentTime, duration || 0)}
         onChange={(event) => seek(Number(event.target.value))}
         aria-label={label}
-        className="h-1 w-full min-w-0 cursor-pointer accent-[#b048eb]"
+        className="h-1 w-full min-w-0 cursor-pointer accent-[#d0fa52]"
         style={{
-          background: `linear-gradient(to ${rtl ? 'left' : 'right'}, #b048eb ${progress}%, rgba(255,255,255,0.2) ${progress}%)`,
+          background: `linear-gradient(to ${rtl ? 'left' : 'right'}, #d0fa52 ${progress}%, rgba(255,255,255,0.2) ${progress}%)`,
         }}
       />
     </div>
@@ -46,7 +46,7 @@ export const PlayerMiniProgress = memo(function PlayerMiniProgress() {
   const progress = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
   return (
     <div className="pointer-events-none absolute inset-x-3 bottom-0 h-[2px] overflow-hidden rounded-full bg-white/10 lg:hidden">
-      <div className="h-full bg-[#b048eb]" style={{ width: `${progress}%` }} />
+      <div className="h-full bg-[#d0fa52]" style={{ width: `${progress}%` }} />
     </div>
   );
 });
