@@ -44,7 +44,7 @@ export function PlayButton({
       }}
       aria-label={active ? t('common.pause') : t('common.play')}
       className={cn(
-        'inline-flex items-center justify-center rounded-full bg-primary text-white shadow-glow transition hover:scale-105 hover:bg-primary-strong',
+        'inline-flex items-center justify-center rounded-full bg-primary text-background shadow-glow transition hover:scale-105 hover:bg-primary-strong',
         sizes[size],
         className,
       )}

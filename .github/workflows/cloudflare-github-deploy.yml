@@ -18,7 +18,7 @@ permissions:
 
 concurrency:
   group: oddio-cloudflare-github-production
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   publish:
@@ -77,7 +77,7 @@ jobs:
       - name: Build Next.js application
         timeout-minutes: 32
         run: |
-          npm run build --workspace @ai-music/web
+          NODE_OPTIONS=--max-old-space-size=6144 npm run build --workspace @ai-music/web
           test -s apps/web/public/oddio-apple-touch-v3.png
           test -s apps/web/public/oddio-home-icon-v3.png
           test -s apps/web/public/apple-touch-icon.png

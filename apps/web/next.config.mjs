@@ -12,7 +12,7 @@ const nextConfig = {
     : {}),
   // Restore Cloudflare's previously successful worker / memory settings.
   experimental: {
-    webpackMemoryOptimizations: process.env.ODDIO_CLOUDFLARE_BUILD === '1' ? false : true,
+    webpackMemoryOptimizations: true,
     cpus: process.env.ODDIO_CLOUDFLARE_BUILD === '1' ? 2 : (process.env.DEMO_MODE === 'true' ? 1 : 2),
     ...(process.env.ODDIO_CLOUDFLARE_BUILD === '1'
       ? { webpackBuildWorker: true }
@@ -28,6 +28,8 @@ const nextConfig = {
     ignoreDuringBuilds: false,
   },
   typedRoutes: false,
+  // Keep the runtime adapter in standalone tracing instead of repeatedly bundling its build tooling.
+  ...(process.env.ODDIO_CLOUDFLARE_BUILD === '1' ? { serverExternalPackages: ['@opennextjs/cloudflare'] } : {}),
   // Emit coarse-grained Webpack progress for diagnosed CI and Cloudflare builds.
   // This reveals which compiler phase hangs without changing production output.
   // Cloudflare needs the default Webpack pipeline; avoid custom hooks in production.

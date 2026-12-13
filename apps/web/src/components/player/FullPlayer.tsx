@@ -440,7 +440,7 @@ export function FullPlayer() {
     <div
       ref={dialogRef}
       tabIndex={-1}
-      className="oddio-full-player oddio-player-redesign oddio-reference-player fixed inset-0 z-[120] h-[100dvh] w-full max-w-full overflow-hidden overscroll-none bg-[#090e12] text-white"
+      className="oddio-full-player oddio-player-redesign oddio-reference-player fixed inset-0 z-[120] h-[100dvh] w-full max-w-full overflow-hidden overscroll-none bg-[#15151f] text-white"
       role="dialog"
       aria-modal="true"
       aria-label={t('player.fullPlayer')}
@@ -457,7 +457,7 @@ export function FullPlayer() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-24 left-1/2 z-[90] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-full border border-white/20 bg-[#171819]/95 px-4 py-2 text-center text-sm font-bold text-white shadow-xl backdrop-blur-xl"
+          className="fixed bottom-24 left-1/2 z-[90] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-full border border-white/20 bg-[#202035]/95 px-4 py-2 text-center text-sm font-bold text-white shadow-xl backdrop-blur-xl"
         >
           {controlNotice}
         </div>
@@ -580,17 +580,17 @@ export function FullPlayer() {
                   <section
                     id="oddio-mobile-lyrics"
                     aria-label={rtl ? 'كلمات الأغنية' : 'Song lyrics'}
-                    className="oddio-mobile-lyrics-stage relative flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-[28px] border border-[#427789]/30 bg-[radial-gradient(ellipse_at_50%_30%,rgba(18,77,95,0.28),rgba(7,17,23,0.3)_70%)] px-5 py-5 shadow-[inset_0_1px_0_rgba(170,226,240,0.07)] lg:hidden"
+                    className="oddio-mobile-lyrics-stage relative flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-[28px] border border-[#41415d]/30 bg-[radial-gradient(ellipse_at_50%_30%,rgba(65,61,109,0.35),rgba(21,21,31,0.3)_70%)] px-5 py-5 shadow-[inset_0_1px_0_rgba(208,250,82,0.07)] lg:hidden"
                   >
-                    <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#6caabe]/35 to-transparent" />
-                    <div className="relative z-10 flex items-center justify-between gap-3 text-[11px] font-bold uppercase tracking-[0.22em] text-[#a4c9d3]">
+                    <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#d0fa52]/35 to-transparent" />
+                    <div className="relative z-10 flex items-center justify-between gap-3 text-[11px] font-bold uppercase tracking-[0.22em] text-[#c5c3df]">
                       <span className="inline-flex items-center gap-2">
                         <Mic2 className="h-4 w-4" aria-hidden="true" />
                         {rtl ? 'كلمات الأغنية' : 'LIVE LYRICS'}
                       </span>
                       {cues.length > 0 && (
                         <span className="flex items-center gap-1.5 text-[10px] tracking-wider text-white/45">
-                          <span className={cn('h-1.5 w-1.5 rounded-full bg-[#71c2d5]', isPlaying && 'animate-pulse')} />
+                          <span className={cn('h-1.5 w-1.5 rounded-full bg-[#d0fa52]', isPlaying && 'animate-pulse')} />
                           {rtl ? 'متزامنة' : 'SYNCED'}
                         </span>
                       )}
@@ -615,7 +615,7 @@ export function FullPlayer() {
                         >
                           <p
                             dir="auto"
-                            className="oddio-lyrics-active w-full max-w-full break-words text-center text-[clamp(21px,min(6.1vw,4.4dvh),38px)] font-extrabold leading-[1.27] tracking-tight text-white drop-shadow-[0_6px_30px_rgba(33,130,159,0.4)]"
+                            className="oddio-lyrics-active w-full max-w-full break-words text-center text-[clamp(21px,min(6.1vw,4.4dvh),38px)] font-extrabold leading-[1.27] tracking-tight text-white drop-shadow-[0_6px_30px_rgba(208,250,82,0.15)]"
                           >
                             {mobilePhrase || '♪'}
                           </p>
@@ -666,7 +666,7 @@ export function FullPlayer() {
                         </div>
                       ) : (
                         <div className="flex flex-col items-center justify-center gap-4 text-center">
-                          <Mic2 className="h-8 w-8 text-[#7cb6c6]/70" aria-hidden="true" />
+                          <Mic2 className="h-8 w-8 text-[#a5a5bb]/70" aria-hidden="true" />
                           <p className="text-base font-semibold text-white/75">
                             {rtl ? 'مفيش كلمات محفوظة للأغنية' : 'No lyrics available yet'}
                           </p>
@@ -674,7 +674,7 @@ export function FullPlayer() {
                             type="button"
                             disabled={generatingLyrics}
                             onClick={generateLyrics}
-                            className="min-h-11 rounded-full border border-[#5b9daf]/40 bg-[#1a5365]/50 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#276b7e]/60 disabled:opacity-50"
+                            className="min-h-11 rounded-full border border-[#626e35]/40 bg-[#343353]/50 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#45456a]/60 disabled:opacity-50"
                           >
                             {generatingLyrics
                               ? rtl
@@ -807,11 +807,11 @@ export function FullPlayer() {
                                 ref={mobileOptionsPanelRef}
                                 role="menu"
                                 aria-label={rtl ? 'خيارات الأغنية' : 'Track options'}
-                                className="relative z-10 w-full max-w-[430px] overflow-hidden rounded-[26px] border border-[#396776]/70 bg-[linear-gradient(155deg,#1a3039_0%,#131f25_48%,#0d171c_100%)] p-3 text-white shadow-[0_32px_90px_rgba(0,0,0,0.8)] ring-1 ring-white/[0.06] sm:p-4"
+                                className="relative z-10 w-full max-w-[430px] overflow-hidden rounded-[26px] border border-[#41415d]/70 bg-[linear-gradient(155deg,#1a3039_0%,#131f25_48%,#0d171c_100%)] p-3 text-white shadow-[0_32px_90px_rgba(0,0,0,0.8)] ring-1 ring-white/[0.06] sm:p-4"
                               >
                                 <div className="mb-3 flex items-center justify-between gap-3 border-b border-white/10 px-2 pb-3">
                                   <div className="min-w-0">
-                                    <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#91c9d8]">
+                                    <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#d0fa52]">
                                       {rtl ? 'خيارات التشغيل' : 'TRACK OPTIONS'}
                                     </p>
                                     <p
@@ -822,7 +822,7 @@ export function FullPlayer() {
                                     </p>
                                     <p
                                       dir="auto"
-                                      className="mt-0.5 truncate text-xs text-[#a9bdc6]"
+                                      className="mt-0.5 truncate text-xs text-[#a5a5bb]"
                                     >
                                       {track.artist?.name}
                                     </p>
@@ -839,7 +839,7 @@ export function FullPlayer() {
                                 <div className="grid gap-1.5">
                                   <div
                                     role="none"
-                                    className="oddio-premium-menu-add [&_button]:min-h-12 [&_button]:w-full [&_button]:justify-start [&_button]:rounded-xl [&_button]:border-0 [&_button]:bg-white/[0.055] [&_button]:px-4 [&_button]:text-[13px] [&_button]:font-semibold [&_button]:text-white [&_button:hover]:bg-[#214554]"
+                                    className="oddio-premium-menu-add [&_button]:min-h-12 [&_button]:w-full [&_button]:justify-start [&_button]:rounded-xl [&_button]:border-0 [&_button]:bg-white/[0.055] [&_button]:px-4 [&_button]:text-[13px] [&_button]:font-semibold [&_button]:text-white [&_button:hover]:bg-[#343353]"
                                   >
                                     <AddToPlaylistButton
                                       trackId={track.id}
@@ -864,9 +864,9 @@ export function FullPlayer() {
                                         rtl ? 'اتضاف لقائمة الانتظار' : 'Added to queue',
                                       );
                                     }}
-                                    className="flex min-h-12 items-center gap-3 rounded-xl bg-white/[0.055] px-4 text-start text-[13px] font-semibold text-white transition hover:bg-[#214554]"
+                                    className="flex min-h-12 items-center gap-3 rounded-xl bg-white/[0.055] px-4 text-start text-[13px] font-semibold text-white transition hover:bg-[#343353]"
                                   >
-                                    <ListMusic className="h-[18px] w-[18px] shrink-0 text-[#9fd5e2]" />
+                                    <ListMusic className="h-[18px] w-[18px] shrink-0 text-[#d0fa52]" />
                                     {rtl ? 'أضف لقائمة الانتظار' : 'Add to queue'}
                                   </button>
                                   <button
@@ -877,9 +877,9 @@ export function FullPlayer() {
                                       setSideTab('queue');
                                       setDesktopPanelOpen(true);
                                     }}
-                                    className="flex min-h-12 items-center gap-3 rounded-xl bg-white/[0.055] px-4 text-start text-[13px] font-semibold text-white transition hover:bg-[#214554]"
+                                    className="flex min-h-12 items-center gap-3 rounded-xl bg-white/[0.055] px-4 text-start text-[13px] font-semibold text-white transition hover:bg-[#343353]"
                                   >
-                                    <ListMusic className="h-[18px] w-[18px] shrink-0 text-[#9fd5e2]" />
+                                    <ListMusic className="h-[18px] w-[18px] shrink-0 text-[#d0fa52]" />
                                     {rtl ? 'عرض قائمة الانتظار' : 'View queue'}
                                   </button>
                                   <button
@@ -890,9 +890,9 @@ export function FullPlayer() {
                                       setSideTab('similar');
                                       setDesktopPanelOpen(true);
                                     }}
-                                    className="flex min-h-12 items-center gap-3 rounded-xl bg-white/[0.055] px-4 text-start text-[13px] font-semibold text-white transition hover:bg-[#214554]"
+                                    className="flex min-h-12 items-center gap-3 rounded-xl bg-white/[0.055] px-4 text-start text-[13px] font-semibold text-white transition hover:bg-[#343353]"
                                   >
-                                    <Sparkles className="h-[18px] w-[18px] shrink-0 text-[#9fd5e2]" />
+                                    <Sparkles className="h-[18px] w-[18px] shrink-0 text-[#d0fa52]" />
                                     {rtl ? 'محتوى مشابه' : 'Similar tracks'}
                                   </button>
                                 </div>
@@ -1001,7 +1001,7 @@ export function FullPlayer() {
                 aria-label={t('player.seek')}
                 title={t('player.seek')}
                 style={{
-                  background: `linear-gradient(to ${rtl ? 'left' : 'right'}, #d0fa52 ${progress}%, rgba(132,173,185,0.28) ${progress}%)`,
+                  background: `linear-gradient(to ${rtl ? 'left' : 'right'}, #d0fa52 ${progress}%, rgba(120,120,160,0.28) ${progress}%)`,
                 }}
               />
               <div className="mt-0.5 flex justify-between text-[10px] tabular-nums text-muted sm:mt-1.5 sm:text-[11px]">
@@ -1071,7 +1071,7 @@ export function FullPlayer() {
                   onClick={toggle}
                   aria-label={isPlaying ? t('common.pause') : t('common.play')}
                   title={isPlaying ? t('common.pause') : t('common.play')}
-                  className="oddio-player-primary-play grid h-[62px] w-[62px] shrink-0 place-items-center rounded-full border border-[#d0fa52] bg-[#d0fa52] text-white shadow-[0_8px_24px_rgba(8,76,97,0.40)] transition hover:bg-[#e0ff85] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#95cdd9] active:scale-[0.97] sm:h-[68px] sm:w-[68px]"
+                  className="oddio-player-primary-play grid h-[62px] w-[62px] shrink-0 place-items-center rounded-full border border-[#d0fa52] bg-[#d0fa52] text-background shadow-[0_8px_24px_rgba(208,250,82,0.25)] transition hover:bg-[#e0ff85] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d0fa52] active:scale-[0.97] sm:h-[68px] sm:w-[68px]"
                 >
                   {isPlaying ? (
                     <Pause className="h-7 w-7" fill="currentColor" aria-hidden="true" />
@@ -1171,22 +1171,22 @@ export function FullPlayer() {
                       setSleepMenuOpen((open) => !open);
                     }}
                     className={cn(
-                      'relative grid h-9 w-9 place-items-center rounded-full border transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-[#8fc8d7]',
+                      'relative grid h-9 w-9 place-items-center rounded-full border transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-[#d0fa52]',
                       sleepUntil
-                        ? 'border-[#3e7789] bg-[#164150] text-[#abd8e4]'
+                        ? 'border-[#626e35] bg-[#343353] text-[#d0fa52]'
                         : 'border-white/[0.14] bg-white/[0.035] text-white/65',
                     )}
                   >
                     <Moon className="h-[17px] w-[17px]" aria-hidden="true" />
                     {sleepUntil ? (
-                      <span className="absolute end-1 top-1 h-1.5 w-1.5 rounded-full bg-[#a3dbe9]" />
+                      <span className="absolute end-1 top-1 h-1.5 w-1.5 rounded-full bg-[#d0fa52]" />
                     ) : null}
                   </button>
                   {sleepMenuOpen ? (
                     <div
                       role="menu"
                       aria-label={rtl ? 'مؤقت النوم' : 'Sleep timer'}
-                      className="absolute bottom-full start-0 z-[110] mb-2 w-48 rounded-2xl border border-[#355967] bg-[#15262d] p-2 text-white shadow-[0_22px_55px_rgba(0,0,0,.65)]"
+                      className="absolute bottom-full start-0 z-[110] mb-2 w-48 rounded-2xl border border-[#41415d] bg-[#202035] p-2 text-white shadow-[0_22px_55px_rgba(0,0,0,.65)]"
                     >
                       <div className="border-b border-white/10 px-3 py-2 text-sm font-bold">
                         {rtl ? 'مؤقت النوم' : 'Sleep timer'}
@@ -1222,10 +1222,10 @@ export function FullPlayer() {
                       value={playbackRate}
                       onChange={(event) => setPlaybackRate(Number(event.target.value))}
                       aria-label={rtl ? 'سرعة تشغيل البودكاست' : 'Podcast playback speed'}
-                      className="h-9 min-w-[57px] rounded-lg border border-white/15 bg-[#172a32] px-1 text-center text-xs font-bold text-white"
+                      className="h-9 min-w-[57px] rounded-lg border border-white/15 bg-[#25253b] px-1 text-center text-xs font-bold text-white"
                     >
                       {[0.75, 1, 1.25, 1.5, 2].map((rate) => (
-                        <option key={rate} value={rate} className="bg-[#18191b]">
+                        <option key={rate} value={rate} className="bg-[#202035]">
                           {rate}x
                         </option>
                       ))}
@@ -1247,9 +1247,9 @@ export function FullPlayer() {
                         setAudioSettingsOpen((open) => !open);
                       }}
                       className={cn(
-                        'relative grid h-9 w-9 place-items-center rounded-full border transition-colors focus-visible:ring-2 focus-visible:ring-[#8fc8d7]',
+                        'relative grid h-9 w-9 place-items-center rounded-full border transition-colors focus-visible:ring-2 focus-visible:ring-[#d0fa52]',
                         audioSettingsOpen
-                          ? 'border-[#4a899b] bg-[#184757] text-[#bfe8f3]'
+                          ? 'border-[#626e35] bg-[#343353] text-[#d0fa52]'
                           : 'border-white/[0.14] bg-white/[0.035] text-white/70 hover:bg-white/10',
                       )}
                     >
@@ -1260,7 +1260,7 @@ export function FullPlayer() {
                       {autoplay ? (
                         <span
                           aria-hidden="true"
-                          className="absolute end-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-[#7bcee1]"
+                          className="absolute end-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-[#d0fa52]"
                         />
                       ) : null}
                     </button>
@@ -1268,9 +1268,9 @@ export function FullPlayer() {
                       <div
                         role="dialog"
                         aria-label={rtl ? 'إعدادات التشغيل' : 'Playback settings'}
-                        className="absolute bottom-full end-0 z-[120] mb-2 w-[min(270px,calc(100vw-78px))] rounded-[20px] border border-[#416576] bg-[linear-gradient(145deg,#20343d,#111e24)] p-4 text-white shadow-[0_20px_65px_rgba(0,0,0,.7)]"
+                        className="absolute bottom-full end-0 z-[120] mb-2 w-[min(270px,calc(100vw-78px))] rounded-[20px] border border-[#41415d] bg-[linear-gradient(145deg,#30304e,#202035)] p-4 text-white shadow-[0_20px_65px_rgba(0,0,0,.7)]"
                       >
-                        <div className="mb-3 text-xs font-extrabold tracking-wide text-[#a5d6e3]">
+                        <div className="mb-3 text-xs font-extrabold tracking-wide text-[#d0fa52]">
                           {rtl ? 'إعدادات التشغيل' : 'PLAYBACK SETTINGS'}
                         </div>
                         <button
@@ -1322,7 +1322,7 @@ export function FullPlayer() {
                         </button>
                         {!podcast ? (
                           <label className="mt-3 flex min-h-10 items-center justify-between gap-3 rounded-xl px-1">
-                            <span className="text-xs font-semibold text-[#c3d5dc]">
+                            <span className="text-xs font-semibold text-[#c5c3df]">
                               {rtl ? 'التداخل بين الأغاني' : 'Crossfade'}
                             </span>
                             <select
@@ -1333,7 +1333,7 @@ export function FullPlayer() {
                               onChange={(event) =>
                                 setCrossfadeSeconds(Number(event.target.value))
                               }
-                              className="h-9 min-w-[82px] rounded-lg border border-[#426473] bg-[#10252e] px-2 text-xs text-white"
+                              className="h-9 min-w-[82px] rounded-lg border border-[#41415d] bg-[#15151f] px-2 text-xs text-white"
                             >
                               <option value={0}>{rtl ? 'إيقاف' : 'Off'}</option>
                               <option value={3}>3s</option>
@@ -1372,7 +1372,7 @@ export function FullPlayer() {
             }
           >
             <div className="mb-3 hidden items-center justify-between lg:flex">
-              <span className="text-xs font-extrabold tracking-[0.16em] text-[#8fc7d6]">
+              <span className="text-xs font-extrabold tracking-[0.16em] text-[#d0fa52]">
                 {rtl ? 'مكتبتك الصوتية' : 'YOUR LISTENING SPACE'}
               </span>
               <button
