@@ -18,7 +18,7 @@ permissions:
 
 concurrency:
   group: oddio-cloudflare-github-production
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   publish:
@@ -75,9 +75,13 @@ jobs:
           grep -q '"bucket_name": "ai-music-streaming"' apps/web/wrangler.oddio-account.jsonc
           grep -q '"bucket_name": "ai-music-originals"' apps/web/wrangler.oddio-account.jsonc
       - name: Build Next.js application
-        timeout-minutes: 32
+        timeout-minutes: 15
         run: |
-          NODE_OPTIONS=--max-old-space-size=6144 npm run build --workspace @ai-music/web
+          set -euo pipefail
+          (while sleep 45; do echo "[oddio-build-watch] $(date -u +%FT%TZ)"; free -m; ps -eo pid,pcpu,rss,etime,args --sort=-rss | head -n 10 || true; du -sh apps/web/.next 2>/dev/null || true; done) &
+          monitor=$!
+          trap 'kill "$monitor" 2>/dev/null || true' EXIT
+          timeout --signal=TERM --kill-after=30s 780s env NODE_OPTIONS=--max-old-space-size=6144 npm run build --workspace @ai-music/web
           test -s apps/web/public/oddio-apple-touch-v3.png
           test -s apps/web/public/oddio-home-icon-v3.png
           test -s apps/web/public/apple-touch-icon.png

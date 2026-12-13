@@ -38,6 +38,7 @@ jobs:
             echo '::endgroup::'
           done
       - name: Build with the supported Next.js Webpack pipeline
+        if: github.event_name == 'workflow_dispatch'
         env:
           DEMO_MODE: 'true'
           DEMO_AUTH_SECRET: ci-demo-secret
@@ -64,7 +65,7 @@ jobs:
             timeout --signal=TERM 600s node --prof --logfile="$RUNNER_TEMP/oddio-v8.log" ../../node_modules/next/dist/bin/next build
           )
       - name: Summarize V8 Webpack CPU hotspot
-        if: always()
+        if: always() && github.event_name == 'workflow_dispatch'
         run: |
           shopt -s nullglob
           logs=("$RUNNER_TEMP"/isolate-*-oddio-v8.log)
@@ -79,7 +80,7 @@ jobs:
             sed -n '1,95p' "$RUNNER_TEMP/oddio-v8-summary.txt"
           done
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && github.event_name == 'workflow_dispatch'
         with:
           name: oddio-ios-webpack-cpu-summary
           path: ${{ runner.temp }}/oddio-v8-summary.txt

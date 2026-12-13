@@ -13,10 +13,9 @@ const nextConfig = {
   // Restore Cloudflare's previously successful worker / memory settings.
   experimental: {
     webpackMemoryOptimizations: true,
-    cpus: process.env.ODDIO_CLOUDFLARE_BUILD === '1' ? 2 : (process.env.DEMO_MODE === 'true' ? 1 : 2),
-    ...(process.env.ODDIO_CLOUDFLARE_BUILD === '1'
-      ? { webpackBuildWorker: true }
-      : process.env.DEMO_MODE === 'true' ? { webpackBuildWorker: false } : {}),
+    cpus: 2,
+    // Keep Webpack in-process: surface the failing module/phase directly in CI logs.
+    webpackBuildWorker: false,
   },
   transpilePackages: [
     '@ai-music/contracts',
@@ -31,7 +30,7 @@ const nextConfig = {
   // Emit coarse-grained Webpack progress for diagnosed CI and Cloudflare builds.
   // This reveals which compiler phase hangs without changing production output.
   // Cloudflare needs the default Webpack pipeline; avoid custom hooks in production.
-  webpack: process.env.ODDIO_CLOUDFLARE_BUILD === '1' ? undefined : function webpack(config, { webpack, isServer }) {
+  webpack: function webpack(config, { webpack, isServer }) {
     if (process.env.ODDIO_CLOUDFLARE_BUILD !== '1') {
       config.resolve.alias = {
         ...config.resolve.alias,
@@ -40,7 +39,7 @@ const nextConfig = {
         ),
       };
     }
-    if (process.env.DEMO_MODE === 'true' && process.env.ODDIO_BUILD_DIAGNOSTICS === '1') {
+    if (process.env.ODDIO_BUILD_DIAGNOSTICS === '1') {
       // Mark compilation lifecycle hooks so a 65% build stall can be located
       // between finishModules, sealing, optimization and asset emission.
       config.plugins.push({
