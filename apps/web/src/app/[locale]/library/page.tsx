@@ -74,7 +74,7 @@ export default async function LibraryPage({
     likedTracks.sort((a, b) => b.qualifiedPlays - a.qualifiedPlays);
 
   return (
-    <div className="oddio-v2-library-page space-y-12">
+    <div className="oddio-v2-library-page space-y-7">
       <PageHeader
         title={t('library.title')}
         subtitle={t('library.subtitle')}
@@ -87,7 +87,7 @@ export default async function LibraryPage({
 
       <nav
         aria-label={locale === 'ar' ? 'أقسام المكتبة' : 'Library sections'}
-        className="oddio-v2-library-nav flex flex-wrap gap-2"
+        className="oddio-v2-library-nav oddio-scroll-tabs flex gap-2"
       >
         <a href="#liked" className="chip">
           {t('library.likes')}

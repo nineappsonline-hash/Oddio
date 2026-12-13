@@ -88,22 +88,22 @@ export default async function PodcastsHome({
   const showById = new Map(catalog.shows.map((show) => [show.id, show]));
 
   return (
-    <div className="oddio-v2-podcasts relative space-y-10 pb-8 text-white">
-      <section className="oddio-v2-podcast-hero relative isolate overflow-hidden rounded-3xl border p-6 backdrop-blur-2xl sm:p-10">
+    <div className="oddio-v2-podcasts relative space-y-6 pb-8 text-white">
+      <section className="oddio-v2-podcast-hero relative isolate overflow-hidden rounded-3xl border p-4 backdrop-blur-2xl sm:p-7">
         <div
-          className="pointer-events-none absolute -right-12 -top-14 grid h-64 w-64 place-items-center rounded-full border-[32px] border-[#e9e9e9]/10 text-[#e9e9e9]/20"
+          className="pointer-events-none absolute -right-12 -top-14 grid h-64 w-64 place-items-center rounded-full border-[32px] border-[#e9e9e9]/10 text-primary/20"
           aria-hidden="true"
         >
           <Mic2 className="h-32 w-32" />
         </div>
         <div className="relative z-10 max-w-2xl space-y-4">
-          <p className="text-xs font-black uppercase tracking-[0.18em] text-[#e9e9e9]">
+          <p className="text-xs font-black uppercase tracking-[0.18em] text-primary">
             {ar ? 'عالم البودكاست على Oddio' : 'THE PODCAST SIDE OF ODDIO'}
           </p>
-          <h1 className="text-3xl font-black leading-tight text-white sm:text-5xl">
+          <h1 className="text-2xl font-bold leading-tight text-white sm:text-4xl">
             {ar ? 'حكايات وأفكار تستاهل تسمعها.' : 'Listen beyond the music.'}
           </h1>
-          <p className="max-w-lg text-sm leading-8 text-[#d1d1d1] sm:text-base">
+          <p className="max-w-lg text-sm leading-6 text-[#d1d1d1] sm:text-base">
             {ar
               ? 'اكتشف برامج وحلقات بودكاست في مواضيع مختلفة، من التكنولوجيا والعلوم للأعمال والقصص والثقافة.'
               : 'Explore conversations, perspectives and stories, from science and technology to business, culture and much more.'}
@@ -191,7 +191,7 @@ export default async function PodcastsHome({
         role="search"
         className="oddio-v2-podcast-search flex max-w-2xl items-center gap-3 rounded-2xl border px-4 py-3 backdrop-blur-2xl"
       >
-        <Search aria-hidden="true" className="h-5 w-5 shrink-0 text-[#e9e9e9]" />
+        <Search aria-hidden="true" className="h-5 w-5 shrink-0 text-primary" />
         <input
           name="q"
           defaultValue={searchInput}
@@ -263,7 +263,7 @@ export default async function PodcastsHome({
               </h2>
               <Link
                 href={`/${locale}/podcasts/categories`}
-                className="text-sm font-semibold text-[#e9e9e9] hover:underline"
+                className="text-sm font-semibold text-primary hover:underline"
               >
                 {ar ? 'كل التصنيفات' : 'All categories'} →
               </Link>

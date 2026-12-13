@@ -172,10 +172,12 @@ export default async function SearchPage({
         searchLabel={t('search.title')}
       />
 
+      <details className="oddio-refine-panel" open={Boolean(query.genre || query.mood || query.language || (query.sort && query.sort !== 'relevant'))}>
+        <summary>{locale === 'ar' ? 'الفلاتر والترتيب' : 'Filters & sorting'}<span aria-hidden="true">+</span></summary>
       <form
         method="get"
         action={`/${locale}/search`}
-        className="mb-8 flex flex-wrap items-end gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4"
+        className="flex flex-wrap items-end gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4"
       >
         <input type="hidden" name="q" value={q} />
         <label className="flex min-w-[140px] flex-1 flex-col gap-1.5 text-xs font-semibold text-muted">
@@ -232,11 +234,12 @@ export default async function SearchPage({
         </label>
         <button
           type="submit"
-          className="min-h-11 rounded-xl bg-primary px-5 text-sm font-semibold text-white"
+          className="min-h-11 rounded-xl bg-primary px-5 text-sm font-semibold text-background"
         >
           {locale === 'ar' ? 'تطبيق الفلاتر' : 'Apply filters'}
         </button>
       </form>
+      </details>
 
       {hasSearch ? (
         <div className="mb-6 flex flex-wrap items-center gap-2 text-xs text-muted">

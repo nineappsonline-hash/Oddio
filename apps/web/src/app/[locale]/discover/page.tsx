@@ -118,7 +118,7 @@ export default async function DiscoverPage({
             href={`/${locale}/genres/${genre.slug}`}
             className={`oddio-explore-shortcut oddio-explore-shortcut-${index % 6}`}
           >
-            <GenreArtwork slug={genre.slug} index={index} />
+            <GenreArtwork slug={genre.slug} index={index + 10} />
             <span className="relative z-10 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
               {genreLabel(genre)}
             </span>
@@ -156,9 +156,11 @@ export default async function DiscoverPage({
         </span>
       </div>
 
+      <details className="oddio-refine-panel" open={Boolean(query.genre || query.mood || query.language || query.q || (query.sort && query.sort !== 'relevant'))}>
+        <summary>{locale === 'ar' ? 'الفلاتر والترتيب' : 'Filters & sorting'}<span aria-hidden="true">+</span></summary>
       <form
         method="get"
-        className="oddio-explore-filter-card mb-8 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5"
+        className="oddio-explore-filter-card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5"
         action={`/${locale}/discover`}
       >
         <label className="block text-xs font-semibold uppercase tracking-wide text-muted sm:col-span-2 lg:col-span-5">
@@ -244,6 +246,7 @@ export default async function DiscoverPage({
           ) : null}
         </div>
       </form>
+      </details>
 
       <div className="oddio-explore-results-label mb-4 flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted">
@@ -261,7 +264,7 @@ export default async function DiscoverPage({
             ))}
           </div>
           <div className="oddio-explore-track-list divide-y divide-white/5 p-2">
-            {results.tracks.map((track, index) => (
+            {results.tracks.slice(10).map((track, index) => (
               <TrackRow
                 key={track.id}
                 track={track}

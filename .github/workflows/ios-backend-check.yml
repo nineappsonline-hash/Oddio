@@ -25,6 +25,8 @@ jobs:
       - run: npm install --no-audit --no-fund
       - name: Verify storage ownership policy
         run: node --experimental-strip-types --test apps/web/src/lib/auth/deletion-storage-policy.test.mts apps/web/src/lib/auth/deletion-fixture-adapter.test.mts apps/web/src/lib/auth/deletion-inventory-policy.test.mts apps/web/src/lib/auth/deletion-request-status.test.mjs
+      - name: Install Cloudflare adapter for application type checking
+        run: npm install --no-save --no-package-lock @opennextjs/cloudflare@latest wrangler@latest sharp@0.34.5
       - run: npm run typecheck
       - name: Check remote font dependency independently
         run: |
