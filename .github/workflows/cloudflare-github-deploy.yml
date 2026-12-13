@@ -81,10 +81,33 @@ jobs:
           (while sleep 45; do echo "[oddio-build-watch] $(date -u +%FT%TZ)"; free -m; ps -eo pid,pcpu,rss,etime,args --sort=-rss | head -n 10 || true; du -sh apps/web/.next 2>/dev/null || true; done) &
           monitor=$!
           trap 'kill "$monitor" 2>/dev/null || true' EXIT
-          timeout --signal=TERM --kill-after=30s 780s env NODE_OPTIONS=--max-old-space-size=6144 npm run build --workspace @ai-music/web
+          npm run prebuild --workspace @ai-music/web
+          # V8 tick samples identify the hottest compiler code path if compilation stalls.
+          set +e
+          (cd apps/web && timeout --signal=TERM --kill-after=20s 420s env NODE_OPTIONS=--max-old-space-size=6144 node --prof --logfile="$RUNNER_TEMP/oddio-webpack-v8.log" ../../node_modules/next/dist/bin/next build)
+          result=$?
+          set -e
+          if [ "$result" -ne 0 ]; then
+            echo "::error::Next.js compilation exited with code $result; processing CPU profile"
+            shopt -s nullglob
+            logs=("$RUNNER_TEMP"/isolate-*-oddio-webpack-v8.log "$RUNNER_TEMP"/oddio-webpack-v8.log)
+            for file in "${logs[@]}"; do
+              node --prof-process "$file" > "$RUNNER_TEMP/oddio-webpack-v8-summary.txt" 2>&1 || true
+              sed -n '1,130p' "$RUNNER_TEMP/oddio-webpack-v8-summary.txt" || true
+            done
+            exit "$result"
+          fi
           test -s apps/web/public/oddio-apple-touch-v3.png
           test -s apps/web/public/oddio-home-icon-v3.png
           test -s apps/web/public/apple-touch-icon.png
+      - name: Save build CPU diagnosis when compilation fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oddio-cloudflare-webpack-diagnostic
+          path: ${{ runner.temp }}/oddio-webpack-v8-summary.txt
+          if-no-files-found: warn
+          retention-days: 5
       - name: Package Next.js for Cloudflare Workers
         timeout-minutes: 9
         working-directory: apps/web
