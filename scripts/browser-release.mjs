@@ -323,6 +323,13 @@ try {
         // Tabs live in the desktop side panel; mobile has its own lyrics
         // disclosure and queue controls instead of those hidden tabs.
         if (viewport.width >= 1024) {
+          await dialog
+            .getByRole('button', {
+              name: locale === 'ar' ? 'قائمة التشغيل' : 'Queue',
+              exact: true,
+            })
+            .first()
+            .click();
           const tabs = dialog.getByRole('tab');
           await tabs.last().click();
           assert.equal(await tabs.last().getAttribute('aria-selected'), 'true');
@@ -415,7 +422,11 @@ try {
               name: locale === 'ar' ? 'مستوى الصوت' : 'Volume',
               exact: true,
             });
-            assert.equal(await volume.isVisible(), false, 'mobile volume is hardware controlled');
+            assert.equal(
+              await volume.isVisible(),
+              false,
+              'mobile volume is hardware controlled',
+            );
             const queue = mini.getByRole('button', {
               name: locale === 'ar' ? 'قائمة التشغيل' : 'Queue',
               exact: true,
