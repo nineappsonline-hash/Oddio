@@ -19,8 +19,13 @@ const nextConfig = {
             '@opennextjs/cloudflare': './src/lib/storage/cloudflare-context-stub.ts',
           },
         },
+        turbopack: {
+          resolveAlias: {
+            '@opennextjs/cloudflare': './src/lib/storage/cloudflare-context-stub.ts',
+          },
+        },
         experimental: {
-          webpackMemoryOptimizations: false,
+          webpackMemoryOptimizations: true,
           cpus: 2,
           webpackBuildWorker: false,
         },
