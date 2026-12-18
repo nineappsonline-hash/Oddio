@@ -66,6 +66,14 @@ export function serviceClient(): SupabaseClient {
 
 const PAGE = 1000;
 
+function normalizePageSize(limit: number): number {
+  return Number.isFinite(limit) ? Math.max(1, Math.min(50, Math.floor(limit))) : 25;
+}
+
+function normalizePageOffset(cursor?: string): number {
+  return cursor && /^\d+$/.test(cursor) ? Math.min(100000, Number(cursor)) : 0;
+}
+
 async function fetchAll(table: string, columns = '*'): Promise<Row[]> {
   const client = serviceClient();
   const rows: Row[] = [];
@@ -123,8 +131,8 @@ export async function searchPublishedTrackPage({
     resolveCategory('moods', moodSlug),
   ]);
   if (genreId === '' || moodId === '') return { ids: [], total: 0, nextCursor: null };
-  const offset = cursor && /^\d+$/.test(cursor) ? Math.min(100000, Number(cursor)) : 0;
-  const size = Math.max(1, Math.min(50, Math.floor(limit)));
+  const offset = normalizePageOffset(cursor);
+  const size = normalizePageSize(limit);
   const { data, error } = await client.rpc('oddio_search_tracks_page', {
     p_query: (query ?? '').slice(0, 160),
     p_genre_id: genreId,
@@ -166,8 +174,8 @@ export async function findPagedPublicTrackIds({
   arabicOnly?: boolean;
 }): Promise<{ ids: string[]; total: number; nextCursor: string | null }> {
   const client = serviceClient();
-  const size = Math.max(1, Math.min(50, Math.floor(limit)));
-  const offset = cursor && /^\d+$/.test(cursor) ? Math.min(100000, Number(cursor)) : 0;
+  const size = normalizePageSize(limit);
+  const offset = normalizePageOffset(cursor);
   let genreId: string | undefined;
   if (genreSlug) {
     const { data, error } = await client
