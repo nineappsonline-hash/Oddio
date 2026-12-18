@@ -1,5 +1,5 @@
 /* Minimal Artist Studio: clear hierarchy, accessible sizes and fewer competing panels. */
-.studio-shell-clean { background: #151625; }
+.studio-shell-clean { background: #111416; }
 .studio-clean-header { min-height: 68px; }
 .studio-header-primary, .studio-header-secondary {
   display: inline-flex; align-items: center; justify-content: center;
@@ -7,10 +7,10 @@
   font-size: 14px; line-height: 1.25; font-weight: 750;
   transition: background-color .16s ease;
 }
-.studio-header-primary { color: #151f35; background: #e2ec5c; border: 1px solid #e2ec5c; }
+.studio-header-primary { color: #111416; background: #78a8ad; border: 1px solid #78a8ad; }
 .studio-header-primary:hover { background: #d6edf0; }
-.studio-header-secondary { color: #d2e5e9; background: #191d30; border: 1px solid #232841; }
-.studio-header-secondary:hover { background: #1d2339; }
+.studio-header-secondary { color: #d2e5e9; background: #1b2023; border: 1px solid #344044; }
+.studio-header-secondary:hover { background: #252d30; }
 .studio-shell-clean .studio-console-content { min-width: 0; }
 .studio-shell-clean .studio-clean-nav section { min-width: 0; }
 .studio-shell-clean .studio-clean-nav a { min-height: 43px; }
@@ -18,13 +18,13 @@
 .studio-shell-clean .studio-dashboard-clean .oddio-ui-surface { border-radius: 13px; }
 .studio-overview-stats { margin-bottom: 3px; }
 .studio-overview-stats > * { min-width: 0; }
-.studio-overview-stats .card { min-height: 94px; }
-.studio-quota-details { border-top: 1px solid #1f233b; padding: 12px 2px; color: #d6e057; font-size: 13px; }
+.studio-overview-stats .surface { min-height: 94px; }
+.studio-quota-details { border-top: 1px solid #344044; padding: 12px 2px; color: #a3afb2; font-size: 13px; }
 .studio-quota-details summary { cursor: pointer; display: list-item; width: fit-content; min-height: 28px; font-weight: 650; }
 .studio-quota-body { padding: 10px 0 3px; display: flex; flex-wrap: wrap; gap: 12px 24px; color: #c2d5da; }
-.studio-recent-tracks .oddio-ui-list-row { padding-block: 15px; }
+.studio-recent-tracks .oddio-ui-list-row { padding-block: 10px; }
 .studio-recent-tracks .oddio-ui-list-row p:first-child { font-size: 15px; }
-.studio-track-preview { border-top: 1px solid #1f233b; padding-top: 8px; color: #dae459; font-size: 13px; }
+.studio-track-preview { border-top: 1px solid #344044; padding-top: 8px; color: #78a8ad; font-size: 13px; }
 .studio-track-preview summary { cursor: pointer; display: list-item; width: fit-content; padding: 4px 0; }
 .studio-track-preview[open] { padding-bottom: 8px; }
 @media(max-width: 1023px) { .studio-shell-clean .studio-clean-nav { padding-bottom: 15px; } }
