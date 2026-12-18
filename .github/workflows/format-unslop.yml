@@ -30,6 +30,10 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git restore --worktree -- .github/workflows
           git add -u
+          if git diff --cached --quiet; then
+            exit 0
+          fi
           git commit -m "style: normalize repository formatting with Prettier"
           git push origin HEAD:refs/heads/design/unslop-foundations-dec-2026
