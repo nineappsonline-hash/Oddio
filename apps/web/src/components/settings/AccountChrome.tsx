@@ -78,7 +78,9 @@ export function AccountSidebar({
     const workspace = document.querySelector<HTMLElement>('.ac-live-workspace');
     if (!workspace) return;
     workspace.style.setProperty('--account-sidebar-width', compact ? '82px' : '224px');
-    return () => workspace.style.removeProperty('--account-sidebar-width');
+    return () => {
+      workspace.style.removeProperty('--account-sidebar-width');
+    };
   }, [compact, pathname]);
 
   const content = (
