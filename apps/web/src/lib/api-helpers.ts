@@ -15,6 +15,7 @@ const globalForRate = globalThis as unknown as {
   __aiMusicRate?: Map<string, RateBucket>;
 };
 const buckets = (globalForRate.__aiMusicRate ??= new Map());
+let nextBucketCleanup = 0;
 
 export function requestId(): string {
   return crypto.randomUUID();
@@ -97,8 +98,14 @@ export function checkRateLimit(
   windowMs: number,
 ): { allowed: boolean; remaining: number } {
   const now = Date.now();
+  if (now >= nextBucketCleanup) {
+    for (const [bucketKey, entry] of buckets) {
+      if (entry.resetAt <= now) buckets.delete(bucketKey);
+    }
+    nextBucketCleanup = now + 60_000;
+  }
   const bucket = buckets.get(key);
-  if (!bucket || bucket.resetAt < now) {
+  if (!bucket || bucket.resetAt <= now) {
     buckets.set(key, { count: 1, resetAt: now + windowMs });
     return { allowed: true, remaining: limit - 1 };
   }
