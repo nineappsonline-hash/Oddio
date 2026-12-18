@@ -14,6 +14,11 @@ const nextConfig = {
   ...(process.env.ODDIO_CLOUDFLARE_BUILD === '1'
     ? { turbopack: {} }
     : {
+        turbopack: {
+          resolveAlias: {
+            '@opennextjs/cloudflare': './src/lib/storage/cloudflare-context-stub.ts',
+          },
+        },
         experimental: {
           webpackMemoryOptimizations: false,
           cpus: 2,
