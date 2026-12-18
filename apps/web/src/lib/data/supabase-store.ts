@@ -905,7 +905,7 @@ interface CollectionSpec {
   rows: (db: DemoDb) => Array<{ id?: string } & Row>;
   toRow: (entity: Row) => Row;
   /** Collections whose links live in a join table. */
-  after?: (client: SupabaseClient, changed: Row[]) => Promise<void>;
+  after?: (client: SupabaseClient, changed: Row[], previous: Map<string, Row>) => Promise<void>;
 }
 
 function rowKey(row: Row, pk: string[]): string {
@@ -923,10 +923,12 @@ function json(value: unknown): string {
 export async function persistChanges(before: DemoDb, after: DemoDb): Promise<void> {
   const client = serviceClient();
   for (const spec of SPECS) {
+    const previousEntities = new Map<string, Row>();
     const beforeRows = new Map<string, Row>();
     for (const entity of spec.rows(before)) {
       const row = spec.toRow(entity as Row);
       beforeRows.set(rowKey(row, spec.pk), row);
+      previousEntities.set(rowKey(row, spec.pk), entity);
     }
     const afterRows = new Map<string, Row>();
     for (const entity of spec.rows(after)) {
@@ -946,12 +948,22 @@ export async function persistChanges(before: DemoDb, after: DemoDb): Promise<voi
       if (!afterRows.has(key)) deletes.push(row);
     }
 
-    const touched = [...inserts, ...updates];
-    if (touched.length > 0) {
-      const { error } = await client
-        .from(spec.table)
-        .upsert(touched, { onConflict: spec.pk.join(',') });
-      if (error) throw new Error(`Failed to write ${spec.table}: ${error.message}`);
+    if (inserts.length > 0) {
+      const { error } = await client.from(spec.table).insert(inserts);
+      if (error) throw new Error(`Failed to insert ${spec.table}: ${error.message}`);
+    }
+    for (const row of updates) {
+      const previous = beforeRows.get(rowKey(row, spec.pk))!;
+      const patch = Object.fromEntries(
+        Object.entries(row).filter(([column, value]) =>
+          !spec.pk.includes(column) && json(value) !== json(previous[column]),
+        ),
+      );
+      if (!Object.keys(patch).length) continue;
+      let query = client.from(spec.table).update(patch);
+      for (const column of spec.pk) query = query.eq(column, String(row[column]));
+      const { error } = await query;
+      if (error) throw new Error(`Failed to update ${spec.table}: ${error.message}`);
     }
 
     if (deletes.length > 0) {
@@ -974,13 +986,12 @@ export async function persistChanges(before: DemoDb, after: DemoDb): Promise<voi
       }
     }
 
-    if (spec.after && touched.length > 0) {
-      // Hooks need the domain entities (audio, moods, social links), not flattened SQL rows.
-      const touchedKeys = new Set(touched.map((row) => rowKey(row, spec.pk)));
-      const entities = spec
-        .rows(after)
-        .filter((entity) => touchedKeys.has(rowKey(spec.toRow(entity as Row), spec.pk)));
-      await spec.after(client, entities);
+    if (spec.after) {
+      const entities = spec.rows(after).filter((entity) => {
+        const previous = previousEntities.get(rowKey(spec.toRow(entity), spec.pk));
+        return !previous || json(previous) !== json(entity);
+      });
+      if (entities.length) await spec.after(client, entities, previousEntities);
     }
   }
 }
@@ -998,8 +1009,9 @@ const SPECS: CollectionSpec[] = [
       locale: user.locale,
       country: user.country,
     }),
-    after: async (client, users) => {
+    after: async (client, users, previous) => {
       for (const user of users) {
+        if (json(previous.get(String(user.id))?.roles) === json(user.roles)) continue;
         const roles = Array.isArray(user.roles) ? (user.roles as string[]) : [];
         await client
           .from('staff_roles')
@@ -1030,8 +1042,9 @@ const SPECS: CollectionSpec[] = [
       featured_track_id: artist.featuredTrackId,
       verification_status: artist.verificationStatus,
     }),
-    after: async (client, artists) => {
+    after: async (client, artists, previous) => {
       for (const artist of artists) {
+        if (json(previous.get(String(artist.id))?.socialLinks) === json(artist.socialLinks)) continue;
         const links = Array.isArray(artist.socialLinks)
           ? (artist.socialLinks as Array<{
               platform: string;
@@ -1110,9 +1123,11 @@ const SPECS: CollectionSpec[] = [
       comment_count: track.commentCount,
       updated_at: track.updatedAt,
     }),
-    after: async (client, tracks) => {
+    after: async (client, tracks, previous) => {
       for (const track of tracks) {
         const trackId = track.id as string;
+        const oldTrack = previous.get(trackId);
+        if (!oldTrack || json(oldTrack.moodIds) !== json(track.moodIds)) {
         const moodIds = Array.isArray(track.moodIds) ? (track.moodIds as string[]) : [];
         await client.from('track_moods').delete().eq('track_id', trackId);
         if (moodIds.length > 0) {
@@ -1122,6 +1137,7 @@ const SPECS: CollectionSpec[] = [
           if (error) throw new Error(`Failed to write track_moods: ${error.message}`);
         }
 
+        }
         const asset = track.audio as
           | {
               kind: 'original' | 'rendition';
@@ -1136,7 +1152,7 @@ const SPECS: CollectionSpec[] = [
             }
           | null
           | undefined;
-        if (asset) {
+        if (asset && (!oldTrack || json(oldTrack.audio) !== json(asset))) {
           const { error } = await client.from('audio_assets').upsert(
             {
               track_id: trackId,
@@ -1170,8 +1186,9 @@ const SPECS: CollectionSpec[] = [
       cover_key: playlist.coverUrl,
       follower_count: playlist.followers,
     }),
-    after: async (client, playlists) => {
+    after: async (client, playlists, previous) => {
       for (const playlist of playlists) {
+        if (json(previous.get(String(playlist.id))?.trackIds) === json(playlist.trackIds)) continue;
         const trackIds = Array.isArray(playlist.trackIds)
           ? (playlist.trackIds as string[])
           : [];
