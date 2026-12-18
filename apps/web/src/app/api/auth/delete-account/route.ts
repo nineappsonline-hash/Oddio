@@ -9,7 +9,7 @@ export const runtime = 'nodejs';
 // Release gate is deliberately code-owned and cannot be bypassed by toggling
 // environment variables. Enable only in a reviewed change that includes a
 // production executor, media clean-up and full retention/ownership audit.
-export const ACCOUNT_DELETION_RELEASE_READY = false as const;
+const ACCOUNT_DELETION_RELEASE_READY = false as const;
 
 export async function GET() {
   try {
