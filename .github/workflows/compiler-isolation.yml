@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        probe: [minimal, global-css, original-layout, home-imports]
+        probe: [fonts, layout-services, shell-only, shell-without-player]
     env:
       DEMO_MODE: 'true'
       DEMO_AUTH_SECRET: ci-demo-secret
@@ -33,18 +33,24 @@ jobs:
           const dir = 'apps/web/src/app/[locale]';
           const layout = dir + '/layout.tsx';
           const page = dir + '/page.tsx';
-          const original = fs.readFileSync(page, 'utf8');
+          const original = fs.readFileSync(layout, 'utf8');
           const minimal = 'export default function Layout({children}: {children: React.ReactNode}) { return <html><body>{children}</body></html> }\n';
-          if (process.env.PROBE !== 'original-layout' && process.env.PROBE !== 'home-imports') {
-            fs.writeFileSync(layout, (process.env.PROBE === 'global-css' ? "import '../globals.css';\n" : '') + minimal);
-          }
-          if (process.env.PROBE === 'home-imports') {
-            // Keep all imports reachable through actual rendering of the original page.
-            fs.writeFileSync(page, original);
-            fs.writeFileSync(layout, "import '../globals.css';\n" + minimal);
+          const probe = process.env.PROBE;
+          if (probe === 'fonts') {
+            fs.writeFileSync(layout, "import { Cairo, Inter } from 'next/font/google';\nconst inter=Inter({subsets:['latin'],display:'swap',variable:'--font-inter'});\nconst cairo=Cairo({subsets:['arabic','latin'],display:'swap',variable:'--font-cairo'});\nexport default function Layout({children}: {children: React.ReactNode}) {return <html className={inter.variable+' '+cairo.variable}><body>{children}</body></html>}\n");
+          } else if (probe === 'layout-services') {
+            fs.writeFileSync(layout, original.replace("import { AppShell } from '@/components/layout/AppShell';", '').replace(/<AppShell locale=\{locale\} user=\{user\} contentLanguage=\{contentLanguage\}>/g, '<>').replace('</AppShell>', '</>').replace("import { Cairo, Inter } from 'next/font/google';", '').replace(/const inter = Inter\(\{[\s\S]*?\}\);/, '').replace(/const cairo = Cairo\(\{[\s\S]*?\}\);/, '').replace(/className=\{\`\$\{inter.variable\} \$\{cairo.variable\}\`\}/, ''));
           } else {
-            fs.writeFileSync(page, 'export default function Page() { return <main>Oddio compiler probe</main> }\n');
+            fs.writeFileSync(layout, "import { AppShell } from '@/components/layout/AppShell';\nimport '../globals.css';\nexport default function Layout({children}: {children: React.ReactNode}) {return <html lang='en'><body><AppShell locale='en' user={null} contentLanguage={'all' as never}>{children}</AppShell></body></html>}\n");
+            if (probe === 'shell-without-player') {
+              const shell = 'apps/web/src/components/layout/AppShell.tsx';
+              let source = fs.readFileSync(shell, 'utf8');
+              // Preserve the shell while removing the direct deferred full-player edge.
+              source = source.replace("import { DeferredFullPlayer } from '@/components/player/DeferredFullPlayer';", '').replace('<DeferredFullPlayer />', '');
+              fs.writeFileSync(shell, source);
+            }
           }
+          fs.writeFileSync(page, 'export default function Page() { return <main>Oddio layout probe</main> }\n');
           JS
       - name: Compile and request probe
         run: |
