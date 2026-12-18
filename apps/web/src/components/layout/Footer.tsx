@@ -10,26 +10,26 @@ export function Footer({ locale }: { locale: Locale }) {
     <footer className="relative mt-8 overflow-hidden px-4 pb-[calc(96px+env(safe-area-inset-bottom))] pt-8 text-xs text-muted sm:px-6 lg:px-8 lg:pb-12">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/70 to-transparent" />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(700px_240px_at_20%_0%,rgba(41,109,123,0.13),transparent_70%)]" />
-      <div className="relative mx-auto flex max-w-7xl flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
+      <div className="relative mx-auto flex max-w-7xl flex-col gap-7 sm:flex-row sm:items-start sm:justify-between">
         <div className="max-w-sm space-y-3">
           <Link
             prefetch={false}
             href={`/${locale}`}
             aria-label="Oddio home"
-            className="inline-flex items-center rounded-xl transition-opacity hover:opacity-85"
+            className="inline-flex min-h-16 items-center rounded-xl bg-[#111416] px-2 py-1 transition-opacity hover:opacity-85"
           >
             <Image
               src="/oddio-logo-hq.png"
               alt="Oddio"
               width={240}
               height={80}
-              className="h-16 w-48 object-contain object-left sm:w-56"
+              className="h-auto w-52 max-w-full object-contain object-left sm:w-60"
             />
           </Link>
           <p>{t('footer.tagline')}</p>
           <p className="max-w-xs text-muted/70">{t('footer.aiPolicy')}</p>
         </div>
-        <div className="grid grid-cols-2 gap-8">
+        <div className="grid grid-cols-2 gap-x-7 gap-y-6 sm:gap-x-12">
           <div className="space-y-2">
             <p className="font-semibold uppercase tracking-wide text-ink/80">
               {t('footer.platform')}
