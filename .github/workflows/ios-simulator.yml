@@ -12,7 +12,15 @@ on:
         type: boolean
         default: false
   push:
-    branches: [feature/ios-app, feature/ios-branding, feature/ios-compact-ui, feature/ios-localization, feature/ios-notifications, feature/ios-performance, feature/ios-security, main]
+    branches:
+      - feature/ios-app
+      - feature/ios-branding
+      - feature/ios-compact-ui
+      - feature/ios-localization
+      - feature/ios-notifications
+      - feature/ios-performance
+      - feature/ios-security
+      - main
     paths:
       - 'apps/ios/**'
       - '.github/workflows/ios-simulator.yml'
