@@ -111,11 +111,11 @@ export function AccountSidebar({
               {ar ? group.ar : group.en}
             </h2>
             <div className="space-y-1">
-              {group.items.map((item, index) => {
+              {group.items.map((item) => {
                 const Icon = item.icon;
                 return (
                   <Link
-                    key={item.en + index}
+                    key={item.href}
                     href={`/${locale}${item.href}`}
                     title={ar ? item.ar : item.en}
                     className="flex min-h-10 items-center gap-3 rounded-xl border border-transparent px-3 text-xs font-semibold text-[#a0adb4] transition hover:border-[#344146] hover:bg-[#1b2428] hover:text-white"
@@ -199,7 +199,7 @@ export function AccountSidebar({
         <Menu size={19} />
       </button>
       <aside
-        className={`ac-sidebar fixed inset-y-0 start-0 z-[52] hidden flex-col overflow-hidden border-e border-[#293136] bg-[#202035] lg:flex ${compact ? 'w-[82px]' : 'w-[224px]'}`}
+        className={`ac-sidebar fixed inset-y-0 start-0 z-[52] hidden flex-col overflow-hidden border-e border-[#293136] bg-surface lg:flex ${compact ? 'w-[82px]' : 'w-[224px]'}`}
       >
         {content}
       </aside>
@@ -214,7 +214,7 @@ export function AccountSidebar({
             role="dialog"
             aria-modal="true"
             aria-label={ar ? 'القائمة' : 'Navigation'}
-            className="absolute inset-y-0 start-0 flex w-[min(310px,88vw)] flex-col overflow-hidden border-e border-[#35454d] bg-[#202035]"
+            className="absolute inset-y-0 start-0 flex w-[min(310px,88vw)] flex-col overflow-hidden border-e border-[#35454d] bg-surface"
           >
             {content}
           </aside>
