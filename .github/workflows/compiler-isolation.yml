@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        probe: [fonts, layout-services, shell-only, shell-without-player]
+        probe: [providers, magicpath, legacy-chrome, account-chrome, onboarding]
     env:
       DEMO_MODE: 'true'
       DEMO_AUTH_SECRET: ci-demo-secret
@@ -33,24 +33,15 @@ jobs:
           const dir = 'apps/web/src/app/[locale]';
           const layout = dir + '/layout.tsx';
           const page = dir + '/page.tsx';
-          const original = fs.readFileSync(layout, 'utf8');
-          const minimal = 'export default function Layout({children}: {children: React.ReactNode}) { return <html><body>{children}</body></html> }\n';
-          const probe = process.env.PROBE;
-          if (probe === 'fonts') {
-            fs.writeFileSync(layout, "import { Cairo, Inter } from 'next/font/google';\nconst inter=Inter({subsets:['latin'],display:'swap',variable:'--font-inter'});\nconst cairo=Cairo({subsets:['arabic','latin'],display:'swap',variable:'--font-cairo'});\nexport default function Layout({children}: {children: React.ReactNode}) {return <html className={inter.variable+' '+cairo.variable}><body>{children}</body></html>}\n");
-          } else if (probe === 'layout-services') {
-            fs.writeFileSync(layout, original.replace("import { AppShell } from '@/components/layout/AppShell';", '').replace(/<AppShell locale=\{locale\} user=\{user\} contentLanguage=\{contentLanguage\}>/g, '<>').replace('</AppShell>', '</>').replace("import { Cairo, Inter } from 'next/font/google';", '').replace(/const inter = Inter\(\{[\s\S]*?\}\);/, '').replace(/const cairo = Cairo\(\{[\s\S]*?\}\);/, '').replace(/className=\{\`\$\{inter.variable\} \$\{cairo.variable\}\`\}/, ''));
-          } else {
-            fs.writeFileSync(layout, "import { AppShell } from '@/components/layout/AppShell';\nimport '../globals.css';\nexport default function Layout({children}: {children: React.ReactNode}) {return <html lang='en'><body><AppShell locale='en' user={null} contentLanguage={'all' as never}>{children}</AppShell></body></html>}\n");
-            if (probe === 'shell-without-player') {
-              const shell = 'apps/web/src/components/layout/AppShell.tsx';
-              let source = fs.readFileSync(shell, 'utf8');
-              // Preserve the shell while removing the direct deferred full-player edge.
-              source = source.replace("import { DeferredFullPlayer } from '@/components/player/DeferredFullPlayer';", '').replace('<DeferredFullPlayer />', '');
-              fs.writeFileSync(shell, source);
-            }
-          }
-          fs.writeFileSync(page, 'export default function Page() { return <main>Oddio layout probe</main> }\n');
+          const probes = {
+            providers: "import { SessionProvider } from '@/components/providers/SessionProvider'; import { ToastProvider } from '@/components/providers/ToastProvider'; import { PlayerProvider } from '@/components/player/PlayerProvider'; import { ClientPerformance } from '@/components/providers/ClientPerformance'; export default function Probe(){return <SessionProvider user={null}><ToastProvider><PlayerProvider viewerId={null}><ClientPerformance/><main>probe</main></PlayerProvider></ToastProvider></SessionProvider>}",
+            magicpath: "import { MagicPathHomeSidebar, MagicPathHomeHeader, MagicPathHomeListeningRail, MagicPathHomeBottomPlayer, OddioMobileDock } from '@/components/layout/MagicPathHomeChrome'; export default function Probe(){return <main>{[MagicPathHomeSidebar,MagicPathHomeHeader,MagicPathHomeListeningRail,MagicPathHomeBottomPlayer,OddioMobileDock].map(x=>x.name).join(',')}</main>}",
+            'legacy-chrome': "import { DesktopChrome } from '@/components/layout/DesktopChrome'; import { DesktopTopBar } from '@/components/layout/DesktopTopBar'; import { MobileHeader, MobileNav } from '@/components/layout/MobileNav'; import { PlayerBar } from '@/components/player/PlayerBar'; import { Footer } from '@/components/layout/Footer'; export default function Probe(){return <main>{[DesktopChrome,DesktopTopBar,MobileHeader,MobileNav,PlayerBar,Footer].map(x=>x.name).join(',')}</main>}",
+            'account-chrome': "import { AccountSidebar, AccountHeader } from '@/components/settings/AccountChrome'; export default function Probe(){return <main>{[AccountSidebar,AccountHeader].map(x=>x.name).join(',')}</main>}",
+            onboarding: "import { FavoriteGenresSelector } from '@/components/onboarding/FavoriteGenresSelector'; export default function Probe(){return <main>{FavoriteGenresSelector.name}</main>}"
+          };
+          fs.writeFileSync(layout, "import '../globals.css';\nexport default function Layout({children}: {children: React.ReactNode}) {return <html lang='en'><body>{children}</body></html>}\n");
+          fs.writeFileSync(page, "'use client';\n"+probes[process.env.PROBE]+"\n");
           JS
       - name: Compile and request probe
         run: |
