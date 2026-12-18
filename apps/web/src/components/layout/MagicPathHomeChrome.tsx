@@ -390,7 +390,12 @@ export function MagicPathHomeHeader({
         </form>
       </div>
       <div className="mp2-header-actions">
-        <ExperienceSwitcher contentLanguage={contentLanguage} />
+        <div className="hidden lg:block">
+          <ExperienceSwitcher contentLanguage={contentLanguage} />
+        </div>
+        <div className="lg:hidden">
+          <ExperienceSwitcher contentLanguage={contentLanguage} variant="mobile" />
+        </div>
         <ShellLink
           href={`/${locale}/notifications`}
           aria-label={ar ? 'الإشعارات' : 'Notifications'}
