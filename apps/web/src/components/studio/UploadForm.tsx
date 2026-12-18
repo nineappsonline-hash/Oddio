@@ -71,7 +71,11 @@ export function UploadForm({
       return;
     }
     let active = true;
-    void apiRequest<{ maxUploadBytes: number }>('/api/studio/uploads/policy')
+    void fetch('/api/studio/uploads/policy', { cache: 'no-store' })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('Upload policy unavailable');
+        return (await response.json()) as { maxUploadBytes: number };
+      })
       .then(({ maxUploadBytes: limit }) => {
         if (
           active &&
