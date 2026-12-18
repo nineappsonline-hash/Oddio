@@ -129,10 +129,7 @@ export default async function AdminDashboard({
     <div className="admin-dashboard space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#86c4d5]">
-            {ar ? 'مركز العمليات' : 'OPERATIONS CENTER'}
-          </p>
-          <h2 className="mt-2 text-2xl font-black tracking-tight text-white sm:text-3xl">
+          <h2 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
             {ar ? 'نظرة عامة على المنصة' : 'Platform overview'}
           </h2>
           <p className="mt-1 text-xs text-muted">
@@ -164,21 +161,21 @@ export default async function AdminDashboard({
           <Link
             key={tile.href}
             href={`/${locale}/admin/${tile.href}`}
-            className="group rounded-2xl border border-[#303c42] bg-[#171c20] p-5 transition hover:border-[#609da9] hover:bg-[#243940]"
+            className="group rounded-xl border border-line bg-surface p-3 transition hover:border-cyan hover:bg-raised sm:p-4"
           >
             <p className="text-xs font-semibold text-muted">{tile.label}</p>
-            <p className="mt-3 text-3xl font-black tabular-nums text-ink">
+            <p className="mt-2 text-2xl font-semibold tabular-nums text-ink">
               {formatNumber(tile.value, locale)}
             </p>
-            <p className="mt-3 text-xs font-semibold text-primary group-hover:underline">
+            <p className="mt-2 text-xs font-semibold text-cyan group-hover:underline">
               {ar ? 'عرض الطلبات ←' : 'View queue →'}
             </p>
           </Link>
         ))}
       </section>
 
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(280px,1fr)]">
-        <section className="min-w-0 overflow-hidden rounded-xl border border-[#303c42] bg-[linear-gradient(150deg,#192126,#151a1e)]">
+      <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1.65fr)_minmax(280px,1fr)]">
+        <section className="min-w-0 overflow-hidden rounded-xl border border-line bg-surface">
           <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
             <div>
               <h3 className="font-bold text-ink">
@@ -186,11 +183,11 @@ export default async function AdminDashboard({
               </h3>
               <p className="mt-1 text-xs text-muted">
                 {ar
-                  ? 'مرتبة حسب وقت الانتظار؛ أكثر من 48 ساعة تعتبر متأخرة.'
-                  : 'Ordered by age; items older than 48 hours are flagged overdue.'}
+                  ? 'مرتبة حسب الأولوية ثم وقت الانتظار؛ الطلبات التي تنتظر 48 ساعة تعتبر متأخرة.'
+                  : 'Prioritized by urgency, then age. Items waiting 48 hours are flagged overdue.'}
               </p>
             </div>
-            <span className="rounded-full bg-primary/15 px-3 py-1 text-xs font-bold text-primary">
+            <span className="rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold text-cyan">
               {formatNumber(tasks.length, locale)}
             </span>
           </div>
@@ -204,9 +201,9 @@ export default async function AdminDashboard({
                 <Link
                   key={task.id}
                   href={task.href}
-                  className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 transition hover:bg-white/5"
+                  className="flex flex-wrap items-center justify-between gap-3 px-3 py-3 transition hover:bg-white/5 sm:px-4"
                 >
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-[11px] font-bold text-primary">
                         {task.label}
@@ -232,8 +229,8 @@ export default async function AdminDashboard({
             </div>
           )}
         </section>
-        <div className="space-y-5">
-          <section className="rounded-xl border border-[#303c42] bg-[#171c20] p-5">
+        <div className="space-y-3">
+          <section className="rounded-xl border border-line bg-surface p-5">
             <h3 className="font-bold text-ink">
               {ar ? 'مؤشرات المنصة' : 'Platform at a glance'}
             </h3>
@@ -282,7 +279,7 @@ export default async function AdminDashboard({
           {canManage && (
             <Link
               href={`/${locale}/admin/audit`}
-              className="block rounded-xl border border-[#303c42] bg-[#19262c] px-5 py-4 text-sm font-bold text-[#9ed5e4] hover:bg-[#1d3b46]"
+              className="block rounded-xl border border-line bg-[#19262c] px-5 py-4 text-sm font-bold text-[#9ed5e4] hover:bg-[#1d3b46]"
             >
               {ar ? 'عرض سجل العمليات الإدارية ←' : 'View staff audit log →'}
             </Link>
@@ -290,7 +287,7 @@ export default async function AdminDashboard({
         </div>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-3 lg:grid-cols-2">
         {[
           {
             title: ar ? 'أكثر الأنواع نشرًا' : 'Top published genres',
@@ -303,7 +300,7 @@ export default async function AdminDashboard({
         ].map((group) => (
           <section
             key={group.title}
-            className="rounded-xl border border-[#303c42] bg-[linear-gradient(150deg,#1a2024,#151a1e)] p-5"
+            className="rounded-xl border border-line bg-surface p-5"
           >
             <h3 className="mb-4 font-bold text-ink">{group.title}</h3>
             {group.entries.length ? (
@@ -327,7 +324,7 @@ export default async function AdminDashboard({
         ))}
       </div>
       {canManage && (
-        <section className="rounded-xl border border-[#303c42] bg-[linear-gradient(150deg,#1a2024,#151a1e)] p-5">
+        <section className="rounded-xl border border-line bg-surface p-5">
           <div className="flex items-center justify-between gap-3">
             <h3 className="font-bold text-ink">
               {ar ? 'آخر إجراءات الفريق' : 'Recent staff activity'}
