@@ -62,9 +62,9 @@ export async function middleware(request: NextRequest) {
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   // Only contact Supabase when an auth cookie is present. New/anonymous
   // visitors should not pay for an auth check on every page view.
-  const hasSession = request.cookies.getAll().some(
-    ({ name }) => name.startsWith('sb-') && name.includes('-auth-token'),
-  );
+  const hasSession = request.cookies
+    .getAll()
+    .some(({ name }) => name.startsWith('sb-') && name.includes('-auth-token'));
   if (url && key && hasSession) {
     const supabase = createServerClient(url, key, {
       cookieOptions: {
@@ -77,11 +77,13 @@ export async function middleware(request: NextRequest) {
         getAll() {
           return request.cookies.getAll();
         },
-        setAll(items: Array<{
-          name: string;
-          value: string;
-          options?: Record<string, unknown>;
-        }>) {
+        setAll(
+          items: Array<{
+            name: string;
+            value: string;
+            options?: Record<string, unknown>;
+          }>,
+        ) {
           // Keep the refreshed session visible to the downstream RSC in this
           // request, and persist it to the user's browser for the next visit.
           for (const { name, value, options } of items) {

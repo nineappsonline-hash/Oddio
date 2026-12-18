@@ -14,7 +14,10 @@ const publicDir = join(root, 'apps/web/public');
 const original = join(publicDir, 'glossy-gradient-play-loop-logo.png');
 const source = await readFile(original);
 const metadata = await sharp(source).metadata();
-assert.ok(metadata.width >= 512 && metadata.height >= 512, 'Unexpectedly small original Oddio logo');
+assert.ok(
+  metadata.width >= 512 && metadata.height >= 512,
+  'Unexpectedly small original Oddio logo',
+);
 const trimmed = await sharp(source).trim({ threshold: 8 }).png().toBuffer();
 
 for (const { width, name } of [
@@ -63,11 +66,21 @@ for (const { width, name } of [
   assert.equal(info.width, width);
   assert.equal(info.height, width);
   assert.equal(info.channels, 3);
-  assert.ok(stats.channels.some((c) => c.stdev > 14), 'Missing colored Oddio symbol');
-  assert.ok(stats.channels.every((c) => c.mean < 170), 'Unexpected white background');
+  assert.ok(
+    stats.channels.some((c) => c.stdev > 14),
+    'Missing colored Oddio symbol',
+  );
+  assert.ok(
+    stats.channels.every((c) => c.mean < 170),
+    'Unexpected white background',
+  );
   await writeFile(join(publicDir, name), png);
-  console.log(`Generated ${name}: ${width}x${width}, ${png.length} bytes, opaque charcoal`);
+  console.log(
+    `Generated ${name}: ${width}x${width}, ${png.length} bytes, opaque charcoal`,
+  );
 }
 // Safari falls back to this conventional filename if the metadata is cached.
-await writeFile(join(publicDir, 'apple-touch-icon.png'),
-  await readFile(join(publicDir, 'oddio-apple-touch-v3.png')));
+await writeFile(
+  join(publicDir, 'apple-touch-icon.png'),
+  await readFile(join(publicDir, 'oddio-apple-touch-v3.png')),
+);

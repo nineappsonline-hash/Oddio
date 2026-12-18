@@ -54,7 +54,9 @@ export function PlayButton({
       ) : (
         <Play className="ms-0.5 h-5 w-5" fill="currentColor" />
       )}
-      {showLabel ? <span className="sr-only">{active ? t('common.pause') : t('common.play')}</span> : null}
+      {showLabel ? (
+        <span className="sr-only">{active ? t('common.pause') : t('common.play')}</span>
+      ) : null}
     </button>
   );
 }

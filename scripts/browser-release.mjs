@@ -117,7 +117,14 @@ try {
         await test(`${label} stays stable at 320/390/430px and on input focus`, async () => {
           // Regression for iPhone's accidental zoom on <16px fields and
           // layouts that become wider than the visual viewport after routing.
-          const routes = ['/', '/discover', '/search', '/podcasts', '/studio/tracks/new', '/admin/review'];
+          const routes = [
+            '/',
+            '/discover',
+            '/search',
+            '/podcasts',
+            '/studio/tracks/new',
+            '/admin/review',
+          ];
           try {
             for (const width of [320, 390, 430]) {
               await page.setViewportSize({ width, height: 780 });
@@ -125,23 +132,31 @@ try {
                 const response = await page.goto(`${base}/${locale}${route}`, {
                   waitUntil: 'domcontentloaded',
                 });
-                assert.ok(response?.status() && response.status() < 500, `route ${route} HTTP ${response?.status()}`);
+                assert.ok(
+                  response?.status() && response.status() < 500,
+                  `route ${route} HTTP ${response?.status()}`,
+                );
                 await page.locator('body').waitFor({ state: 'visible' });
                 const layout = await page.evaluate(() => {
                   const root = document.documentElement;
-                  const fields = [...document.querySelectorAll(
-                    'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="color"]):not([type="submit"]):not([type="button"]),textarea,select',
-                  )].filter((el) => {
+                  const fields = [
+                    ...document.querySelectorAll(
+                      'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="color"]):not([type="submit"]):not([type="button"]),textarea,select',
+                    ),
+                  ].filter((el) => {
                     const style = getComputedStyle(el);
-                    return style.visibility !== 'hidden' && style.display !== 'none' &&
-                      el.getBoundingClientRect().width > 0;
+                    return (
+                      style.visibility !== 'hidden' &&
+                      style.display !== 'none' &&
+                      el.getBoundingClientRect().width > 0
+                    );
                   });
                   return {
                     viewportWidth: window.innerWidth,
                     documentWidth: root.scrollWidth,
-                    undersizedFields: fields.filter((el) =>
-                      parseFloat(getComputedStyle(el).fontSize) < 16
-                    ).map((el) => el.outerHTML.slice(0, 120)),
+                    undersizedFields: fields
+                      .filter((el) => parseFloat(getComputedStyle(el).fontSize) < 16)
+                      .map((el) => el.outerHTML.slice(0, 120)),
                   };
                 });
                 assert.ok(
@@ -149,7 +164,8 @@ try {
                   `${route} at ${width}px has horizontal overflow ${layout.documentWidth} > ${layout.viewportWidth}`,
                 );
                 assert.deepEqual(
-                  layout.undersizedFields, [],
+                  layout.undersizedFields,
+                  [],
                   `${route} at ${width}px has inputs that trigger iOS focus zoom`,
                 );
               }

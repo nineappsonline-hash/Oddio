@@ -71,5 +71,7 @@ export async function GET(
     const response = jsonOk(page);
     response.headers.set('Cache-Control', 'private, no-store');
     return response;
-  } catch (error) { return jsonError(error); }
+  } catch (error) {
+    return jsonError(error);
+  }
 }

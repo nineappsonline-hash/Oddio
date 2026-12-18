@@ -32,8 +32,12 @@ export async function POST(request: Request) {
         ...(input.country !== undefined ? { country: input.country.toUpperCase() } : {}),
       };
       if (Object.keys(patch).length) {
-        const { data, error } = await client.from('profiles').update(patch)
-          .eq('id', user.id).select('id').maybeSingle();
+        const { data, error } = await client
+          .from('profiles')
+          .update(patch)
+          .eq('id', user.id)
+          .select('id')
+          .maybeSingle();
         if (error) throw new Error('Profile update failed: ' + error.message);
         if (!data) throw Errors.notFound('User not found');
       }

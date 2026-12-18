@@ -43,7 +43,6 @@ body {
   font-family: var(--font-cairo), var(--font-inter), system-ui, sans-serif;
 }
 
-
 /* iOS / small-screen viewport stability.
    Safari zooms the entire page when a focused text field computes below
    16px, even if the page declares width=device-width. Keep pinch zoom
@@ -65,7 +64,16 @@ html {
     background-attachment: scroll;
   }
 
-  :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']):not([type='hidden']):not([type='button']):not([type='submit']):not([type='reset']), textarea, select, [contenteditable='true']) {
+  :is(
+    input:not([type='checkbox']):not([type='radio']):not([type='range']):not(
+        [type='color']
+      ):not([type='file']):not([type='hidden']):not([type='button']):not(
+        [type='submit']
+      ):not([type='reset']),
+    textarea,
+    select,
+    [contenteditable='true']
+  ) {
     font-size: 16px !important;
   }
 
@@ -771,7 +779,7 @@ body {
     radial-gradient(900px 650px at 0% 100%, rgba(130, 131, 133, 0.08), transparent 72%);
 }
 ::selection {
-  background: #427F87;
+  background: #427f87;
   color: #f6f7f9;
 }
 :focus-visible {
@@ -3290,7 +3298,9 @@ body {
   }
 
   .oddio-full-player .oddio-lyrics-adjacent {
-    transition: opacity 250ms ease, transform 250ms ease;
+    transition:
+      opacity 250ms ease,
+      transform 250ms ease;
     overflow-wrap: anywhere;
   }
 
@@ -3306,16 +3316,36 @@ body {
 }
 
 @keyframes oddio-lyrics-stage-in {
-  from { opacity: 0; transform: translateY(14px) scale(0.985); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 @keyframes oddio-lyrics-line-in {
-  from { opacity: 0; transform: translateY(16px); filter: blur(4px); }
-  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
 }
 @keyframes oddio-lyrics-focus-in {
-  from { opacity: 0.2; transform: translateY(9px) scale(0.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from {
+    opacity: 0.2;
+    transform: translateY(9px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3854,7 +3884,9 @@ body {
     gap: 12px;
   }
 
-  .oddio-player-bar.oddio-player-expanded-bar .oddio-player-desktop-seek input[type='range'] {
+  .oddio-player-bar.oddio-player-expanded-bar
+    .oddio-player-desktop-seek
+    input[type='range'] {
     display: block;
     flex: 1 1 0%;
     width: 100%;
@@ -3871,7 +3903,9 @@ body {
     --oddio-player-visual-width: min(100%, 54dvh, 440px);
   }
 
-  .oddio-full-player.oddio-player-redesign .oddio-player-core:not(.oddio-player-core-lyrics) .oddio-player-cover.oddio-mobile-artwork {
+  .oddio-full-player.oddio-player-redesign
+    .oddio-player-core:not(.oddio-player-core-lyrics)
+    .oddio-player-cover.oddio-mobile-artwork {
     width: var(--oddio-player-visual-width);
     max-width: var(--oddio-player-visual-width);
   }
@@ -3890,7 +3924,9 @@ body {
     max-height: none;
   }
 
-  .oddio-full-player.oddio-player-redesign .oddio-player-cover.oddio-lyrics-mode .oddio-mobile-lyrics-stage {
+  .oddio-full-player.oddio-player-redesign
+    .oddio-player-cover.oddio-lyrics-mode
+    .oddio-mobile-lyrics-stage {
     box-sizing: border-box;
     width: 100%;
     height: auto;
@@ -3902,35 +3938,302 @@ body {
 }
 
 /* TuneHive-inspired Oddio theme: shared visual foundation, layout-safe overrides. */
-:root { --oddio-lime:#78a8ad; --oddio-night:#111416; --oddio-panel:#1b2023; --oddio-muted:#a3afb2; }
-html body { background-color:var(--oddio-night); background-image:radial-gradient(ellipse at 50% 0%,#20282b 0%,transparent 62%); color:#f5f7f7; }
-html :focus-visible { outline-color:var(--oddio-lime); }
-html .oddio-workspace :is(.card,.surface) { border-radius:18px; border-color:#35354d; box-shadow:none; }
-html :is(.chip-active,.mp2-nav-active,.mp2-nav-item[aria-current="page"]) { background:#78a8ad !important; color:#111416 !important; border-color:#78a8ad !important; }
-html :is(.mp2-nav-active,.mp2-nav-item[aria-current="page"]) svg { color:#111416 !important; }
-html :is(.mp2-sidebar,.mp2-listening,.mp2-header,.mp2-player,.oddio-player-bar) { background-color:#1b2023; border-color:#344044; }
-html .mp2-player { background:linear-gradient(125deg,#20282b,#1b1b2a) !important; border-color:#39464a !important; }
-html :is(.mp2-player-controls > button.mp2-main-play,.oddio-player-primary-play,.oddio-card-play) { background:#78a8ad !important; border-color:#78a8ad !important; color:#111416 !important; box-shadow:none !important; }
-html :is(.mp2-main-play,.oddio-player-primary-play,.oddio-card-play) svg { color:inherit !important; }
-html .oddio-reference-player.oddio-full-player { background:radial-gradient(ellipse at 50% 0%,#263438,#111416 66%) !important; }
-html .oddio-reference-player .oddio-player-main { background:linear-gradient(160deg,#242438,#171722) !important; border-color:#344044 !important; }
-html .oddio-reference-player .oddio-player-transport { background:radial-gradient(ellipse at 50% 90%,#26343855,transparent 70%),#1b1b28 !important; border-color:#344044; }
-html .oddio-reference-player .oddio-player-primary-play { box-shadow:none !important; }
-html input[type="range"] { accent-color:#78a8ad; }
-html input[type="range"]::-webkit-slider-thumb { background:#78a8ad; }
-html input[type="range"]::-moz-range-thumb { background:#78a8ad; }
-html :is(button,a).bg-primary { color:#111416; }
-html :is(.admin-live-workspace,.studio-live-workspace,.ac-live-workspace) { background:#111416; }
-html :is(.admin-live-workspace,.studio-live-workspace,.ac-live-workspace) [aria-current="page"] { background:#252d30; border-color:#78a8ad; color:#f5f7f7; }
-html .oddio-home-minimal .oddio-featured-stage { background-color:#25253c; }
-@media(max-width:640px) { html .oddio-home-minimal { gap:20px; } html .oddio-home-minimal .oddio-section-title-row h2 { font-size:1.2rem; } html .oddio-home-minimal .oddio-featured-stage { min-height:155px; } }
+:root {
+  --oddio-lime: #78a8ad;
+  --oddio-night: #111416;
+  --oddio-panel: #1b2023;
+  --oddio-muted: #a3afb2;
+}
+html body {
+  background-color: var(--oddio-night);
+  background-image: radial-gradient(ellipse at 50% 0%, #20282b 0%, transparent 62%);
+  color: #f5f7f7;
+}
+html :focus-visible {
+  outline-color: var(--oddio-lime);
+}
+html .oddio-workspace :is(.card, .surface) {
+  border-radius: 18px;
+  border-color: #35354d;
+  box-shadow: none;
+}
+html :is(.chip-active, .mp2-nav-active, .mp2-nav-item[aria-current='page']) {
+  background: #78a8ad !important;
+  color: #111416 !important;
+  border-color: #78a8ad !important;
+}
+html :is(.mp2-nav-active, .mp2-nav-item[aria-current='page']) svg {
+  color: #111416 !important;
+}
+html :is(.mp2-sidebar, .mp2-listening, .mp2-header, .mp2-player, .oddio-player-bar) {
+  background-color: #1b2023;
+  border-color: #344044;
+}
+html .mp2-player {
+  background: linear-gradient(125deg, #20282b, #1b1b2a) !important;
+  border-color: #39464a !important;
+}
+html
+  :is(
+    .mp2-player-controls > button.mp2-main-play,
+    .oddio-player-primary-play,
+    .oddio-card-play
+  ) {
+  background: #78a8ad !important;
+  border-color: #78a8ad !important;
+  color: #111416 !important;
+  box-shadow: none !important;
+}
+html :is(.mp2-main-play, .oddio-player-primary-play, .oddio-card-play) svg {
+  color: inherit !important;
+}
+html .oddio-reference-player.oddio-full-player {
+  background: radial-gradient(ellipse at 50% 0%, #263438, #111416 66%) !important;
+}
+html .oddio-reference-player .oddio-player-main {
+  background: linear-gradient(160deg, #242438, #171722) !important;
+  border-color: #344044 !important;
+}
+html .oddio-reference-player .oddio-player-transport {
+  background:
+    radial-gradient(ellipse at 50% 90%, #26343855, transparent 70%), #1b1b28 !important;
+  border-color: #344044;
+}
+html .oddio-reference-player .oddio-player-primary-play {
+  box-shadow: none !important;
+}
+html input[type='range'] {
+  accent-color: #78a8ad;
+}
+html input[type='range']::-webkit-slider-thumb {
+  background: #78a8ad;
+}
+html input[type='range']::-moz-range-thumb {
+  background: #78a8ad;
+}
+html :is(button, a).bg-primary {
+  color: #111416;
+}
+html :is(.admin-live-workspace, .studio-live-workspace, .ac-live-workspace) {
+  background: #111416;
+}
+html
+  :is(.admin-live-workspace, .studio-live-workspace, .ac-live-workspace)
+  [aria-current='page'] {
+  background: #252d30;
+  border-color: #78a8ad;
+  color: #f5f7f7;
+}
+html .oddio-home-minimal .oddio-featured-stage {
+  background-color: #25253c;
+}
+@media (max-width: 640px) {
+  html .oddio-home-minimal {
+    gap: 20px;
+  }
+  html .oddio-home-minimal .oddio-section-title-row h2 {
+    font-size: 1.2rem;
+  }
+  html .oddio-home-minimal .oddio-featured-stage {
+    min-height: 155px;
+  }
+}
 
 /* Shared compact browse and authentication surfaces. */
-.oddio-refine-panel{margin:12px 0 20px;background:#1b2023;border:1px solid #344044;border-radius:16px;overflow:hidden}.oddio-refine-panel>summary{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;cursor:pointer;list-style:none;font-size:14px;font-weight:650;color:#f5f7f7}.oddio-refine-panel>summary::-webkit-details-marker{display:none}.oddio-refine-panel>summary span{color:#78a8ad;font-size:22px;line-height:1}.oddio-refine-panel[open]>summary span{transform:rotate(45deg)}.oddio-refine-panel>form{margin:0!important;border:0!important;background:transparent!important;padding:12px!important}.oddio-explore-page .oddio-explore-filter-label{display:none}.oddio-scroll-tabs{overflow-x:auto;scrollbar-width:none;padding:3px 2px 7px}.oddio-scroll-tabs>*{flex:none;white-space:nowrap}.oddio-auth-layout .oddio-auth-card{background:linear-gradient(155deg,#27273f,#1a1a29);border:1px solid #39464a;border-radius:28px;box-shadow:0 16px 50px #0004}.oddio-auth-card .input{background:#111416;border-color:#39464a;border-radius:14px}.oddio-auth-card button[type=submit]{background:#78a8ad;color:#111416}.oddio-v2-podcasts .oddio-v2-podcast-hero{background:linear-gradient(130deg,#252d30,#1b2023);border-color:#344044}.oddio-v2-podcasts .oddio-v2-podcast-primary,.oddio-v2-discover .oddio-v2-discover-submit{background:#78a8ad!important;color:#111416!important;border-color:#78a8ad!important}.oddio-v2-podcasts .oddio-v2-podcast-secondary{background:#252d30;border-color:#484866}.oddio-explore-page .oddio-explore-shortcuts{gap:9px}.oddio-explore-page .oddio-explore-heading{margin-bottom:16px}.oddio-explore-page .oddio-explore-heading h1{font-size:clamp(1.5rem,3vw,2.4rem)}@media(max-width:640px){.oddio-refine-panel>form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.oddio-refine-panel>form>label{min-width:0}.oddio-refine-panel>form>button{grid-column:1/-1}.oddio-refine-panel>form>label:has(input[type=search]){grid-column:1/-1}.oddio-auth-layout{padding-top:10px}.oddio-explore-page .oddio-explore-results-grid{gap:10px}.oddio-v2-podcast-hero h1{font-size:1.5rem}}
+.oddio-refine-panel {
+  margin: 12px 0 20px;
+  background: #1b2023;
+  border: 1px solid #344044;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.oddio-refine-panel > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 14px;
+  font-weight: 650;
+  color: #f5f7f7;
+}
+.oddio-refine-panel > summary::-webkit-details-marker {
+  display: none;
+}
+.oddio-refine-panel > summary span {
+  color: #78a8ad;
+  font-size: 22px;
+  line-height: 1;
+}
+.oddio-refine-panel[open] > summary span {
+  transform: rotate(45deg);
+}
+.oddio-refine-panel > form {
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  padding: 12px !important;
+}
+.oddio-explore-page .oddio-explore-filter-label {
+  display: none;
+}
+.oddio-scroll-tabs {
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 3px 2px 7px;
+}
+.oddio-scroll-tabs > * {
+  flex: none;
+  white-space: nowrap;
+}
+.oddio-auth-layout .oddio-auth-card {
+  background: linear-gradient(155deg, #27273f, #1a1a29);
+  border: 1px solid #39464a;
+  border-radius: 28px;
+  box-shadow: 0 16px 50px #0004;
+}
+.oddio-auth-card .input {
+  background: #111416;
+  border-color: #39464a;
+  border-radius: 14px;
+}
+.oddio-auth-card button[type='submit'] {
+  background: #78a8ad;
+  color: #111416;
+}
+.oddio-v2-podcasts .oddio-v2-podcast-hero {
+  background: linear-gradient(130deg, #252d30, #1b2023);
+  border-color: #344044;
+}
+.oddio-v2-podcasts .oddio-v2-podcast-primary,
+.oddio-v2-discover .oddio-v2-discover-submit {
+  background: #78a8ad !important;
+  color: #111416 !important;
+  border-color: #78a8ad !important;
+}
+.oddio-v2-podcasts .oddio-v2-podcast-secondary {
+  background: #252d30;
+  border-color: #484866;
+}
+.oddio-explore-page .oddio-explore-shortcuts {
+  gap: 9px;
+}
+.oddio-explore-page .oddio-explore-heading {
+  margin-bottom: 16px;
+}
+.oddio-explore-page .oddio-explore-heading h1 {
+  font-size: clamp(1.5rem, 3vw, 2.4rem);
+}
+@media (max-width: 640px) {
+  .oddio-refine-panel > form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .oddio-refine-panel > form > label {
+    min-width: 0;
+  }
+  .oddio-refine-panel > form > button {
+    grid-column: 1/-1;
+  }
+  .oddio-refine-panel > form > label:has(input[type='search']) {
+    grid-column: 1/-1;
+  }
+  .oddio-auth-layout {
+    padding-top: 10px;
+  }
+  .oddio-explore-page .oddio-explore-results-grid {
+    gap: 10px;
+  }
+  .oddio-v2-podcast-hero h1 {
+    font-size: 1.5rem;
+  }
+}
 
 /* Compact catalog and operations surfaces */
-.oddio-v2-artists .oddio-v2-artists-hero,.oddio-v2-artist-profile .oddio-v2-artist-cover,.oddio-v2-artist-profile .oddio-v2-artist-identity,.oddio-v2-release-hero{background:#1b2023;border-color:#344044;border-radius:20px}.oddio-v2-release-hero{padding:16px}.oddio-v2-artist-card,.oddio-v2-related-album{background:#25253b;border-color:#344044}.oddio-v2-artist-card:hover,.oddio-v2-related-album:hover{border-color:#78a8ad}.oddio-v2-artists-kicker,.oddio-v2-artist-count,.oddio-v2-artists-link{color:#78a8ad}.oddio-modal-panel{max-height:calc(100dvh - 32px);overflow-y:auto;background:#1b2023;border:1px solid #39464a;border-radius:24px}.admin-console-shell,.studio-shell{background:#1b2023!important;border-color:#344044!important}.studio-charcoal-sidebar,.studio-charcoal-nav-item,.studio-charcoal-mobile-toggle{border-color:#344044}.studio-charcoal-nav-item.is-active,.studio-charcoal-primary{background:#78a8ad!important;color:#111416!important;border-color:#78a8ad!important}.studio-charcoal-nav-item.is-active svg{color:inherit}.admin-console-shell [aria-current="page"]{border-color:#78a8ad!important;background:#252d30!important}.admin-console-shell [aria-current="page"] svg{color:#78a8ad!important}@media(max-width:640px){.oddio-v2-release-hero{padding:12px;justify-items:center;align-items:center;text-align:center}.oddio-v2-release-hero>div{min-width:0;max-width:100%}.oddio-v2-release-hero .flex.flex-wrap{justify-content:center}.oddio-v2-release-hero .w-fit{align-self:center}.oddio-genre-directory section{scroll-margin-top:80px}.oddio-v2-artist-profile .oddio-v2-artist-cover h1{font-size:1.6rem}}
-
+.oddio-v2-artists .oddio-v2-artists-hero,
+.oddio-v2-artist-profile .oddio-v2-artist-cover,
+.oddio-v2-artist-profile .oddio-v2-artist-identity,
+.oddio-v2-release-hero {
+  background: #1b2023;
+  border-color: #344044;
+  border-radius: 20px;
+}
+.oddio-v2-release-hero {
+  padding: 16px;
+}
+.oddio-v2-artist-card,
+.oddio-v2-related-album {
+  background: #25253b;
+  border-color: #344044;
+}
+.oddio-v2-artist-card:hover,
+.oddio-v2-related-album:hover {
+  border-color: #78a8ad;
+}
+.oddio-v2-artists-kicker,
+.oddio-v2-artist-count,
+.oddio-v2-artists-link {
+  color: #78a8ad;
+}
+.oddio-modal-panel {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  background: #1b2023;
+  border: 1px solid #39464a;
+  border-radius: 24px;
+}
+.admin-console-shell,
+.studio-shell {
+  background: #1b2023 !important;
+  border-color: #344044 !important;
+}
+.studio-charcoal-sidebar,
+.studio-charcoal-nav-item,
+.studio-charcoal-mobile-toggle {
+  border-color: #344044;
+}
+.studio-charcoal-nav-item.is-active,
+.studio-charcoal-primary {
+  background: #78a8ad !important;
+  color: #111416 !important;
+  border-color: #78a8ad !important;
+}
+.studio-charcoal-nav-item.is-active svg {
+  color: inherit;
+}
+.admin-console-shell [aria-current='page'] {
+  border-color: #78a8ad !important;
+  background: #252d30 !important;
+}
+.admin-console-shell [aria-current='page'] svg {
+  color: #78a8ad !important;
+}
+@media (max-width: 640px) {
+  .oddio-v2-release-hero {
+    padding: 12px;
+    justify-items: center;
+    align-items: center;
+    text-align: center;
+  }
+  .oddio-v2-release-hero > div {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .oddio-v2-release-hero .flex.flex-wrap {
+    justify-content: center;
+  }
+  .oddio-v2-release-hero .w-fit {
+    align-self: center;
+  }
+  .oddio-genre-directory section {
+    scroll-margin-top: 80px;
+  }
+  .oddio-v2-artist-profile .oddio-v2-artist-cover h1 {
+    font-size: 1.6rem;
+  }
+}
 
 /* Unslop foundations: consistent contrast, restrained motion and mobile sizing. */
 :root {
@@ -3943,17 +4246,39 @@ html .oddio-home-minimal .oddio-featured-stage { background-color:#25253c; }
 }
 body {
   background-color: var(--oddio-canvas);
-  background-image: radial-gradient(900px 520px at 88% -12%, rgba(66, 127, 135, .09), transparent 70%);
+  background-image: radial-gradient(
+    900px 520px at 88% -12%,
+    rgba(66, 127, 135, 0.09),
+    transparent 70%
+  );
 }
-:where(button, a, input, textarea, select) { -webkit-tap-highlight-color: transparent; }
-:where(button, a, [role='button']) { transition-duration: 180ms; }
-:where(button, a, [role='button']):focus-visible { outline: 2px solid #78a8ad; outline-offset: 3px; }
-:where(.oddio-workspace) :where(p, h1, h2, h3, h4) { min-width: 0; }
+:where(button, a, input, textarea, select) {
+  -webkit-tap-highlight-color: transparent;
+}
+:where(button, a, [role='button']) {
+  transition-duration: 180ms;
+}
+:where(button, a, [role='button']):focus-visible {
+  outline: 2px solid #78a8ad;
+  outline-offset: 3px;
+}
+:where(.oddio-workspace) :where(p, h1, h2, h3, h4) {
+  min-width: 0;
+}
 @media (hover: none) {
-  .card-hover:hover { transform: none; box-shadow: none; }
-  .group:hover .art-sheen { animation: none; }
+  .card-hover:hover {
+    transform: none;
+    box-shadow: none;
+  }
+  .group:hover .art-sheen {
+    animation: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .studio-motion-card:hover::before { transform: none; }
+  html {
+    scroll-behavior: auto;
+  }
+  .studio-motion-card:hover::before {
+    transform: none;
+  }
 }

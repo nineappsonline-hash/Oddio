@@ -80,7 +80,22 @@ export default async function HomePage({
       <header className="oddio-home-welcome">
         <h1>{ar ? 'اكتشف الموسيقى' : 'Discover music'}</h1>
       </header>
-      <nav className="oddio-home-category-dock" aria-label={ar ? 'تصنيفات الموسيقى' : 'Music categories'}><Link href={`/${locale}/discover`} className="oddio-category-all">{ar ? 'الكل' : 'All'}</Link>{db.genres.filter(g => g.active).slice(0, 12).map(g => <Link key={g.id} href={`/${locale}/genres/${g.slug}`}>{ar ? g.labelAr : g.labelEn}</Link>)}</nav>
+      <nav
+        className="oddio-home-category-dock"
+        aria-label={ar ? 'تصنيفات الموسيقى' : 'Music categories'}
+      >
+        <Link href={`/${locale}/discover`} className="oddio-category-all">
+          {ar ? 'الكل' : 'All'}
+        </Link>
+        {db.genres
+          .filter((g) => g.active)
+          .slice(0, 12)
+          .map((g) => (
+            <Link key={g.id} href={`/${locale}/genres/${g.slug}`}>
+              {ar ? g.labelAr : g.labelEn}
+            </Link>
+          ))}
+      </nav>
       <div className="oddio-home-feature-grid">
         <section
           className="oddio-featured-stage"
@@ -145,7 +160,7 @@ export default async function HomePage({
           <div className="oddio-section-title-row">
             <div>
               <h2>{ar ? 'سمعتها مؤخرًا' : 'Recently played'}</h2>
-                </div>
+            </div>
             <Link href={`/${locale}/library`} className="oddio-section-action">
               {ar ? 'مكتبتك' : 'Your library'}{' '}
               <ArrowRight size={16} className="rtl:-scale-x-100" />
@@ -184,7 +199,11 @@ export default async function HomePage({
             </Link>
           </div>
           {data.trending.length ? (
-            <div className="oddio-home-popular-shelf">{data.trending.slice(0, 8).map(track => <TrackCard key={track.id} track={track} queue={data.trending} />)}</div>
+            <div className="oddio-home-popular-shelf">
+              {data.trending.slice(0, 8).map((track) => (
+                <TrackCard key={track.id} track={track} queue={data.trending} />
+              ))}
+            </div>
           ) : (
             <EmptyState title={t('common.noResults')} />
           )}

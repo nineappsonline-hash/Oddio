@@ -25,7 +25,8 @@ type CloudflareWhisper = {
 };
 function cloudflareWhisper(): CloudflareWhisper | null {
   try {
-    const ai = (getCloudflareContext().env as CloudflareEnv & { AI?: CloudflareWhisper }).AI;
+    const ai = (getCloudflareContext().env as CloudflareEnv & { AI?: CloudflareWhisper })
+      .AI;
     return ai && typeof ai.run === 'function' ? ai : null;
   } catch {
     return null; // Non-Cloudflare deployments can still use the Groq provider.
@@ -95,7 +96,8 @@ export async function POST(
     if (!workerAI && !process.env.GROQ_API_KEY)
       return jsonOk({
         status: 'unavailable',
-        message: 'Automatic lyrics are temporarily unavailable. The transcription service is not configured.',
+        message:
+          'Automatic lyrics are temporarily unavailable. The transcription service is not configured.',
       });
     // Recover abandoned jobs after a function timeout; preserve completed jobs.
     await db

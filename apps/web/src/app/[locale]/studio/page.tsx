@@ -1,12 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import {
-  BarChart3,
-  Heart,
-  Mic2,
-  Users,
-  ArrowUpRight,
-} from 'lucide-react';
+import { BarChart3, Heart, Mic2, Users, ArrowUpRight } from 'lucide-react';
 import type { Locale } from '@ai-music/contracts';
 import { getSessionUser } from '@/lib/auth/session';
 import { readDb } from '@/lib/data/db';
@@ -77,7 +71,10 @@ export default async function StudioDashboard({
         </Link>
       ) : null}
 
-      <section aria-label={locale === 'ar' ? 'ملخص الأداء' : 'Performance overview'} className="studio-overview-stats grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <section
+        aria-label={locale === 'ar' ? 'ملخص الأداء' : 'Performance overview'}
+        className="studio-overview-stats grid grid-cols-2 gap-3 xl:grid-cols-4"
+      >
         <Stat
           label={t('studio.totalPlays')}
           value={formatNumber(data.analytics.qualifiedPlays, locale)}
@@ -101,10 +98,22 @@ export default async function StudioDashboard({
       </section>
 
       <details className="studio-quota-details">
-        <summary>{locale === 'ar' ? 'حصة الرفع اليومية' : 'Daily upload allowance'}</summary>
+        <summary>
+          {locale === 'ar' ? 'حصة الرفع اليومية' : 'Daily upload allowance'}
+        </summary>
         <div className="studio-quota-body">
-          <p>{locale === 'ar' ? 'المستخدم اليوم' : 'Used today'}: {formatNumber(data.quota.usedToday, locale)}</p>
-          <p>{locale === 'ar' ? 'الحد اليومي' : 'Daily limit'}: {data.quota.dailyLimit >= 1000000 ? (locale === 'ar' ? 'غير محدود عمليًا' : 'No practical limit') : formatNumber(data.quota.dailyLimit, locale)}</p>
+          <p>
+            {locale === 'ar' ? 'المستخدم اليوم' : 'Used today'}:{' '}
+            {formatNumber(data.quota.usedToday, locale)}
+          </p>
+          <p>
+            {locale === 'ar' ? 'الحد اليومي' : 'Daily limit'}:{' '}
+            {data.quota.dailyLimit >= 1000000
+              ? locale === 'ar'
+                ? 'غير محدود عمليًا'
+                : 'No practical limit'
+              : formatNumber(data.quota.dailyLimit, locale)}
+          </p>
         </div>
       </details>
 
@@ -164,8 +173,16 @@ export default async function StudioDashboard({
                 </span>
                 {track.audio?.objectKey ? (
                   <details className="studio-track-preview w-full">
-                    <summary>{locale === 'ar' ? 'استمع للمعاينة' : 'Preview audio'}</summary>
-                    <audio controls preload="none" className="mt-3 w-full" controlsList="nodownload" src={`/api/studio/tracks/${track.id}/preview`}>
+                    <summary>
+                      {locale === 'ar' ? 'استمع للمعاينة' : 'Preview audio'}
+                    </summary>
+                    <audio
+                      controls
+                      preload="none"
+                      className="mt-3 w-full"
+                      controlsList="nodownload"
+                      src={`/api/studio/tracks/${track.id}/preview`}
+                    >
                       Your browser does not support audio playback.
                     </audio>
                   </details>

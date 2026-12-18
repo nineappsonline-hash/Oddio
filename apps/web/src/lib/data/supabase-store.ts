@@ -905,7 +905,11 @@ interface CollectionSpec {
   rows: (db: DemoDb) => Array<{ id?: string } & Row>;
   toRow: (entity: Row) => Row;
   /** Collections whose links live in a join table. */
-  after?: (client: SupabaseClient, changed: Row[], previous: Map<string, Row>) => Promise<void>;
+  after?: (
+    client: SupabaseClient,
+    changed: Row[],
+    previous: Map<string, Row>,
+  ) => Promise<void>;
 }
 
 function rowKey(row: Row, pk: string[]): string {
@@ -955,8 +959,9 @@ export async function persistChanges(before: DemoDb, after: DemoDb): Promise<voi
     for (const row of updates) {
       const previous = beforeRows.get(rowKey(row, spec.pk))!;
       const patch = Object.fromEntries(
-        Object.entries(row).filter(([column, value]) =>
-          !spec.pk.includes(column) && json(value) !== json(previous[column]),
+        Object.entries(row).filter(
+          ([column, value]) =>
+            !spec.pk.includes(column) && json(value) !== json(previous[column]),
         ),
       );
       if (!Object.keys(patch).length) continue;
@@ -1044,7 +1049,10 @@ const SPECS: CollectionSpec[] = [
     }),
     after: async (client, artists, previous) => {
       for (const artist of artists) {
-        if (json(previous.get(String(artist.id))?.socialLinks) === json(artist.socialLinks)) continue;
+        if (
+          json(previous.get(String(artist.id))?.socialLinks) === json(artist.socialLinks)
+        )
+          continue;
         const links = Array.isArray(artist.socialLinks)
           ? (artist.socialLinks as Array<{
               platform: string;
@@ -1128,15 +1136,14 @@ const SPECS: CollectionSpec[] = [
         const trackId = track.id as string;
         const oldTrack = previous.get(trackId);
         if (!oldTrack || json(oldTrack.moodIds) !== json(track.moodIds)) {
-        const moodIds = Array.isArray(track.moodIds) ? (track.moodIds as string[]) : [];
-        await client.from('track_moods').delete().eq('track_id', trackId);
-        if (moodIds.length > 0) {
-          const { error } = await client
-            .from('track_moods')
-            .insert(moodIds.map((moodId) => ({ track_id: trackId, mood_id: moodId })));
-          if (error) throw new Error(`Failed to write track_moods: ${error.message}`);
-        }
-
+          const moodIds = Array.isArray(track.moodIds) ? (track.moodIds as string[]) : [];
+          await client.from('track_moods').delete().eq('track_id', trackId);
+          if (moodIds.length > 0) {
+            const { error } = await client
+              .from('track_moods')
+              .insert(moodIds.map((moodId) => ({ track_id: trackId, mood_id: moodId })));
+            if (error) throw new Error(`Failed to write track_moods: ${error.message}`);
+          }
         }
         const asset = track.audio as
           | {
@@ -1188,7 +1195,8 @@ const SPECS: CollectionSpec[] = [
     }),
     after: async (client, playlists, previous) => {
       for (const playlist of playlists) {
-        if (json(previous.get(String(playlist.id))?.trackIds) === json(playlist.trackIds)) continue;
+        if (json(previous.get(String(playlist.id))?.trackIds) === json(playlist.trackIds))
+          continue;
         const trackIds = Array.isArray(playlist.trackIds)
           ? (playlist.trackIds as string[])
           : [];

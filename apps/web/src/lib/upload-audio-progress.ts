@@ -44,10 +44,12 @@ export function uploadAudioWithProgress(
           // R2 or proxy errors can return non-JSON responses.
         }
         const requestId = request.getResponseHeader('x-request-id');
-        reject(new Error(
-          `Audio storage rejected the upload (HTTP ${request.status}).${detail}` +
-          (requestId ? ` Reference: ${requestId}.` : ''),
-        ));
+        reject(
+          new Error(
+            `Audio storage rejected the upload (HTTP ${request.status}).${detail}` +
+              (requestId ? ` Reference: ${requestId}.` : ''),
+          ),
+        );
       }
     };
     request.onerror = () => {

@@ -3,14 +3,15 @@
 **Date:** 2026-12-04. **Status:** experimental; automatic classification NOT approved or active on production.
 
 ## Previous five-genre evaluation: complete
+
 Rights-gated FMA metadata was used to download 88 actual recordings (78 training / 10 heldout) from independent artists, covering Electronic, Hip-Hop, Experimental, Rock and Folk.
 
-| Model | Correct on 10 heldout | Accuracy |
-|---|---:|---:|
-| Oddio handcrafted 14-feature DSP kNN | 6/10 | 60% |
-| MusicNN pretrained music embedding kNN | 3/10 | 30% |
-| DSP logistic regression | 3/10 | 30% |
-| MusicNN logistic regression | 4/10 | 40% |
+| Model                                  | Correct on 10 heldout | Accuracy |
+| -------------------------------------- | --------------------: | -------: |
+| Oddio handcrafted 14-feature DSP kNN   |                  6/10 |      60% |
+| MusicNN pretrained music embedding kNN |                  3/10 |      30% |
+| DSP logistic regression                |                  3/10 |      30% |
+| MusicNN logistic regression            |                  4/10 |      40% |
 
 This evaluation is far too small to support release, and cannot be considered a fresh holdout after analysis.
 
@@ -37,6 +38,7 @@ https://github.com/nineappsonline-hash/Oddio/actions/runs/47339900210
 **No inference scores should be presented as final until the GitHub Actions runs have completed successfully.**
 
 ## Verified Arabic source limitations
+
 FMA's rights-filtered regional candidates yield 23 records, with 19 labels `Middle East` belonging to only one artist and unknown recording languages. FMA does not supply reliable human-reviewed labels for Shaabi, Mahraganat and Arabic Pop.
 
 Arabic-specific candidate audit:
@@ -45,6 +47,7 @@ https://github.com/nineappsonline-hash/Oddio/actions/runs/47340188079
 The YMGD source, for example, covers 1,150 expert-genre-labelled Yemeni music clips, but its recordings were collected from publicly available sources; the source license is **not sufficient by itself** to prove sound recording owners licensed every clip for commercial model training. Do not train on these files until recording-specific rights have been verified.
 
 ## Production and validity blockers
+
 - Even 27 heldout recordings is far below the target of 30 per genre / 10 independent artists per genre for stringent release validation.
 - FMA genre tags are noisy, may be multi-label and Artist ID is a string; artist alias/near-duplicate detection is not yet fully done.
 - No reviewed Arabic song dataset with proved sound-recording rights and no real-world mood dataset meeting precision requirements.

@@ -13,7 +13,8 @@ export function useDismissPlayerMenu(
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target;
       if (!(target instanceof Node)) return;
-      if (primary.current?.contains(target) || secondary?.current?.contains(target)) return;
+      if (primary.current?.contains(target) || secondary?.current?.contains(target))
+        return;
       onClose(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {

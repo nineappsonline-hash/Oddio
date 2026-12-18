@@ -34,12 +34,19 @@ export async function POST(request: Request) {
       .eq('id', input.episodeId)
       .maybeSingle();
     if (episodeError) throw episodeError;
-    if (!episode || episode.status !== 'published' ||
-        !episode.published_at || Date.parse(episode.published_at) > Date.now()) {
+    if (
+      !episode ||
+      episode.status !== 'published' ||
+      !episode.published_at ||
+      Date.parse(episode.published_at) > Date.now()
+    ) {
       throw new AppError('not_found', 'Episode unavailable', 404);
     }
     const { data: show, error: showError } = await db
-      .from('podcast_shows').select('status').eq('id', episode.show_id).maybeSingle();
+      .from('podcast_shows')
+      .select('status')
+      .eq('id', episode.show_id)
+      .maybeSingle();
     if (showError) throw showError;
     if (!show || show.status !== 'published') {
       throw new AppError('not_found', 'Show unavailable', 404);

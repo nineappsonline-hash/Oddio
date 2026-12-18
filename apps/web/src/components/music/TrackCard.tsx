@@ -30,8 +30,7 @@ export function TrackCard({
       data-playback-state={isCurrent ? (isPlaying ? 'playing' : 'paused') : undefined}
       className={cn(
         'group card relative min-w-0 overflow-hidden p-2 transition-colors duration-200 focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/20',
-        isCurrent &&
-          'border-cyan/70 bg-raised/40 ring-1 ring-cyan/40',
+        isCurrent && 'border-cyan/70 bg-raised/40 ring-1 ring-cyan/40',
       )}
     >
       <div className="art-frame relative rounded-xl">
@@ -75,7 +74,11 @@ export function TrackCard({
             {track.artist.name}
           </Link>
         ) : null}
-        <ListenCount count={track.qualifiedPlays} locale={locale} className="mt-2 !text-[13px]" />
+        <ListenCount
+          count={track.qualifiedPlays}
+          locale={locale}
+          className="mt-2 !text-[13px]"
+        />
       </div>
     </article>
   );

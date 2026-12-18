@@ -5,7 +5,11 @@ import dynamic from 'next/dynamic';
 import { createPortal } from 'react-dom';
 import { OddioPlayIcon } from '@/components/ui/OddioPlayIcon';
 import { isPodcastPlayback } from '@/lib/podcast-playback';
-import { activeLyricCueIndex, compactLyricCues, isCurrentLyricRequest } from '@/lib/lyrics-timing';
+import {
+  activeLyricCueIndex,
+  compactLyricCues,
+  isCurrentLyricRequest,
+} from '@/lib/lyrics-timing';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronDown,
@@ -148,7 +152,12 @@ export function FullPlayer() {
   }, []);
   useDismissPlayerMenu(audioSettingsOpen, setAudioSettingsOpen, audioSettingsRef);
   useDismissPlayerMenu(sleepMenuOpen, setSleepMenuOpen, sleepMenuRef);
-  useDismissPlayerMenu(mobileOptionsOpen, setMobileOptionsOpen, mobileOptionsRef, mobileOptionsPanelRef);
+  useDismissPlayerMenu(
+    mobileOptionsOpen,
+    setMobileOptionsOpen,
+    mobileOptionsRef,
+    mobileOptionsPanelRef,
+  );
   const rtl = useLocale() === 'ar';
 
   // A browser Back from the overlay's same-URL history entry should only
@@ -378,10 +387,12 @@ export function FullPlayer() {
   const mobileActiveCue = mobileLyricsOpen
     ? activeLyricCueIndex(mobileCues, currentTime)
     : -1;
-  const mobilePhrase = mobileActiveCue >= 0 ? mobileCues[mobileActiveCue]?.text || '' : '';
+  const mobilePhrase =
+    mobileActiveCue >= 0 ? mobileCues[mobileActiveCue]?.text || '' : '';
   // Long phrases get one focused reading line; only short phrases have
   // enough spare vertical room for a faint next-line hint.
-  const showMobileNext = mobilePhrase.length < 35 &&
+  const showMobileNext =
+    mobilePhrase.length < 35 &&
     mobileActiveCue >= 0 &&
     Boolean(mobileCues[mobileActiveCue + 1]);
 
@@ -501,8 +512,18 @@ export function FullPlayer() {
                 <ChevronDown className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
-            <div className={cn('oddio-player-core flex min-h-0 min-w-0 flex-1 flex-col justify-start gap-2 sm:gap-3 lg:grid lg:flex-none lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] lg:items-center lg:gap-5', mobileLyricsOpen && !podcast && 'oddio-player-core-lyrics')}>
-              <div className={cn('oddio-player-cover oddio-mobile-artwork relative mx-auto w-full max-w-[min(78vw,40dvh,320px)] sm:max-w-md lg:max-w-[330px] xl:max-w-[360px]', mobileLyricsOpen && !podcast && 'oddio-lyrics-mode')}>
+            <div
+              className={cn(
+                'oddio-player-core flex min-h-0 min-w-0 flex-1 flex-col justify-start gap-2 sm:gap-3 lg:grid lg:flex-none lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] lg:items-center lg:gap-5',
+                mobileLyricsOpen && !podcast && 'oddio-player-core-lyrics',
+              )}
+            >
+              <div
+                className={cn(
+                  'oddio-player-cover oddio-mobile-artwork relative mx-auto w-full max-w-[min(78vw,40dvh,320px)] sm:max-w-md lg:max-w-[330px] xl:max-w-[360px]',
+                  mobileLyricsOpen && !podcast && 'oddio-lyrics-mode',
+                )}
+              >
                 <div
                   aria-hidden="true"
                   className="absolute -inset-2 rounded-[2.5rem] opacity-25 blur-2xl sm:-inset-4 sm:opacity-30 sm:blur-3xl"
@@ -544,16 +565,29 @@ export function FullPlayer() {
                       </span>
                       {cues.length > 0 && (
                         <span className="flex items-center gap-1.5 text-[10px] tracking-wider text-white/45">
-                          <span className={cn('h-1.5 w-1.5 rounded-full bg-[#78a8ad]', isPlaying && 'animate-pulse')} />
+                          <span
+                            className={cn(
+                              'h-1.5 w-1.5 rounded-full bg-[#78a8ad]',
+                              isPlaying && 'animate-pulse',
+                            )}
+                          />
                           {rtl ? 'متزامنة' : 'SYNCED'}
                         </span>
                       )}
                     </div>
                     {canEditLyrics && (
                       <div className="relative z-20 mt-2 flex shrink-0 justify-center">
-                        <LyricsAdminEditor trackId={track.id} srt={srt} plainText={plainLyrics}
-                          cues={cues} rtl={rtl}
-                          onSaved={(updatedSrt, updatedText) => { setSrt(updatedSrt); setPlainLyrics(updatedText); }} />
+                        <LyricsAdminEditor
+                          trackId={track.id}
+                          srt={srt}
+                          plainText={plainLyrics}
+                          cues={cues}
+                          rtl={rtl}
+                          onSaved={(updatedSrt, updatedText) => {
+                            setSrt(updatedSrt);
+                            setPlainLyrics(updatedText);
+                          }}
+                        />
                       </div>
                     )}
                     <div className="relative z-10 flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden py-5">
@@ -590,7 +624,9 @@ export function FullPlayer() {
                             data-plain-lyrics
                             className="oddio-lyrics-cue-stack max-w-full break-words text-center text-[clamp(19px,min(5.4vw,4dvh),30px)] font-bold leading-[1.4] text-white/90"
                           >
-                            {plainPages[Math.min(plainLyricsPage, plainPages.length - 1)] || '♪'}
+                            {plainPages[
+                              Math.min(plainLyricsPage, plainPages.length - 1)
+                            ] || '♪'}
                           </p>
                           {plainPages.length > 1 ? (
                             <div className="flex items-center justify-center gap-4">
@@ -598,7 +634,9 @@ export function FullPlayer() {
                                 type="button"
                                 aria-label={rtl ? 'الكلمات السابقة' : 'Previous lyrics'}
                                 disabled={plainLyricsPage === 0}
-                                onClick={() => setPlainLyricsPage((page) => Math.max(0, page - 1))}
+                                onClick={() =>
+                                  setPlainLyricsPage((page) => Math.max(0, page - 1))
+                                }
                                 className="rounded-full border border-white/20 px-3 py-2 text-xs font-semibold text-white disabled:opacity-30"
                               >
                                 {rtl ? 'السابق' : 'Previous'}
@@ -610,7 +648,11 @@ export function FullPlayer() {
                                 type="button"
                                 aria-label={rtl ? 'الكلمات التالية' : 'Next lyrics'}
                                 disabled={plainLyricsPage >= plainPages.length - 1}
-                                onClick={() => setPlainLyricsPage((page) => Math.min(plainPages.length - 1, page + 1))}
+                                onClick={() =>
+                                  setPlainLyricsPage((page) =>
+                                    Math.min(plainPages.length - 1, page + 1),
+                                  )
+                                }
                                 className="rounded-full border border-white/20 px-3 py-2 text-xs font-semibold text-white disabled:opacity-30"
                               >
                                 {rtl ? 'التالي' : 'Next'}
@@ -620,9 +662,14 @@ export function FullPlayer() {
                         </div>
                       ) : (
                         <div className="flex flex-col items-center justify-center gap-4 text-center">
-                          <Mic2 className="h-8 w-8 text-[#a3afb2]/70" aria-hidden="true" />
+                          <Mic2
+                            className="h-8 w-8 text-[#a3afb2]/70"
+                            aria-hidden="true"
+                          />
                           <p className="text-base font-semibold text-white/75">
-                            {rtl ? 'مفيش كلمات محفوظة للأغنية' : 'No lyrics available yet'}
+                            {rtl
+                              ? 'مفيش كلمات محفوظة للأغنية'
+                              : 'No lyrics available yet'}
                           </p>
                           <button
                             type="button"
@@ -636,9 +683,15 @@ export function FullPlayer() {
                                 : 'Generating…'
                               : rtl
                                 ? '✨ إنشاء الكلمات'
-                                : (rtl ? 'توليد الكلمات' : 'Generate lyrics')}
+                                : rtl
+                                  ? 'توليد الكلمات'
+                                  : 'Generate lyrics'}
                           </button>
-                          {lyricsMessage && <p role="status" className="text-sm text-white/65">{lyricsMessage}</p>}
+                          {lyricsMessage && (
+                            <p role="status" className="text-sm text-white/65">
+                              {lyricsMessage}
+                            </p>
+                          )}
                         </div>
                       )}
                     </div>
@@ -943,7 +996,28 @@ export function FullPlayer() {
               </div>
             ) : null}
             <div className="oddio-player-transport mt-2 shrink-0 rounded-[20px] border border-white/[0.13] bg-white/[0.045] px-3 py-2.5 backdrop-blur-xl sm:mt-4 sm:rounded-[22px] sm:px-6 sm:py-4 lg:px-4 lg:py-2.5">
-              <div className="oddio-arc-progress" aria-hidden="true"><svg viewBox="0 0 240 64" preserveAspectRatio="none"><path d="M 8 58 Q 120 -48 232 58" pathLength="100" fill="none" stroke="#39464a" strokeWidth="2" strokeLinecap="round"/><path d="M 8 58 Q 120 -48 232 58" pathLength="100" fill="none" stroke="#78a8ad" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${progress} 100`} transform={rtl ? 'translate(240 0) scale(-1 1)' : undefined}/></svg></div>
+              <div className="oddio-arc-progress" aria-hidden="true">
+                <svg viewBox="0 0 240 64" preserveAspectRatio="none">
+                  <path
+                    d="M 8 58 Q 120 -48 232 58"
+                    pathLength="100"
+                    fill="none"
+                    stroke="#39464a"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M 8 58 Q 120 -48 232 58"
+                    pathLength="100"
+                    fill="none"
+                    stroke="#78a8ad"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeDasharray={`${progress} 100`}
+                    transform={rtl ? 'translate(240 0) scale(-1 1)' : undefined}
+                  />
+                </svg>
+              </div>
               <input
                 type="range"
                 min={0}
@@ -1495,9 +1569,17 @@ export function FullPlayer() {
               >
                 {canEditLyrics && (
                   <div className="relative mb-3 flex justify-center">
-                    <LyricsAdminEditor trackId={track.id} srt={srt} plainText={plainLyrics}
-                      cues={cues} rtl={rtl}
-                      onSaved={(updatedSrt, updatedText) => { setSrt(updatedSrt); setPlainLyrics(updatedText); }} />
+                    <LyricsAdminEditor
+                      trackId={track.id}
+                      srt={srt}
+                      plainText={plainLyrics}
+                      cues={cues}
+                      rtl={rtl}
+                      onSaved={(updatedSrt, updatedText) => {
+                        setSrt(updatedSrt);
+                        setPlainLyrics(updatedText);
+                      }}
+                    />
                   </div>
                 )}
                 {lyricsLoading ? (
@@ -1545,7 +1627,9 @@ export function FullPlayer() {
                         ? rtl
                           ? 'جاري التوليد…'
                           : 'Generating…'
-                        : (rtl ? 'توليد الكلمات' : 'Generate lyrics')}
+                        : rtl
+                          ? 'توليد الكلمات'
+                          : 'Generate lyrics'}
                     </button>
                     {lyricsMessage ? (
                       <p role="status" className="text-xs text-neutral-200">

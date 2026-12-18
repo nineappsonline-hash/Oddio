@@ -22,7 +22,9 @@ export async function GET() {
       .maybeSingle();
     if (error) throw Errors.server('Could not load deletion status');
     return jsonOk({ enabled: false, status: safeDeletionStatus(data?.status) });
-  } catch (error) { return jsonError(error); }
+  } catch (error) {
+    return jsonError(error);
+  }
 }
 
 export async function POST(request: Request) {
@@ -36,5 +38,7 @@ export async function POST(request: Request) {
     }
     // This branch intentionally does not ship a production deletion executor.
     throw Errors.invalid('Account deletion is not available in this build.');
-  } catch (error) { return jsonError(error); }
+  } catch (error) {
+    return jsonError(error);
+  }
 }

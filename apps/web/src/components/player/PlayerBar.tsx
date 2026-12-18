@@ -61,7 +61,10 @@ function ScrollingTrackTitle({ title }: { title: string }) {
   }, [title]);
 
   return (
-    <span ref={viewportRef} className="block min-w-0 w-full overflow-hidden whitespace-nowrap">
+    <span
+      ref={viewportRef}
+      className="block min-w-0 w-full overflow-hidden whitespace-nowrap"
+    >
       <span
         ref={textRef}
         dir="auto"
@@ -80,12 +83,21 @@ function ScrollingTrackTitle({ title }: { title: string }) {
       </span>
       <style jsx global>{`
         @keyframes oddio-track-title-scroll {
-          0%, 12% { transform: translateX(0); }
-          46%, 62% { transform: translateX(var(--oddio-title-travel)); }
-          96%, 100% { transform: translateX(0); }
+          0%,
+          12% {
+            transform: translateX(0);
+          }
+          46%,
+          62% {
+            transform: translateX(var(--oddio-title-travel));
+          }
+          96%,
+          100% {
+            transform: translateX(0);
+          }
         }
         @media (prefers-reduced-motion: reduce) {
-          .oddio-player-bar [style*="oddio-track-title-scroll"] {
+          .oddio-player-bar [style*='oddio-track-title-scroll'] {
             animation: none !important;
           }
         }
@@ -222,7 +234,9 @@ export function PlayerBar({ podcastMode = false }: { podcastMode?: boolean }) {
             className="h-9 w-9 shrink-0"
             rounded="rounded-lg"
           />
-          <span className="min-w-0 flex-1 text-sm font-bold"><ScrollingTrackTitle title={track.title} /></span>
+          <span className="min-w-0 flex-1 text-sm font-bold">
+            <ScrollingTrackTitle title={track.title} />
+          </span>
           <ChevronUp className="h-4 w-4 shrink-0 text-white/70" />
         </button>
         <button

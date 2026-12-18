@@ -65,7 +65,9 @@ export default async function PodcastsHome({
   const searchInput = podcastSearchQuery(rawQuery);
   const q = normalizeMusicSearch(searchInput);
   const [rawCatalog, contentLanguage, user] = await Promise.all([
-    getPodcastCatalog(), getContentLanguagePreference(), getSessionUser(),
+    getPodcastCatalog(),
+    getContentLanguagePreference(),
+    getSessionUser(),
   ]);
   const catalog = filterPodcastCatalog(rawCatalog, contentLanguage);
   let podcastUnreadCount = 0;

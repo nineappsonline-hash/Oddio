@@ -5,10 +5,12 @@ Bundle identifier proposal: online.oddio.app (verify availability before signing
 The existing Next.js server remains on Vercel; its server routes cannot be bundled as static assets. Extract a client-only mobile entry point using shared UI/audio/contracts packages and explicit HTTPS API calls. Do not ship a remote website wrapper or embed service-role credentials.
 
 ## Build
+
 Use a standard GitHub-hosted macOS runner for unsigned simulator builds only. Keep workflow manual, with a time limit and short artifact retention. No paid runner or signing credentials are required for this stage.
 The placeholder must be replaced before distribution.
 
 ## Next milestones
+
 - Audit server/client boundaries, authentication and audio state.
 - Reuse responsive UI in a bundled client application.
 - Integrate Swift AVPlayer, AVAudioSession and MPRemoteCommandCenter, with native queue and playback events.
@@ -31,22 +33,26 @@ The web monorepo now explicitly includes `apps/web` instead of the wildcard `app
 - A local Swift smoke of the retry classification passed six assertions on Linux. It is not a substitute for macOS/iPhone simulator or on-device AVPlayer testing; GitHub Actions and current Vercel builds are not yet confirmed successful.
 
 ## Stale native callback and interruption safety
+
 - AVPlayer item-failure notifications and asynchronous KVO failure callbacks now validate both the playback generation and the exact current AVPlayerItem. A delayed event from a replaced track cannot skip or fail the new track.
 - Native policy assertions cover headphone removal/explicit user pause during an interruption, duplicate interruption notifications, and refusal to auto-resume after user intent was cancelled.
 - These changes have been committed to the iOS development branch. They still require macOS simulator CI and physical-device audio-route/lock-screen acceptance before App Store submission.
 
 ## Lock-screen and headset command correctness
+
 - MediaPlayer remote command handlers now run with main-thread-confined playback state and return the actual command outcome; invalid/no-track actions are not incorrectly acknowledged as successful.
 - Play/pause/toggle, seek and next/previous check the current player state. A shared Swift queue policy disables inapplicable controls during interruptions, loading or an empty queue.
 - Standalone Swift assertions cover ready, interrupted, empty and loading queue states.
 - iPhone/simulator acceptance is still required: lock the screen while playing, pause/resume from Control Center and Bluetooth headset, test changing tracks mid-buffer, unplug headphones and receive a call. These tests have been added in source but no simulator success is claimed.
 
 ## Queue identity and shuffle integrity
+
 - Native `setQueue` now removes repeated track IDs while preserving the first appearance. This prevents a mismatch between queue indices, lock-screen next/previous state and the deduplicating dictionary used when toggling shuffle.
 - Swift policy tests cover repeated IDs, an empty queue, and the ability to shuffle the resulting unique tracks without losing the selected song.
 - The change is committed but has not yet been verified by a fresh macOS simulator run.
 
 ## Playback telemetry and queue consistency
+
 - Fixed the iOS playback telemetry transport retry path: URLSession failures without an HTTP response now pass a nil HTTP status, so transient offline/timeout errors can retry. Explicit HTTP denials still do not retry.
 - Added Swift regression assertions covering nil status and HTTP refusal classification.
 - Extracted the JavaScript queue-window policy into `apps/ios/www/queue.mjs`; it preserves the first track occurrence, validates the selected ID, inserts a standalone selection when needed and keeps that selection in a maximum 100-item window. Native Swift also deduplicates its queue before shuffle.
@@ -54,23 +60,27 @@ The web monorepo now explicitly includes `apps/web` instead of the wildcard `app
 - GitHub Actions and simulator results for this commit still need a confirmed green result. No production rollout is authorized.
 
 ## Network recovery: preserve listening position
+
 - When native AVPlayer encounters a transient stream failure, the bounded retry now captures the prior audible timestamp before replacing its item, and seeks to a position one second earlier (when duration is known). This applies to music and podcasts rather than restarting from zero.
 - Resume positions are finite, positive and clamped before the item end. Where duration/time is unavailable, the original safe start/resume behavior is preserved.
 - Swift queue-policy assertions cover a normal timestamp, near-end playback, invalid/unknown durations, negative/nonfinite times and short tracks.
 - Native device/simulator validation is still required to verify network transitions, seek completion and actual decoded playback; these code changes are not evidence of a passing simulator build.
 
 ## Consecutive network retry position preservation
+
 - The native AVPlayer now carries a captured resume point across consecutive transient retry failures, including authorization attempts that fail before a replacement AVPlayerItem has a timestamp.
 - A fresh track selection or explicit playback reset clears the retained point; terminal failure also clears it to avoid carrying a position into an unrelated track.
 - The pure Swift retry-position policy validates fallback values and prefers newly measured playback when available. Regression assertions cover two failures, invalid fallback values, and progress beyond the previous resume point.
 - Verification is pending macOS/iPhone simulator and live background playback tests. Existing Vercel previews had not yet completed at inspection time.
 
 ## Retry cancellation and late UI events
+
 - A user pause during a pending native network retry cancels the retry timer as before, but explicit Play now retains the last recoverable position when restarting the same track. Changing tracks, resetting playback or terminal failure clears recovery state.
 - The iOS JavaScript player ignores a late `failed` bridge event unless its track ID matches the active item. The pure predicate `apps/ios/www/player-events.mjs` and regression test `apps/ios/tests/player-events.test.mjs` cover stale, empty and malformed events.
 - An isolated Node v22 test of the matching predicate passed 3 checks locally. The complete repository test suite, macOS simulator audio and physical iPhone cases remain unverified.
 
 ## Independent Swift recovery regression checks
+
 - Fixed a second retry edge case: if a replacement AVPlayerItem briefly reports a timestamp near zero before failing, its small timestamp no longer overwrites the earlier valid resume position. The candidate is bounded against the known track duration.
 - Added Swift tests for a 2-second failed attempt after a 41-second resume point, for new forward progress, and for fallback clamping.
 - Added `.github/workflows/ios-swift-policy.yml` to compile/run the native Swift queue policy on Ubuntu and run pure Node.js queue/event tests without Xcode or Capacitor package installation. This complements, but does not replace, the macOS simulator workflow.
@@ -79,12 +89,14 @@ The web monorepo now explicitly includes `apps/web` instead of the wildcard `app
 - Follow-up guard: explicit Play after cancelling a pending retry now preserves the saved resume point across the fresh playback authorization request; selecting a different track still clears it.
 
 ## AVPlayer callback Swift compilation gate
+
 - Fixed two native AVPlayer error callbacks that attempted optional chaining (`self?.recover` / `self?.fail`) after a successful `guard let self = self` binding. This is a Swift compile error, confirmed against Swift 6.2.1 locally in a minimal isolated reproduction.
 - Added `apps/ios/tests/swift-source.test.mjs` to detect the regression in the failure-notification and KVO callbacks.
 - The lightweight `.github/workflows/ios-swift-policy.yml` now runs the regression test and triggers when `OddioAudioPlugin.swift` changes; the full macOS simulator workflow also runs all `apps/ios/tests/*.test.mjs` tests.
 - The Swift reproduction demonstrates the old code did not typecheck. Full iOS app compilation and simulator audio tests are pending a confirmed GitHub Actions result; do not claim App Store readiness or a successful native build from this source check.
 
 ## Simulator CI compiler diagnostics (December 1, 2026)
+
 - The simulator CI now retains the complete `xcodebuild` output, preserves the compiler's exit code using `set -o pipefail`, uploads `Oddio-xcodebuild-diagnostics` even on failed builds, and prints recent Swift/Xcode errors for diagnosis.
 - Six focused policy checks compiled and passed with Swift 6.2.1 on Linux using a local reconstruction of the checked-in pure Swift policy; this is **not** a verified full repository CI run or iOS simulator build.
 - The available GitHub connector's workflow-run listing only includes PR-triggered runs, so an empty result must not be interpreted as an Actions failure or success for branch push builds.
@@ -99,24 +111,28 @@ The web monorepo now explicitly includes `apps/web` instead of the wildcard `app
 - These commits fix CI false-negative conditions; success still requires a confirmed green GitHub macOS job and its uploaded smoke artifacts. Push-triggered workflow results are not accessible through the currently available GitHub connector.
 
 ## Isolated macOS CI path fix
+
 - Fixed an actual macOS simulator workflow blocker: `apps/ios/tests/ci-contract.test.mjs` reads the checked-out repository's `.github/workflows/ios-simulator.yml` and `apps/web/src/app/api/stream/[id]/route.ts`, so running it from a temp directory containing only `apps/ios` throws a missing-file error before Xcode starts.
 - The simulator workflow now runs `node --test apps/ios/tests/ci-contract.test.mjs` **from the repository root** before creating the isolated native app, then runs the other `tests/*.test.mjs` in isolation while excluding the root-dependent contract file. Added a guard test enforcing that split.
 - A direct source-to-workflow consistency check confirmed the root test precedes the isolated copy, the temp suite excludes it, and the second-track HTTP check accepts both 200 and 206.
 - The GitHub connector cannot list push-triggered Actions runs in this integration, and the `workflow_dispatch` button cannot appear while these workflow files are absent from the repository's default branch. Branch push remains the intended safe trigger; neither a green macOS build nor a simulator playback pass has been independently observed.
 
 ## Active development branch: main (December 1, 2026)
+
 - PR #49 merged `feature/ios-privacy` into `main` with a regular merge commit (`7865a37`) preserving both histories. As of this merge, `main` contains all commits from the previous iOS branch.
 - Future Oddio web and iOS development is on `main`. All five iOS GitHub Actions workflows now listen to `main` pushes, and the native simulator's isolated demo audio QA runs on `main`.
 - The PR merge and subsequent workflow commits can trigger connected Vercel deployments. Confirm production deployment outcome separately from GitHub workflow success.
 - Account-deletion POST remains disabled pending full privacy verification; app signing, simulator E2E, and App Store release still require green verified builds.
 
 ## Confirmed GitHub Actions failures and fixes (December 1, 2026)
+
 - Simulator run [#46675991257](https://github.com/nineappsonline-hash/Oddio/actions/runs/46675991257) did **not** reach checkout or Xcode: GitHub reported an internal runner-allocation error, `The job was not acquired by Runner of type hosted even after multiple attempts`, with macOS arm64 capacity constraints. The workflow now targets the supported `macos-15-intel` runner. This changes the CI host architecture only, not the iOS Simulator app destination.
 - Main CI run [#46675991087](https://github.com/nineappsonline-hash/Oddio/actions/runs/46675991087) failed in `verify` with `TS2307` because `deletion-preflight.ts` imported an `.mts` policy without its explicit suffix. The import now includes `.mts` and the web TypeScript config enables `allowImportingTsExtensions` (with `noEmit: true`). This does **not** enable account deletion; the executor remains disabled.
 - The same CI run's `database` job passed, while `browser` was cancelled after an optimized Next.js production build hung until its 15-minute job limit. Browser E2E now starts the demo Next.js development server instead of duplicating production compilation, and the separate `verify` job retains responsibility for production build verification.
 - These are code/workflow **fixes**, not proof that the new runs passed. Confirm a completed macOS simulator job with native audio smoke evidence and a green `verify` job before claiming success.
 
 ## Parallel native policy and simulator build (December 1, 2026)
+
 - Previous confirmed macOS run [#46679718585](https://github.com/nineappsonline-hash/Oddio/actions/runs/46679718585) reached the hosted Intel runner, passed all 19 JavaScript tests, but crashed in Swift queue-policy test line 134 before Xcode. The assertion used 59.5 instead of the expected 58.9-second rewind and has since been corrected.
 - The `Oddio iOS simulator` workflow now runs its Swift queue and retry assertions as a separate `native-policy` job on Ubuntu, independently from the macOS `build` job. A policy regression fails the workflow as a whole but no longer prevents macOS Xcode diagnostics and simulator evidence.
 - A repository contract test checks the independent jobs. Neither a completed Xcode build nor a simulator audio QA pass was observed from this tool session.

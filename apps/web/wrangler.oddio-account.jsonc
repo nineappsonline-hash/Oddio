@@ -12,27 +12,27 @@
     "DEMO_MODE": "false",
     "R2_NATIVE_BINDINGS": "true",
     "NEXT_PUBLIC_SITE_URL": "https://oddio.online",
-    "R2_ACCOUNT_ID": "e427f7ba9a65f7b12d53ce3f60215e2b"
+    "R2_ACCOUNT_ID": "e427f7ba9a65f7b12d53ce3f60215e2b",
   },
   "ai": { "binding": "AI" },
   "assets": {
     "directory": ".open-next/assets",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
   },
   "r2_buckets": [
     {
       "binding": "ODDIO_ORIGINALS",
-      "bucket_name": "ai-music-originals"
+      "bucket_name": "ai-music-originals",
     },
     {
       "binding": "ODDIO_STREAMING",
-      "bucket_name": "ai-music-streaming"
-    }
+      "bucket_name": "ai-music-streaming",
+    },
   ],
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",
-      "service": "oddio-migration-staging"
-    }
-  ]
+      "service": "oddio-migration-staging",
+    },
+  ],
 }

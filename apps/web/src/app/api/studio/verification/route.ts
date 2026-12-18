@@ -18,7 +18,9 @@ export async function POST(request: Request) {
     assertSameOrigin(request);
     const user = await requireUser();
     const { artistId } = await parseBody(request, schema);
-    const verification = await mutateRuntimeDb((db) => requestVerification(db, user, artistId));
+    const verification = await mutateRuntimeDb((db) =>
+      requestVerification(db, user, artistId),
+    );
     return jsonOk({ verification });
   } catch (error) {
     return jsonError(error);

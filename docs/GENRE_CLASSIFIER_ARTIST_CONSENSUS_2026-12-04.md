@@ -15,7 +15,7 @@
    rights. A 4/4 pilot is explicitly rejected.
 4. Added new FMA MusicNN vs DSP research benchmark using the independently
    audited **CC-BY/CC0 and commercially permitted** candidate manifest.
-   The evaluation uses *one nearest track per artist*, at least 3 neighbors
+   The evaluation uses _one nearest track per artist_, at least 3 neighbors
    and thresholds selected without looking at the final test.
 
 ## Latest real-audio benchmark
@@ -24,10 +24,10 @@ Dataset: FMA / 24 actual recordings; 20 training recordings from **10
 independent artists**, 4 test recordings from **4 other artists**.
 Genre classes: Electronic and Hip-Hop.
 
-| Method | Correct / test | Test coverage | Precision on covered | Total correct |
-|---|---:|---:|---:|---:|
-| DSP with artist-independent neighbor agreement | 1 / 4 | 50% (2 of 4) | 50% (1 of 2) | 25% |
-| MusicNN with artist-independent neighbor agreement | **3 / 4** | **100% (4 of 4)** | **75% (3 of 4)** | **75%** |
+| Method                                             | Correct / test |     Test coverage | Precision on covered | Total correct |
+| -------------------------------------------------- | -------------: | ----------------: | -------------------: | ------------: |
+| DSP with artist-independent neighbor agreement     |          1 / 4 |      50% (2 of 4) |         50% (1 of 2) |           25% |
+| MusicNN with artist-independent neighbor agreement |      **3 / 4** | **100% (4 of 4)** |     **75% (3 of 4)** |       **75%** |
 
 These numbers are only descriptive; with four unseen tracks, uncertainty is
 far too large for operational use. In a separate **larger** FMA multi-genre
@@ -36,6 +36,7 @@ was only 46.15% correct. This invalidates broad inference from small
 two-genre pilots.
 
 Further complications:
+
 - Track-level license metadata is checked before downloads, but upstream
   commercial rights for converted MusicNN weights still require verification.
 - Genre labels in FMA are noisy and the number of distinct artists is limited.
@@ -44,6 +45,7 @@ Further complications:
   called untouched for future model selection.
 
 ## Reproduce / inspect GitHub Actions
+
 - FMA two-genre MusicNN vs DSP run (artist consensus):
   https://github.com/nineappsonline-hash/Oddio/actions/runs/47334982216
 - Expanded 3-genre FMA run, more reliable reality check:
@@ -64,6 +66,7 @@ abstain when uncertain. Do not auto-apply labels or claim calibrated
 probabilities from uncalibrated kNN vote shares.
 
 ## Consent and source restrictions
+
 No user uploads were taken for training. The research scripts process
 per-track CC BY/CC0 FMA clips with commercial and derivative flags, and
 do not archive raw MP3 or trained weights. Training on Oddio artist

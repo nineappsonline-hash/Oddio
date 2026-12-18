@@ -310,9 +310,16 @@ export function MagicPathHomeSidebar({
             </nav>
           </>
         )}
-        <section className="mp2-creator-entry" aria-label={ar ? 'للفنانين' : 'For artists'}>
-          <span className="mp2-creator-kicker">{ar ? 'مساحة الفنانين' : 'FOR ARTISTS'}</span>
-          <strong className="mp2-creator-heading">{ar ? 'موسيقاك تستحق تتسمع.' : 'Make yourself heard.'}</strong>
+        <section
+          className="mp2-creator-entry"
+          aria-label={ar ? 'للفنانين' : 'For artists'}
+        >
+          <span className="mp2-creator-kicker">
+            {ar ? 'مساحة الفنانين' : 'FOR ARTISTS'}
+          </span>
+          <strong className="mp2-creator-heading">
+            {ar ? 'موسيقاك تستحق تتسمع.' : 'Make yourself heard.'}
+          </strong>
           <ShellLink href={`/${locale}/apply/artist`} className="mp2-creator-button">
             <span>{ar ? 'انضم كفنان' : 'Join as an artist'}</span>
             <ArrowUpLeft size={17} aria-hidden="true" />
@@ -712,17 +719,48 @@ export function MagicPathHomeBottomPlayer({
   );
 }
 
-export function OddioMobileDock({ locale, user, podcastMode = false }: ChromeProps & { podcastMode?: boolean }) {
+export function OddioMobileDock({
+  locale,
+  user,
+  podcastMode = false,
+}: ChromeProps & { podcastMode?: boolean }) {
   const pathname = usePathname();
   const ar = locale === 'ar';
   const items = [
     { path: podcastMode ? '/podcasts' : '', icon: Home, label: ar ? 'الرئيسية' : 'Home' },
     { path: '/search', icon: Search, label: ar ? 'بحث' : 'Search' },
-    { path: podcastMode ? '/podcasts/following' : '/library', icon: Heart, label: ar ? 'مكتبتي' : 'Library' },
-    { path: user ? '/settings' : '/login', icon: Settings, label: ar ? 'حسابي' : 'Account' },
+    {
+      path: podcastMode ? '/podcasts/following' : '/library',
+      icon: Heart,
+      label: ar ? 'مكتبتي' : 'Library',
+    },
+    {
+      path: user ? '/settings' : '/login',
+      icon: Settings,
+      label: ar ? 'حسابي' : 'Account',
+    },
   ];
-  return <nav className="oddio-lime-dock" aria-label={ar ? 'التنقل السريع' : 'Quick navigation'}>{items.map(({path,icon:Icon,label}) => {
-    const active = pathname === '/' + locale + path || (!path && pathname === '/' + locale + '/');
-    return <ShellLink key={path} href={'/' + locale + path} aria-label={label} aria-current={active ? 'page' : undefined} title={label}><Icon size={22} aria-hidden="true" /><span className="sr-only">{label}</span></ShellLink>;
-  })}</nav>;
+  return (
+    <nav
+      className="oddio-lime-dock"
+      aria-label={ar ? 'التنقل السريع' : 'Quick navigation'}
+    >
+      {items.map(({ path, icon: Icon, label }) => {
+        const active =
+          pathname === '/' + locale + path || (!path && pathname === '/' + locale + '/');
+        return (
+          <ShellLink
+            key={path}
+            href={'/' + locale + path}
+            aria-label={label}
+            aria-current={active ? 'page' : undefined}
+            title={label}
+          >
+            <Icon size={22} aria-hidden="true" />
+            <span className="sr-only">{label}</span>
+          </ShellLink>
+        );
+      })}
+    </nav>
+  );
 }

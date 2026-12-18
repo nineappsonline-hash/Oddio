@@ -188,7 +188,9 @@ export function AppShell({
           {useMagicPathShell && !staffMode ? (
             <MagicPathHomeBottomPlayer locale={locale} podcastMode={podcastMode} />
           ) : null}
-          {useMagicPathShell && !staffMode && !accountMode ? <OddioMobileDock locale={locale} user={user} podcastMode={podcastMode} /> : null}
+          {useMagicPathShell && !staffMode && !accountMode ? (
+            <OddioMobileDock locale={locale} user={user} podcastMode={podcastMode} />
+          ) : null}
           <DeferredFullPlayer />
           {!useMagicPathShell ? <MobileNav /> : null}
           {user ? (

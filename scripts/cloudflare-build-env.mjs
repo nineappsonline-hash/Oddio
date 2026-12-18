@@ -3,12 +3,15 @@
 // never written to wrangler.jsonc or committed to Git.
 import fs from 'node:fs';
 
-const path = process.env.ODDIO_WRANGLER_CONFIG === 'oddio-account'
-  ? 'apps/web/wrangler.oddio-account.jsonc'
-  : 'apps/web/wrangler.jsonc';
+const path =
+  process.env.ODDIO_WRANGLER_CONFIG === 'oddio-account'
+    ? 'apps/web/wrangler.oddio-account.jsonc'
+    : 'apps/web/wrangler.jsonc';
 const source = fs.readFileSync(path, 'utf8');
-if (!source.includes('"name": "oddio-staging"') &&
-    !source.includes('"name": "oddio-migration-staging"')) {
+if (
+  !source.includes('"name": "oddio-staging"') &&
+  !source.includes('"name": "oddio-migration-staging"')
+) {
   throw new Error('Refusing to modify a non-staging Worker config');
 }
 if (source.includes('"routes"') || source.includes('"route"')) {
@@ -26,4 +29,7 @@ for (const key of publicVars) {
   next = next.replace('  "vars": {\n', '  "vars": {\n' + entry);
 }
 fs.writeFileSync(path, next);
-console.log('Prepared staging public configuration:', publicVars.filter(k => !!process.env[k]).join(', ') || 'none');
+console.log(
+  'Prepared staging public configuration:',
+  publicVars.filter((k) => !!process.env[k]).join(', ') || 'none',
+);

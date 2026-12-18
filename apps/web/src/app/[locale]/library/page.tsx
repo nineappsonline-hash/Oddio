@@ -56,7 +56,8 @@ export default async function LibraryPage({
     redirect(`/${locale}/login?next=${encodeURIComponent(`/${locale}/library`)}`);
   const viewer = { userId: user.id, roles: user.roles };
   const [snapshot, contentLanguage] = await Promise.all([
-    demoMode ? readDb() : loadDbFromSupabase(), getContentLanguagePreference(),
+    demoMode ? readDb() : loadDbFromSupabase(),
+    getContentLanguagePreference(),
   ]);
   const db = filterMusicDb(snapshot, contentLanguage);
   const library = getLibraryData(db, viewer);

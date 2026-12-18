@@ -8,14 +8,14 @@ Using source `gclef-cmu/freetzan` with individual commercial and derivative perm
 and either CC-BY or CC0 source URLs, evaluated **MusicNN** embeddings
 against Oddio's 14-value acoustic DSP descriptor:
 
-| Metric | DSP | MusicNN |
-|---|---:|---:|
-| Training tracks | 16 | 16 |
-| Artist-disjoint heldout tracks | 4 | 4 |
-| Classes | Hip-Hop / Classical | Hip-Hop / Classical |
-| Training-only leave-one-artist-out CV | 14/16 | 14/16 |
-| Final holdout correct | 2/4 | 4/4 |
-| Final holdout accuracy | 50% | 100% |
+| Metric                                |                 DSP |             MusicNN |
+| ------------------------------------- | ------------------: | ------------------: |
+| Training tracks                       |                  16 |                  16 |
+| Artist-disjoint heldout tracks        |                   4 |                   4 |
+| Classes                               | Hip-Hop / Classical | Hip-Hop / Classical |
+| Training-only leave-one-artist-out CV |               14/16 |               14/16 |
+| Final holdout correct                 |                 2/4 |                 4/4 |
+| Final holdout accuracy                |                 50% |                100% |
 
 **Caution:** 4/4 on two widely separated genres is not evidence of a general
 100% genre classifier. More classes, thousands of rights-cleared recordings and
@@ -56,7 +56,6 @@ candidate also needs final recording-level rights verification.
 - [Successful 3,000-row curation](https://github.com/nineappsonline-hash/Oddio/actions/runs/47330698282)
 - 211-track candidate metadata saved in workflow artifacts for 14 days.
 
-
 - Sampled source audit:
   https://github.com/nineappsonline-hash/Oddio/actions/runs/47329554956
 - Curation script: `scripts/curate-fma-genre-data.py`
@@ -90,7 +89,6 @@ The website currently retains the manual genre/mood workflow and does not run
 this experimental model on user uploads. The model comparison was performed
 in isolated GitHub Actions with no production credentials.
 
-
 ## Expanded FMA audit — complete (7,916 actual source rows)
 
 The original ~7,920-row count was an approximation; the dataset has **7,916**
@@ -100,14 +98,14 @@ mistaking numeric class IDs for permission. Result: **884 candidate recordings**
 whose metadata declares CC BY or CC0 and positive commercial + derivative flags.
 No audio was downloaded for this full-corpus audit.
 
-| Genre | Candidate recordings | Distinct artists |
-|---|---:|---:|
-| Hip-Hop | 169 | 24 |
-| Electronic | 123 | 36 |
-| Rap | 102 | 11 |
-| Experimental | 48 | 22 |
-| Rock | 40 | 11 |
-| Folk | 76 | 10 |
+| Genre        | Candidate recordings | Distinct artists |
+| ------------ | -------------------: | ---------------: |
+| Hip-Hop      |                  169 |               24 |
+| Electronic   |                  123 |               36 |
+| Rap          |                  102 |               11 |
+| Experimental |                   48 |               22 |
+| Rock         |                   40 |               11 |
+| Folk         |                   76 |               10 |
 
 **Ten classes** had at least twenty candidate recordings and eight distinct
 artists. Per-track provenance and original recording rights still require
@@ -169,7 +167,6 @@ also be fully licensed before any commercial deployment.
 Do not scrape restricted recordings or infer a commercial grant from a CC
 license on collection metadata alone. Current manual artist-selected Genre/Mood
 remain the authoritative tags.
-
 
 ## FMA Full source feasibility (additional metadata-only research)
 

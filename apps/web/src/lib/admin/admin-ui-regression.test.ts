@@ -39,7 +39,9 @@ describe('Oddio admin interface safety regressions', () => {
     expectCode(shell).toContain('const staffMode = adminMode || studioMode;');
     expectCode(shell).toContain('staffMode ? null : accountMode');
     expectCode(shell).toContain("'admin-live-workspace'");
-    expectCode(shell).toContain("const workspace = studioMode ? 'studio' : adminMode ? 'admin' : 'account';");
+    expectCode(shell).toContain(
+      "const workspace = studioMode ? 'studio' : adminMode ? 'admin' : 'account';",
+    );
     expectCode(shell).toContain('workspace={workspace}');
     expectCode(shell).toContain(
       '<MagicPathHomeBottomPlayer locale={locale} podcastMode={podcastMode} />',

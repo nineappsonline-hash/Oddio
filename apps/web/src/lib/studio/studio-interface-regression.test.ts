@@ -36,7 +36,9 @@ describe('Creator workspace visual shell integration', () => {
     expectCode(shell).toContain('const staffMode = adminMode || studioMode;');
     expectCode(shell).toContain('staffMode ? null');
     expectCode(shell).toContain('studio-live-workspace');
-    expectCode(shell).toContain("const workspace = studioMode ? 'studio' : adminMode ? 'admin' : 'account';");
+    expectCode(shell).toContain(
+      "const workspace = studioMode ? 'studio' : adminMode ? 'admin' : 'account';",
+    );
     expectCode(shell).toContain('workspace={workspace}');
     expectCode(shell).toContain('studio-player-dock');
     expectCode(shell).toContain('!staffMode');

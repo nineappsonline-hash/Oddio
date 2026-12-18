@@ -197,9 +197,7 @@ export function getHomeData(db: DemoDb, viewer: Viewer, now = new Date()): HomeD
     .filter((slot) => slot.slot === 'hero' && slot.entityType === 'track')
     .sort((a, b) => a.rank - b.rank)
     .find((slot) => listableById.has(slot.entityId));
-  const hero = heroSlot
-    ? (listableById.get(heroSlot.entityId) ?? null)
-    : null;
+  const hero = heroSlot ? (listableById.get(heroSlot.entityId) ?? null) : null;
   const editorialIds = db.featuredSlots
     .filter(isActive)
     .filter((slot) => slot.slot === 'editorial' && slot.entityType === 'track')
@@ -224,7 +222,8 @@ export function getHomeData(db: DemoDb, viewer: Viewer, now = new Date()): HomeD
     counts.set(id, (counts.get(id) ?? 0) + 1);
   for (const track of listable) {
     increment(artistCounts, track.artistId);
-    for (const id of new Set(track.genreIds ?? [track.genreId])) increment(genreCounts, id);
+    for (const id of new Set(track.genreIds ?? [track.genreId]))
+      increment(genreCounts, id);
     for (const id of new Set(track.moodIds)) increment(moodCounts, id);
   }
   for (const follow of db.artistFollows) increment(followerCounts, follow.artistId);
@@ -301,8 +300,12 @@ export function searchCatalog(
   const listable = listableTracks(db, viewer, now);
   const artistById = new Map(db.artists.map((artist) => [artist.id, artist]));
 
-  const genreRecord = query.genre ? db.genres.find((item) => item.slug === query.genre) : undefined;
-  const moodRecord = query.mood ? db.moods.find((item) => item.slug === query.mood) : undefined;
+  const genreRecord = query.genre
+    ? db.genres.find((item) => item.slug === query.genre)
+    : undefined;
+  const moodRecord = query.mood
+    ? db.moods.find((item) => item.slug === query.mood)
+    : undefined;
   const matches = (haystack: string): boolean => matchesMusicSearch(haystack, tokens);
 
   let tracks = listable.filter((track) => {
@@ -432,36 +435,43 @@ export function getCharts(db: DemoDb, viewer: Viewer, query: ChartQuery): ChartP
     : null;
   const filtered = listable.filter((track) => {
     if (query.country && track.countryCode !== query.country) return false;
-    if (
-      genreId &&
-      !(
-        track.genreIds?.includes(genreId) ??
-        track.genreId === genreId
-      )
-    )
+    if (genreId && !(track.genreIds?.includes(genreId) ?? track.genreId === genreId))
       return false;
     return true;
   });
   const days = query.period === 'daily' ? 1 : query.period === 'weekly' ? 7 : 30;
   const cutoff = now.getTime() - days * 86400000;
   const eligible = new Set(filtered.map((track) => track.id));
-  const sessionOwners = new Map(db.playbackSessions.map((session) => [
-    session.id,
-    session.userId ? 'user:' + session.userId :
-      session.anonymousSessionHash ? 'anonymous:' + session.anonymousSessionHash : 'session:' + session.id,
-  ]));
+  const sessionOwners = new Map(
+    db.playbackSessions.map((session) => [
+      session.id,
+      session.userId
+        ? 'user:' + session.userId
+        : session.anonymousSessionHash
+          ? 'anonymous:' + session.anonymousSessionHash
+          : 'session:' + session.id,
+    ]),
+  );
   const counts = new Map<string, { sessions: Set<string>; listeners: Set<string> }>();
   for (const event of db.playbackEvents) {
-    if (event.eventType !== 'qualified' || !event.qualified || !eligible.has(event.trackId)) continue;
+    if (
+      event.eventType !== 'qualified' ||
+      !event.qualified ||
+      !eligible.has(event.trackId)
+    )
+      continue;
     const occurred = Date.parse(event.occurredAt);
-    if (!Number.isFinite(occurred) || occurred < cutoff || occurred > now.getTime()) continue;
+    if (!Number.isFinite(occurred) || occurred < cutoff || occurred > now.getTime())
+      continue;
     let point = counts.get(event.trackId);
     if (!point) {
       point = { sessions: new Set(), listeners: new Set() };
       counts.set(event.trackId, point);
     }
     point.sessions.add(event.sessionId);
-    point.listeners.add(sessionOwners.get(event.sessionId) ?? 'session:' + event.sessionId);
+    point.listeners.add(
+      sessionOwners.get(event.sessionId) ?? 'session:' + event.sessionId,
+    );
   }
   const points = Array.from(counts, ([trackId, point]) => ({
     trackId,

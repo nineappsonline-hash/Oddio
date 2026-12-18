@@ -59,7 +59,11 @@ export async function getSessionUser(): Promise<SessionUser | null> {
 
   const [{ data: profile }, { data: roles }, { data: artists }, { data: approved }] =
     await Promise.all([
-      supabase.from('profiles').select('handle,display_name,avatar_key,locale,country').eq('id', user.id).maybeSingle(),
+      supabase
+        .from('profiles')
+        .select('handle,display_name,avatar_key,locale,country')
+        .eq('id', user.id)
+        .maybeSingle(),
       supabase.from('staff_roles').select('role').eq('user_id', user.id),
       supabase.from('artists').select('id').eq('owner_user_id', user.id),
       supabase

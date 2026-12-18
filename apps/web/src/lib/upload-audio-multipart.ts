@@ -2,7 +2,10 @@
 
 import { apiRequest } from '@/lib/client-api';
 import { uploadAudioWithProgress } from '@/lib/upload-audio-progress';
-import { R2_MULTIPART_THRESHOLD, R2_UPLOAD_PART_BYTES } from '@/lib/storage/multipart-parts';
+import {
+  R2_MULTIPART_THRESHOLD,
+  R2_UPLOAD_PART_BYTES,
+} from '@/lib/storage/multipart-parts';
 
 const DRAFT_KEY = 'oddio-multipart-v1';
 export const MULTIPART_THRESHOLD = R2_MULTIPART_THRESHOLD;

@@ -54,15 +54,22 @@ export default async function ChartsPage({
     limit: 50,
   });
   const query = parsed.success ? parsed.data : chartQuery.parse({});
-  const [viewer, contentLanguage] = await Promise.all([getViewer(), getContentLanguagePreference()]);
+  const [viewer, contentLanguage] = await Promise.all([
+    getViewer(),
+    getContentLanguagePreference(),
+  ]);
   const db = filterMusicDb(
     demoMode ? readDb() : await loadDbFromSupabase(),
     contentLanguage,
   );
   const data = getCharts(db, viewer, query);
   const availableTracks = listableTracks(db, viewer);
-  const availableGenreIds = new Set(availableTracks.flatMap((track) => track.genreIds ?? [track.genreId]));
-  const genres = db.genres.filter((genre) => genre.active && availableGenreIds.has(genre.id));
+  const availableGenreIds = new Set(
+    availableTracks.flatMap((track) => track.genreIds ?? [track.genreId]),
+  );
+  const genres = db.genres.filter(
+    (genre) => genre.active && availableGenreIds.has(genre.id),
+  );
   const queue = data.entries.map((entry) => entry.track);
   const genreLabel = (genre: { labelEn: string; labelAr: string }) =>
     locale === 'ar' ? genre.labelAr : genre.labelEn;
@@ -165,7 +172,11 @@ export default async function ChartsPage({
           ))}
         </div>
       )}
-      <p className="mt-4 text-xs text-muted">{locale === 'ar' ? 'الترتيب مبني على الاستماعات المؤهلة المسجلة خلال الفترة المختارة.' : 'Rankings use recorded qualified plays within the selected rolling period.'}</p>
+      <p className="mt-4 text-xs text-muted">
+        {locale === 'ar'
+          ? 'الترتيب مبني على الاستماعات المؤهلة المسجلة خلال الفترة المختارة.'
+          : 'Rankings use recorded qualified plays within the selected rolling period.'}
+      </p>
     </div>
   );
 }
