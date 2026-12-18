@@ -33,7 +33,7 @@ describe('Oddio Account Center production integration', () => {
     expectCode(shell).toContain('pathname === `/${locale}/settings`');
     expectCode(shell).toContain('<AccountSidebar locale={locale} user={user} />');
     expectCode(shell).toContain(
-      '<AccountHeader locale={locale} user={user} contentLanguage={contentLanguage} />',
+      '<AccountHeader locale={locale} user={user} contentLanguage={contentLanguage} workspace={workspace} />',
     );
     expectCode(shell).toContain(
       '<MagicPathHomeBottomPlayer locale={locale} podcastMode={podcastMode} />',
@@ -64,14 +64,14 @@ describe('Oddio Account Center production integration', () => {
     expectCode(logout).toContain('window.location.assign');
   });
 
-  it('keeps shortcuts permission-aware and palette midnight violet', () => {
+  it('keeps shortcuts permission-aware and uses the shared charcoal palette', () => {
     const tabs = read('components/settings/AccountSections.tsx');
     const sidebar = read('components/settings/AccountChrome.tsx');
     const style = read('components/layout/magicpath-home-shell.css');
     expectCode(tabs).toContain('user.isArtistManager');
     expectCode(tabs).toContain("['admin','super_admin','moderator'].includes(role)");
-    expectCode(sidebar).toContain('bg-[#202035]');
+    expectCode(sidebar).toContain('bg-surface');
     expectCode(style).toContain('.ac-live-workspace');
-    expectCode(style).toContain('background: #15151f');
+    expectCode(style).toContain('background: #111416');
   });
 });
