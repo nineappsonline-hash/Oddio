@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Locale } from '@ai-music/contracts';
 import { chartQuery } from '@ai-music/contracts';
-import { getCharts, getHomeData } from '@/lib/data/queries';
+import { getCharts, listableTracks } from '@/lib/data/queries';
 import { readDb } from '@/lib/data/db';
 import { loadDbFromSupabase } from '@/lib/data/supabase-store';
 import { demoMode } from '@/lib/env';
@@ -54,14 +54,15 @@ export default async function ChartsPage({
     limit: 50,
   });
   const query = parsed.success ? parsed.data : chartQuery.parse({});
-  const viewer = await getViewer();
-  const contentLanguage = await getContentLanguagePreference();
+  const [viewer, contentLanguage] = await Promise.all([getViewer(), getContentLanguagePreference()]);
   const db = filterMusicDb(
     demoMode ? readDb() : await loadDbFromSupabase(),
     contentLanguage,
   );
   const data = getCharts(db, viewer, query);
-  const home = getHomeData(db, viewer);
+  const availableTracks = listableTracks(db, viewer);
+  const availableGenreIds = new Set(availableTracks.flatMap((track) => track.genreIds ?? [track.genreId]));
+  const genres = db.genres.filter((genre) => genre.active && availableGenreIds.has(genre.id));
   const queue = data.entries.map((entry) => entry.track);
   const genreLabel = (genre: { labelEn: string; labelAr: string }) =>
     locale === 'ar' ? genre.labelAr : genre.labelEn;
@@ -118,7 +119,7 @@ export default async function ChartsPage({
             className="input ms-2 h-9"
           >
             <option value="">{t('charts.global')}</option>
-            {home.genres.map((genre) => (
+            {genres.map((genre) => (
               <option key={genre.id} value={genre.slug}>
                 {genreLabel(genre)}
               </option>
@@ -164,7 +165,7 @@ export default async function ChartsPage({
           ))}
         </div>
       )}
-      <p className="mt-4 text-xs text-muted">{t('charts.editorialNote')}</p>
+      <p className="mt-4 text-xs text-muted">{locale === 'ar' ? 'الترتيب مبني على الاستماعات المؤهلة المسجلة خلال الفترة المختارة.' : 'Rankings use recorded qualified plays within the selected rolling period.'}</p>
     </div>
   );
 }
