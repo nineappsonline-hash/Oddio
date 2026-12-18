@@ -27,6 +27,7 @@ import { Logo } from '@/components/layout/BrandLogo';
 import { LogoutButton } from '@/components/layout/LogoutButton';
 import { ExperienceSwitcher } from '@/components/layout/ExperienceSwitcher';
 import type { ContentLanguagePreference } from '@/lib/content-language';
+import './account-chrome.css';
 
 const groups = [
   {
@@ -72,6 +73,13 @@ export function AccountSidebar({
     document.addEventListener('keydown', close);
     return () => document.removeEventListener('keydown', close);
   }, [open]);
+
+  useEffect(() => {
+    const workspace = document.querySelector<HTMLElement>('.ac-live-workspace');
+    if (!workspace) return;
+    workspace.style.setProperty('--account-sidebar-width', compact ? '82px' : '224px');
+    return () => workspace.style.removeProperty('--account-sidebar-width');
+  }, [compact, pathname]);
 
   const content = (
     <>
@@ -218,13 +226,7 @@ export function AccountSidebar({
           </aside>
         </div>
       ) : null}
-      <style jsx global>{`
-        @media (min-width: 1024px) {
-          .ac-live-workspace {
-            padding-inline-start: ${compact ? '82px' : '224px'} !important;
-          }
-        }
-      `}</style>
+
     </>
   );
 }
