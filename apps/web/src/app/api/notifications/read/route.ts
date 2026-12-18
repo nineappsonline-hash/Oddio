@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { mutateDb } from '@/lib/data/db';
+import { mutateRuntimeDb } from '@/lib/data/runtime-store';
 import { markNotificationsRead } from '@/lib/data/mutations';
 import {
   assertSameOrigin,
@@ -17,8 +17,8 @@ export async function POST(request: Request) {
   try {
     assertSameOrigin(request);
     const user = await requireUser();
-    const input = await parseBody(request, schema).catch(() => ({ ids: undefined }));
-    mutateDb((db) => markNotificationsRead(db, user.id, input.ids));
+    const input = await parseBody(request, schema);
+    await mutateRuntimeDb((db) => markNotificationsRead(db, user.id, input.ids));
     return jsonOk({ ok: true });
   } catch (error) {
     return jsonError(error);
