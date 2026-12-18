@@ -6,7 +6,7 @@
   padding-inline-end: 242px !important;
   padding-bottom: 106px;
   background:
-    radial-gradient(ellipse at 30% 0, rgba(38, 39, 41, 0.23), transparent 44%), #171626;
+    radial-gradient(ellipse at 30% 0, rgba(38, 39, 41, 0.23), transparent 44%), #15191b;
 }
 .mp2-workspace .oddio-main-content {
   max-width: 1450px;
@@ -25,7 +25,7 @@
   flex-direction: column;
   padding: 29px 14px 20px;
   border-inline-end: 1px solid rgba(70, 71, 73, 0.25);
-  background: linear-gradient(163deg, #191828, #171726 64%, #171626);
+  background: linear-gradient(163deg, #191828, #171726 64%, #15191b);
   color: #b9babc;
 }
 .mp2-sidebar-brand {
@@ -39,7 +39,7 @@
   max-width: 156px;
 }
 .mp2-sidebar-heading {
-  color: #6c6d6f;
+  color: #a3afb2;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.07em;
@@ -60,7 +60,7 @@
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
-  color: #898a8c;
+  color: #a3afb2;
   transition:
     background 0.2s ease,
     color 0.2s ease;
@@ -122,7 +122,7 @@
   border-top: 1px solid rgba(123, 124, 126, 0.17);
 }
 .mp2-sidebar-footer a {
-  color: #7b7c7e;
+  color: #a3afb2;
   display: flex;
   align-items: center;
   gap: 11px;
@@ -196,7 +196,7 @@
   font-size: 12px;
 }
 .mp2-search input::placeholder {
-  color: #6f7072;
+  color: #a3afb2;
 }
 .mp2-search kbd {
   font-size: 10px;
@@ -273,7 +273,7 @@
 .mp2-listening-meta > span {
   font-size: 10px;
   letter-spacing: 0.1em;
-  color: #6f7072;
+  color: #a3afb2;
   font-weight: 900;
 }
 .mp2-listening-meta strong {
@@ -283,7 +283,7 @@
 }
 .mp2-listening-meta small {
   font-size: 12px;
-  color: #7b7c7e;
+  color: #a3afb2;
 }
 .mp2-listening-idle {
   min-height: 240px;
@@ -734,29 +734,29 @@
 /* Graphite Blue: blue only for navigation, controls, focus and microcopy. */
 .mp2-sidebar-heading,
 .mp2-listening-meta > span {
-  color: #cbd551;
+  color: #78a8ad;
 }
 .mp2-nav-active,
 .mp2-nav-item[aria-current='page'] {
   background: linear-gradient(110deg, rgba(8, 76, 97, 0.45), rgba(32, 38, 46, 0.9));
-  box-shadow: inset 3px 0 0 #d0fa52;
+  box-shadow: inset 3px 0 0 #78a8ad;
   color: #f7faff;
 }
 [dir='rtl'] .mp2-nav-active,
 [dir='rtl'] .mp2-nav-item[aria-current='page'] {
-  box-shadow: inset -3px 0 0 #d0fa52;
+  box-shadow: inset -3px 0 0 #78a8ad;
 }
 .mp2-nav-active svg,
 .mp2-sidebar-footer a:hover,
 .mp2-queue-item:hover svg {
-  color: #cbd551;
+  color: #78a8ad;
 }
 .mp2-nav-item:hover,
 .mp2-nav-item:focus-visible {
   background: rgba(8, 76, 97, 0.18);
 }
 .mp2-search:focus-within {
-  border-color: #d0fa52;
+  border-color: #78a8ad;
   box-shadow: 0 0 0 3px rgba(69, 130, 143, 0.13);
 }
 .mp2-search input {
@@ -769,7 +769,7 @@
 .mp2-artist-cta > svg:first-child,
 .mp2-listening h2 svg,
 .mp2-listening-discover {
-  color: #cbd551;
+  color: #78a8ad;
 }
 .mp2-listening-cover {
   border-color: #333057;
@@ -779,42 +779,42 @@
   border-color: rgba(74, 120, 130, 0.4);
 }
 .mp2-queue-item:hover {
-  background: #2c2a4a;
+  background: #263438;
   border-color: #c2cc4d;
 }
 .mp2-header-account {
-  background: #d0fa52;
+  background: #78a8ad;
   border-color: #c4ce4e;
   color: #f8fbff;
 }
 .mp2-player-controls > button.mp2-main-play {
-  background: linear-gradient(135deg, #d0fa52, #2c2a4a);
+  background: linear-gradient(135deg, #78a8ad, #263438);
   color: #f8fbff;
   box-shadow: 0 3px 16px rgba(8, 76, 97, 0.22) !important;
 }
 .mp2-player-controls > button.mp2-active {
-  color: #cbd551;
+  color: #78a8ad;
 }
 .mp2-player-controls > button:hover {
-  background: #2c2a4a;
+  background: #263438;
 }
 .mp2-mobile-menu-trigger {
-  border-color: #bbc549;
+  border-color: #427f87;
 }
 .mp2-player :focus-visible,
 .mp2-header :focus-visible,
 .mp2-sidebar :focus-visible {
-  outline-color: #cbd551;
+  outline-color: #78a8ad;
 }
 
 /* Deep Blue transport buttons: keep glyphs white on cobalt. */
 .mp2-player-controls > button.mp2-main-play {
-  background: linear-gradient(135deg, #d0fa52, #2c2a4a);
+  background: linear-gradient(135deg, #78a8ad, #263438);
   color: #fff;
   box-shadow: 0 3px 14px rgba(22, 66, 73, 0.2) !important;
 }
 .mp2-header-account {
-  background: #d0fa52;
+  background: #78a8ad;
   border-color: #c4ce4e;
   color: #fff;
 }
@@ -823,12 +823,12 @@
 .mp2-nav-active,
 .mp2-nav-item[aria-current='page'] {
   background: linear-gradient(110deg, rgba(8, 76, 97, 0.55), rgba(28, 38, 42, 0.92));
-  box-shadow: inset 3px 0 0 #d0fa52;
+  box-shadow: inset 3px 0 0 #78a8ad;
   color: #f7fafb;
 }
 [dir='rtl'] .mp2-nav-active,
 [dir='rtl'] .mp2-nav-item[aria-current='page'] {
-  box-shadow: inset -3px 0 0 #d0fa52;
+  box-shadow: inset -3px 0 0 #78a8ad;
 }
 .mp2-nav-active svg,
 .mp2-sidebar-heading,
@@ -836,12 +836,12 @@
   color: #d0da54;
 }
 .mp2-player-controls > button.mp2-main-play {
-  background: linear-gradient(135deg, #d0fa52, #2c2a4a);
+  background: linear-gradient(135deg, #78a8ad, #263438);
   color: #fff;
   box-shadow: 0 3px 13px rgba(0, 0, 0, 0.25) !important;
 }
 .mp2-header-account {
-  background: #d0fa52;
+  background: #78a8ad;
   border-color: #c1cb4c;
   color: white;
 }
@@ -901,16 +901,16 @@
   color: #b7c6cf;
 }
 .mp2-player-controls > button.mp2-active {
-  color: #d9e358;
+  color: #78a8ad;
 }
 .mp2-player-controls > button.mp2-main-play {
-  background: linear-gradient(135deg, #d0fa52, #2c2a4a);
+  background: linear-gradient(135deg, #78a8ad, #263438);
   color: #fff;
-  border: 1px solid #cbd551;
+  border: 1px solid #78a8ad;
   box-shadow: 0 3px 14px rgba(0, 0, 0, 0.35) !important;
 }
 .mp2-player-controls > button.mp2-main-play:hover:not(:disabled) {
-  background: linear-gradient(135deg, #e0ff85, #d0fa52);
+  background: linear-gradient(135deg, #a0c4c8, #78a8ad);
   color: #fff;
 }
 .mp2-player button:focus-visible {
@@ -994,7 +994,7 @@
     width: 46px;
     height: 46px;
     border: 1px solid rgba(145, 202, 217, 0.75);
-    background: #d0fa52;
+    background: #78a8ad;
     box-shadow: 0 5px 20px rgba(8, 76, 97, 0.35) !important;
   }
   .mp2-player-main [role='slider'] {
@@ -1016,7 +1016,7 @@
   padding-inline-start: 224px !important;
   padding-inline-end: 0 !important;
   padding-bottom: 105px;
-  background: #131321;
+  background: #111416;
   color: #edf1f3;
 }
 .ac-live-workspace .ac-main-content {
@@ -1037,8 +1037,8 @@
 }
 .ac-live-workspace .ac-live-account input:focus-visible,
 .ac-live-workspace .ac-live-account select:focus-visible {
-  border-color: #cad451;
-  outline-color: #cad451;
+  border-color: #78a8ad;
+  outline-color: #78a8ad;
 }
 .ac-live-workspace .ac-live-account input:disabled {
   background: #151626;
@@ -1047,12 +1047,12 @@
   -webkit-text-fill-color: #829199;
 }
 .ac-live-workspace .ac-live-account button[type='submit'] {
-  background: #d0fa52;
+  background: #78a8ad;
   border: 1px solid #c1cb4c;
   color: white;
 }
 .ac-live-workspace .ac-live-account button[type='submit']:hover {
-  background: #e0ff85;
+  background: #a0c4c8;
 }
 .ac-live-workspace .ac-live-account .card {
   border-color: #23243b;
@@ -1060,7 +1060,7 @@
   box-shadow: none;
 }
 .ac-live-workspace .oddio-footer {
-  background: #131321;
+  background: #111416;
 }
 @media (max-width: 1023px) {
   .ac-live-workspace {
@@ -1083,7 +1083,7 @@
   min-height: 100vh;
   padding-inline: 0 !important;
   padding-bottom: 110px;
-  background: #131321;
+  background: #111416;
   color: #ecf2f4;
 }
 .admin-live-workspace .admin-live-content {
@@ -1121,7 +1121,7 @@
 /* Oddio operations palette: neutral matte black with restrained deep petroleum.
    Scope exclusively to Admin so player, public music, and creator styles stay intact. */
 .admin-live-workspace {
-  background: #131321;
+  background: #111416;
 }
 .admin-live-workspace .admin-console-shell {
   background: #151625;
@@ -1153,7 +1153,7 @@
 }
 .admin-live-workspace .admin-console-shell [aria-current='page'] {
   background: #19223b;
-  border-color: #bbc549;
+  border-color: #427f87;
   color: #f2f8fa;
 }
 .admin-live-workspace .admin-console-shell [aria-current='page'] svg {
@@ -1170,7 +1170,7 @@
   z-index: 5;
   width: 100%;
   padding: 10px clamp(14px, 2.1vw, 38px) 0;
-  background: #131321;
+  background: #111416;
 }
 .admin-live-workspace .admin-player-dock .mp2-player {
   position: relative;
@@ -1197,8 +1197,8 @@
   height: 40px;
   min-width: 40px;
   min-height: 40px;
-  border-color: #c3cd4d;
-  background: #d0fa52;
+  border-color: #427f87;
+  background: #78a8ad;
   box-shadow: none !important;
 }
 .admin-live-workspace .admin-player-dock .mp2-player-track-name strong {
@@ -1245,7 +1245,7 @@
   min-height: 100vh;
   padding-inline: 0 !important;
   padding-bottom: 24px;
-  background: #131321;
+  background: #111416;
   color: #edf2f4;
 }
 .studio-live-workspace .studio-live-content {
@@ -1274,12 +1274,12 @@
   color: #eef4f6;
 }
 .studio-live-workspace .studio-shell :is(input, select, textarea):focus-visible {
-  border-color: #cad451;
-  outline-color: #cad451;
+  border-color: #78a8ad;
+  outline-color: #78a8ad;
 }
 .studio-live-workspace .studio-shell [aria-current='page'] {
   background: #19223b;
-  border-color: #bbc549;
+  border-color: #427f87;
   color: #f2f8fa;
 }
 .studio-live-workspace .studio-player-dock {
@@ -1287,7 +1287,7 @@
   z-index: 5;
   width: 100%;
   padding: 10px clamp(14px, 2.1vw, 38px) 0;
-  background: #131321;
+  background: #111416;
 }
 .studio-live-workspace .studio-player-dock .mp2-player {
   position: relative;
@@ -1314,8 +1314,8 @@
   height: 40px;
   min-width: 40px;
   min-height: 40px;
-  border-color: #c3cd4d;
-  background: #d0fa52;
+  border-color: #427f87;
+  background: #78a8ad;
   box-shadow: none !important;
 }
 @media (max-width: 640px) {
@@ -1364,7 +1364,7 @@
   gap: 9px;
 }
 .mp2-sidebar .mp2-creator-kicker {
-  color: #d1db54;
+  color: #78a8ad;
   letter-spacing: .13em;
   font-size: 10px;
   line-height: 1.4;
@@ -1397,11 +1397,11 @@
   transition: background .16s ease, border-color .16s ease;
 }
 .mp2-sidebar .mp2-creator-button:hover {
-  background: #e2ec5d;
-  border-color: #e2ec5d;
+  background: #a0c4c8;
+  border-color: #a0c4c8;
 }
 .mp2-sidebar .mp2-creator-button:focus-visible {
-  outline: 2px solid #dce659;
+  outline: 2px solid #78a8ad;
   outline-offset: 3px;
 }
 .mp2-sidebar .mp2-creator-button svg { flex-shrink: 0; }
@@ -1409,7 +1409,7 @@
   .mp2-sidebar .mp2-creator-button { transition: none; }
 }
 
-.oddio-lime-dock{display:none}@media(max-width:1023px){.oddio-lime-dock{display:flex;position:fixed;z-index:81;bottom:calc(8px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(92vw,360px);height:60px;align-items:center;justify-content:space-evenly;gap:8px;background:#25253e;border:1px solid #444464;border-radius:999px;box-shadow:0 8px 30px #0008;padding:5px 12px}.oddio-lime-dock a{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#343353;color:#e3e2f6;flex-shrink:0}.oddio-lime-dock a[aria-current="page"]{background:#d0fa52;color:#15151f}.mp2-workspace:has(~ .oddio-lime-dock){padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}body:has(.oddio-lime-dock) .mp2-player{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}body:has(.oddio-lime-dock) .mp2-player-volume-mobile{display:none!important}.mp2-header .mp2-header-actions> :first-child{display:flex}.mp2-header-history{display:none}}
-.ac-live-workspace {background:#15151f;}
+.oddio-lime-dock{display:none}@media(max-width:1023px){.oddio-lime-dock{display:flex;position:fixed;z-index:81;bottom:calc(8px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(92vw,360px);height:60px;align-items:center;justify-content:space-evenly;gap:8px;background:#25253e;border:1px solid #39464a;border-radius:999px;box-shadow:0 8px 30px #0008;padding:5px 12px}.oddio-lime-dock a{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#252d30;color:#e3e2f6;flex-shrink:0}.oddio-lime-dock a[aria-current="page"]{background:#78a8ad;color:#111416}.mp2-workspace:has(~ .oddio-lime-dock){padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}body:has(.oddio-lime-dock) .mp2-player{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}body:has(.oddio-lime-dock) .mp2-player-volume-mobile{display:none!important}.mp2-header .mp2-header-actions> :first-child{display:flex}.mp2-header-history{display:none}}
+.ac-live-workspace {background:#111416;}
 
 .oddio-arc-progress{display:none}@media(max-width:1023px){.oddio-arc-progress{display:block;height:26px;margin:0 12px -2px;pointer-events:none}.oddio-arc-progress svg{width:100%;height:100%;overflow:visible}.oddio-reference-player .oddio-mobile-playback-controls{grid-template-columns:repeat(5,minmax(0,1fr));justify-items:center}.oddio-reference-player .oddio-player-primary-play{max-width:100%;aspect-ratio:1}.oddio-reference-player .oddio-player-transport{padding-top:6px}}@media(max-height:720px){.oddio-arc-progress{display:none}}
