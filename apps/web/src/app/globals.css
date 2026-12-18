@@ -23,7 +23,7 @@ body {
   max-width: 100%;
   min-height: 100dvh;
   overflow-x: clip;
-  background-color: #171625;
+  background-color: #111416;
   background-image:
     radial-gradient(1100px 600px at 12% -10%, rgba(80, 81, 83, 0.17), transparent 60%),
     radial-gradient(900px 500px at 90% 0%, rgba(73, 74, 76, 0.1), transparent 55%),
@@ -765,13 +765,13 @@ input[type='range']::-moz-range-thumb {
   color-scheme: dark;
 }
 body {
-  background-color: #131321;
+  background-color: #111416;
   background-image:
     radial-gradient(850px 520px at 83% -12%, rgba(61, 62, 64, 0.24), transparent 69%),
     radial-gradient(900px 650px at 0% 100%, rgba(130, 131, 133, 0.08), transparent 72%);
 }
 ::selection {
-  background: #555658;
+  background: #427F87;
   color: #f6f7f9;
 }
 :focus-visible {
@@ -3930,3 +3930,31 @@ html .oddio-home-minimal .oddio-featured-stage { background-color:#25253c; }
 
 /* Compact catalog and operations surfaces */
 .oddio-v2-artists .oddio-v2-artists-hero,.oddio-v2-artist-profile .oddio-v2-artist-cover,.oddio-v2-artist-profile .oddio-v2-artist-identity,.oddio-v2-release-hero{background:#202035;border-color:#393951;border-radius:20px}.oddio-v2-release-hero{padding:16px}.oddio-v2-artist-card,.oddio-v2-related-album{background:#25253b;border-color:#393951}.oddio-v2-artist-card:hover,.oddio-v2-related-album:hover{border-color:#d0fa52}.oddio-v2-artists-kicker,.oddio-v2-artist-count,.oddio-v2-artists-link{color:#d0fa52}.oddio-modal-panel{max-height:calc(100dvh - 32px);overflow-y:auto;background:#202035;border:1px solid #41415d;border-radius:24px}.admin-console-shell,.studio-shell{background:#202035!important;border-color:#393951!important}.studio-charcoal-sidebar,.studio-charcoal-nav-item,.studio-charcoal-mobile-toggle{border-color:#393951}.studio-charcoal-nav-item.is-active,.studio-charcoal-primary{background:#d0fa52!important;color:#15151f!important;border-color:#d0fa52!important}.studio-charcoal-nav-item.is-active svg{color:inherit}.admin-console-shell [aria-current="page"]{border-color:#d0fa52!important;background:#343353!important}.admin-console-shell [aria-current="page"] svg{color:#d0fa52!important}@media(max-width:640px){.oddio-v2-release-hero{padding:12px;justify-items:center;align-items:center;text-align:center}.oddio-v2-release-hero>div{min-width:0;max-width:100%}.oddio-v2-release-hero .flex.flex-wrap{justify-content:center}.oddio-v2-release-hero .w-fit{align-self:center}.oddio-genre-directory section{scroll-margin-top:80px}.oddio-v2-artist-profile .oddio-v2-artist-cover h1{font-size:1.6rem}}
+
+
+/* Unslop foundations: consistent contrast, restrained motion and mobile sizing. */
+:root {
+  --oddio-canvas: #111416;
+  --oddio-surface: #1b2023;
+  --oddio-raised: #252d30;
+  --oddio-accent: #427f87;
+  --oddio-text: #f5f7f7;
+  --oddio-muted: #a3afb2;
+}
+body {
+  background-color: var(--oddio-canvas);
+  background-image: radial-gradient(900px 520px at 88% -12%, rgba(66, 127, 135, .09), transparent 70%);
+}
+:where(button, a, input, textarea, select) { -webkit-tap-highlight-color: transparent; }
+:where(button, a, [role='button']) { transition-duration: 180ms; }
+:where(button, a, [role='button']):focus-visible { outline: 2px solid #78a8ad; outline-offset: 3px; }
+:where(.oddio-workspace) :where(img, svg, video) { flex-shrink: 0; }
+:where(.oddio-workspace) :where(p, h1, h2, h3, h4) { min-width: 0; }
+@media (hover: none) {
+  .card-hover:hover { transform: none; box-shadow: none; }
+  .group:hover .art-sheen { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .studio-motion-card:hover::before { transform: none; }
+}
