@@ -7,19 +7,17 @@ export function Footer({ locale }: { locale: Locale }) {
   const t = createTranslator(locale);
   const year = new Date().getFullYear();
   return (
-    <footer className="relative mt-8 overflow-hidden px-4 pb-[calc(96px+env(safe-area-inset-bottom))] pt-8 text-xs text-muted sm:px-6 lg:px-8 lg:pb-12">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/70 to-transparent" />
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(700px_240px_at_20%_0%,rgba(41,109,123,0.13),transparent_70%)]" />
+    <footer className="relative mt-8 border-t border-line overflow-hidden px-4 pb-[calc(96px+env(safe-area-inset-bottom))] pt-8 text-xs text-muted sm:px-6 lg:px-8 lg:pb-12">
       <div className="relative mx-auto flex max-w-7xl flex-col gap-7 sm:flex-row sm:items-start sm:justify-between">
         <div className="max-w-sm space-y-3">
           <Link
             prefetch={false}
             href={`/${locale}`}
             aria-label="Oddio home"
-            className="inline-flex min-h-16 items-center rounded-xl bg-[#111416] px-2 py-1 transition-opacity hover:opacity-85"
+            className="inline-flex min-h-16 items-center rounded-xl px-2 py-1 transition-opacity hover:opacity-85"
           >
             <Image
-              src="/oddio-logo-hq.png"
+              src="/oddio-gradient-play-logo.png"
               alt="Oddio"
               width={240}
               height={80}
