@@ -204,7 +204,7 @@ try {
       if (route === 'search' && width <= 640) {
         const input = page.locator('.oddio-search-input');
         const popup = page.locator('#oddio-search-suggestions');
-        const filters = page.locator('.oddio-search-page > form');
+        const filters = page.locator('.oddio-search-page > .oddio-refine-panel');
         await input.waitFor({ state: 'visible', timeout: 30000 });
         const before = await filters.evaluate(
           (element) => element.getBoundingClientRect().top + window.scrollY,
