@@ -74,8 +74,8 @@ try {
         });
         assert.equal(playerGeometry.position, 'fixed');
         assert.ok(
-          Math.abs(playerGeometry.bottom) <= 2,
-          'player must stay on viewport bottom',
+          Math.abs(playerGeometry.bottom - (viewport.width <= 1023 ? 76 : 13)) <= 3,
+          'player must stay above the navigation dock or desktop edge',
         );
         assert.equal(await page.locator('.oddio-home-intro h1').count(), 1);
         assert.equal(await page.locator('.oddio-home-dashboard').count(), 1);
@@ -393,7 +393,7 @@ try {
       });
 
       if (viewport.width === 390) {
-        await test(label + ' compact volume and direct queue on 320px', async () => {
+        await test(label + ' hardware volume and direct queue on 320px', async () => {
           await page.setViewportSize({ width: 320, height: 760 });
           try {
             await page.goto(base + '/' + locale, { waitUntil: 'load' });
@@ -415,35 +415,7 @@ try {
               name: locale === 'ar' ? 'مستوى الصوت' : 'Volume',
               exact: true,
             });
-            await volume.click();
-            await waitForAttribute(volume, 'aria-expanded', 'true');
-            const group = mini.getByRole('group', {
-              name: locale === 'ar' ? 'مستوى الصوت' : 'Volume',
-              exact: true,
-            });
-            const slider = group.getByRole('slider');
-            await slider.fill('37');
-            assert.equal(await slider.inputValue(), '37');
-            const mute = group.getByRole('button', {
-              name: locale === 'ar' ? 'كتم الصوت' : 'Mute',
-              exact: true,
-            });
-            await mute.click();
-            assert.equal(await slider.inputValue(), '0');
-            await group
-              .getByRole('button', {
-                name: locale === 'ar' ? 'تشغيل الصوت' : 'Unmute',
-                exact: true,
-              })
-              .click();
-            assert.equal(await slider.inputValue(), '37');
-            const box = await group.boundingBox();
-            assert.ok(
-              box && box.x >= 0 && box.x + box.width <= 322,
-              'compact volume must fit a 320px viewport',
-            );
-            await page.keyboard.press('Escape');
-            await waitForAttribute(volume, 'aria-expanded', 'false');
+            assert.equal(await volume.isVisible(), false, 'mobile volume is hardware controlled');
             const queue = mini.getByRole('button', {
               name: locale === 'ar' ? 'قائمة التشغيل' : 'Queue',
               exact: true,
