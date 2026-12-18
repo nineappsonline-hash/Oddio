@@ -33,11 +33,13 @@ describe('Creator workspace visual shell integration', () => {
     const css = fromSource('components/layout/magicpath-home-shell.css');
     const studio = fromSource('app/[locale]/studio/layout.tsx');
     expectCode(shell).toContain('pathname.startsWith(`/${locale}/studio/`)');
-    expectCode(shell).toContain('adminMode || studioMode ? null');
+    expectCode(shell).toContain('const staffMode = adminMode || studioMode;');
+    expectCode(shell).toContain('staffMode ? null');
     expectCode(shell).toContain('studio-live-workspace');
-    expectCode(shell).toContain('workspace="studio"');
+    expectCode(shell).toContain("const workspace = studioMode ? 'studio' : adminMode ? 'admin' : 'account';");
+    expectCode(shell).toContain('workspace={workspace}');
     expectCode(shell).toContain('studio-player-dock');
-    expectCode(shell).toContain('!adminMode && !studioMode');
+    expectCode(shell).toContain('!staffMode');
     expectCode(css).toContain('.studio-live-workspace .studio-player-dock .mp2-player');
     expectCode(studio).toContain('<StudioNavigation locale={locale}/>');
   });
