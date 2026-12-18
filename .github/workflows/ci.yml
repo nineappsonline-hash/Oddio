@@ -39,6 +39,7 @@ jobs:
       - run: npm run build
         timeout-minutes: 15
         env:
+          ODDIO_BUILD_DIAGNOSTICS: '1'
           DEMO_MODE: 'true'
           DEMO_AUTH_SECRET: ci-demo-secret
           NEXT_PUBLIC_SITE_URL: https://example.com
@@ -148,7 +149,7 @@ jobs:
           DEMO_AUTH_SECRET: ci-demo-secret
           NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3100
         run: |
-          npm run dev --workspace @ai-music/web -- --hostname 127.0.0.1 --port 3100 > /tmp/oddio-browser-server.log 2>&1 &
+          npm run dev --workspace @ai-music/web -- --turbopack --hostname 127.0.0.1 --port 3100 > /tmp/oddio-browser-server.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           ready=0
