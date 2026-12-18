@@ -1501,3 +1501,30 @@
     display: none;
   }
 }
+
+/* Keep the physical left menu clear in both writing directions. */
+@media (max-width: 1023px) {
+  .mp2-header {
+    padding-left: calc(max(12px, env(safe-area-inset-left, 0px)) + 54px) !important;
+    padding-right: max(12px, env(safe-area-inset-right, 0px)) !important;
+    gap: 6px;
+  }
+  .mp2-header-nav {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .mp2-header-actions {
+    gap: 4px;
+  }
+  .mp2-header .oddio-header-switches-mobile summary {
+    padding-inline: 5px;
+  }
+  .mp2-header .mp2-search {
+    min-width: 0;
+    padding-inline: 7px;
+  }
+  .mp2-header .mp2-search input {
+    width: 100%;
+    min-width: 0;
+  }
+}
