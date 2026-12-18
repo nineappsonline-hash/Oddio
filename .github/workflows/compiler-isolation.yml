@@ -1,0 +1,68 @@
+name: Compiler isolation
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  isolate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        probe: [minimal, global-css, original-layout, home-imports]
+    env:
+      DEMO_MODE: 'true'
+      DEMO_AUTH_SECRET: ci-demo-secret
+      NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save --no-package-lock next@15.5.31 @opennextjs/cloudflare@1.21.2 sharp@0.34.5
+      - name: Prepare isolated route (runner only)
+        env:
+          PROBE: ${{ matrix.probe }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const dir = 'apps/web/src/app/[locale]';
+          const layout = dir + '/layout.tsx';
+          const page = dir + '/page.tsx';
+          const original = fs.readFileSync(page, 'utf8');
+          const minimal = 'export default function Layout({children}: {children: React.ReactNode}) { return <html><body>{children}</body></html> }\n';
+          if (process.env.PROBE !== 'original-layout' && process.env.PROBE !== 'home-imports') {
+            fs.writeFileSync(layout, (process.env.PROBE === 'global-css' ? "import '../globals.css';\n" : '') + minimal);
+          }
+          if (process.env.PROBE === 'home-imports') {
+            // Keep all imports reachable through actual rendering of the original page.
+            fs.writeFileSync(page, original);
+            fs.writeFileSync(layout, "import '../globals.css';\n" + minimal);
+          } else {
+            fs.writeFileSync(page, 'export default function Page() { return <main>Oddio compiler probe</main> }\n');
+          }
+          JS
+      - name: Compile and request probe
+        run: |
+          setsid npm run dev --workspace @ai-music/web -- --turbopack --hostname 127.0.0.1 --port 3100 > /tmp/probe.log 2>&1 &
+          pid=$!
+          trap 'kill -- -"$pid" 2>/dev/null || true; cat /tmp/probe.log' EXIT
+          for attempt in $(seq 1 30); do
+            if grep -q 'Ready in' /tmp/probe.log; then break; fi
+            if ! kill -0 "$pid" 2>/dev/null; then exit 1; fi
+            sleep 1
+          done
+          curl --connect-timeout 5 --max-time 180 --fail --show-error --silent http://127.0.0.1:3100/en -o /tmp/probe.html
+          test -s /tmp/probe.html
+          echo "Probe response: $(wc -c < /tmp/probe.html) bytes"
+      - name: Save probe log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compiler-probe-${{ matrix.probe }}
+          path: /tmp/probe.log
+          if-no-files-found: warn
