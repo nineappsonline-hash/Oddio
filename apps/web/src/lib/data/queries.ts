@@ -442,23 +442,32 @@ export function getCharts(db: DemoDb, viewer: Viewer, query: ChartQuery): ChartP
       return false;
     return true;
   });
-  const periodFactor =
-    query.period === 'daily' ? 0.045 : query.period === 'weekly' ? 0.24 : 0.92;
-  const points = filtered.map((track) => {
-    const jitter = 0.85 + (track.qualifiedPlays % 100) / 400;
-    return {
-      trackId: track.id,
-      qualifiedPlays: Math.max(
-        1,
-        Math.round(track.qualifiedPlays * periodFactor * jitter),
-      ),
-      uniqueListeners: Math.max(
-        1,
-        Math.round(track.qualifiedPlays * periodFactor * 0.55),
-      ),
-      completedRate: 0.6,
-    };
-  });
+  const days = query.period === 'daily' ? 1 : query.period === 'weekly' ? 7 : 30;
+  const cutoff = now.getTime() - days * 86400000;
+  const eligible = new Set(filtered.map((track) => track.id));
+  const sessionOwners = new Map(db.playbackSessions.map((session) => [
+    session.id,
+    session.userId ? 'user:' + session.userId :
+      session.anonymousSessionHash ? 'anonymous:' + session.anonymousSessionHash : 'session:' + session.id,
+  ]));
+  const counts = new Map<string, { sessions: Set<string>; listeners: Set<string> }>();
+  for (const event of db.playbackEvents) {
+    if (event.eventType !== 'qualified' || !event.qualified || !eligible.has(event.trackId)) continue;
+    const occurred = Date.parse(event.occurredAt);
+    if (!Number.isFinite(occurred) || occurred < cutoff || occurred > now.getTime()) continue;
+    let point = counts.get(event.trackId);
+    if (!point) {
+      point = { sessions: new Set(), listeners: new Set() };
+      counts.set(event.trackId, point);
+    }
+    point.sessions.add(event.sessionId);
+    point.listeners.add(sessionOwners.get(event.sessionId) ?? 'session:' + event.sessionId);
+  }
+  const points = Array.from(counts, ([trackId, point]) => ({
+    trackId,
+    qualifiedPlays: point.sessions.size,
+    uniqueListeners: point.listeners.size,
+  }));
   const chart = buildChart(points).slice(0, query.limit ?? 50);
   const trackById = new Map(listable.map((track) => [track.id, track]));
   return {
