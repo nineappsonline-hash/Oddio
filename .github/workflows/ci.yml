@@ -37,6 +37,7 @@ jobs:
           node --test scripts/audit-persistence.test.mjs
           node scripts/audit-persistence.mjs
       - run: npm run build
+        timeout-minutes: 15
         env:
           DEMO_MODE: 'true'
           DEMO_AUTH_SECRET: ci-demo-secret
@@ -81,8 +82,11 @@ jobs:
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           ready=0
-          for attempt in $(seq 1 40); do
-            if curl -fsS http://127.0.0.1:3100/en > /dev/null; then
+          for attempt in $(seq 1 20); do
+            if ! kill -0 "$server_pid" 2>/dev/null; then
+              break
+            fi
+            if curl --connect-timeout 2 --max-time 10 -fsS http://127.0.0.1:3100/en > /dev/null; then
               ready=1
               break
             fi
@@ -148,8 +152,11 @@ jobs:
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           ready=0
-          for attempt in $(seq 1 40); do
-            if curl -fsS http://127.0.0.1:3100/en > /dev/null; then
+          for attempt in $(seq 1 20); do
+            if ! kill -0 "$server_pid" 2>/dev/null; then
+              break
+            fi
+            if curl --connect-timeout 2 --max-time 10 -fsS http://127.0.0.1:3100/en > /dev/null; then
               ready=1
               break
             fi
@@ -173,6 +180,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: oddio-magicpath-visual-qa
-          path: artifacts/oddio-magicpath/
+          path: |
+            artifacts/oddio-magicpath/
+            /tmp/oddio-browser-server.log
           if-no-files-found: warn
           retention-days: 7
