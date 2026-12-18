@@ -64,11 +64,10 @@ export default async function PodcastsHome({
   const { q: rawQuery } = await searchParams;
   const searchInput = podcastSearchQuery(rawQuery);
   const q = normalizeMusicSearch(searchInput);
-  const catalog = filterPodcastCatalog(
-    await getPodcastCatalog(),
-    await getContentLanguagePreference(),
-  );
-  const user = await getSessionUser();
+  const [rawCatalog, contentLanguage, user] = await Promise.all([
+    getPodcastCatalog(), getContentLanguagePreference(), getSessionUser(),
+  ]);
+  const catalog = filterPodcastCatalog(rawCatalog, contentLanguage);
   let podcastUnreadCount = 0;
   if (user && !demoMode) {
     try {
@@ -89,19 +88,10 @@ export default async function PodcastsHome({
 
   return (
     <div className="oddio-v2-podcasts relative space-y-6 pb-8 text-white">
-      <section className="oddio-v2-podcast-hero relative isolate overflow-hidden rounded-3xl border p-4 backdrop-blur-2xl sm:p-7">
-        <div
-          className="pointer-events-none absolute -right-12 -top-14 grid h-64 w-64 place-items-center rounded-full border-[32px] border-[#e9e9e9]/10 text-primary/20"
-          aria-hidden="true"
-        >
-          <Mic2 className="h-32 w-32" />
-        </div>
+      <section className="oddio-v2-podcast-hero relative isolate overflow-hidden rounded-xl border p-4 sm:p-5">
         <div className="relative z-10 max-w-2xl space-y-4">
-          <p className="text-xs font-black uppercase tracking-[0.18em] text-primary">
-            {ar ? 'عالم البودكاست على Oddio' : 'THE PODCAST SIDE OF ODDIO'}
-          </p>
           <h1 className="text-2xl font-bold leading-tight text-white sm:text-4xl">
-            {ar ? 'حكايات وأفكار تستاهل تسمعها.' : 'Listen beyond the music.'}
+            {ar ? 'البودكاست' : 'Podcasts'}
           </h1>
           <p className="max-w-lg text-sm leading-6 text-[#d1d1d1] sm:text-base">
             {ar
@@ -111,21 +101,21 @@ export default async function PodcastsHome({
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href={`/${locale}/podcasts/categories`}
-              className="oddio-v2-podcast-primary inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-sm font-bold"
+              className="oddio-v2-podcast-primary inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold"
             >
               {ar ? 'استكشف التصنيفات' : 'Browse categories'}{' '}
               <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" />
             </Link>
             <Link
               href={`/${locale}/podcasts/for-you`}
-              className="oddio-v2-podcast-primary inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-sm font-bold"
+              className="oddio-v2-podcast-primary inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold"
             >
               {ar ? 'مقترحات ليك' : 'For you'}
               <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" />
             </Link>
             <Link
               href={`/${locale}/podcasts/notifications`}
-              className="oddio-v2-podcast-secondary inline-flex min-h-11 items-center gap-2 rounded-xl border px-5 text-sm font-semibold text-white transition"
+              className="oddio-v2-podcast-secondary inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm font-semibold text-white transition"
             >
               <Bell className="h-4 w-4" aria-hidden="true" />
               {ar ? 'إشعارات البودكاست' : 'Notifications'}
@@ -144,21 +134,21 @@ export default async function PodcastsHome({
             </Link>
             <Link
               href={`/${locale}/podcasts/following`}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/25 bg-white/[0.10] px-5 text-sm font-semibold text-white transition hover:bg-white/[0.17]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/25 bg-white/[0.10] px-3 text-sm font-semibold text-white transition hover:bg-white/[0.17]"
             >
               {ar ? 'برامجي المتابَعة' : 'Following'}
               <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" />
             </Link>
             <Link
               href={`/${locale}/podcasts/history`}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/25 bg-white/[0.10] px-5 text-sm font-semibold text-white transition hover:bg-white/[0.17]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/25 bg-white/[0.10] px-3 text-sm font-semibold text-white transition hover:bg-white/[0.17]"
             >
               {ar ? 'سجل الاستماع' : 'Listening history'}
               <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" />
             </Link>
             <Link
               href={`/${locale}/podcasts/creators`}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 bg-white/[0.07] backdrop-blur-xl px-5 text-sm font-semibold text-white transition hover:border-white/40 hover:bg-white/[0.13]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 bg-white/[0.07] px-3 text-sm font-semibold text-white transition hover:border-white/40 hover:bg-white/[0.13]"
             >
               {ar ? 'فنانو البودكاست' : 'Podcast creators'}{' '}
               <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" />
@@ -171,7 +161,7 @@ export default async function PodcastsHome({
                     ? `/${locale}/apply/artist`
                     : `/${locale}/signup`
               }
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/25 bg-white/[0.10] backdrop-blur-xl px-5 text-sm font-bold text-white transition hover:bg-white/[0.17] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/60"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/25 bg-white/[0.10] px-3 text-sm font-bold text-white transition hover:bg-white/[0.17] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/60"
             >
               <Mic2 className="h-4 w-4" />{' '}
               {canPublish
