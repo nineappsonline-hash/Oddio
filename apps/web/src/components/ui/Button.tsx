@@ -7,12 +7,12 @@ type Size = 'sm' | 'md' | 'lg';
 
 const variants: Record<Variant, string> = {
   primary:
-    'bg-primary text-background hover:bg-primary-strong shadow-glow focus-visible:ring-primary/50',
+    'bg-primary text-white hover:bg-primary-strong focus-visible:ring-primary/50',
   secondary: 'bg-white/10 text-ink hover:bg-white/15',
   ghost: 'bg-transparent text-muted hover:bg-white/5 hover:text-ink',
   outline:
     'border border-white/15 bg-transparent text-ink hover:border-white/30 hover:bg-white/5',
-  danger: 'bg-danger/90 text-white hover:bg-danger',
+  danger: 'bg-danger/90 text-background hover:bg-danger',
 };
 
 const sizes: Record<Size, string> = {
@@ -27,7 +27,7 @@ export function buttonClasses(
   className?: string,
 ) {
   return cn(
-    'inline-flex min-w-0 items-center justify-center gap-2 rounded-pill font-semibold leading-tight transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50',
+    'inline-flex min-w-0 items-center justify-center gap-2 rounded-xl font-semibold leading-tight transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50',
     variants[variant],
     sizes[size],
     className,
@@ -58,7 +58,7 @@ export function Button({
     >
       {loading ? (
         <span
-          className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"
+          className="h-4 w-4 animate-spin rounded-full border-2 border-current/30 border-t-current"
           aria-hidden="true"
         />
       ) : null}
