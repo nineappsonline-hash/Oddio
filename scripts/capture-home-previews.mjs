@@ -86,11 +86,9 @@ try {
         });
       const size = width <= 640 ? 44 : 46;
       if (
-        !(
-          playerButton.background.includes('rgb(8, 76, 97)') ||
-          playerButton.backgroundColor === 'rgb(8, 76, 97)'
-        ) ||
-        playerButton.color !== 'rgb(255, 255, 255)' ||
+        playerButton.background !== 'none' ||
+        playerButton.backgroundColor !== 'rgb(120, 168, 173)' ||
+        playerButton.color !== 'rgb(17, 20, 22)' ||
         playerButton.width !== size ||
         playerButton.height !== size
       ) {
