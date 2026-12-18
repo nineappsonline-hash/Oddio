@@ -76,13 +76,9 @@ export function AccountSidebar({
   const content = (
     <>
       <div className="flex min-h-[76px] items-center justify-between gap-2 border-b border-white/[.07] px-4">
-        <Link
-          href={`/${locale}`}
-          className="flex min-w-0 items-center"
-          aria-label="Oddio"
-        >
-          <Logo locale={locale} />
-        </Link>
+        <div className="flex min-w-0 items-center">
+          <Logo locale={locale} compact={compact && !open} />
+        </div>
         <button
           type="button"
           aria-label={ar ? 'إغلاق القائمة' : 'Close menu'}
@@ -118,6 +114,7 @@ export function AccountSidebar({
                     key={item.href}
                     href={`/${locale}${item.href}`}
                     title={ar ? item.ar : item.en}
+                    aria-label={ar ? item.ar : item.en}
                     className="flex min-h-10 items-center gap-3 rounded-xl border border-transparent px-3 text-xs font-semibold text-[#a0adb4] transition hover:border-[#344146] hover:bg-[#1b2428] hover:text-white"
                   >
                     <Icon size={18} className="shrink-0 text-[#83969e]" />
@@ -193,6 +190,7 @@ export function AccountSidebar({
       <button
         type="button"
         onClick={() => setOpen(true)}
+        aria-expanded={open}
         aria-label={ar ? 'فتح القائمة' : 'Open navigation'}
         className="ac-mobile-menu fixed start-3 top-3 z-[65] grid h-10 w-10 place-items-center rounded-xl border border-[#344249] bg-[#161c20] text-white lg:hidden"
       >
