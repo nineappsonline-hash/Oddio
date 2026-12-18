@@ -33,9 +33,9 @@ jobs:
           fi
       - name: Validate genre with true audio on artist-disjoint holdout
         env:
-          HF_HUB_DISABLE_TELEMETRY: "1"
-          TOKENIZERS_PARALLELISM: "false"
-          HF_HUB_DISABLE_PROGRESS_BARS: "1"
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          TOKENIZERS_PARALLELISM: 'false'
+          HF_HUB_DISABLE_PROGRESS_BARS: '1'
         run: python scripts/benchmark-musicnn-genre.py
       - uses: actions/upload-artifact@v4
         if: always()
