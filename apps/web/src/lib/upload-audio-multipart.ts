@@ -2,9 +2,10 @@
 
 import { apiRequest } from '@/lib/client-api';
 import { uploadAudioWithProgress } from '@/lib/upload-audio-progress';
+import { R2_MULTIPART_THRESHOLD, R2_UPLOAD_PART_BYTES } from '@/lib/storage/multipart-parts';
 
 const DRAFT_KEY = 'oddio-multipart-v1';
-export const MULTIPART_THRESHOLD = 8 * 1024 * 1024;
+export const MULTIPART_THRESHOLD = R2_MULTIPART_THRESHOLD;
 const MAX_SESSION_AGE_MS = 6 * 24 * 60 * 60 * 1000;
 
 type MultipartDraft = {
@@ -53,7 +54,7 @@ function sessionFor(file: File, fingerprint: string | null): MultipartDraft | nu
       value.fingerprint !== fingerprint ||
       value.createdAt > Date.now() ||
       Date.now() - value.createdAt > MAX_SESSION_AGE_MS ||
-      value.partSize !== 8 * 1024 * 1024 ||
+      value.partSize !== R2_UPLOAD_PART_BYTES ||
       !/^incoming\/[a-f0-9-]+\/[a-f0-9-]+$/.test(value.objectKey) ||
       typeof value.uploadId !== 'string' ||
       value.uploadId.length > 512
