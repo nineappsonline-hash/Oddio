@@ -1,4 +1,4 @@
-import { mutateDb } from '@/lib/data/db';
+import { mutateRuntimeDb } from '@/lib/data/runtime-store';
 import { requestVerification } from '@/lib/data/mutations';
 import { z } from 'zod';
 import {
@@ -18,7 +18,7 @@ export async function POST(request: Request) {
     assertSameOrigin(request);
     const user = await requireUser();
     const { artistId } = await parseBody(request, schema);
-    const verification = mutateDb((db) => requestVerification(db, user, artistId));
+    const verification = await mutateRuntimeDb((db) => requestVerification(db, user, artistId));
     return jsonOk({ verification });
   } catch (error) {
     return jsonError(error);
