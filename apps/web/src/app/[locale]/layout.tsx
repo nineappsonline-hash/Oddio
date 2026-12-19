@@ -137,11 +137,13 @@ export default async function LocaleLayout({
         <AppShell locale={locale} user={user} contentLanguage={contentLanguage}>
           {children}
         </AppShell>
-        <script
-          defer
-          src="https://static.cloudflareinsights.com/beacon.min.js"
-          data-cf-beacon='{"token":"c71bb4190bc841298eb13207e70aebe2"}'
-        />
+        {process.env.NODE_ENV === 'production' && process.env.DEMO_MODE !== 'true' ? (
+          <script
+            defer
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon='{"token":"c71bb4190bc841298eb13207e70aebe2"}'
+          />
+        ) : null}
       </body>
     </html>
   );
