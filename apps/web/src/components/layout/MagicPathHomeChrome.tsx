@@ -224,7 +224,9 @@ export function MagicPathHomeSidebar({
               href={`/${locale}${path}`}
               aria-current={isCurrentRoute(path) ? 'page' : undefined}
               className={`mp2-nav-item ${isCurrentRoute(path) ? 'mp2-nav-active' : ''}`}
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                if (isCurrentRoute(path)) setOpen(false);
+              }}
             >
               <Icon size={19} aria-hidden="true" />
               <span>{ar ? labelAr : labelEn}</span>
@@ -390,10 +392,10 @@ export function MagicPathHomeHeader({
         </form>
       </div>
       <div className="mp2-header-actions">
-        <div className="hidden lg:block">
+        <div className="mp2-switcher-desktop hidden lg:block">
           <ExperienceSwitcher contentLanguage={contentLanguage} />
         </div>
-        <div className="lg:hidden">
+        <div className="mp2-switcher-mobile lg:hidden">
           <ExperienceSwitcher contentLanguage={contentLanguage} variant="mobile" />
         </div>
         <ShellLink
