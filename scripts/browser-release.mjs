@@ -486,8 +486,9 @@ try {
         await page.waitForURL(`${base}/${locale}/discover`);
         await page.waitForFunction(
           (title) =>
-            document.querySelector('.mp2-player-track-name strong')?.textContent?.trim() ===
-            title,
+            document
+              .querySelector('.mp2-player-track-name strong')
+              ?.textContent?.trim() === title,
           selected.trim(),
         );
         // Browse routes share the new shell, so transport controls should
