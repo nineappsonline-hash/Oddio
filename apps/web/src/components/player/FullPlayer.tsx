@@ -135,6 +135,11 @@ export function FullPlayer() {
   }, []);
   useEffect(() => {
     const showQueue = () => {
+      try {
+        window.sessionStorage.removeItem('oddio:pending-player-tab');
+      } catch {
+        // Storage may be unavailable in private browsing.
+      }
       setSideTab('queue');
       setDesktopPanelOpen(true);
     };
