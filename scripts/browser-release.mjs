@@ -264,8 +264,8 @@ try {
               assert.deepEqual(style, {
                 width: 44,
                 height: 44,
-                background: 'rgb(239, 246, 245)',
-                color: 'rgb(23, 63, 70)',
+                background: 'rgb(120, 168, 173)',
+                color: 'rgb(17, 20, 22)',
               });
             } finally {
               await page.setViewportSize(viewport);
@@ -485,7 +485,9 @@ try {
         await page.locator(`.mp2-sidebar a[href="/${locale}/discover"]`).click();
         await page.waitForURL(`${base}/${locale}/discover`);
         await page.waitForFunction(
-          (title) => document.body.textContent?.includes(title),
+          (title) =>
+            document.querySelector('.mp2-player-track-name strong')?.textContent?.trim() ===
+            title,
           selected.trim(),
         );
         // Browse routes share the new shell, so transport controls should
