@@ -335,7 +335,9 @@ try {
           await tabs.first().click();
           assert.equal(await tabs.first().getAttribute('aria-selected'), 'true');
           await dialog
-            .getByRole('button', { name: /Close panel and return to player|إغلاق القائمة والرجوع للمشغل/ })
+            .getByRole('button', {
+              name: /Close panel and return to player|إغلاق القائمة والرجوع للمشغل/,
+            })
             .click();
         }
 
@@ -1222,8 +1224,9 @@ try {
           const result = await write.json();
           assert.equal(result.data?.saved, false);
           await page.goto(`${base}/en/discover`, { waitUntil: 'domcontentloaded' });
+          await page.getByText('Recommendation settings', { exact: true }).click();
           await page
-            .getByText('Hidden music is currently saved on this device.')
+            .getByText('Hidden music is currently saved locally.')
             .waitFor({
               state: 'visible',
               timeout: 15_000,
