@@ -129,17 +129,25 @@ try {
             for (const width of [320, 390, 430]) {
               await page.setViewportSize({ width, height: 780 });
               for (const route of routes) {
-                const protectedRoute = route.startsWith('/admin/') || route.startsWith('/studio/');
+                const protectedRoute =
+                  route.startsWith('/admin/') || route.startsWith('/studio/');
                 if (protectedRoute) {
                   const redirected = page.waitForURL(
                     (url) => url.pathname === `/${locale}/login`,
                     { waitUntil: 'domcontentloaded' },
                   );
-                  await page.goto(`${base}/${locale}${route}`, {
-                    waitUntil: 'domcontentloaded',
-                  }).catch((error) => {
-                    if (!/ERR_ABORTED|NS_BINDING_ABORTED|interrupted by another navigation/.test(String(error))) throw error;
-                  });
+                  await page
+                    .goto(`${base}/${locale}${route}`, {
+                      waitUntil: 'domcontentloaded',
+                    })
+                    .catch((error) => {
+                      if (
+                        !/ERR_ABORTED|NS_BINDING_ABORTED|interrupted by another navigation/.test(
+                          String(error),
+                        )
+                      )
+                        throw error;
+                    });
                   await redirected;
                   await page.locator('form[data-login-hydrated="true"]').waitFor();
                 } else {
@@ -1239,15 +1247,11 @@ try {
           const result = await write.json();
           assert.equal(result.data?.saved, false);
           await page.goto(`${base}/en/discover`, { waitUntil: 'domcontentloaded' });
-          await page
-            .getByText('Recommendation settings', { exact: true })
-            .click();
-          await page
-            .getByText('Hidden music is currently saved locally.')
-            .waitFor({
-              state: 'visible',
-              timeout: 15_000,
-            });
+          await page.getByText('Recommendation settings', { exact: true }).click();
+          await page.getByText('Hidden music is currently saved locally.').waitFor({
+            state: 'visible',
+            timeout: 15_000,
+          });
         });
       }
 
