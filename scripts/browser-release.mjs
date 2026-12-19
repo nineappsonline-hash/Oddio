@@ -1307,12 +1307,27 @@ try {
 
       if (locale === 'en' && viewport.width === 1366) {
         await test('signed-in queue and song position persist after reloading', async () => {
-          await page.goto(`${base}/en`, { waitUntil: 'domcontentloaded' });
-          await page.locator('.oddio-stage-play').click();
+          await page.goto(`${base}/en`, { waitUntil: 'load' });
+          const play = page.locator('.oddio-stage-play');
+          const title = page.locator('.mp2-player-track-name strong');
+          await play.click();
+          if (!(await title.isVisible())) {
+            try {
+              await title.waitFor({ state: 'visible', timeout: 1500 });
+            } catch {
+              if (!(await title.isVisible())) await play.click();
+            }
+          }
+          await title.waitFor({ state: 'visible' });
           await page.waitForFunction(() =>
-            Object.keys(window.localStorage).some((key) =>
-              key.startsWith('oddio-player-session-v1:'),
-            ),
+            Object.entries(window.localStorage).some(([key, value]) => {
+              if (!key.startsWith('oddio-player-session-v1:')) return false;
+              try {
+                return Boolean(JSON.parse(value).track?.id);
+              } catch {
+                return false;
+              }
+            }),
           );
           const before = await page.evaluate(() =>
             Object.entries(window.localStorage)
@@ -1325,7 +1340,7 @@ try {
           );
           await page.reload({ waitUntil: 'domcontentloaded' });
           const mini = page.locator('.mp2-player[role="region"]');
-          await mini.waitFor({ state: 'visible' });
+          await mini.locator('.mp2-player-track-name strong').waitFor({ state: 'visible' });
           assert.ok(
             await mini.getByRole('button', { name: /play|resume/i }).count(),
             'restored player must remain paused until listener presses Play',
