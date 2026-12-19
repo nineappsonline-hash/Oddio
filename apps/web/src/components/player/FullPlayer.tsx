@@ -189,7 +189,9 @@ export function FullPlayer() {
   useEffect(() => {
     // Opening from the mini player's Queue button selects Queue on mount.
     // Reset the panel only on a real track change, not on that first render.
-    if (lastPanelTrack.current !== trackId && trackId) setSideTab('similar');
+    if (lastPanelTrack.current !== trackId && trackId) {
+      setSideTab((current) => (current === 'queue' ? 'queue' : 'similar'));
+    }
     lastPanelTrack.current = trackId;
   }, [trackId]);
   const hasTrack = Boolean(track);
