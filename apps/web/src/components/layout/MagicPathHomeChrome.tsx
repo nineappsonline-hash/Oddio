@@ -563,6 +563,7 @@ export function MagicPathHomeBottomPlayer({
       window.sessionStorage.setItem('oddio:pending-player-tab', 'queue');
     } catch {}
     setExpanded(true);
+    window.dispatchEvent(new Event('oddio:open-queue'));
   };
 
   return (
