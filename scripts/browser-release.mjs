@@ -475,15 +475,31 @@ try {
       await test(`${label} player keeps selected track across client-side navigation`, async () => {
         await page.goto(`${base}/${locale}`, { waitUntil: 'domcontentloaded' });
         await page.locator('.oddio-stage-play').click();
-        const selected = await page
-          .locator('.mp2-player-track-name strong')
-          .textContent();
+        const mini = page.locator('.mp2-player[role="region"]');
+        const pause = mini.getByRole('button', {
+          name: locale === 'ar' ? 'إيقاف مؤقت' : 'Pause',
+          exact: true,
+        });
+        // Freeze the selection before routing. Demo audio may end or fail
+        // independently of navigation; transport behavior is tested separately.
+        await pause.click();
+        const selected = await mini.locator('.mp2-player-track-name strong').textContent();
+        const documentMarker = await page.evaluate(() => {
+          const marker = String(performance.timeOrigin);
+          document.documentElement.dataset.navigationProbe = marker;
+          return marker;
+        });
         assert.ok(selected?.trim(), 'track should be selected before navigating');
         if (viewport.width === 390) {
           await page.locator('#oddio-mobile-menu-trigger').click();
         }
         await page.locator(`.mp2-sidebar a[href="/${locale}/discover"]`).click();
         await page.waitForURL(`${base}/${locale}/discover`);
+        assert.equal(
+          await page.locator('html').getAttribute('data-navigation-probe'),
+          documentMarker,
+          'navigation must not reload the document',
+        );
         await page.waitForFunction(
           (title) =>
             document
