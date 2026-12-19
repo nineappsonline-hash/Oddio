@@ -77,7 +77,7 @@ try {
           Math.abs(playerGeometry.bottom - (viewport.width <= 1023 ? 76 : 13)) <= 3,
           'player must stay above the navigation dock or desktop edge',
         );
-        assert.equal(await page.locator('.oddio-home-intro h1').count(), 1);
+        assert.equal(await page.locator('.oddio-home-dashboard h1').count(), 1);
         assert.equal(await page.locator('.oddio-home-dashboard').count(), 1);
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - window.innerWidth,
@@ -325,8 +325,7 @@ try {
         if (viewport.width >= 1024) {
           await dialog
             .getByRole('button', {
-              name: locale === 'ar' ? 'قائمة التشغيل' : 'Queue',
-              exact: true,
+              name: locale === 'ar' ? /قائمة التشغيل|قائمة الانتظار/ : /^Queue$/i,
             })
             .first()
             .click();
@@ -335,6 +334,9 @@ try {
           assert.equal(await tabs.last().getAttribute('aria-selected'), 'true');
           await tabs.first().click();
           assert.equal(await tabs.first().getAttribute('aria-selected'), 'true');
+          await dialog
+            .getByRole('button', { name: /Close panel and return to player|إغلاق القائمة والرجوع للمشغل/ })
+            .click();
         }
 
         if (viewport.width === 390) {
