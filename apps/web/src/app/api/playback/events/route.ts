@@ -47,14 +47,19 @@ export async function POST(request: Request) {
         .maybeSingle(),
     ]);
     if (!asset) throw new AppError('not_found', 'Track not found', 404);
-    if (sessionResult.error) throw new Error(`Playback session query failed: ${sessionResult.error.message}`);
+    if (sessionResult.error)
+      throw new Error(`Playback session query failed: ${sessionResult.error.message}`);
     const session = sessionResult.data;
     if (!session) throw new AppError('not_found', 'Playback session not found', 404);
     if (
       (session.user_id && session.user_id !== actor?.id) ||
       (!session.user_id && session.anonymous_session_hash !== anonymousHash(request))
     ) {
-      throw new AppError('forbidden', 'This playback session belongs to another listener', 403);
+      throw new AppError(
+        'forbidden',
+        'This playback session belongs to another listener',
+        403,
+      );
     }
     const allowed = evaluateTrackAccess(
       asset.track,
@@ -62,22 +67,32 @@ export async function POST(request: Request) {
       new Date(),
       asset.track.artistOwnerId,
     );
-    if (!allowed.allowed) throw new AppError('playback_denied', 'Playback not authorized', 403);
+    if (!allowed.allowed)
+      throw new AppError('playback_denied', 'Playback not authorized', 403);
 
     const threshold = qualifiedPlayThresholdMs(asset.track.durationMs);
     const [existing, greatest] = await Promise.all([
-      client.from('playback_events')
-        .select('id').eq('session_id', input.sessionId)
-        .eq('track_id', input.trackId).eq('qualified', true)
-        .limit(1).maybeSingle(),
-      client.from('playback_events')
-        .select('audible_ms').eq('session_id', input.sessionId)
+      client
+        .from('playback_events')
+        .select('id')
+        .eq('session_id', input.sessionId)
+        .eq('track_id', input.trackId)
+        .eq('qualified', true)
+        .limit(1)
+        .maybeSingle(),
+      client
+        .from('playback_events')
+        .select('audible_ms')
+        .eq('session_id', input.sessionId)
         .eq('track_id', input.trackId)
         .order('audible_ms', { ascending: false })
-        .limit(1).maybeSingle(),
+        .limit(1)
+        .maybeSingle(),
     ]);
     if (existing.error || greatest.error) {
-      throw new Error(`Playback event lookup failed: ${existing.error?.message ?? greatest.error?.message}`);
+      throw new Error(
+        `Playback event lookup failed: ${existing.error?.message ?? greatest.error?.message}`,
+      );
     }
     const audibleMs = Math.max(input.audibleMs, greatest.data?.audible_ms ?? 0);
     const alreadyQualified = Boolean(existing.data);
@@ -98,26 +113,38 @@ export async function POST(request: Request) {
     // Treat it as already counted; never increment a second time.
     const { data: qualifiedEvent, error: qualificationError } = await client
       .from('playback_events')
-      .select('id').eq('session_id', input.sessionId)
-      .eq('track_id', input.trackId).eq('qualified', true)
-      .limit(1).maybeSingle();
+      .select('id')
+      .eq('session_id', input.sessionId)
+      .eq('track_id', input.trackId)
+      .eq('qualified', true)
+      .limit(1)
+      .maybeSingle();
     if (qualificationError) {
-      throw new Error(`Playback qualification check failed: ${qualificationError.message}`);
+      throw new Error(
+        `Playback qualification check failed: ${qualificationError.message}`,
+      );
     }
     const { data: track, error: countError } = await client
-      .from('tracks').select('qualified_plays')
-      .eq('id', input.trackId).single();
+      .from('tracks')
+      .select('qualified_plays')
+      .eq('id', input.trackId)
+      .single();
     if (countError || !track) {
-      throw new Error(`Playback count lookup failed: ${countError?.message ?? 'Missing track'}`);
+      throw new Error(
+        `Playback count lookup failed: ${countError?.message ?? 'Missing track'}`,
+      );
     }
     // Detect a missing or misconfigured production trigger explicitly:
     // do not tell listeners a play counted if the stored counter remains 0.
     if (qualifiedEvent && Number(track.qualified_plays ?? 0) < 1) {
-      throw new Error('Qualified event was stored, but the database counter was not incremented');
+      throw new Error(
+        'Qualified event was stored, but the database counter was not incremented',
+      );
     }
     return jsonOk({
       qualified: shouldQualify && !insertError,
-      alreadyQualified: Boolean(qualifiedEvent) && (!shouldQualify || Boolean(insertError)),
+      alreadyQualified:
+        Boolean(qualifiedEvent) && (!shouldQualify || Boolean(insertError)),
       qualifiedPlays: Number(track.qualified_plays ?? 0),
       threshold,
       audibleMs,

@@ -65,9 +65,10 @@ export function compactLyricCues(
     return chunks.map((text, index) => {
       const start = cue.start + (allocated / totalWeight) * span;
       allocated += text.length;
-      const end = index === chunks.length - 1
-        ? cue.end
-        : cue.start + (allocated / totalWeight) * span;
+      const end =
+        index === chunks.length - 1
+          ? cue.end
+          : cue.start + (allocated / totalWeight) * span;
       return { start, end, text };
     });
   });

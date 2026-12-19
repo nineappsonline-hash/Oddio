@@ -2,7 +2,20 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { LayoutDashboard, Music2, Disc3, Mic2, BarChart3, TrendingUp, UserRound, ShieldCheck, UploadCloud, Menu, X, PenSquare } from 'lucide-react';
+import {
+  LayoutDashboard,
+  Music2,
+  Disc3,
+  Mic2,
+  BarChart3,
+  TrendingUp,
+  UserRound,
+  ShieldCheck,
+  UploadCloud,
+  Menu,
+  X,
+  PenSquare,
+} from 'lucide-react';
 import type { Locale } from '@ai-music/contracts';
 
 type NavigationItem = {
@@ -123,39 +136,69 @@ export function StudioNavigation({ locale }: { locale: Locale }) {
     return () => document.removeEventListener('keydown', onKey);
   }, [mobileOpen]);
   const nav = (
-    <nav className="studio-charcoal-nav" aria-label={ar ? 'أقسام استوديو الفنان' : 'Artist Studio navigation'}>
-      <p className="studio-charcoal-nav-label">{ar ? 'مساحة الفنان' : 'ARTIST WORKSPACE'}</p>
-      {sections.flatMap(group => group.items).map(item => {
-        const href = `/${locale}${item.href}`;
-        const active = pathname === href || (
-          item.id !== 'overview' && item.id !== 'tracks' && item.id !== 'artists' &&
-          pathname.startsWith(href + '/')
-        );
-        const Icon = item.icon;
-        return (
-          <Link href={href} key={item.id} aria-current={active ? 'page' : undefined}
-            className={`studio-charcoal-nav-item ${active ? 'is-active' : ''}`}>
-            <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
-            <span>{ar ? item.ar : item.en}</span>
-          </Link>
-        );
-      })}
+    <nav
+      className="studio-charcoal-nav"
+      aria-label={ar ? 'أقسام استوديو الفنان' : 'Artist Studio navigation'}
+    >
+      <p className="studio-charcoal-nav-label">
+        {ar ? 'مساحة الفنان' : 'ARTIST WORKSPACE'}
+      </p>
+      {sections
+        .flatMap((group) => group.items)
+        .map((item) => {
+          const href = `/${locale}${item.href}`;
+          const active =
+            pathname === href ||
+            (item.id !== 'overview' &&
+              item.id !== 'tracks' &&
+              item.id !== 'artists' &&
+              pathname.startsWith(href + '/'));
+          const Icon = item.icon;
+          return (
+            <Link
+              href={href}
+              key={item.id}
+              aria-current={active ? 'page' : undefined}
+              className={`studio-charcoal-nav-item ${active ? 'is-active' : ''}`}
+            >
+              <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+              <span>{ar ? item.ar : item.en}</span>
+            </Link>
+          );
+        })}
     </nav>
   );
   return (
     <>
-      <button type="button" onClick={() => setMobileOpen(true)} aria-expanded={mobileOpen}
-        className="studio-charcoal-mobile-toggle lg:hidden">
+      <button
+        type="button"
+        onClick={() => setMobileOpen(true)}
+        aria-expanded={mobileOpen}
+        className="studio-charcoal-mobile-toggle lg:hidden"
+      >
         <Menu size={19} aria-hidden="true" />
         {ar ? 'أقسام الاستوديو' : 'Studio menu'}
       </button>
       <aside className="studio-charcoal-sidebar hidden lg:block">{nav}</aside>
       {mobileOpen ? (
-        <div className="fixed inset-0 z-[300] bg-black/80 lg:hidden"
-          onMouseDown={event => { if (event.target === event.currentTarget) setMobileOpen(false); }}>
-          <aside role="dialog" aria-modal="true" aria-label={ar ? 'قائمة الاستوديو' : 'Studio menu'}
-            className="absolute inset-y-0 start-0 w-[min(310px,90vw)] overflow-y-auto border-e border-[#393951] bg-[#202035] p-4 shadow-2xl">
-            <button type="button" className="mb-5 flex min-h-11 w-full justify-end" onClick={() => setMobileOpen(false)} aria-label={ar ? 'إغلاق' : 'Close'}>
+        <div
+          className="fixed inset-0 z-[300] bg-black/80 lg:hidden"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setMobileOpen(false);
+          }}
+        >
+          <aside
+            role="dialog"
+            aria-modal="true"
+            aria-label={ar ? 'قائمة الاستوديو' : 'Studio menu'}
+            className="absolute inset-y-0 start-0 w-[min(310px,90vw)] overflow-y-auto border-e border-[#393951] bg-[#202035] p-4 shadow-2xl"
+          >
+            <button
+              type="button"
+              className="mb-5 flex min-h-11 w-full justify-end"
+              onClick={() => setMobileOpen(false)}
+              aria-label={ar ? 'إغلاق' : 'Close'}
+            >
               <X size={21} />
             </button>
             {nav}

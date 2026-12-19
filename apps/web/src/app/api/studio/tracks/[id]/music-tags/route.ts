@@ -24,7 +24,9 @@ const proposalFrom = (value: unknown): Proposal | null => {
   const suggestion = (value as { tagSuggestion?: Proposal }).tagSuggestion;
   if (
     !suggestion ||
-    !['artist-reviewed-local-model-v1', 'artist-reviewed-acoustic-model-v2'].includes(suggestion.source) ||
+    !['artist-reviewed-local-model-v1', 'artist-reviewed-acoustic-model-v2'].includes(
+      suggestion.source,
+    ) ||
     typeof suggestion.genreSlug !== 'string' ||
     !Array.isArray(suggestion.moodSlugs) ||
     suggestion.moodSlugs.some((slug) => typeof slug !== 'string')

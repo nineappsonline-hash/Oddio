@@ -73,7 +73,12 @@ export function storyLyricFrame(
   }
   const nextIndex = cues.findIndex((cue) => cue.start > clock);
   return {
-    previous: nextIndex < 0 ? cues.at(-1)?.text : nextIndex > 0 ? cues[nextIndex - 1]?.text : undefined,
+    previous:
+      nextIndex < 0
+        ? cues.at(-1)?.text
+        : nextIndex > 0
+          ? cues[nextIndex - 1]?.text
+          : undefined,
     next: nextIndex < 0 ? undefined : cues[nextIndex]?.text,
     age: 0,
   };

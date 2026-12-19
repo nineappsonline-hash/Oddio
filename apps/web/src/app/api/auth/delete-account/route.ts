@@ -9,7 +9,7 @@ export const runtime = 'nodejs';
 // Release gate is deliberately code-owned and cannot be bypassed by toggling
 // environment variables. Enable only in a reviewed change that includes a
 // production executor, media clean-up and full retention/ownership audit.
-export const ACCOUNT_DELETION_RELEASE_READY = false as const;
+const ACCOUNT_DELETION_RELEASE_READY = false as const;
 
 export async function GET() {
   try {
@@ -22,7 +22,9 @@ export async function GET() {
       .maybeSingle();
     if (error) throw Errors.server('Could not load deletion status');
     return jsonOk({ enabled: false, status: safeDeletionStatus(data?.status) });
-  } catch (error) { return jsonError(error); }
+  } catch (error) {
+    return jsonError(error);
+  }
 }
 
 export async function POST(request: Request) {
@@ -36,5 +38,7 @@ export async function POST(request: Request) {
     }
     // This branch intentionally does not ship a production deletion executor.
     throw Errors.invalid('Account deletion is not available in this build.');
-  } catch (error) { return jsonError(error); }
+  } catch (error) {
+    return jsonError(error);
+  }
 }

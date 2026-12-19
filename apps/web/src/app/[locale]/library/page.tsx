@@ -3,7 +3,7 @@ import { filterMusicDb, getContentLanguagePreference } from '@/lib/content-langu
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import type { Locale } from '@ai-music/contracts';
-import { getHistoryData, getLibraryData } from '@/lib/data/queries';
+import { getHistoryData, getLibraryData, listableTracks } from '@/lib/data/queries';
 import { readDb } from '@/lib/data/db';
 import { loadDbFromSupabase } from '@/lib/data/supabase-store';
 import { demoMode } from '@/lib/env';
@@ -22,7 +22,6 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ButtonLink } from '@/components/ui/Button';
 import { ClearListeningHistory } from '@/components/library/ClearListeningHistory';
 import { SmartPlaylists } from '@/components/library/SmartPlaylists';
-import { listableTracks } from '@/lib/data/queries';
 
 export async function generateMetadata({
   params,
@@ -56,10 +55,11 @@ export default async function LibraryPage({
   if (!user)
     redirect(`/${locale}/login?next=${encodeURIComponent(`/${locale}/library`)}`);
   const viewer = { userId: user.id, roles: user.roles };
-  const db = filterMusicDb(
-    demoMode ? readDb() : await loadDbFromSupabase(),
-    await getContentLanguagePreference(),
-  );
+  const [snapshot, contentLanguage] = await Promise.all([
+    demoMode ? readDb() : loadDbFromSupabase(),
+    getContentLanguagePreference(),
+  ]);
+  const db = filterMusicDb(snapshot, contentLanguage);
   const library = getLibraryData(db, viewer);
   const history = getHistoryData(db, viewer);
   const { likedSort: requestedSort } = await searchParams;
@@ -74,7 +74,7 @@ export default async function LibraryPage({
     likedTracks.sort((a, b) => b.qualifiedPlays - a.qualifiedPlays);
 
   return (
-    <div className="oddio-v2-library-page space-y-7">
+    <div className="oddio-v2-library-page space-y-5">
       <PageHeader
         title={t('library.title')}
         subtitle={t('library.subtitle')}

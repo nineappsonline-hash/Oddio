@@ -1,0 +1,5 @@
+@media (min-width: 1024px) {
+  .ac-live-workspace {
+    padding-inline-start: var(--account-sidebar-width, 224px) !important;
+  }
+}

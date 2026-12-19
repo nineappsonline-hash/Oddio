@@ -540,7 +540,10 @@ export default async function StudioTracksPage({
                         track.reviewStatus,
                       ) ||
                       !suggestion ||
-                      !['artist-reviewed-local-model-v1', 'artist-reviewed-acoustic-model-v2'].includes(suggestion.source ?? '') ||
+                      ![
+                        'artist-reviewed-local-model-v1',
+                        'artist-reviewed-acoustic-model-v2',
+                      ].includes(suggestion.source ?? '') ||
                       typeof suggestion.genreSlug !== 'string' ||
                       !Array.isArray(suggestion.moodSlugs) ||
                       typeof suggestion.confidence !== 'number' ||

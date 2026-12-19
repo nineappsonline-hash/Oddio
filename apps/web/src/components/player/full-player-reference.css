@@ -2,36 +2,45 @@
    Presentation only: playback, lyrics, queue, accessibility and gestures
    remain owned by the existing FullPlayer component. */
 .oddio-reference-player {
-  background: radial-gradient(ellipse 75% 65% at 50% -12%, #192139 0%, #141729 42%, #121423 100%);
+  background: radial-gradient(
+    ellipse 75% 65% at 50% -12%,
+    #263438 0%,
+    #171c1e 42%,
+    #111416 100%
+  );
   color: #f5f8fa;
 }
 .oddio-reference-player .oddio-player-shell {
   max-width: 1320px;
 }
 .oddio-reference-player .oddio-player-toolbar {
-  background: rgba(32,32,53,.82);
-  border-color: rgba(120,120,160,.15);
-  box-shadow: 0 12px 38px rgba(0,0,0,.18);
+  background: rgba(27, 32, 35, 0.95);
+  border-color: rgba(120, 168, 173, 0.15);
+  box-shadow: 0 12px 38px rgba(0, 0, 0, 0.18);
 }
 .oddio-reference-player .oddio-player-stage {
   align-items: center;
 }
 .oddio-reference-player .oddio-player-main {
   position: relative;
-  background: linear-gradient(156deg, #191d33 0%, #16192d 48%, #141628 100%);
-  border: 1px solid rgba(120,120,160,.17);
+  background: linear-gradient(156deg, #1b2023 0%, #191e20 48%, #15191b 100%);
+  border: 1px solid rgba(120, 168, 173, 0.17);
   border-radius: 30px;
-  box-shadow: 0 25px 70px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.07);
+  box-shadow: none;
 }
 .oddio-reference-player .oddio-player-cover > div:first-child {
-  background: radial-gradient(circle, rgba(84,75,140,.35), transparent 70%) !important;
+  background: radial-gradient(
+    circle,
+    rgba(66, 127, 135, 0.12),
+    transparent 70%
+  ) !important;
 }
 .oddio-reference-player .oddio-player-cover > div:nth-child(2) {
   padding: 0;
   overflow: visible;
   background: transparent;
-  border-color: rgba(120,120,160,.22);
-  box-shadow: 0 18px 50px rgba(0,0,0,.52), 0 32px 65px rgba(65,61,109,.18);
+  border-color: rgba(120, 168, 173, 0.22);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
   border-radius: 22px;
 }
 .oddio-reference-player .oddio-player-cover > div:nth-child(2) > div:first-child,
@@ -42,21 +51,21 @@
   min-width: 0;
 }
 .oddio-reference-player .oddio-player-details h1 {
-  letter-spacing: -.035em;
+  letter-spacing: -0.035em;
 }
 .oddio-reference-player .oddio-player-main button {
   -webkit-tap-highlight-color: transparent;
 }
 .oddio-reference-player .oddio-player-main button:focus-visible {
-  outline: 2px solid #d9e358;
+  outline: 2px solid #78a8ad;
   outline-offset: 3px;
 }
-.oddio-reference-player .oddio-player-main input[type="range"] {
-  accent-color: #d0da53;
+.oddio-reference-player .oddio-player-main input[type='range'] {
+  accent-color: #78a8ad;
 }
 @media (min-width: 1024px) {
   .oddio-reference-player .oddio-player-stage {
-    grid-template-columns: minmax(0,1.48fr) minmax(320px,.88fr);
+    grid-template-columns: minmax(0, 1.48fr) minmax(320px, 0.88fr);
     gap: 22px;
   }
   .oddio-reference-player .oddio-player-main {
@@ -64,7 +73,7 @@
     max-width: 790px;
     height: min(100%, 740px);
     margin: auto;
-    padding: clamp(18px,2.5vw,32px);
+    padding: clamp(18px, 2.5vw, 32px);
   }
   .oddio-reference-player .oddio-player-core {
     display: flex;
@@ -92,7 +101,7 @@
     margin-inline: auto;
   }
   .oddio-reference-player .oddio-player-details h1 {
-    font-size: clamp(24px,2.1vw,34px);
+    font-size: clamp(24px, 2.1vw, 34px);
   }
   .oddio-reference-player .oddio-player-details .flex.flex-wrap {
     justify-content: center;
@@ -100,15 +109,15 @@
 }
 @media (max-width: 1023px) {
   .oddio-reference-player .oddio-player-shell {
-    padding-top: max(8px,env(safe-area-inset-top));
-    padding-bottom: max(12px,env(safe-area-inset-bottom));
+    padding-top: max(8px, env(safe-area-inset-top));
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
   }
   .oddio-reference-player .oddio-player-main {
     border-radius: 26px;
-    background: linear-gradient(170deg,#181d32 0%,#15182c 65%,#131628 100%);
+    background: linear-gradient(170deg, #1b2023 0%, #171c1e 65%, #111416 100%);
   }
   .oddio-reference-player .oddio-player-core {
-    gap: clamp(9px,2dvh,18px);
+    gap: clamp(9px, 2dvh, 18px);
   }
   .oddio-reference-player .oddio-player-cover {
     max-width: min(75vw, 36dvh, 350px);
@@ -136,7 +145,7 @@
 }
 @media (max-height: 720px) and (max-width: 1023px) {
   .oddio-reference-player .oddio-player-cover:not(.oddio-lyrics-mode) {
-    max-width: min(55vw,28dvh,245px);
+    max-width: min(55vw, 28dvh, 245px);
   }
   .oddio-reference-player .oddio-player-main {
     padding-top: 8px;
@@ -145,5 +154,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .oddio-reference-player .oddio-player-cover,
-  .oddio-reference-player .oddio-player-details { transition: none !important; }
+  .oddio-reference-player .oddio-player-details {
+    transition: none !important;
+  }
 }

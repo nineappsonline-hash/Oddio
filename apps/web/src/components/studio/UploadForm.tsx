@@ -46,7 +46,9 @@ export function UploadForm({
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
   const [selectedMoods, setSelectedMoods] = useState<string[]>([]);
   const [genreSearch, setGenreSearch] = useState('');
-  const [genreDetection, setGenreDetection] = useState<'idle' | 'reading' | 'found' | 'missing'>('idle');
+  const [genreDetection, setGenreDetection] = useState<
+    'idle' | 'reading' | 'found' | 'missing'
+  >('idle');
   const genreScanId = useRef(0);
   const autoGenreId = useRef<string | null>(null);
   const [moodSearch, setMoodSearch] = useState('');
@@ -71,7 +73,11 @@ export function UploadForm({
       return;
     }
     let active = true;
-    void apiRequest<{ maxUploadBytes: number }>('/api/studio/uploads/policy')
+    void fetch('/api/studio/uploads/policy', { cache: 'no-store' })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('Upload policy unavailable');
+        return (await response.json()) as { maxUploadBytes: number };
+      })
       .then(({ maxUploadBytes: limit }) => {
         if (
           active &&
@@ -281,35 +287,43 @@ export function UploadForm({
     const previouslyAutomatic = autoGenreId.current;
     autoGenreId.current = null;
     if (previouslyAutomatic) {
-      setSelectedGenres(current => current.filter(id => id !== previouslyAutomatic));
-      setGenreId(current => current === previouslyAutomatic ? '' : current);
+      setSelectedGenres((current) => current.filter((id) => id !== previouslyAutomatic));
+      setGenreId((current) => (current === previouslyAutomatic ? '' : current));
     }
     if (!file) {
       setGenreDetection('idle');
       return;
     }
     if (!title.trim())
-      setTitle(file.name.replace(/\.mp3$/i, '').replace(/[_-]+/g, ' ').trim().slice(0, 160));
+      setTitle(
+        file.name
+          .replace(/\.mp3$/i, '')
+          .replace(/[_-]+/g, ' ')
+          .trim()
+          .slice(0, 160),
+      );
     setGenreDetection('reading');
-    void readMp3Genre(file).then(raw => {
-      if (scan !== genreScanId.current) return;
-      const genre = raw ? matchMp3Genre(raw, genres) : null;
-      if (!genre) {
-        setGenreDetection('missing');
-        return;
-      }
-      if (selectedGenres.length && !previouslyAutomatic) {
-        setGenreDetection('idle');
-        return;
-      }
-      autoGenreId.current = genre.id;
-      setSelectedGenres([genre.id]);
-      setGenreId(genre.id);
-      setGenreDetection('found');
-      setGenreSearch('');
-    }).catch(() => {
-      if (scan === genreScanId.current) setGenreDetection('missing');
-    });
+    void readMp3Genre(file)
+      .then((raw) => {
+        if (scan !== genreScanId.current) return;
+        const genre = raw ? matchMp3Genre(raw, genres) : null;
+        if (!genre) {
+          setGenreDetection('missing');
+          return;
+        }
+        if (selectedGenres.length && !previouslyAutomatic) {
+          setGenreDetection('idle');
+          return;
+        }
+        autoGenreId.current = genre.id;
+        setSelectedGenres([genre.id]);
+        setGenreId(genre.id);
+        setGenreDetection('found');
+        setGenreSearch('');
+      })
+      .catch(() => {
+        if (scan === genreScanId.current) setGenreDetection('missing');
+      });
   }
 
   async function onSubmit(event: React.FormEvent) {
@@ -514,84 +528,190 @@ export function UploadForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="studio-upload-simple mx-auto max-w-4xl space-y-5">
+    <form
+      onSubmit={onSubmit}
+      className="studio-upload-simple mx-auto max-w-4xl space-y-5"
+    >
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[.14em] text-[#a9a9a9]">{locale === 'ar' ? 'ارفع أغنيتك' : 'NEW RELEASE'}</p>
-          <h2 className="mt-2 text-2xl font-extrabold text-white">{locale === 'ar' ? 'ارفع أغنيتك بسهولة' : 'Get your track ready'}</h2>
-          <p className="mt-2 text-sm text-[#bdbdbd]">{locale === 'ar' ? 'الملف، اسم الأغنية، النوع والحقوق. والباقي اختياري.' : 'Just the audio, a few basics and your confirmation.'}</p>
+          <p className="text-[11px] font-bold uppercase tracking-[.14em] text-[#a9a9a9]">
+            {locale === 'ar' ? 'ارفع أغنيتك' : 'NEW RELEASE'}
+          </p>
+          <h2 className="mt-2 text-2xl font-extrabold text-white">
+            {locale === 'ar' ? 'ارفع أغنيتك بسهولة' : 'Get your track ready'}
+          </h2>
+          <p className="mt-2 text-sm text-muted">
+            {locale === 'ar'
+              ? 'الملف، اسم الأغنية، النوع والحقوق. والباقي اختياري.'
+              : 'Just the audio, a few basics and your confirmation.'}
+          </p>
         </div>
         <span className="rounded-full border border-[#424242] bg-[#222] px-3 py-2 text-xs text-[#c7c7c7]">
-          {locale === 'ar' ? `متاح ${quotaRemaining} رفع اليوم` : `${quotaRemaining} uploads left today`}
+          {locale === 'ar'
+            ? `متاح ${quotaRemaining} رفع اليوم`
+            : `${quotaRemaining} uploads left today`}
         </span>
       </header>
       {quotaRemaining <= 0 && (
-        <p role="alert" className="rounded-xl border border-[#75614a] bg-[#34291f] p-3 text-sm text-[#e8d2b1]">
-          {locale === 'ar' ? 'وصلت لحد الرفع اليومي. تقدر تكمل البيانات وتستنى تجديد الحصة.' : 'Daily upload limit reached. You can prepare the details, but cannot submit yet.'}
+        <p
+          role="alert"
+          className="rounded-xl border border-[#75614a] bg-[#34291f] p-3 text-sm text-[#e8d2b1]"
+        >
+          {locale === 'ar'
+            ? 'وصلت لحد الرفع اليومي. تقدر تكمل البيانات وتستنى تجديد الحصة.'
+            : 'Daily upload limit reached. You can prepare the details, but cannot submit yet.'}
         </p>
       )}
       {isOffline && (
-        <p role="alert" className="rounded-xl border border-[#755a4c] bg-[#30221f] p-3 text-sm text-[#eed0c3]">
-          {locale === 'ar' ? 'مفيش إنترنت حاليًا. البيانات محفوظة على جهازك؛ حاول بعد الاتصال.' : 'You are offline. Your text details are saved on this device.'}
+        <p
+          role="alert"
+          className="rounded-xl border border-[#755a4c] bg-[#30221f] p-3 text-sm text-[#eed0c3]"
+        >
+          {locale === 'ar'
+            ? 'مفيش إنترنت حاليًا. البيانات محفوظة على جهازك؛ حاول بعد الاتصال.'
+            : 'You are offline. Your text details are saved on this device.'}
         </p>
       )}
-      <section className="rounded-2xl border border-[#383838] bg-[#1c1c1c] p-4 sm:p-6" aria-labelledby="studio-upload-audio-heading">
+      <section
+        className="rounded-xl border border-line bg-surface p-3 sm:p-5"
+        aria-labelledby="studio-upload-audio-heading"
+      >
         <div className="mb-4 flex items-center gap-3">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#383838] text-sm font-extrabold text-white">1</span>
-          <h3 id="studio-upload-audio-heading" className="text-lg font-bold text-white">{locale === 'ar' ? 'اختار ملف الأغنية' : 'Choose your audio'}</h3>
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-raised text-sm font-semibold text-cyan">
+            1
+          </span>
+          <h3 id="studio-upload-audio-heading" className="text-lg font-bold text-white">
+            {locale === 'ar' ? 'اختار ملف الأغنية' : 'Choose your audio'}
+          </h3>
         </div>
-        <Field label={t('studio.audioFile')}
-          hint={locale === 'ar' ? `MP3 فقط · لحد ${Math.floor(maxUploadBytes / 1024 / 1024)} ميجابايت` : `MP3 · up to ${Math.floor(maxUploadBytes / 1024 / 1024)} MB`}>
-          <FileDropzone kind="audio" file={audioFile} onFile={handleAudioFile} locale={locale} required />
+        <Field
+          label={t('studio.audioFile')}
+          hint={
+            locale === 'ar'
+              ? `MP3 فقط · لحد ${Math.floor(maxUploadBytes / 1024 / 1024)} ميجابايت`
+              : `MP3 · up to ${Math.floor(maxUploadBytes / 1024 / 1024)} MB`
+          }
+        >
+          <FileDropzone
+            kind="audio"
+            file={audioFile}
+            onFile={handleAudioFile}
+            locale={locale}
+            required
+          />
         </Field>
         {audioFile && (
           <div className="mt-4 rounded-xl border border-[#404040] bg-[#242424] p-3">
             <p className="truncate text-sm font-semibold text-white">{audioFile.name}</p>
-            <p className="mt-1 text-xs text-[#aaa]">{(audioFile.size / 1024 / 1024).toFixed(1)} MB</p>
-            {audioPreviewUrl && <audio controls preload="metadata" src={audioPreviewUrl} className="mt-3 w-full" />}
+            <p className="mt-1 text-xs text-muted">
+              {(audioFile.size / 1024 / 1024).toFixed(1)} MB
+            </p>
+            {audioPreviewUrl && (
+              <audio
+                controls
+                preload="metadata"
+                src={audioPreviewUrl}
+                className="mt-3 w-full"
+              />
+            )}
           </div>
         )}
       </section>
-      <section className="rounded-2xl border border-[#383838] bg-[#1c1c1c] p-4 sm:p-6" aria-labelledby="studio-upload-basics-heading">
+      <section
+        className="rounded-xl border border-line bg-surface p-3 sm:p-5"
+        aria-labelledby="studio-upload-basics-heading"
+      >
         <div className="mb-5 flex items-center gap-3">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#383838] text-sm font-extrabold text-white">2</span>
-          <h3 id="studio-upload-basics-heading" className="text-lg font-bold text-white">{locale === 'ar' ? 'معلومات أساسية' : 'Track basics'}</h3>
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-raised text-sm font-semibold text-cyan">
+            2
+          </span>
+          <h3 id="studio-upload-basics-heading" className="text-lg font-bold text-white">
+            {locale === 'ar' ? 'معلومات أساسية' : 'Track basics'}
+          </h3>
         </div>
         <div className="space-y-5">
           <Field label={t('studio.trackTitle')} htmlFor="upload-title">
-            <input id="upload-title" required maxLength={160} className="input min-h-11 w-full"
+            <input
+              id="upload-title"
+              required
+              maxLength={160}
+              className="input min-h-11 w-full"
               placeholder={locale === 'ar' ? 'اسم الأغنية' : 'Track title'}
-              value={title} onChange={(event) => setTitle(event.target.value)} />
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+            />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t('studio.selectArtist')} htmlFor="upload-artist">
-              <SearchableSelect id="upload-artist" locale={locale} value={artistId}
-                onChange={(next) => { setArtistId(next); setAlbumId(''); }}
-                options={artists.map((artist) => ({ value: artist.id, label: artist.name }))} required />
+              <SearchableSelect
+                id="upload-artist"
+                locale={locale}
+                value={artistId}
+                onChange={(next) => {
+                  setArtistId(next);
+                  setAlbumId('');
+                }}
+                options={artists.map((artist) => ({
+                  value: artist.id,
+                  label: artist.name,
+                }))}
+                required
+              />
             </Field>
-            <Field label={t('studio.genre')} hint={locale === 'ar' ? 'اختار نوع واحد على الأقل' : 'Choose at least one genre'}>
-              <input type="search" className="input mb-2 w-full" value={genreSearch} onChange={e => setGenreSearch(e.target.value)}
+            <Field
+              label={t('studio.genre')}
+              hint={
+                locale === 'ar' ? 'اختار نوع واحد على الأقل' : 'Choose at least one genre'
+              }
+            >
+              <input
+                type="search"
+                className="input mb-2 w-full"
+                value={genreSearch}
+                onChange={(e) => setGenreSearch(e.target.value)}
                 placeholder={locale === 'ar' ? 'ابحث عن النوع…' : 'Search genres…'}
-                aria-label={locale === 'ar' ? 'بحث في الأنواع' : 'Search genres'} />
+                aria-label={locale === 'ar' ? 'بحث في الأنواع' : 'Search genres'}
+              />
               {audioFile && (
                 <p role="status" className="mb-2 text-xs text-[#c4c4c4]">
                   {genreDetection === 'reading'
-                    ? (locale === 'ar' ? 'بنفحص بيانات الأغنية لتحديد النوع تلقائيًا…' : 'Checking the MP3 genre tag…')
+                    ? locale === 'ar'
+                      ? 'بنفحص بيانات الأغنية لتحديد النوع تلقائيًا…'
+                      : 'Checking the MP3 genre tag…'
                     : genreDetection === 'found'
-                      ? (locale === 'ar' ? '✓ النوع اتحدد من بيانات ملف MP3. تقدر تغيّره.' : '✓ Auto-filled from MP3 metadata. You can change it.')
+                      ? locale === 'ar'
+                        ? '✓ النوع اتحدد من بيانات ملف MP3. تقدر تغيّره.'
+                        : '✓ Auto-filled from MP3 metadata. You can change it.'
                       : genreDetection === 'missing'
-                        ? (locale === 'ar' ? 'الملف مفيهوش Genre معروف. اختار النوع بنفسك.' : 'No recognized genre tag found. Please choose a genre.')
-                        : (locale === 'ar' ? 'تقدر تغيّر النوع المختار.' : 'You can adjust the selected genre.')}
+                        ? locale === 'ar'
+                          ? 'الملف مفيهوش Genre معروف. اختار النوع بنفسك.'
+                          : 'No recognized genre tag found. Please choose a genre.'
+                        : locale === 'ar'
+                          ? 'تقدر تغيّر النوع المختار.'
+                          : 'You can adjust the selected genre.'}
                 </p>
               )}
-              <div className="flex max-h-32 flex-wrap gap-2 overflow-y-auto rounded-xl border border-[#3d3d3d] bg-[#171717] p-3">
-                {genres.filter(genre => genre.active && `${genre.labelAr} ${genre.labelEn}`.toLocaleLowerCase().includes(genreSearch.trim().toLocaleLowerCase()))
-                  .map(genre => {
+              <div className="flex max-h-32 flex-wrap gap-2 overflow-y-auto rounded-xl border border-line bg-background p-3">
+                {genres
+                  .filter(
+                    (genre) =>
+                      genre.active &&
+                      `${genre.labelAr} ${genre.labelEn}`
+                        .toLocaleLowerCase()
+                        .includes(genreSearch.trim().toLocaleLowerCase()),
+                  )
+                  .map((genre) => {
                     const active = selectedGenres.includes(genre.id);
                     return (
-                      <button key={genre.id} type="button" aria-pressed={active} onClick={() => toggleGenre(genre.id)}
-                        className={`min-h-9 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${active ? 'border-[#aaa] bg-[#ddd] text-[#171717]' : 'border-[#494949] bg-[#292929] text-[#ddd] hover:bg-[#393939]'}`}>
-                        {active ? '✓ ' : '+ '}{locale === 'ar' ? genre.labelAr : genre.labelEn}
+                      <button
+                        key={genre.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => toggleGenre(genre.id)}
+                        className={`min-h-9 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${active ? 'border-cyan bg-cyan/20 text-ink' : 'border-line bg-raised text-ink hover:bg-white/10'}`}
+                      >
+                        {active ? '✓ ' : '+ '}
+                        {locale === 'ar' ? genre.labelAr : genre.labelEn}
                       </button>
                     );
                   })}
@@ -600,104 +720,288 @@ export function UploadForm({
           </div>
         </div>
       </section>
-      <details className="studio-upload-optional rounded-2xl border border-[#383838] bg-[#1b1b1b] p-4 sm:p-5">
+      <details className="studio-upload-optional rounded-xl border border-line bg-surface p-3 sm:p-5">
         <summary className="cursor-pointer text-sm font-bold text-[#e3e3e3]">
-          {locale === 'ar' ? '+ تفاصيل إضافية (اختياري)' : '+ More options (optional)'}
+          {locale === 'ar' ? 'تفاصيل إضافية (اختياري)' : 'More options (optional)'}
         </summary>
-        <div className="mt-5 space-y-5 border-t border-[#383838] pt-5">
+        <div className="mt-5 space-y-5 border-t border-line pt-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t('studio.album')} htmlFor="upload-album">
-              <SearchableSelect id="upload-album" locale={locale} value={albumId} onChange={setAlbumId}
-                options={[{value:'',label:t('studio.noAlbum')},...artistAlbums.map(album=>({value:album.id,label:album.title}))]} />
+              <SearchableSelect
+                id="upload-album"
+                locale={locale}
+                value={albumId}
+                onChange={setAlbumId}
+                options={[
+                  { value: '', label: t('studio.noAlbum') },
+                  ...artistAlbums.map((album) => ({
+                    value: album.id,
+                    label: album.title,
+                  })),
+                ]}
+              />
             </Field>
             <Field label={t('studio.language')} htmlFor="upload-language">
-              <SearchableSelect id="upload-language" locale={locale} value={languageCode} onChange={setLanguageCode}
-                options={[{value:'ar',label:'العربية'},{value:'en',label:'English'},{value:'fr',label:'Français'},{value:'es',label:'Español'}]} />
+              <SearchableSelect
+                id="upload-language"
+                locale={locale}
+                value={languageCode}
+                onChange={setLanguageCode}
+                options={[
+                  { value: 'ar', label: 'العربية' },
+                  { value: 'en', label: 'English' },
+                  { value: 'fr', label: 'Français' },
+                  { value: 'es', label: 'Español' },
+                ]}
+              />
             </Field>
           </div>
           <Field label={t('studio.artworkFile')} hint="PNG, JPEG, WEBP, GIF · under 5 MB">
-            <FileDropzone kind="image" file={artworkFile} onFile={setArtworkFile} locale={locale} />
+            <FileDropzone
+              kind="image"
+              file={artworkFile}
+              onFile={setArtworkFile}
+              locale={locale}
+            />
           </Field>
-          {artworkPreviewUrl && <img src={artworkPreviewUrl} alt={locale === 'ar' ? 'معاينة الغلاف' : 'Artwork preview'} className="h-24 w-24 rounded-xl object-cover" />}
+          {artworkPreviewUrl && (
+            <img
+              src={artworkPreviewUrl}
+              alt={locale === 'ar' ? 'معاينة الغلاف' : 'Artwork preview'}
+              className="h-24 w-24 rounded-xl object-cover"
+            />
+          )}
           <Field label={t('studio.description')} htmlFor="upload-description">
-            <textarea id="upload-description" className="input min-h-20 w-full" maxLength={2000} value={description} onChange={e=>setDescription(e.target.value)} />
+            <textarea
+              id="upload-description"
+              className="input min-h-20 w-full"
+              maxLength={2000}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+            />
           </Field>
-          <Field label={t('studio.moods')} hint={locale === 'ar' ? 'اختار لحد 5 حالات مزاجية' : 'Choose up to 5 moods'}>
-            <input type="search" className="input mb-2 w-full" value={moodSearch} onChange={e=>setMoodSearch(e.target.value)}
-              placeholder={locale === 'ar' ? 'ابحث عن المود…' : 'Search moods…'} aria-label={locale === 'ar' ? 'بحث في المود' : 'Search moods'} />
+          <Field
+            label={t('studio.moods')}
+            hint={locale === 'ar' ? 'اختار لحد 5 حالات مزاجية' : 'Choose up to 5 moods'}
+          >
+            <input
+              type="search"
+              className="input mb-2 w-full"
+              value={moodSearch}
+              onChange={(e) => setMoodSearch(e.target.value)}
+              placeholder={locale === 'ar' ? 'ابحث عن المود…' : 'Search moods…'}
+              aria-label={locale === 'ar' ? 'بحث في المود' : 'Search moods'}
+            />
             <div className="flex max-h-40 flex-wrap gap-2 overflow-y-auto">
-              {moods.filter(mood=>`${mood.labelAr} ${mood.labelEn}`.toLocaleLowerCase().includes(moodSearch.trim().toLocaleLowerCase()))
-                .map(mood=><button key={mood.id} type="button" onClick={()=>toggleMood(mood.id)}
-                  aria-pressed={selectedMoods.includes(mood.id)}
-                  className={`min-h-9 rounded-full border px-3 py-1.5 text-xs ${selectedMoods.includes(mood.id) ? 'border-[#aaa] bg-[#ddd] text-black' : 'border-[#494949] bg-[#292929] text-[#ddd]'}`}>
-                  {locale==='ar'?mood.labelAr:mood.labelEn}</button>)}
+              {moods
+                .filter((mood) =>
+                  `${mood.labelAr} ${mood.labelEn}`
+                    .toLocaleLowerCase()
+                    .includes(moodSearch.trim().toLocaleLowerCase()),
+                )
+                .map((mood) => (
+                  <button
+                    key={mood.id}
+                    type="button"
+                    onClick={() => toggleMood(mood.id)}
+                    aria-pressed={selectedMoods.includes(mood.id)}
+                    className={`min-h-9 rounded-full border px-3 py-1.5 text-xs ${selectedMoods.includes(mood.id) ? 'border-cyan bg-cyan/20 text-ink' : 'border-line bg-raised text-ink'}`}
+                  >
+                    {locale === 'ar' ? mood.labelAr : mood.labelEn}
+                  </button>
+                ))}
             </div>
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t('studio.productionType')} htmlFor="upload-production">
-              <SearchableSelect id="upload-production" locale={locale} value={productionType}
-                onChange={next=>setProductionType(next as 'fully_ai'|'ai_assisted')}
-                options={[{value:'fully_ai',label:t('studio.fullyAi')},{value:'ai_assisted',label:t('studio.aiAssisted')}]} />
+              <SearchableSelect
+                id="upload-production"
+                locale={locale}
+                value={productionType}
+                onChange={(next) => setProductionType(next as 'fully_ai' | 'ai_assisted')}
+                options={[
+                  { value: 'fully_ai', label: t('studio.fullyAi') },
+                  { value: 'ai_assisted', label: t('studio.aiAssisted') },
+                ]}
+              />
             </Field>
             <Field label={t('studio.country')} htmlFor="upload-country">
-              <input id="upload-country" className="input uppercase" maxLength={2} value={countryCode} onChange={e=>setCountryCode(e.target.value.toUpperCase())} placeholder="EG" />
+              <input
+                id="upload-country"
+                className="input uppercase"
+                maxLength={2}
+                value={countryCode}
+                onChange={(e) => setCountryCode(e.target.value.toUpperCase())}
+                placeholder="EG"
+              />
             </Field>
           </div>
           <Field label={t('studio.aiTools')} htmlFor="upload-tools">
-            <input id="upload-tools" className="input w-full" maxLength={300} value={aiTools} onChange={e=>setAiTools(e.target.value)} placeholder="Suno, Udio…" />
+            <input
+              id="upload-tools"
+              className="input w-full"
+              maxLength={300}
+              value={aiTools}
+              onChange={(e) => setAiTools(e.target.value)}
+              placeholder="Suno, Udio…"
+            />
           </Field>
           <Field label={t('studio.lyrics')} htmlFor="upload-lyrics">
-            <textarea id="upload-lyrics" className="input min-h-24 w-full" value={lyrics} onChange={e=>setLyrics(e.target.value)} />
+            <textarea
+              id="upload-lyrics"
+              className="input min-h-24 w-full"
+              value={lyrics}
+              onChange={(e) => setLyrics(e.target.value)}
+            />
           </Field>
           <Field label={t('studio.credits')} htmlFor="upload-credits">
-            <textarea id="upload-credits" className="input min-h-20 w-full" value={credits} onChange={e=>setCredits(e.target.value)} />
+            <textarea
+              id="upload-credits"
+              className="input min-h-20 w-full"
+              value={credits}
+              onChange={(e) => setCredits(e.target.value)}
+            />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t('studio.visibility')} htmlFor="upload-visibility">
-              <SearchableSelect id="upload-visibility" locale={locale} value={visibility}
-                onChange={next=>setVisibility(next as 'public'|'unlisted'|'private')}
-                options={[{value:'public',label:t('common.public')},{value:'unlisted',label:t('common.unlisted')},{value:'private',label:t('common.private')}]} />
+              <SearchableSelect
+                id="upload-visibility"
+                locale={locale}
+                value={visibility}
+                onChange={(next) =>
+                  setVisibility(next as 'public' | 'unlisted' | 'private')
+                }
+                options={[
+                  { value: 'public', label: t('common.public') },
+                  { value: 'unlisted', label: t('common.unlisted') },
+                  { value: 'private', label: t('common.private') },
+                ]}
+              />
             </Field>
             <Field label={t('studio.releaseDate')} htmlFor="upload-release">
-              <input id="upload-release" type="datetime-local" className="input w-full" value={releaseAt} onChange={e=>setReleaseAt(e.target.value)} />
+              <input
+                id="upload-release"
+                type="datetime-local"
+                className="input w-full"
+                value={releaseAt}
+                onChange={(e) => setReleaseAt(e.target.value)}
+              />
             </Field>
           </div>
           <Field label={t('studio.accent')} htmlFor="upload-accent">
-            <input id="upload-accent" type="color" className="input h-11 w-20 p-1" value={artworkAccent} onChange={e=>setArtworkAccent(e.target.value)} />
+            <input
+              id="upload-accent"
+              type="color"
+              className="input h-11 w-20 p-1"
+              value={artworkAccent}
+              onChange={(e) => setArtworkAccent(e.target.value)}
+            />
           </Field>
         </div>
       </details>
-      <section className="rounded-2xl border border-[#383838] bg-[#1c1c1c] p-4 sm:p-6" aria-labelledby="studio-upload-rights-heading">
+      <section
+        className="rounded-xl border border-line bg-surface p-3 sm:p-5"
+        aria-labelledby="studio-upload-rights-heading"
+      >
         <div className="mb-4 flex items-center gap-3">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#383838] text-sm font-extrabold text-white">3</span>
-          <h3 id="studio-upload-rights-heading" className="text-lg font-bold text-white">{locale === 'ar' ? 'تأكيد الحقوق' : 'Confirm your rights'}</h3>
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-raised text-sm font-semibold text-cyan">
+            3
+          </span>
+          <h3 id="studio-upload-rights-heading" className="text-lg font-bold text-white">
+            {locale === 'ar' ? 'تأكيد الحقوق' : 'Confirm your rights'}
+          </h3>
         </div>
         <div className="space-y-4">
           <label className="flex cursor-pointer items-start gap-3 text-sm leading-6 text-[#ededed]">
-            <input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-[#ddd]" checked={rightsConfirmed} onChange={e=>setRightsConfirmed(e.target.checked)} required />
-            <span>{locale === 'ar' ? 'بأكد إن معايا الحق في نشر الأغنية والكلمات والغلاف وكل المواد المستخدمة.' : 'I have the rights to publish this track, lyrics, artwork and other assets.'}</span>
+            <input
+              type="checkbox"
+              className="mt-1 h-5 w-5 shrink-0 accent-cyan"
+              checked={rightsConfirmed}
+              onChange={(e) => setRightsConfirmed(e.target.checked)}
+              required
+            />
+            <span>
+              {locale === 'ar'
+                ? 'بأكد إن معايا الحق في نشر الأغنية والكلمات والغلاف وكل المواد المستخدمة.'
+                : 'I have the rights to publish this track, lyrics, artwork and other assets.'}
+            </span>
           </label>
           <label className="flex cursor-pointer items-start gap-3 text-sm leading-6 text-[#ededed]">
-            <input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-[#ddd]" checked={voiceConfirmed} onChange={e=>setVoiceConfirmed(e.target.checked)} required />
-            <span>{locale === 'ar' ? 'بأكد إني ما استخدمتش صوت أو شكل شخص حقيقي بدون موافقته.' : 'I have consent for any recognizable real person’s voice or likeness.'}</span>
+            <input
+              type="checkbox"
+              className="mt-1 h-5 w-5 shrink-0 accent-cyan"
+              checked={voiceConfirmed}
+              onChange={(e) => setVoiceConfirmed(e.target.checked)}
+              required
+            />
+            <span>
+              {locale === 'ar'
+                ? 'بأكد إني ما استخدمتش صوت أو شكل شخص حقيقي بدون موافقته.'
+                : 'I have consent for any recognizable real person’s voice or likeness.'}
+            </span>
           </label>
-          <p className="text-xs leading-5 text-[#aaa]">{locale === 'ar' ? 'الأغنية بتتراجع قبل النشر، والإقرار مش إثبات تلقائي للترخيص.' : 'Submissions are reviewed before publishing. Confirmation does not prove licensing.'}</p>
+          <p className="text-xs leading-5 text-muted">
+            {locale === 'ar'
+              ? 'الأغنية بتتراجع قبل النشر، والإقرار مش إثبات تلقائي للترخيص.'
+              : 'Submissions are reviewed before publishing. Confirmation does not prove licensing.'}
+          </p>
         </div>
       </section>
       {uploadPercent !== null && (
-        <div role="status" aria-live="polite" className="rounded-xl border border-[#424242] bg-[#222] p-4">
-          <div className="flex justify-between gap-3 text-sm"><span>{locale==='ar'?'جار رفع الملف إلى Cloudflare R2':'Uploading to Cloudflare R2'}</span><span>{uploadPercent}%</span></div>
-          <progress className="mt-3 h-2 w-full" max={100} value={uploadPercent}/>
-          {uploadRequest.current && uploadPercent < 100 && <button type="button" onClick={()=>uploadRequest.current?.abort()} className="mt-2 min-h-10 rounded-xl border border-[#777] px-4 text-xs">{locale==='ar'?'إلغاء الرفع':'Cancel upload'}</button>}
+        <div
+          role="status"
+          aria-live="polite"
+          className="rounded-xl border border-[#424242] bg-[#222] p-4"
+        >
+          <div className="flex justify-between gap-3 text-sm">
+            <span>
+              {locale === 'ar'
+                ? 'جار رفع الملف إلى Cloudflare R2'
+                : 'Uploading to Cloudflare R2'}
+            </span>
+            <span>{uploadPercent}%</span>
+          </div>
+          <progress className="mt-3 h-2 w-full" max={100} value={uploadPercent} />
+          {uploadRequest.current && uploadPercent < 100 && (
+            <button
+              type="button"
+              onClick={() => uploadRequest.current?.abort()}
+              className="mt-2 min-h-10 rounded-xl border border-[#777] px-4 text-xs"
+            >
+              {locale === 'ar' ? 'إلغاء الرفع' : 'Cancel upload'}
+            </button>
+          )}
         </div>
       )}
-      <div className="sticky bottom-3 z-20 rounded-2xl border border-[#505050] bg-[#181818]/95 p-3 shadow-xl backdrop-blur">
-        <button type="submit"
-          disabled={pending || isOffline || quotaRemaining <= 0 || !audioFile || !artistId || !title.trim() || !selectedGenres.length || !rightsConfirmed || !voiceConfirmed}
-          className="min-h-12 w-full rounded-xl bg-[#e1e1e1] px-5 text-sm font-extrabold text-[#151515] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40">
-          {pending ? (locale==='ar'?'جار الرفع…':'Uploading…') : (locale==='ar'?'ارفع الأغنية للمراجعة':'Submit track for review')}
+      <div className="rounded-xl border border-line bg-surface p-3">
+        <button
+          type="submit"
+          disabled={
+            pending ||
+            isOffline ||
+            quotaRemaining <= 0 ||
+            !audioFile ||
+            !artistId ||
+            !title.trim() ||
+            !selectedGenres.length ||
+            !rightsConfirmed ||
+            !voiceConfirmed
+          }
+          className="min-h-12 w-full rounded-xl bg-cyan px-5 text-sm font-semibold text-background transition-colors hover:bg-primary-strong disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {pending
+            ? locale === 'ar'
+              ? 'جار الرفع…'
+              : 'Uploading…'
+            : locale === 'ar'
+              ? 'ارفع الأغنية للمراجعة'
+              : 'Submit track for review'}
         </button>
-        <p className="mt-2 text-center text-[11px] text-[#999]">{locale === 'ar' ? 'بياناتك محفوظة تلقائيًا على الجهاز. الملف لازم تختاره تاني لو قفلت الصفحة.' : 'Details autosave on this device. Files must be reselected after reloading.'}</p>
+        <p className="mt-2 text-center text-[11px] text-muted">
+          {locale === 'ar'
+            ? 'بياناتك محفوظة تلقائيًا على الجهاز. الملف لازم تختاره تاني لو قفلت الصفحة.'
+            : 'Details autosave on this device. Files must be reselected after reloading.'}
+        </p>
       </div>
     </form>
   );

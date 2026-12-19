@@ -74,10 +74,10 @@ try {
         });
         assert.equal(playerGeometry.position, 'fixed');
         assert.ok(
-          Math.abs(playerGeometry.bottom) <= 2,
-          'player must stay on viewport bottom',
+          Math.abs(playerGeometry.bottom - (viewport.width <= 1023 ? 76 : 13)) <= 3,
+          'player must stay above the navigation dock or desktop edge',
         );
-        assert.equal(await page.locator('.oddio-home-intro h1').count(), 1);
+        assert.equal(await page.locator('.oddio-home-dashboard h1').count(), 1);
         assert.equal(await page.locator('.oddio-home-dashboard').count(), 1);
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - window.innerWidth,
@@ -117,31 +117,69 @@ try {
         await test(`${label} stays stable at 320/390/430px and on input focus`, async () => {
           // Regression for iPhone's accidental zoom on <16px fields and
           // layouts that become wider than the visual viewport after routing.
-          const routes = ['/', '/discover', '/search', '/podcasts', '/studio/tracks/new', '/admin/review'];
+          const routes = [
+            '/',
+            '/discover',
+            '/search',
+            '/podcasts',
+            '/studio/tracks/new',
+            '/admin/review',
+          ];
           try {
             for (const width of [320, 390, 430]) {
               await page.setViewportSize({ width, height: 780 });
               for (const route of routes) {
-                const response = await page.goto(`${base}/${locale}${route}`, {
-                  waitUntil: 'domcontentloaded',
-                });
-                assert.ok(response?.status() && response.status() < 500, `route ${route} HTTP ${response?.status()}`);
+                const protectedRoute =
+                  route.startsWith('/admin/') || route.startsWith('/studio/');
+                if (protectedRoute) {
+                  const redirected = page.waitForURL(
+                    (url) => url.pathname === `/${locale}/login`,
+                    { waitUntil: 'domcontentloaded' },
+                  );
+                  await page
+                    .goto(`${base}/${locale}${route}`, {
+                      waitUntil: 'domcontentloaded',
+                    })
+                    .catch((error) => {
+                      if (
+                        !/ERR_ABORTED|NS_BINDING_ABORTED|interrupted by another navigation/.test(
+                          String(error),
+                        )
+                      )
+                        throw error;
+                    });
+                  await redirected;
+                  await page.locator('form[data-login-hydrated="true"]').waitFor();
+                } else {
+                  const response = await page.goto(`${base}/${locale}${route}`, {
+                    waitUntil: 'domcontentloaded',
+                  });
+                  assert.ok(
+                    response?.status() && response.status() < 500,
+                    `route ${route} HTTP ${response?.status()}`,
+                  );
+                }
                 await page.locator('body').waitFor({ state: 'visible' });
                 const layout = await page.evaluate(() => {
                   const root = document.documentElement;
-                  const fields = [...document.querySelectorAll(
-                    'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="color"]):not([type="submit"]):not([type="button"]),textarea,select',
-                  )].filter((el) => {
+                  const fields = [
+                    ...document.querySelectorAll(
+                      'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="color"]):not([type="submit"]):not([type="button"]),textarea,select',
+                    ),
+                  ].filter((el) => {
                     const style = getComputedStyle(el);
-                    return style.visibility !== 'hidden' && style.display !== 'none' &&
-                      el.getBoundingClientRect().width > 0;
+                    return (
+                      style.visibility !== 'hidden' &&
+                      style.display !== 'none' &&
+                      el.getBoundingClientRect().width > 0
+                    );
                   });
                   return {
                     viewportWidth: window.innerWidth,
                     documentWidth: root.scrollWidth,
-                    undersizedFields: fields.filter((el) =>
-                      parseFloat(getComputedStyle(el).fontSize) < 16
-                    ).map((el) => el.outerHTML.slice(0, 120)),
+                    undersizedFields: fields
+                      .filter((el) => parseFloat(getComputedStyle(el).fontSize) < 16)
+                      .map((el) => el.outerHTML.slice(0, 120)),
                   };
                 });
                 assert.ok(
@@ -149,7 +187,8 @@ try {
                   `${route} at ${width}px has horizontal overflow ${layout.documentWidth} > ${layout.viewportWidth}`,
                 );
                 assert.deepEqual(
-                  layout.undersizedFields, [],
+                  layout.undersizedFields,
+                  [],
                   `${route} at ${width}px has inputs that trigger iOS focus zoom`,
                 );
               }
@@ -225,8 +264,8 @@ try {
               assert.deepEqual(style, {
                 width: 44,
                 height: 44,
-                background: 'rgb(239, 246, 245)',
-                color: 'rgb(23, 63, 70)',
+                background: 'rgb(120, 168, 173)',
+                color: 'rgb(17, 20, 22)',
               });
             } finally {
               await page.setViewportSize(viewport);
@@ -307,11 +346,22 @@ try {
         // Tabs live in the desktop side panel; mobile has its own lyrics
         // disclosure and queue controls instead of those hidden tabs.
         if (viewport.width >= 1024) {
+          await dialog
+            .getByRole('button', {
+              name: locale === 'ar' ? /قائمة التشغيل|قائمة الانتظار/ : /^Queue$/i,
+            })
+            .first()
+            .click();
           const tabs = dialog.getByRole('tab');
           await tabs.last().click();
           assert.equal(await tabs.last().getAttribute('aria-selected'), 'true');
           await tabs.first().click();
           assert.equal(await tabs.first().getAttribute('aria-selected'), 'true');
+          await dialog
+            .getByRole('button', {
+              name: /Close panel and return to player|إغلاق القائمة والرجوع للمشغل/,
+            })
+            .click();
         }
 
         if (viewport.width === 390) {
@@ -377,7 +427,7 @@ try {
       });
 
       if (viewport.width === 390) {
-        await test(label + ' compact volume and direct queue on 320px', async () => {
+        await test(label + ' hardware volume and direct queue on 320px', async () => {
           await page.setViewportSize({ width: 320, height: 760 });
           try {
             await page.goto(base + '/' + locale, { waitUntil: 'load' });
@@ -399,35 +449,11 @@ try {
               name: locale === 'ar' ? 'مستوى الصوت' : 'Volume',
               exact: true,
             });
-            await volume.click();
-            await waitForAttribute(volume, 'aria-expanded', 'true');
-            const group = mini.getByRole('group', {
-              name: locale === 'ar' ? 'مستوى الصوت' : 'Volume',
-              exact: true,
-            });
-            const slider = group.getByRole('slider');
-            await slider.fill('37');
-            assert.equal(await slider.inputValue(), '37');
-            const mute = group.getByRole('button', {
-              name: locale === 'ar' ? 'كتم الصوت' : 'Mute',
-              exact: true,
-            });
-            await mute.click();
-            assert.equal(await slider.inputValue(), '0');
-            await group
-              .getByRole('button', {
-                name: locale === 'ar' ? 'تشغيل الصوت' : 'Unmute',
-                exact: true,
-              })
-              .click();
-            assert.equal(await slider.inputValue(), '37');
-            const box = await group.boundingBox();
-            assert.ok(
-              box && box.x >= 0 && box.x + box.width <= 322,
-              'compact volume must fit a 320px viewport',
+            assert.equal(
+              await volume.isVisible(),
+              false,
+              'mobile volume is hardware controlled',
             );
-            await page.keyboard.press('Escape');
-            await waitForAttribute(volume, 'aria-expanded', 'false');
             const queue = mini.getByRole('button', {
               name: locale === 'ar' ? 'قائمة التشغيل' : 'Queue',
               exact: true,
@@ -449,17 +475,38 @@ try {
       await test(`${label} player keeps selected track across client-side navigation`, async () => {
         await page.goto(`${base}/${locale}`, { waitUntil: 'domcontentloaded' });
         await page.locator('.oddio-stage-play').click();
-        const selected = await page
+        const mini = page.locator('.mp2-player[role="region"]');
+        const pause = mini.getByRole('button', {
+          name: locale === 'ar' ? 'إيقاف مؤقت' : 'Pause',
+          exact: true,
+        });
+        // Freeze the selection before routing. Demo audio may end or fail
+        // independently of navigation; transport behavior is tested separately.
+        await pause.click();
+        const selected = await mini
           .locator('.mp2-player-track-name strong')
           .textContent();
+        const documentMarker = await page.evaluate(() => {
+          const marker = String(performance.timeOrigin);
+          document.documentElement.dataset.navigationProbe = marker;
+          return marker;
+        });
         assert.ok(selected?.trim(), 'track should be selected before navigating');
         if (viewport.width === 390) {
           await page.locator('#oddio-mobile-menu-trigger').click();
         }
         await page.locator(`.mp2-sidebar a[href="/${locale}/discover"]`).click();
         await page.waitForURL(`${base}/${locale}/discover`);
+        assert.equal(
+          await page.locator('html').getAttribute('data-navigation-probe'),
+          documentMarker,
+          'navigation must not reload the document',
+        );
         await page.waitForFunction(
-          (title) => document.body.textContent?.includes(title),
+          (title) =>
+            document
+              .querySelector('.mp2-player-track-name strong')
+              ?.textContent?.trim() === title,
           selected.trim(),
         );
         // Browse routes share the new shell, so transport controls should
@@ -1221,12 +1268,11 @@ try {
           const result = await write.json();
           assert.equal(result.data?.saved, false);
           await page.goto(`${base}/en/discover`, { waitUntil: 'domcontentloaded' });
-          await page
-            .getByText('Hidden music is currently saved on this device.')
-            .waitFor({
-              state: 'visible',
-              timeout: 15_000,
-            });
+          await page.getByText('Recommendation settings', { exact: true }).click();
+          await page.getByText('Hidden music is currently saved locally.').waitFor({
+            state: 'visible',
+            timeout: 15_000,
+          });
         });
       }
 
@@ -1261,12 +1307,27 @@ try {
 
       if (locale === 'en' && viewport.width === 1366) {
         await test('signed-in queue and song position persist after reloading', async () => {
-          await page.goto(`${base}/en`, { waitUntil: 'domcontentloaded' });
-          await page.locator('.oddio-stage-play').click();
+          await page.goto(`${base}/en`, { waitUntil: 'load' });
+          const play = page.locator('.oddio-stage-play');
+          const title = page.locator('.mp2-player-track-name strong');
+          await play.click();
+          if (!(await title.isVisible())) {
+            try {
+              await title.waitFor({ state: 'visible', timeout: 1500 });
+            } catch {
+              if (!(await title.isVisible())) await play.click();
+            }
+          }
+          await title.waitFor({ state: 'visible' });
           await page.waitForFunction(() =>
-            Object.keys(window.localStorage).some((key) =>
-              key.startsWith('oddio-player-session-v1:'),
-            ),
+            Object.entries(window.localStorage).some(([key, value]) => {
+              if (!key.startsWith('oddio-player-session-v1:')) return false;
+              try {
+                return Boolean(JSON.parse(value).track?.id);
+              } catch {
+                return false;
+              }
+            }),
           );
           const before = await page.evaluate(() =>
             Object.entries(window.localStorage)
@@ -1279,7 +1340,9 @@ try {
           );
           await page.reload({ waitUntil: 'domcontentloaded' });
           const mini = page.locator('.mp2-player[role="region"]');
-          await mini.waitFor({ state: 'visible' });
+          await mini
+            .locator('.mp2-player-track-name strong')
+            .waitFor({ state: 'visible' });
           assert.ok(
             await mini.getByRole('button', { name: /play|resume/i }).count(),
             'restored player must remain paused until listener presses Play',

@@ -35,14 +35,14 @@ const config: Config = {
         arabic: ['var(--font-cairo)', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
-        glow: '0 0 40px -12px rgba(208, 250, 82, 0.20)',
-        'glow-lg': '0 0 80px -20px rgba(208, 250, 82, 0.25)',
+        glow: '0 0 40px -12px rgba(66, 127, 135, 0.20)',
+        'glow-lg': '0 0 80px -20px rgba(66, 127, 135, 0.25)',
         card: '0 18px 40px -24px rgba(0, 0, 0, 0.9)',
-        'card-hover': '0 28px 70px -28px rgba(208, 250, 82, 0.16)',
+        'card-hover': '0 28px 70px -28px rgba(66, 127, 135, 0.16)',
       },
       backgroundImage: {
         'brand-gradient':
-          'linear-gradient(135deg, rgba(65,61,109,0.38) 0%, rgba(35,35,58,0.24) 50%, rgba(21,21,31,0.40) 100%)',
+          'linear-gradient(135deg, rgba(44,81,86,0.24) 0%, rgba(27,32,35,0.16) 50%, rgba(17,20,22,0.34) 100%)',
       },
       keyframes: {
         'fade-up': {

@@ -103,15 +103,23 @@ export default async function PodcastManagement({
     reason: e.rejection_reason,
   }));
   return (
-    <div dir={ar ? 'rtl' : 'ltr'} className="oddio-compact-workspace studio-shell studio-charcoal min-w-0 rounded-[20px] border border-[#303030] bg-[#101010] p-4 text-white sm:p-6">
+    <div
+      dir={ar ? 'rtl' : 'ltr'}
+      className="oddio-compact-workspace studio-shell studio-charcoal min-w-0 rounded-[20px] border border-[#303030] bg-[#101010] p-4 text-white sm:p-6"
+    >
       <header className="studio-charcoal-header mb-7 flex flex-wrap items-center justify-between gap-4 border-b border-[#343434] pb-5">
         <div>
-          <p className="text-[11px] font-bold tracking-[.16em] text-[#aaa]">ODDIO / ARTIST STUDIO</p>
+          <p className="text-[11px] font-bold tracking-[.16em] text-[#aaa]">
+            ODDIO / ARTIST STUDIO
+          </p>
           <h1 className="mt-2 text-[30px] font-extrabold tracking-tight sm:text-[38px]">
             {ar ? 'استوديو البودكاست' : 'Podcast Studio'}
           </h1>
         </div>
-        <Link href={`/${locale}/studio`} className="studio-charcoal-primary inline-flex min-h-11 items-center rounded-xl px-5 text-sm font-bold">
+        <Link
+          href={`/${locale}/studio`}
+          className="studio-charcoal-primary inline-flex min-h-11 items-center rounded-xl px-5 text-sm font-bold"
+        >
           {ar ? 'العودة للاستوديو' : 'Studio overview'}
         </Link>
       </header>
@@ -122,49 +130,55 @@ export default async function PodcastManagement({
         <main id="studio-content" className="studio-console-content min-w-0 space-y-5">
           <div className="studio-podcasts-workspace space-y-5">
             <header className="border-b border-[#353535] pb-4">
-              <p className="text-[11px] font-bold tracking-[.16em] text-[#aaa]">{ar ? 'إدارة المحتوى' : 'YOUR CONTENT'}</p>
-              <h2 className="mt-2 text-2xl font-extrabold">{ar ? 'برامجك وحلقاتك' : 'Your podcasts & episodes'}</h2>
+              <p className="text-[11px] font-bold tracking-[.16em] text-[#aaa]">
+                {ar ? 'إدارة المحتوى' : 'YOUR CONTENT'}
+              </p>
+              <h2 className="mt-2 text-2xl font-extrabold">
+                {ar ? 'برامجك وحلقاتك' : 'Your podcasts & episodes'}
+              </h2>
               <p className="mt-2 text-sm text-[#bbb]">
-                {ar ? 'أنشئ سلاسل البودكاست، وارفع الحلقات وتابع مراجعتها.' : 'Create podcast series, upload episodes, and manage their review status.'}
+                {ar
+                  ? 'أنشئ سلاسل البودكاست، وارفع الحلقات وتابع مراجعتها.'
+                  : 'Create podcast series, upload episodes, and manage their review status.'}
               </p>
             </header>
-      {ready && !artistProfiles.length ? (
-        <div className="space-y-3 rounded-2xl border border-[#416a7b] bg-[#193641] p-4">
-          <h2 className="text-lg font-bold text-white">
-            {ar ? 'أنشئ ملف فنان أولًا' : 'Create your artist profile first'}
-          </h2>
-          <p className="max-w-2xl text-sm leading-7 text-[#b2d0da]">
-            {ar
-              ? 'علشان تضيف سلسلة بودكاست، لازم يكون ليك حساب فنان معتمد. أنشئ ملف الفنان أو كمل اعتماده وبعدين ارجع هنا.'
-              : 'To create podcast series, you need an approved artist profile. Create or complete your artist profile, then return here to publish your series.'}
-          </p>
-          <Link
-            href={`/${locale}/studio/artists/new`}
-            className="inline-flex min-h-11 items-center rounded-xl bg-[#1c6077] px-5 text-sm font-bold text-white hover:brightness-110"
-          >
-            {ar ? 'إنشاء ملف فنان' : 'Create artist profile'} →
-          </Link>
-        </div>
-      ) : null}
-      {ready && artistProfiles.length ? (
-        <PodcastPublisher
-          locale={locale}
-          categories={catalog.categories}
-          shows={ownedShows}
-          artists={artistProfiles}
-          drafts={drafts}
-          pending={pending}
-        />
-      ) : !ready ? (
-        <div
-          role="alert"
-          className="rounded-2xl border border-amber-500/30 bg-amber-950/30 p-4 text-sm leading-8 text-amber-100"
-        >
-          {ar
-            ? 'قاعدة بيانات البودكاست لسه محتاجة Migration: supabase/migrations/20261116010000_podcast_catalog.sql. التصنيفات ظاهرة للزوار، لكن النشر مش متاح قبل تنفيذها.'
-            : 'The podcast database migration has not been applied yet. Public categories are visible, but publishing is disabled until supabase/migrations/20261116010000_podcast_catalog.sql is applied.'}
-        </div>
-      ) : null}
+            {ready && !artistProfiles.length ? (
+              <div className="space-y-3 rounded-2xl border border-[#416a7b] bg-[#193641] p-4">
+                <h2 className="text-lg font-bold text-white">
+                  {ar ? 'أنشئ ملف فنان أولًا' : 'Create your artist profile first'}
+                </h2>
+                <p className="max-w-2xl text-sm leading-7 text-[#b2d0da]">
+                  {ar
+                    ? 'علشان تضيف سلسلة بودكاست، لازم يكون ليك حساب فنان معتمد. أنشئ ملف الفنان أو كمل اعتماده وبعدين ارجع هنا.'
+                    : 'To create podcast series, you need an approved artist profile. Create or complete your artist profile, then return here to publish your series.'}
+                </p>
+                <Link
+                  href={`/${locale}/studio/artists/new`}
+                  className="inline-flex min-h-11 items-center rounded-xl bg-[#1c6077] px-5 text-sm font-bold text-white hover:brightness-110"
+                >
+                  {ar ? 'إنشاء ملف فنان' : 'Create artist profile'} →
+                </Link>
+              </div>
+            ) : null}
+            {ready && artistProfiles.length ? (
+              <PodcastPublisher
+                locale={locale}
+                categories={catalog.categories}
+                shows={ownedShows}
+                artists={artistProfiles}
+                drafts={drafts}
+                pending={pending}
+              />
+            ) : !ready ? (
+              <div
+                role="alert"
+                className="rounded-2xl border border-amber-500/30 bg-amber-950/30 p-4 text-sm leading-8 text-amber-100"
+              >
+                {ar
+                  ? 'قاعدة بيانات البودكاست لسه محتاجة Migration: supabase/migrations/20261116010000_podcast_catalog.sql. التصنيفات ظاهرة للزوار، لكن النشر مش متاح قبل تنفيذها.'
+                  : 'The podcast database migration has not been applied yet. Public categories are visible, but publishing is disabled until supabase/migrations/20261116010000_podcast_catalog.sql is applied.'}
+              </div>
+            ) : null}
           </div>
         </main>
       </div>

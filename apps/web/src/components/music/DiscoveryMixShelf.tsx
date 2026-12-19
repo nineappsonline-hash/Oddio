@@ -289,21 +289,37 @@ export function DiscoveryMixShelf({
         <details className="oddio-minimal-prefs">
           <summary>{ar ? 'إعدادات الترشيحات' : 'Recommendation settings'}</summary>
           <div className="oddio-minimal-prefs-content">
-            <p>{personalizationEnabled
-              ? ar ? 'الترشيحات مبنية على ذوقك واستماعك.' : 'Suggestions reflect your likes and listening.'
-              : ar ? 'بتشوف ترشيحات عامة.' : 'Showing general music picks.'}</p>
+            <p>
+              {personalizationEnabled
+                ? ar
+                  ? 'الترشيحات مبنية على ذوقك واستماعك.'
+                  : 'Suggestions reflect your likes and listening.'
+                : ar
+                  ? 'بتشوف ترشيحات عامة.'
+                  : 'Showing general music picks.'}
+            </p>
             <button
               type="button"
               aria-pressed={personalizationEnabled}
               onClick={() => turnPersonalization(!personalizationEnabled)}
               className="min-h-10 rounded-full border border-primary/40 px-4 text-xs font-bold text-primary"
             >
-              {personalizationEnabled ? ar ? 'إيقاف التخصيص' : 'Turn off personalization' : ar ? 'تشغيل التخصيص' : 'Turn on personalization'}
+              {personalizationEnabled
+                ? ar
+                  ? 'إيقاف التخصيص'
+                  : 'Turn off personalization'
+                : ar
+                  ? 'تشغيل التخصيص'
+                  : 'Turn on personalization'}
             </button>
             <p className="text-xs text-muted" role="status">
               {viewerId && cloudSynced
-                ? ar ? 'اختيارات الاستبعاد متزامنة على حسابك.' : 'Hidden music synced to your account.'
-                : ar ? 'الاستبعادات محفوظة محليًا حاليًا.' : 'Hidden music is currently saved locally.'}
+                ? ar
+                  ? 'اختيارات الاستبعاد متزامنة على حسابك.'
+                  : 'Hidden music synced to your account.'
+                : ar
+                  ? 'الاستبعادات محفوظة محليًا حاليًا.'
+                  : 'Hidden music is currently saved locally.'}
             </p>
           </div>
         </details>

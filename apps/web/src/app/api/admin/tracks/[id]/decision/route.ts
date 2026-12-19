@@ -10,7 +10,10 @@ import {
   presignR2StreamingPut,
 } from '@/lib/storage/r2-presign';
 import { AppError } from '@/lib/errors';
-import { getNativeOriginalBucket, getNativeStreamingBucket } from '@/lib/storage/r2-native-upload';
+import {
+  getNativeOriginalBucket,
+  getNativeStreamingBucket,
+} from '@/lib/storage/r2-native-upload';
 import {
   assertSameOrigin,
   jsonError,
@@ -66,22 +69,42 @@ export async function POST(
           // The Cloudflare Worker already has private R2 bindings. Approval
           // must not depend on S3 API credentials from the old hosting setup.
           const metadata = await nativeOriginals.head(original.objectKey);
-          if (!metadata || !Number.isSafeInteger(metadata.size) ||
-              metadata.size < 1024 || metadata.size > 100 * 1024 * 1024) {
-            throw new AppError('audio_unavailable', 'Original MP3 is unavailable or invalid.', 503);
+          if (
+            !metadata ||
+            !Number.isSafeInteger(metadata.size) ||
+            metadata.size < 1024 ||
+            metadata.size > 100 * 1024 * 1024
+          ) {
+            throw new AppError(
+              'audio_unavailable',
+              'Original MP3 is unavailable or invalid.',
+              503,
+            );
           }
           if (original.bytes !== 1 && original.bytes !== metadata.size) {
-            throw new AppError('audio_invalid', 'Original audio size could not be verified.', 422);
+            throw new AppError(
+              'audio_invalid',
+              'Original audio size could not be verified.',
+              422,
+            );
           }
           // Legacy uploads recorded a one-byte placeholder. Hash the real
           // object without loading the entire MP3 into Worker memory.
           if (original.bytes === 1) {
             if (metadata.size > 25 * 1024 * 1024) {
-              throw new AppError('audio_invalid', 'Original exceeds the 25 MB legacy repair limit.', 422);
+              throw new AppError(
+                'audio_invalid',
+                'Original exceeds the 25 MB legacy repair limit.',
+                422,
+              );
             }
             const source = await nativeOriginals.get(original.objectKey);
             if (!source?.body || source.size !== metadata.size) {
-              throw new AppError('audio_unavailable', 'Original MP3 is unavailable for repair.', 503);
+              throw new AppError(
+                'audio_unavailable',
+                'Original MP3 is unavailable for repair.',
+                503,
+              );
             }
             const digest = crypto.createHash('sha256');
             const reader = source.body.getReader();
@@ -97,7 +120,11 @@ export async function POST(
               digest.update(value);
             }
             if (total !== metadata.size) {
-              throw new AppError('audio_invalid', 'Original MP3 failed size verification.', 422);
+              throw new AppError(
+                'audio_invalid',
+                'Original MP3 failed size verification.',
+                422,
+              );
             }
             original.bytes = total;
             original.sha256 = digest.digest('hex');
@@ -110,7 +137,11 @@ export async function POST(
           // presigned HTTPS requests or public bucket access.
           const source = await nativeOriginals.get(original.objectKey);
           if (!source?.body || source.size !== original.bytes) {
-            throw new AppError('audio_unavailable', 'Original audio could not be read.', 503);
+            throw new AppError(
+              'audio_unavailable',
+              'Original audio could not be read.',
+              503,
+            );
           }
           await nativeStreaming.put(objectKey, source.body, {
             httpMetadata: { contentType: 'audio/mpeg' },
@@ -123,7 +154,11 @@ export async function POST(
               signal: AbortSignal.timeout(30000),
             });
             if (!verify.ok || !verify.body)
-              throw new AppError('audio_unavailable', 'Original MP3 is unavailable for automatic repair.', 503);
+              throw new AppError(
+                'audio_unavailable',
+                'Original MP3 is unavailable for automatic repair.',
+                503,
+              );
             const digest = crypto.createHash('sha256');
             let total = 0;
             const reader = verify.body.getReader();
@@ -133,12 +168,20 @@ export async function POST(
               total += value.byteLength;
               if (total > 25 * 1024 * 1024) {
                 await reader.cancel();
-                throw new AppError('audio_invalid', 'Original exceeds the 25 MB limit.', 422);
+                throw new AppError(
+                  'audio_invalid',
+                  'Original exceeds the 25 MB limit.',
+                  422,
+                );
               }
               digest.update(value);
             }
             if (total < 1024)
-              throw new AppError('audio_invalid', 'Original MP3 failed checksum verification.', 422);
+              throw new AppError(
+                'audio_invalid',
+                'Original MP3 failed checksum verification.',
+                422,
+              );
             original.bytes = total;
             original.sha256 = digest.digest('hex');
           }
@@ -147,11 +190,19 @@ export async function POST(
             signal: AbortSignal.timeout(12000),
           });
           if (!source.ok || !source.body)
-            throw new AppError('audio_unavailable', 'Original audio could not be fetched from storage.', 503);
+            throw new AppError(
+              'audio_unavailable',
+              'Original audio could not be fetched from storage.',
+              503,
+            );
           const bytes = Number(source.headers.get('content-length'));
           if (!Number.isSafeInteger(bytes) || bytes <= 0 || bytes !== original.bytes) {
             await source.body.cancel();
-            throw new AppError('audio_invalid', 'Original audio size could not be verified.', 422);
+            throw new AppError(
+              'audio_invalid',
+              'Original audio size could not be verified.',
+              422,
+            );
           }
           objectKey = `${candidate.id}/${original.sha256}-original.mp3`;
           const upload = await fetch(presignR2StreamingPut(objectKey), {
@@ -162,7 +213,11 @@ export async function POST(
             signal: AbortSignal.timeout(20000),
           } as RequestInit & { duplex: 'half' });
           if (!upload.ok)
-            throw new AppError('audio_copy_failed', 'Could not prepare the MP3 for streaming.', 503);
+            throw new AppError(
+              'audio_copy_failed',
+              'Could not prepare the MP3 for streaming.',
+              503,
+            );
         }
         candidate.audio = {
           ...original,

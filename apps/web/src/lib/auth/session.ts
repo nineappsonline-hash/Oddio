@@ -16,7 +16,7 @@ export function setDemoSession(response: NextResponse, userId: string): void {
     httpOnly: true,
     sameSite: 'lax',
     // WebKit rejects Secure cookies on HTTP test origins. Keep them enabled
-    // for every HTTPS deployment, including production and Vercel previews.
+    // for every HTTPS deployment, including production and HTTPS preview deployments.
     secure: process.env.NODE_ENV === 'production' && env.siteUrl.startsWith('https://'),
     path: '/',
     maxAge: 60 * 60 * 24 * 400,
@@ -59,7 +59,11 @@ export async function getSessionUser(): Promise<SessionUser | null> {
 
   const [{ data: profile }, { data: roles }, { data: artists }, { data: approved }] =
     await Promise.all([
-      supabase.from('profiles').select('*').eq('id', user.id).maybeSingle(),
+      supabase
+        .from('profiles')
+        .select('handle,display_name,avatar_key,locale,country')
+        .eq('id', user.id)
+        .maybeSingle(),
       supabase.from('staff_roles').select('role').eq('user_id', user.id),
       supabase.from('artists').select('id').eq('owner_user_id', user.id),
       supabase

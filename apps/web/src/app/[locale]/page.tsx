@@ -77,27 +77,30 @@ export default async function HomePage({
 
   return (
     <div className="oddio-home-dashboard oddio-magicpath-home oddio-home-minimal">
-      <header className="oddio-home-welcome"><h1>{ar ? 'اكتشف موسيقاك' : 'Discover your sound'}</h1><p>{ar ? 'اختار اللي يناسب مزاجك' : 'Find something for your mood'}</p></header>
-      <nav className="oddio-home-category-dock" aria-label={ar ? 'تصنيفات الموسيقى' : 'Music categories'}><Link href={`/${locale}/discover`} className="oddio-category-all">{ar ? 'الكل' : 'All'}</Link>{db.genres.filter(g => g.active).slice(0, 12).map(g => <Link key={g.id} href={`/${locale}/genres/${g.slug}`}>{ar ? g.labelAr : g.labelEn}</Link>)}</nav>
+      <header className="oddio-home-welcome">
+        <h1>{ar ? 'اكتشف الموسيقى' : 'Discover music'}</h1>
+      </header>
+      <nav
+        className="oddio-home-category-dock"
+        aria-label={ar ? 'تصنيفات الموسيقى' : 'Music categories'}
+      >
+        <Link href={`/${locale}/discover`} className="oddio-category-all">
+          {ar ? 'الكل' : 'All'}
+        </Link>
+        {db.genres
+          .filter((g) => g.active)
+          .slice(0, 12)
+          .map((g) => (
+            <Link key={g.id} href={`/${locale}/genres/${g.slug}`}>
+              {ar ? g.labelAr : g.labelEn}
+            </Link>
+          ))}
+      </nav>
       <div className="oddio-home-feature-grid">
         <section
           className="oddio-featured-stage"
           aria-label={ar ? 'الأغنية المختارة' : 'Featured track'}
         >
-          <div className="oddio-featured-waves" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-          </div>
           <div className="oddio-featured-copy">
             <p className="oddio-stage-label">
               <OddioGlyph name="soundspace" size={15} />
@@ -129,7 +132,6 @@ export default async function HomePage({
             </div>
           </div>
           <div className="oddio-featured-visual" aria-hidden={!hero}>
-            <div className="oddio-featured-disc" aria-hidden="true" />
             {hero ? (
               <Artwork
                 title={hero.title}
@@ -157,11 +159,8 @@ export default async function HomePage({
         >
           <div className="oddio-section-title-row">
             <div>
-              <p className="oddio-home-minimal-eyebrow">
-                {ar ? 'كمّل مع موسيقاك' : 'PICK UP WHERE YOU LEFT OFF'}
-              </p>
               <h2>{ar ? 'سمعتها مؤخرًا' : 'Recently played'}</h2>
-                </div>
+            </div>
             <Link href={`/${locale}/library`} className="oddio-section-action">
               {ar ? 'مكتبتك' : 'Your library'}{' '}
               <ArrowRight size={16} className="rtl:-scale-x-100" />
@@ -192,7 +191,6 @@ export default async function HomePage({
         <section className="oddio-dashboard-section">
           <div className="oddio-section-title-row">
             <div>
-              <p className="oddio-home-minimal-eyebrow">{ar ? 'الناس بتسمع إيه' : 'ON REPEAT'}</p>
               <h2>{ar ? 'الأكثر استماعًا' : 'Trending now'}</h2>
             </div>
             <Link href={`/${locale}/charts`} className="oddio-section-action">
@@ -201,7 +199,11 @@ export default async function HomePage({
             </Link>
           </div>
           {data.trending.length ? (
-            <div className="oddio-home-popular-shelf">{data.trending.slice(0, 8).map(track => <TrackCard key={track.id} track={track} queue={data.trending} />)}</div>
+            <div className="oddio-home-popular-shelf">
+              {data.trending.slice(0, 8).map((track) => (
+                <TrackCard key={track.id} track={track} queue={data.trending} />
+              ))}
+            </div>
           ) : (
             <EmptyState title={t('common.noResults')} />
           )}
@@ -209,9 +211,6 @@ export default async function HomePage({
         <section className="oddio-dashboard-section oddio-releases-section">
           <div className="oddio-section-title-row">
             <div>
-              <p className="oddio-home-minimal-eyebrow">
-                {ar ? 'لسه نازلة' : 'HOT OFF THE STUDIO'}
-              </p>
               <h2>{ar ? 'أحدث الإصدارات' : 'New releases'}</h2>
             </div>
             <Link

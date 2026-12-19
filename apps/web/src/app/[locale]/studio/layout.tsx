@@ -34,7 +34,10 @@ export default async function StudioLayout({
       />
     );
   return (
-    <div dir={locale === 'ar' ? 'rtl' : 'ltr'} className="oddio-compact-workspace studio-shell studio-charcoal min-w-0 rounded-[20px] border border-[#393951] bg-[#202035] p-4 text-white sm:p-6">
+    <div
+      dir={locale === 'ar' ? 'rtl' : 'ltr'}
+      className="oddio-compact-workspace studio-shell studio-charcoal min-w-0 rounded-[20px] border border-[#393951] bg-[#202035] p-4 text-white sm:p-6"
+    >
       <header className="studio-charcoal-header mb-4 flex flex-wrap items-center justify-between gap-4 border-b border-[#393951] pb-3">
         <div className="min-w-0">
           <p className="text-[11px] font-bold tracking-[.16em] text-[#a5a5bb]">
@@ -44,7 +47,10 @@ export default async function StudioLayout({
             {locale === 'ar' ? 'استوديو الفنان' : 'Artist Studio'}
           </h1>
         </div>
-        <Link href={`/${locale}/studio/tracks/new`} className="studio-charcoal-primary inline-flex min-h-11 items-center justify-center rounded-xl px-5 text-sm font-bold">
+        <Link
+          href={`/${locale}/studio/tracks/new`}
+          className="studio-charcoal-primary inline-flex min-h-11 items-center justify-center rounded-xl px-5 text-sm font-bold"
+        >
           {locale === 'ar' ? '+ رفع أغنية' : '+ Upload track'}
         </Link>
       </header>

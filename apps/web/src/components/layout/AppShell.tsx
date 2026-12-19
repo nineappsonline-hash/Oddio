@@ -21,7 +21,6 @@ import '@/components/layout/magicpath-home-shell.css';
 import { MobileHeader, MobileNav } from '@/components/layout/MobileNav';
 import { Footer } from '@/components/layout/Footer';
 import { useLocalePath } from '@/lib/use-locale-path';
-import { AmbientBackground } from '@/components/visuals/AmbientBackground';
 import { AccountSidebar, AccountHeader } from '@/components/settings/AccountChrome';
 import type { Locale } from '@ai-music/contracts';
 import type { ContentLanguagePreference } from '@/lib/content-language';
@@ -101,6 +100,8 @@ export function AppShell({
     pathname === `/${locale}/admin` || pathname.startsWith(`/${locale}/admin/`);
   const studioMode =
     pathname === `/${locale}/studio` || pathname.startsWith(`/${locale}/studio/`);
+  const staffMode = adminMode || studioMode;
+  const workspace = studioMode ? 'studio' : adminMode ? 'admin' : 'account';
   const useMagicPathShell =
     accountMode ||
     adminMode ||
@@ -122,8 +123,7 @@ export function AppShell({
           >
             {locale === 'ar' ? 'تخطَّ إلى المحتوى الرئيسي' : 'Skip to main content'}
           </a>
-          <AmbientBackground />
-          {adminMode || studioMode ? null : accountMode ? (
+          {staffMode ? null : accountMode ? (
             <AccountSidebar locale={locale} user={user} />
           ) : useMagicPathShell ? (
             <>
@@ -140,25 +140,12 @@ export function AppShell({
           <div
             className={`oddio-workspace relative z-10 w-full min-w-0 max-w-full overflow-x-clip ${adminMode ? 'admin-live-workspace' : studioMode ? 'studio-live-workspace' : accountMode ? 'ac-live-workspace' : useMagicPathShell ? 'mp2-workspace' : `lg:ps-[244px] ${podcastMode ? 'oddio-podcast-workspace 2xl:pe-0' : '2xl:pe-[300px]'}`}`}
           >
-            {studioMode ? (
+            {staffMode || accountMode ? (
               <AccountHeader
                 locale={locale}
                 user={user}
                 contentLanguage={contentLanguage}
-                workspace="studio"
-              />
-            ) : adminMode ? (
-              <AccountHeader
-                locale={locale}
-                user={user}
-                contentLanguage={contentLanguage}
-                workspace="admin"
-              />
-            ) : accountMode ? (
-              <AccountHeader
-                locale={locale}
-                user={user}
-                contentLanguage={contentLanguage}
+                workspace={workspace}
               />
             ) : useMagicPathShell ? (
               <MagicPathHomeHeader
@@ -173,7 +160,7 @@ export function AppShell({
                 <PlayerBar />
               </>
             )}
-            {studioMode || adminMode ? (
+            {staffMode ? (
               <div
                 className={studioMode ? 'studio-player-dock' : 'admin-player-dock'}
                 aria-label={
@@ -198,10 +185,12 @@ export function AppShell({
             </main>
             <Footer locale={locale} />
           </div>
-          {useMagicPathShell && !adminMode && !studioMode ? (
+          {useMagicPathShell && !staffMode ? (
             <MagicPathHomeBottomPlayer locale={locale} podcastMode={podcastMode} />
           ) : null}
-          {useMagicPathShell && !adminMode && !studioMode && !accountMode ? <OddioMobileDock locale={locale} user={user} podcastMode={podcastMode} /> : null}
+          {useMagicPathShell && !staffMode && !accountMode ? (
+            <OddioMobileDock locale={locale} user={user} podcastMode={podcastMode} />
+          ) : null}
           <DeferredFullPlayer />
           {!useMagicPathShell ? <MobileNav /> : null}
           {user ? (

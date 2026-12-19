@@ -10,8 +10,13 @@ export async function GET() {
     const viewer = { userId: user.id, roles: user.roles };
     const db = filterMusicDb(await readRuntimeDb(), await getContentLanguagePreference());
     const library = getLibraryData(db, viewer);
-    const response = jsonOk({ ...library, history: getHistoryData(db, viewer).slice(0, 50) });
+    const response = jsonOk({
+      ...library,
+      history: getHistoryData(db, viewer).slice(0, 50),
+    });
     response.headers.set('Cache-Control', 'private, no-store');
     return response;
-  } catch (error) { return jsonError(error); }
+  } catch (error) {
+    return jsonError(error);
+  }
 }

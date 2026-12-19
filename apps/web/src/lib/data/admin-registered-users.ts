@@ -23,7 +23,10 @@ export type RegisteredUser = {
  * Call this only AFTER checking admin/super_admin on the server. This uses
  * the service-role client and must never be invoked from client components.
  */
-export async function getRegisteredUsers(db: DemoDb, demo: boolean): Promise<RegisteredUser[]> {
+export async function getRegisteredUsers(
+  db: DemoDb,
+  demo: boolean,
+): Promise<RegisteredUser[]> {
   const byId = new Map(db.users.map((person) => [person.id, person]));
   const artistOwnerIds = new Set(db.artists.map((artist) => artist.ownerUserId));
   const approvedArtists = new Set(

@@ -137,7 +137,11 @@ export function TrackRow({
             {track.artist.name}
           </Link>
         ) : null}
-        <ListenCount count={track.qualifiedPlays} locale={locale} className="mt-1 sm:hidden" />
+        <ListenCount
+          count={track.qualifiedPlays}
+          locale={locale}
+          className="mt-1 sm:hidden"
+        />
       </div>
       <span className="hidden text-xs text-muted sm:block">
         {formatNumber(track.qualifiedPlays, locale)} {t('common.plays')}

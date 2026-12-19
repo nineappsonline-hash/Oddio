@@ -29,9 +29,8 @@ export function TrackCard({
     <article
       data-playback-state={isCurrent ? (isPlaying ? 'playing' : 'paused') : undefined}
       className={cn(
-        'group card card-hover relative min-w-0 overflow-hidden p-2 transition-colors duration-200 focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/20',
-        isCurrent &&
-          'border-[#d0fa52] bg-[#343353]/[0.12] ring-2 ring-[#d0fa52]/40 shadow-[0_12px_36px_rgba(8,76,97,0.22)]',
+        'group card relative min-w-0 overflow-hidden p-2 transition-colors duration-200 focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/20',
+        isCurrent && 'border-cyan/70 bg-raised/40 ring-1 ring-cyan/40',
       )}
     >
       <div className="art-frame relative rounded-xl">
@@ -39,23 +38,22 @@ export function TrackCard({
           title={track.title}
           url={track.artwork.url}
           accent={track.artwork.accent}
-          className="aspect-square w-full transition duration-700 ease-out group-hover:scale-[1.045]"
+          className="aspect-square w-full"
           rounded="rounded-xl"
         />
-        <span className="art-sheen" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/0 to-black/0 opacity-70" />
         {isCurrent ? (
-          <span className="glass-pill absolute start-2 top-2 z-20 inline-flex items-center gap-1.5 rounded-full border border-[#d0fa52]/70 bg-[#202035]/95 px-2.5 py-1.5 text-[10px] font-bold text-white shadow-lg backdrop-blur-md">
+          <span className="absolute start-2 top-2 z-20 inline-flex items-center gap-1.5 rounded-full border border-cyan/50 bg-background/95 px-2 py-1 text-xs font-semibold text-ink">
             <Equalizer bars={3} paused={!isPlaying} className="h-2.5 text-primary" />
             {isPlaying ? t('player.live') : t('player.paused')}
           </span>
         ) : null}
-        <div className="absolute bottom-2 end-2 sm:translate-y-2 opacity-100 transition duration-300 group-hover:translate-y-0 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100">
+        <div className="absolute bottom-2 end-2">
           <PlayButton
             track={track}
             queue={queue}
-            size="md"
-            className="oddio-card-play shadow-glow-lg ring-2 ring-white/15"
+            size="sm"
+            className="oddio-card-play ring-1 ring-white/15"
           />
         </div>
       </div>
@@ -63,7 +61,7 @@ export function TrackCard({
         <Link
           prefetch={false}
           href={`/${locale}/tracks/${track.id}-${track.slug}`}
-          className="block min-w-0 rounded-sm text-sm font-semibold leading-snug text-ink transition group-hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="block min-w-0 rounded-sm text-sm font-semibold leading-snug text-ink transition group-hover:text-cyan focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <AutoScrollTitle text={track.title} lines={1} />
         </Link>
@@ -76,7 +74,11 @@ export function TrackCard({
             {track.artist.name}
           </Link>
         ) : null}
-        <ListenCount count={track.qualifiedPlays} locale={locale} className="mt-2 !text-[13px]" />
+        <ListenCount
+          count={track.qualifiedPlays}
+          locale={locale}
+          className="mt-2 !text-[13px]"
+        />
       </div>
     </article>
   );

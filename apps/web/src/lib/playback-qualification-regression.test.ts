@@ -16,7 +16,7 @@ describe('Oddio production qualified playback', () => {
   it('persists events directly instead of loading the full application snapshot', () => {
     const route = read('app/api/playback/events/route.ts');
     expect(route).toContain(".from('playback_events').insert(");
-    expect(route).toContain("session.anonymous_session_hash !== anonymousHash(request)");
+    expect(route).toContain('session.anonymous_session_hash !== anonymousHash(request)');
     expect(route).toContain('evaluateTrackAccess');
     expect(route).toContain('qualifiedPlayThresholdMs');
     expect(route).not.toContain('loadDbFromSupabase');
@@ -33,7 +33,10 @@ describe('Oddio production qualified playback', () => {
 
   it('keeps the trigger as the only production counter writer', () => {
     const sql = readFileSync(
-      new URL('../../../../supabase/migrations/0002_functions_and_triggers.sql', import.meta.url),
+      new URL(
+        '../../../../supabase/migrations/0002_functions_and_triggers.sql',
+        import.meta.url,
+      ),
       'utf8',
     );
     expect(sql).toContain('create trigger playback_qualified');

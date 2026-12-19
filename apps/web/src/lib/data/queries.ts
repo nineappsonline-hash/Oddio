@@ -188,6 +188,7 @@ export function accessibleTracksForArtist(
 
 export function getHomeData(db: DemoDb, viewer: Viewer, now = new Date()): HomeData {
   const listable = listableTracks(db, viewer, now);
+  const listableById = new Map(listable.map((track) => [track.id, track]));
   const isActive = (slot: DemoDb['featuredSlots'][number]) =>
     (!slot.startAt || Date.parse(slot.startAt) <= now.getTime()) &&
     (!slot.endAt || Date.parse(slot.endAt) > now.getTime());
@@ -195,16 +196,13 @@ export function getHomeData(db: DemoDb, viewer: Viewer, now = new Date()): HomeD
     .filter(isActive)
     .filter((slot) => slot.slot === 'hero' && slot.entityType === 'track')
     .sort((a, b) => a.rank - b.rank)
-    .find((slot) => listable.some((track) => track.id === slot.entityId));
-  const hero = heroSlot
-    ? (listable.find((track) => track.id === heroSlot.entityId) ?? null)
-    : null;
+    .find((slot) => listableById.has(slot.entityId));
+  const hero = heroSlot ? (listableById.get(heroSlot.entityId) ?? null) : null;
   const editorialIds = db.featuredSlots
     .filter(isActive)
     .filter((slot) => slot.slot === 'editorial' && slot.entityType === 'track')
     .sort((a, b) => a.rank - b.rank)
     .map((slot) => slot.entityId);
-  const listableById = new Map(listable.map((track) => [track.id, track]));
   const featured = editorialIds
     .map((id) => listableById.get(id))
     .filter((track): track is CatalogTrack => Boolean(track));
@@ -216,15 +214,27 @@ export function getHomeData(db: DemoDb, viewer: Viewer, now = new Date()): HomeD
     .sort((a, b) => new Date(b.releaseAt).getTime() - new Date(a.releaseAt).getTime())
     .slice(0, 8);
 
+  const genreCounts = new Map<string, number>();
+  const moodCounts = new Map<string, number>();
+  const artistCounts = new Map<string, number>();
+  const followerCounts = new Map<string, number>();
+  const increment = (counts: Map<string, number>, id: string) =>
+    counts.set(id, (counts.get(id) ?? 0) + 1);
+  for (const track of listable) {
+    increment(artistCounts, track.artistId);
+    for (const id of new Set(track.genreIds ?? [track.genreId]))
+      increment(genreCounts, id);
+    for (const id of new Set(track.moodIds)) increment(moodCounts, id);
+  }
+  for (const follow of db.artistFollows) increment(followerCounts, follow.artistId);
+
   // Only promote collections with something playable on the homepage.
   // Empty catalog categories remain reachable through the full browse pages.
   const genres = db.genres
     .filter((genre) => genre.active)
     .map((genre) => ({
       ...genre,
-      count: listable.filter(
-        (track) => track.genreIds?.includes(genre.id) ?? track.genreId === genre.id,
-      ).length,
+      count: genreCounts.get(genre.id) ?? 0,
     }))
     .filter((genre) => genre.count > 0)
     .sort((a, b) => b.count - a.count || a.labelEn.localeCompare(b.labelEn));
@@ -233,21 +243,17 @@ export function getHomeData(db: DemoDb, viewer: Viewer, now = new Date()): HomeD
     .filter((mood) => mood.active)
     .map((mood) => ({
       ...mood,
-      count: listable.filter((track) => track.moodIds.includes(mood.id)).length,
+      count: moodCounts.get(mood.id) ?? 0,
     }))
     .filter((mood) => mood.count > 0)
     .sort((a, b) => b.count - a.count || a.labelEn.localeCompare(b.labelEn));
 
   const artists = db.artists
-    .map((artist) => {
-      const artistTracks = listable.filter((track) => track.artistId === artist.id);
-      return {
-        ...artist,
-        trackCount: artistTracks.length,
-        followerCount: db.artistFollows.filter((follow) => follow.artistId === artist.id)
-          .length,
-      };
-    })
+    .map((artist) => ({
+      ...artist,
+      trackCount: artistCounts.get(artist.id) ?? 0,
+      followerCount: followerCounts.get(artist.id) ?? 0,
+    }))
     .filter((artist) => artist.trackCount > 0)
     .sort((a, b) => b.trackCount - a.trackCount)
     .slice(0, 6);
@@ -268,7 +274,7 @@ export function getHomeData(db: DemoDb, viewer: Viewer, now = new Date()): HomeD
     playlists,
     stats: {
       tracks: listable.length,
-      artists: new Set(listable.map((track) => track.artistId)).size,
+      artists: artistCounts.size,
       plays: listable.reduce((sum, track) => sum + track.qualifiedPlays, 0),
     },
   };
@@ -294,6 +300,12 @@ export function searchCatalog(
   const listable = listableTracks(db, viewer, now);
   const artistById = new Map(db.artists.map((artist) => [artist.id, artist]));
 
+  const genreRecord = query.genre
+    ? db.genres.find((item) => item.slug === query.genre)
+    : undefined;
+  const moodRecord = query.mood
+    ? db.moods.find((item) => item.slug === query.mood)
+    : undefined;
   const matches = (haystack: string): boolean => matchesMusicSearch(haystack, tokens);
 
   let tracks = listable.filter((track) => {
@@ -311,7 +323,6 @@ export function searchCatalog(
     ].join(' ');
     if (!matches(haystack)) return false;
     if (query.genre) {
-      const genreRecord = db.genres.find((item) => item.slug === query.genre);
       if (
         !genreRecord ||
         !(track.genreIds?.includes(genreRecord.id) ?? track.genreId === genreRecord.id)
@@ -319,7 +330,6 @@ export function searchCatalog(
         return false;
     }
     if (query.mood) {
-      const moodRecord = db.moods.find((item) => item.slug === query.mood);
       if (!moodRecord || !track.moodIds.includes(moodRecord.id)) return false;
     }
     if (query.language && track.languageCode !== query.language) return false;
@@ -425,34 +435,49 @@ export function getCharts(db: DemoDb, viewer: Viewer, query: ChartQuery): ChartP
     : null;
   const filtered = listable.filter((track) => {
     if (query.country && track.countryCode !== query.country) return false;
-    if (
-      genreId &&
-      !(
-        track.genreIds?.includes(genreId) ??
-        track.genreIds?.includes(genreId) ??
-        track.genreId === genreId
-      )
-    )
+    if (genreId && !(track.genreIds?.includes(genreId) ?? track.genreId === genreId))
       return false;
     return true;
   });
-  const periodFactor =
-    query.period === 'daily' ? 0.045 : query.period === 'weekly' ? 0.24 : 0.92;
-  const points = filtered.map((track) => {
-    const jitter = 0.85 + (track.qualifiedPlays % 100) / 400;
-    return {
-      trackId: track.id,
-      qualifiedPlays: Math.max(
-        1,
-        Math.round(track.qualifiedPlays * periodFactor * jitter),
-      ),
-      uniqueListeners: Math.max(
-        1,
-        Math.round(track.qualifiedPlays * periodFactor * 0.55),
-      ),
-      completedRate: 0.6,
-    };
-  });
+  const days = query.period === 'daily' ? 1 : query.period === 'weekly' ? 7 : 30;
+  const cutoff = now.getTime() - days * 86400000;
+  const eligible = new Set(filtered.map((track) => track.id));
+  const sessionOwners = new Map(
+    db.playbackSessions.map((session) => [
+      session.id,
+      session.userId
+        ? 'user:' + session.userId
+        : session.anonymousSessionHash
+          ? 'anonymous:' + session.anonymousSessionHash
+          : 'session:' + session.id,
+    ]),
+  );
+  const counts = new Map<string, { sessions: Set<string>; listeners: Set<string> }>();
+  for (const event of db.playbackEvents) {
+    if (
+      event.eventType !== 'qualified' ||
+      !event.qualified ||
+      !eligible.has(event.trackId)
+    )
+      continue;
+    const occurred = Date.parse(event.occurredAt);
+    if (!Number.isFinite(occurred) || occurred < cutoff || occurred > now.getTime())
+      continue;
+    let point = counts.get(event.trackId);
+    if (!point) {
+      point = { sessions: new Set(), listeners: new Set() };
+      counts.set(event.trackId, point);
+    }
+    point.sessions.add(event.sessionId);
+    point.listeners.add(
+      sessionOwners.get(event.sessionId) ?? 'session:' + event.sessionId,
+    );
+  }
+  const points = Array.from(counts, ([trackId, point]) => ({
+    trackId,
+    qualifiedPlays: point.sessions.size,
+    uniqueListeners: point.listeners.size,
+  }));
   const chart = buildChart(points).slice(0, query.limit ?? 50);
   const trackById = new Map(listable.map((track) => [track.id, track]));
   return {
