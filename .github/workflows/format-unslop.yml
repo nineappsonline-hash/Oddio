@@ -5,6 +5,7 @@ on:
       - design/unslop-foundations-dec-2026
     paths:
       - .github/workflows/format-unslop.yml
+      - scripts/browser-release.mjs
   workflow_dispatch:
 permissions:
   contents: write
