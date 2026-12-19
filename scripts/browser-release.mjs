@@ -483,7 +483,9 @@ try {
         // Freeze the selection before routing. Demo audio may end or fail
         // independently of navigation; transport behavior is tested separately.
         await pause.click();
-        const selected = await mini.locator('.mp2-player-track-name strong').textContent();
+        const selected = await mini
+          .locator('.mp2-player-track-name strong')
+          .textContent();
         const documentMarker = await page.evaluate(() => {
           const marker = String(performance.timeOrigin);
           document.documentElement.dataset.navigationProbe = marker;
