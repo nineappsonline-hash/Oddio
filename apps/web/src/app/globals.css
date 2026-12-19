@@ -3900,7 +3900,7 @@ body {
    responsive visual width, without making short phones scroll horizontally. */
 @media (max-width: 1023px) {
   .oddio-full-player.oddio-player-redesign .oddio-player-core {
-    --oddio-player-visual-width: min(100%, 54dvh, 440px);
+    --oddio-player-visual-width: min(100%, 32dvh, 320px, max(120px, calc(100dvh - 470px)));
   }
 
   .oddio-full-player.oddio-player-redesign
