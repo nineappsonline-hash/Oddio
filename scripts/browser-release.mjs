@@ -1340,7 +1340,9 @@ try {
           );
           await page.reload({ waitUntil: 'domcontentloaded' });
           const mini = page.locator('.mp2-player[role="region"]');
-          await mini.locator('.mp2-player-track-name strong').waitFor({ state: 'visible' });
+          await mini
+            .locator('.mp2-player-track-name strong')
+            .waitFor({ state: 'visible' });
           assert.ok(
             await mini.getByRole('button', { name: /play|resume/i }).count(),
             'restored player must remain paused until listener presses Play',
