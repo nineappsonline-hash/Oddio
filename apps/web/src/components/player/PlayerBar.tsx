@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useDismissPlayerMenu } from './useDismissPlayerMenu';
 import Link from 'next/link';
 import { OddioPlayIcon } from '@/components/ui/OddioPlayIcon';
 import { isPodcastPlayback } from '@/lib/podcast-playback';
@@ -60,7 +61,10 @@ function ScrollingTrackTitle({ title }: { title: string }) {
   }, [title]);
 
   return (
-    <span ref={viewportRef} className="block min-w-0 w-full overflow-hidden whitespace-nowrap">
+    <span
+      ref={viewportRef}
+      className="block min-w-0 w-full overflow-hidden whitespace-nowrap"
+    >
       <span
         ref={textRef}
         dir="auto"
@@ -79,12 +83,21 @@ function ScrollingTrackTitle({ title }: { title: string }) {
       </span>
       <style jsx global>{`
         @keyframes oddio-track-title-scroll {
-          0%, 12% { transform: translateX(0); }
-          46%, 62% { transform: translateX(var(--oddio-title-travel)); }
-          96%, 100% { transform: translateX(0); }
+          0%,
+          12% {
+            transform: translateX(0);
+          }
+          46%,
+          62% {
+            transform: translateX(var(--oddio-title-travel));
+          }
+          96%,
+          100% {
+            transform: translateX(0);
+          }
         }
         @media (prefers-reduced-motion: reduce) {
-          .oddio-player-bar [style*="oddio-track-title-scroll"] {
+          .oddio-player-bar [style*='oddio-track-title-scroll'] {
             animation: none !important;
           }
         }
@@ -151,21 +164,7 @@ export function PlayerBar({ podcastMode = false }: { podcastMode?: boolean }) {
     return () => window.clearTimeout(timeout);
   }, [controlNotice]);
 
-  useEffect(() => {
-    if (!optionsOpen) return;
-    const closeOutside = (event: PointerEvent) => {
-      if (!optionsRef.current?.contains(event.target as Node)) setOptionsOpen(false);
-    };
-    const closeEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOptionsOpen(false);
-    };
-    document.addEventListener('pointerdown', closeOutside);
-    document.addEventListener('keydown', closeEscape);
-    return () => {
-      document.removeEventListener('pointerdown', closeOutside);
-      document.removeEventListener('keydown', closeEscape);
-    };
-  }, [optionsOpen]);
+  useDismissPlayerMenu(optionsOpen, setOptionsOpen, optionsRef);
 
   const showQueue = () => {
     setOptionsOpen(false);
@@ -205,7 +204,6 @@ export function PlayerBar({ podcastMode = false }: { podcastMode?: boolean }) {
         <div className="oddio-idle-track" aria-hidden="true">
           <span />
         </div>
-        <span className="oddio-idle-watermark">ODDIO / HUMAN CURATED</span>
       </div>
     );
   }
@@ -219,7 +217,7 @@ export function PlayerBar({ podcastMode = false }: { podcastMode?: boolean }) {
   if (minimized) {
     return (
       <div
-        className="oddio-player-bar oddio-top-mini-player relative z-40 mx-3 my-3 flex items-center justify-between gap-3 rounded-2xl border border-white/15 bg-[#202035]/95 px-3 py-2 text-white sm:mx-5 lg:mx-7"
+        className="oddio-player-bar oddio-top-mini-player relative z-40 mx-3 my-3 flex items-center justify-between gap-3 rounded-2xl border border-white/15 bg-[#1b2023]/95 px-3 py-2 text-white sm:mx-5 lg:mx-7"
         role="region"
         aria-label={t('player.miniPlayer')}
       >
@@ -236,7 +234,9 @@ export function PlayerBar({ podcastMode = false }: { podcastMode?: boolean }) {
             className="h-9 w-9 shrink-0"
             rounded="rounded-lg"
           />
-          <span className="min-w-0 flex-1 text-sm font-bold"><ScrollingTrackTitle title={track.title} /></span>
+          <span className="min-w-0 flex-1 text-sm font-bold">
+            <ScrollingTrackTitle title={track.title} />
+          </span>
           <ChevronUp className="h-4 w-4 shrink-0 text-white/70" />
         </button>
         <button
@@ -257,7 +257,7 @@ export function PlayerBar({ podcastMode = false }: { podcastMode?: boolean }) {
 
   return (
     <section
-      className={`oddio-player-bar oddio-top-mini-player oddio-player-expanded-bar relative z-40 mx-3 my-3 flex min-w-0 items-center gap-2 rounded-[20px] border border-white/[0.14] bg-[#202035]/95 px-3 py-2.5 text-white shadow-[0_12px_35px_rgba(0,0,0,.28)] backdrop-blur-2xl sm:mx-5 lg:mx-7 lg:gap-4 lg:px-5 lg:pb-8 lg:pt-2 ${podcastMode ? 'oddio-podcast-player-bar' : ''}`}
+      className={`oddio-player-bar oddio-top-mini-player oddio-player-expanded-bar relative z-40 mx-3 my-3 flex min-w-0 items-center gap-2 rounded-[20px] border border-white/[0.14] bg-[#1b2023]/95 px-3 py-2.5 text-white sm:mx-5 lg:mx-7 lg:gap-4 lg:px-5 lg:pb-8 lg:pt-2 ${podcastMode ? 'oddio-podcast-player-bar' : ''}`}
       role="region"
       aria-label={t('player.miniPlayer')}
     >
@@ -345,7 +345,7 @@ export function PlayerBar({ podcastMode = false }: { podcastMode?: boolean }) {
           <div
             role="menu"
             aria-label={rtl ? 'خيارات الأغنية' : 'Track options'}
-            className={`absolute end-0 top-full z-[100] mt-2 max-h-[min(70vh,560px)] w-[260px] overflow-y-auto rounded-xl border border-[#41415d] bg-[#25253b] p-2 shadow-2xl ${optionsOpen ? 'block' : 'hidden'}`}
+            className={`absolute end-0 top-full z-[100] mt-2 max-h-[min(70vh,560px)] w-[260px] overflow-y-auto rounded-xl border border-[#39464a] bg-[#252d30] p-2 shadow-2xl ${optionsOpen ? 'block' : 'hidden'}`}
           >
             <button
               role="menuitem"
@@ -516,7 +516,7 @@ export function PlayerBar({ podcastMode = false }: { podcastMode?: boolean }) {
                   aria-label={rtl ? 'سرعة التشغيل' : 'Playback speed'}
                   value={playbackRate}
                   onChange={(event) => setPlaybackRate(Number(event.target.value))}
-                  className="rounded-md border border-white/20 bg-[#343353] px-2 py-1 text-xs text-white"
+                  className="rounded-md border border-white/20 bg-[#252d30] px-2 py-1 text-xs text-white"
                 >
                   {[0.75, 1, 1.25, 1.5, 2].map((rate) => (
                     <option key={rate} value={rate}>
@@ -541,7 +541,7 @@ export function PlayerBar({ podcastMode = false }: { podcastMode?: boolean }) {
                     event.target.value === 'off' ? 0 : Number(event.target.value),
                   )
                 }
-                className="max-w-24 rounded-md border border-white/20 bg-[#343353] px-1 py-1 text-xs text-white"
+                className="max-w-24 rounded-md border border-white/20 bg-[#252d30] px-1 py-1 text-xs text-white"
               >
                 <option value="off">{rtl ? 'إيقاف' : 'Off'}</option>
                 {sleepUntil ? (
@@ -590,7 +590,7 @@ export function PlayerBar({ podcastMode = false }: { podcastMode?: boolean }) {
       {controlNotice ? (
         <span
           role="status"
-          className="absolute end-2 top-full z-40 mt-2 rounded-lg border border-[#41415d] bg-[#25253b] px-3 py-2 text-xs text-white shadow-lg"
+          className="absolute end-2 top-full z-40 mt-2 rounded-lg border border-[#39464a] bg-[#252d30] px-3 py-2 text-xs text-white shadow-lg"
         >
           {controlNotice}
         </span>

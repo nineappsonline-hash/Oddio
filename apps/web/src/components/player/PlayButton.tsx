@@ -44,7 +44,7 @@ export function PlayButton({
       }}
       aria-label={active ? t('common.pause') : t('common.play')}
       className={cn(
-        'inline-flex items-center justify-center rounded-full bg-primary text-background shadow-glow transition hover:scale-105 hover:bg-primary-strong',
+        'inline-flex items-center justify-center rounded-full bg-cyan text-background transition-colors hover:bg-primary-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan',
         sizes[size],
         className,
       )}
@@ -54,7 +54,9 @@ export function PlayButton({
       ) : (
         <Play className="ms-0.5 h-5 w-5" fill="currentColor" />
       )}
-      {showLabel ? <span className="sr-only">{t('common.play')}</span> : null}
+      {showLabel ? (
+        <span className="sr-only">{active ? t('common.pause') : t('common.play')}</span>
+      ) : null}
     </button>
   );
 }

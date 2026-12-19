@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { mutateDb } from '@/lib/data/db';
+import { mutateRuntimeDb } from '@/lib/data/runtime-store';
 import { createAlbum } from '@/lib/data/mutations';
 import {
   assertSameOrigin,
@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     assertSameOrigin(request);
     const user = await requireUser();
     const input = await parseBody(request, schema);
-    const album = mutateDb((db) => createAlbum(db, user, input));
+    const album = await mutateRuntimeDb((db) => createAlbum(db, user, input));
     return jsonOk({ album });
   } catch (error) {
     return jsonError(error);

@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { activeLyricCueIndex, compactLyricCues, isCurrentLyricRequest } from './lyrics-timing';
+import {
+  activeLyricCueIndex,
+  compactLyricCues,
+  isCurrentLyricRequest,
+} from './lyrics-timing';
 
 const cues = [
   { start: 1, end: 2.5, text: 'one' },
@@ -40,7 +44,8 @@ describe('asynchronous lyrics request safety', () => {
 
 describe('compact mobile lyrics', () => {
   it('splits oversized transcription paragraphs without changing word order', () => {
-    const text = 'I thanked you like you done me some small favor On your way back home Nothing bad happened So why does it hurt this bad No I broke a promise';
+    const text =
+      'I thanked you like you done me some small favor On your way back home Nothing bad happened So why does it hurt this bad No I broke a promise';
     const items = compactLyricCues([{ start: 10, end: 30, text }]);
     expect(items.length).toBeGreaterThan(2);
     expect(items.every((item) => item.text.length <= 48)).toBe(true);
@@ -58,7 +63,8 @@ describe('compact mobile lyrics', () => {
     expect(activeLyricCueIndex(items, 3)).toBe(-1);
   });
   it('supports Arabic and unbroken long words without dropping content', () => {
-    const original = 'في يوم من الأيام كنت فاكر إن الكلام ده ممكن يغير كل اللي فات وعرفت بعد كده إني محتاج أبدأ من جديد';
+    const original =
+      'في يوم من الأيام كنت فاكر إن الكلام ده ممكن يغير كل اللي فات وعرفت بعد كده إني محتاج أبدأ من جديد';
     const items = compactLyricCues([{ start: 0, end: 13, text: original }]);
     expect(items.map((c) => c.text).join(' ')).toBe(original);
     expect(items.length).toBeGreaterThan(1);

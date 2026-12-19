@@ -524,10 +524,10 @@ export function PlayerProvider({
       // count. Only show the success toast after the server confirms storage.
       const deliver = async (attempt: number): Promise<void> => {
         try {
-          const result = await apiRequest<{ qualified: boolean; alreadyQualified?: boolean }>(
-            '/api/playback/events',
-            { method: 'POST', body: JSON.stringify(payload) },
-          );
+          const result = await apiRequest<{
+            qualified: boolean;
+            alreadyQualified?: boolean;
+          }>('/api/playback/events', { method: 'POST', body: JSON.stringify(payload) });
           if (
             eventType === 'qualified' &&
             (result.qualified || result.alreadyQualified) &&
@@ -926,7 +926,11 @@ export function PlayerProvider({
         state.setCurrentTime(time);
       }
       const threshold = qualifiedPlayThresholdMs(state.track?.durationMs ?? 0);
-      if (state.track && isPodcastPlayback(state.track) && audible.accumulated >= threshold) {
+      if (
+        state.track &&
+        isPodcastPlayback(state.track) &&
+        audible.accumulated >= threshold
+      ) {
         const podcastCount = podcastCountRef.current;
         if (podcastCount.episodeId !== state.track.id) {
           podcastCountRef.current = {

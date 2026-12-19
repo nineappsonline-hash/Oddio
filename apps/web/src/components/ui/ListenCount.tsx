@@ -10,7 +10,9 @@ export function ListenCount({
   className?: string;
 }) {
   const safeCount = Math.max(0, Math.trunc(Number.isFinite(count) ? count : 0));
-  const formatted = new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-US').format(safeCount);
+  const formatted = new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-US').format(
+    safeCount,
+  );
   return (
     <span
       dir={locale === 'ar' ? 'rtl' : 'ltr'}

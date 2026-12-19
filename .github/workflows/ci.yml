@@ -12,7 +12,6 @@ concurrency:
   group: oddio-ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -24,7 +23,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Install Cloudflare adapter for application type checking
-        run: npm install --no-save --no-package-lock next@15.5.29 @opennextjs/cloudflare@latest wrangler@latest sharp@0.34.5 && node -e "const v=require('next/package.json').version; if (v !== '15.5.29') throw new Error('Unexpected Next.js '+v); console.log('Next.js '+v)"
+        run: npm install --no-save --no-package-lock next@15.5.31 @opennextjs/cloudflare@1.21.2 wrangler@latest sharp@0.34.5 && node -e "const v=require('next/package.json').version; if (v !== '15.5.31') throw new Error('Unexpected Next.js '+v); console.log('Next.js '+v)"
       - run: npm run typecheck
       - name: Verify media worker credentials and Cloudflare signing safety
         run: node --test scripts/media-worker-safety.test.mjs
@@ -37,7 +36,9 @@ jobs:
           node --test scripts/audit-persistence.test.mjs
           node scripts/audit-persistence.mjs
       - run: npm run build
+        timeout-minutes: 15
         env:
+          ODDIO_BUILD_DIAGNOSTICS: '1'
           DEMO_MODE: 'true'
           DEMO_AUTH_SECRET: ci-demo-secret
           NEXT_PUBLIC_SITE_URL: https://example.com
@@ -81,8 +82,11 @@ jobs:
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           ready=0
-          for attempt in $(seq 1 40); do
-            if curl -fsS http://127.0.0.1:3100/en > /dev/null; then
+          for attempt in $(seq 1 20); do
+            if ! kill -0 "$server_pid" 2>/dev/null; then
+              break
+            fi
+            if curl --connect-timeout 2 --max-time 10 -fsS http://127.0.0.1:3100/en > /dev/null; then
               ready=1
               break
             fi
@@ -123,7 +127,7 @@ jobs:
 
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 22
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -133,23 +137,32 @@ jobs:
       - run: npm ci
       - name: Install pinned browser test runner
         run: |
-          npm install --no-save --no-package-lock playwright@1.56.1 next@15.5.29 @opennextjs/cloudflare@latest wrangler@latest sharp@0.34.5 && node -e "const v=require('next/package.json').version; if (v !== '15.5.29') throw new Error('Unexpected Next.js '+v); console.log('Next.js '+v)"
+          npm install --no-save --no-package-lock playwright@1.56.1 next@15.5.31 @opennextjs/cloudflare@1.21.2 wrangler@latest sharp@0.34.5 && node -e "const v=require('next/package.json').version; if (v !== '15.5.31') throw new Error('Unexpected Next.js '+v); console.log('Next.js '+v)"
           npx playwright install --with-deps chromium firefox webkit
-      # Browser E2E does not need a second optimized production build.
-      # The separate verify job owns production compilation; avoid blocking
-      # all browser checks on the known Webpack build stall.
+      # Run against the production compiler output, not the development HMR
+      # runtime, which produces spurious WebKit chunk failures during navigation.
+      - name: Build production-equivalent browser test application
+        timeout-minutes: 15
+        env:
+          DEMO_MODE: 'true'
+          DEMO_AUTH_SECRET: ci-demo-secret
+          NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3100
+        run: npm run build
       - name: Run English and Arabic browser flows on desktop and mobile
         env:
           DEMO_MODE: 'true'
           DEMO_AUTH_SECRET: ci-demo-secret
           NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3100
         run: |
-          npm run dev --workspace @ai-music/web -- --hostname 127.0.0.1 --port 3100 > /tmp/oddio-browser-server.log 2>&1 &
+          npm run start --workspace @ai-music/web -- -H 127.0.0.1 -p 3100 > /tmp/oddio-browser-server.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           ready=0
-          for attempt in $(seq 1 40); do
-            if curl -fsS http://127.0.0.1:3100/en > /dev/null; then
+          for attempt in $(seq 1 20); do
+            if ! kill -0 "$server_pid" 2>/dev/null; then
+              break
+            fi
+            if curl --connect-timeout 2 --max-time 10 -fsS http://127.0.0.1:3100/en > /dev/null; then
               ready=1
               break
             fi
@@ -173,6 +186,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: oddio-magicpath-visual-qa
-          path: artifacts/oddio-magicpath/
+          path: |
+            artifacts/oddio-magicpath/
+            /tmp/oddio-browser-server.log
           if-no-files-found: warn
           retention-days: 7

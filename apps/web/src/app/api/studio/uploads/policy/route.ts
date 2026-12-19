@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { env } from '@/lib/env';
+import { R2_MULTIPART_THRESHOLD } from '@/lib/storage/multipart-parts';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,7 +9,7 @@ export async function GET() {
   return NextResponse.json(
     {
       maxUploadBytes: env.audioMaxUploadBytes,
-      multipartThresholdBytes: 8 * 1024 * 1024,
+      multipartThresholdBytes: R2_MULTIPART_THRESHOLD,
       format: 'mp3',
     },
     {

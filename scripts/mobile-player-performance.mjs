@@ -176,7 +176,8 @@ async function measure(mode) {
       }
     } else {
       await page
-        .getByText('No saved lyrics yet', { exact: true })
+        .locator(panel)
+        .getByText('No lyrics available yet', { exact: true })
         .waitFor({ state: 'visible' });
     }
 

@@ -1,5 +1,5 @@
 import { getSessionUser } from '@/lib/auth/session';
-import { readDb } from '@/lib/data/db';
+import { readRuntimeDb } from '@/lib/data/runtime-store';
 import { getNotificationsData } from '@/lib/data/queries';
 import { Errors } from '@/lib/errors';
 import { jsonError, jsonOk } from '@/lib/api-helpers';
@@ -10,7 +10,7 @@ export async function GET() {
   try {
     const user = await getSessionUser();
     if (!user) throw Errors.unauthorized();
-    return jsonOk(getNotificationsData(readDb(), user.id));
+    return jsonOk(getNotificationsData(await readRuntimeDb(), user.id));
   } catch (error) {
     return jsonError(error);
   }

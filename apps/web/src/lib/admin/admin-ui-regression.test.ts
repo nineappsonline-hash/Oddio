@@ -36,9 +36,13 @@ describe('Oddio admin interface safety regressions', () => {
     const admin = source('app/[locale]/admin/layout.tsx');
     const css = source('components/layout/magicpath-home-shell.css');
     expectCode(shell).toContain('pathname.startsWith(`/${locale}/admin/`)');
-    expectCode(shell).toContain('adminMode || studioMode ? null : accountMode');
+    expectCode(shell).toContain('const staffMode = adminMode || studioMode;');
+    expectCode(shell).toContain('staffMode ? null : accountMode');
     expectCode(shell).toContain("'admin-live-workspace'");
-    expectCode(shell).toContain('workspace="admin"');
+    expectCode(shell).toContain(
+      "const workspace = studioMode ? 'studio' : adminMode ? 'admin' : 'account';",
+    );
+    expectCode(shell).toContain('workspace={workspace}');
     expectCode(shell).toContain(
       '<MagicPathHomeBottomPlayer locale={locale} podcastMode={podcastMode} />',
     );
@@ -52,7 +56,7 @@ describe('Oddio admin interface safety regressions', () => {
     expectCode(shell).toContain(
       "studioMode ? 'studio-player-dock' : 'admin-player-dock'",
     );
-    expectCode(shell).toContain('useMagicPathShell && !adminMode && !studioMode');
+    expectCode(shell).toContain('useMagicPathShell && !staffMode');
     expectCode(css).toContain('.admin-live-workspace .admin-player-dock .mp2-player');
     expectCode(css).toContain('position: relative');
   });

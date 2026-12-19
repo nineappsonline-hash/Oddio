@@ -1,0 +1,65 @@
+name: Compiler isolation
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  isolate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        probe: [providers, magicpath, legacy-chrome, account-chrome, onboarding]
+    env:
+      DEMO_MODE: 'true'
+      DEMO_AUTH_SECRET: ci-demo-secret
+      NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save --no-package-lock next@15.5.31 @opennextjs/cloudflare@1.21.2 sharp@0.34.5
+      - name: Prepare isolated route (runner only)
+        env:
+          PROBE: ${{ matrix.probe }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const dir = 'apps/web/src/app/[locale]';
+          const layout = dir + '/layout.tsx';
+          const page = dir + '/page.tsx';
+          const probes = {
+            providers: "import { SessionProvider } from '@/components/providers/SessionProvider'; import { ToastProvider } from '@/components/providers/ToastProvider'; import { PlayerProvider } from '@/components/player/PlayerProvider'; import { ClientPerformance } from '@/components/providers/ClientPerformance'; export default function Probe(){return <SessionProvider user={null}><ToastProvider><PlayerProvider viewerId={null}><ClientPerformance/><main>probe</main></PlayerProvider></ToastProvider></SessionProvider>}",
+            magicpath: "import { MagicPathHomeSidebar, MagicPathHomeHeader, MagicPathHomeListeningRail, MagicPathHomeBottomPlayer, OddioMobileDock } from '@/components/layout/MagicPathHomeChrome'; export default function Probe(){return <main>{[MagicPathHomeSidebar,MagicPathHomeHeader,MagicPathHomeListeningRail,MagicPathHomeBottomPlayer,OddioMobileDock].map(x=>x.name).join(',')}</main>}",
+            'legacy-chrome': "import { DesktopChrome } from '@/components/layout/DesktopChrome'; import { DesktopTopBar } from '@/components/layout/DesktopTopBar'; import { MobileHeader, MobileNav } from '@/components/layout/MobileNav'; import { PlayerBar } from '@/components/player/PlayerBar'; import { Footer } from '@/components/layout/Footer'; export default function Probe(){return <main>{[DesktopChrome,DesktopTopBar,MobileHeader,MobileNav,PlayerBar,Footer].map(x=>x.name).join(',')}</main>}",
+            'account-chrome': "import { AccountSidebar, AccountHeader } from '@/components/settings/AccountChrome'; export default function Probe(){return <main>{[AccountSidebar,AccountHeader].map(x=>x.name).join(',')}</main>}",
+            onboarding: "import { FavoriteGenresSelector } from '@/components/onboarding/FavoriteGenresSelector'; export default function Probe(){return <main>{FavoriteGenresSelector.name}</main>}"
+          };
+          fs.writeFileSync(layout, "import '../globals.css';\nexport default function Layout({children}: {children: React.ReactNode}) {return <html lang='en'><body>{children}</body></html>}\n");
+          fs.writeFileSync(page, "'use client';\n"+probes[process.env.PROBE]+"\n");
+          JS
+      - name: Compile and request probe
+        run: |
+          setsid npm run dev --workspace @ai-music/web -- --turbopack --hostname 127.0.0.1 --port 3100 > /tmp/probe.log 2>&1 &
+          pid=$!
+          trap 'kill -- -"$pid" 2>/dev/null || true; cat /tmp/probe.log' EXIT
+          for attempt in $(seq 1 30); do
+            if grep -q 'Ready in' /tmp/probe.log; then break; fi
+            if ! kill -0 "$pid" 2>/dev/null; then exit 1; fi
+            sleep 1
+          done
+          curl --connect-timeout 5 --max-time 180 --fail --show-error --silent http://127.0.0.1:3100/en -o /tmp/probe.html
+          test -s /tmp/probe.html
+          echo "Probe response: $(wc -c < /tmp/probe.html) bytes"
+      - name: Save probe log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compiler-probe-${{ matrix.probe }}
+          path: /tmp/probe.log
+          if-no-files-found: warn

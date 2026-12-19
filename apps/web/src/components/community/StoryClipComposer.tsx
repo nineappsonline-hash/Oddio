@@ -9,7 +9,12 @@ import { canonicalOddioShareUrl } from '@/lib/share-url';
 import { shortStorySharePath } from '@/lib/short-share-link';
 import { describeStoryVideo, selectStoryVideoType } from '@/lib/story-video-format';
 import { hasStoryAudioAdvanced, shouldPaintStoryFrame } from '@/lib/story-clip-timing';
-import { parseStorySrt, storyLyricAt, storyLyricFrame, type StoryLyricCue } from '@/lib/story-lyrics';
+import {
+  parseStorySrt,
+  storyLyricAt,
+  storyLyricFrame,
+  type StoryLyricCue,
+} from '@/lib/story-lyrics';
 import { compactLyricCues } from '@/lib/lyrics-timing';
 import { useLocale } from '@/i18n/use-translator';
 import { usePlayer } from '@/lib/player-store';
@@ -244,7 +249,10 @@ function drawStory(
     ctx.fillStyle = 'rgba(155,209,221,0.45)';
     ctx.fillRect(298, 738, 124, 2);
   } else if (cover?.complete && cover.naturalWidth > 0) {
-    const ratio = Math.max(coverSize / cover.naturalWidth, coverSize / cover.naturalHeight);
+    const ratio = Math.max(
+      coverSize / cover.naturalWidth,
+      coverSize / cover.naturalHeight,
+    );
     const imageWidth = cover.naturalWidth * ratio;
     const imageHeight = cover.naturalHeight * ratio;
     ctx.drawImage(
@@ -517,7 +525,9 @@ export function StoryClipComposer({
     })
       .then((response) => (response.ok ? response.json() : null))
       .then((data) =>
-        typeof data?.data?.srt === 'string' ? compactLyricCues(parseStorySrt(data.data.srt)) : [],
+        typeof data?.data?.srt === 'string'
+          ? compactLyricCues(parseStorySrt(data.data.srt))
+          : [],
       )
       .catch(() => [])
       .then((cues) => {
@@ -687,7 +697,18 @@ export function StoryClipComposer({
       await context.resume();
       // Paint a complete frame before capture. Safari/Chromium may otherwise
       // encode a black leading frame while canvas capture initializes.
-      drawStory(ctx, track, cover, logo, 0, effectiveLength, ar, lyricCues.length ? storyLyricFrame(lyricCues, start, exportLyricOffset) : undefined);
+      drawStory(
+        ctx,
+        track,
+        cover,
+        logo,
+        0,
+        effectiveLength,
+        ar,
+        lyricCues.length
+          ? storyLyricFrame(lyricCues, start, exportLyricOffset)
+          : undefined,
+      );
       const captured = canvas.captureStream(0);
       const canvasTrack = captured.getVideoTracks()[0] as
         (MediaStreamTrack & { requestFrame?: () => void }) | undefined;
@@ -768,7 +789,18 @@ export function StoryClipComposer({
             const seconds = Math.max(0, position - start);
             if (shouldPaintStoryFrame(timestamp, lastFrameAt)) {
               lastFrameAt = timestamp;
-              drawStory(ctx, track, cover, logo, seconds, length, ar, lyricCues.length ? storyLyricFrame(lyricCues, position, exportLyricOffset) : undefined);
+              drawStory(
+                ctx,
+                track,
+                cover,
+                logo,
+                seconds,
+                length,
+                ar,
+                lyricCues.length
+                  ? storyLyricFrame(lyricCues, position, exportLyricOffset)
+                  : undefined,
+              );
               frameTrack?.requestFrame?.();
               // Avoid a full React dialog rerender on every animation frame.
               const progress = Math.round((100 * seconds) / length);
@@ -935,9 +967,15 @@ export function StoryClipComposer({
             </p>
             {!podcast && previewLyrics.length > 0 ? (
               <div className="mx-auto flex aspect-square w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-lg border border-[#38798a]/60 bg-[radial-gradient(ellipse_at_50%_40%,#174251,#091820)] px-2 py-3">
-                <span className="text-[8px] font-bold tracking-[0.2em] text-[#9acbd9]">LIVE LYRICS</span>
-                <p dir="auto" className="line-clamp-4 w-full break-words text-center text-[clamp(13px,3vw,20px)] font-black leading-snug text-white">
-                  {storyLyricAt(previewLyrics, previewSeconds ?? start, lyricOffset) || '♪'}
+                <span className="text-[8px] font-bold tracking-[0.2em] text-[#9acbd9]">
+                  LIVE LYRICS
+                </span>
+                <p
+                  dir="auto"
+                  className="line-clamp-4 w-full break-words text-center text-[clamp(13px,3vw,20px)] font-black leading-snug text-white"
+                >
+                  {storyLyricAt(previewLyrics, previewSeconds ?? start, lyricOffset) ||
+                    '♪'}
                 </p>
                 <span className="text-[9px] text-[#8bbbc9]">— ODDIO —</span>
               </div>

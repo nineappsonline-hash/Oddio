@@ -2,7 +2,7 @@
 
 import { useT, useLocale } from '@/i18n/use-translator';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Send } from 'lucide-react';
 import { apiRequest } from '@/lib/client-api';
@@ -22,6 +22,7 @@ export function StudioTrackActions({
   const { toast } = useToast();
   const [pending, setPending] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const dialogTitleId = useId();
 
   if (!canSubmit) return null;
 
@@ -67,14 +68,14 @@ export function StudioTrackActions({
           <section
             role="alertdialog"
             aria-modal="true"
-            aria-labelledby="studio-submit-title"
+            aria-labelledby={dialogTitleId}
             dir={ar ? 'rtl' : 'ltr'}
             className="w-full max-w-md rounded-[20px] border border-[#484848] bg-[#171717] p-5 text-white shadow-2xl sm:p-6"
             onKeyDown={(event) => {
               if (event.key === 'Escape') setConfirmOpen(false);
             }}
           >
-            <h2 id="studio-submit-title" className="text-lg font-black">
+            <h2 id={dialogTitleId} className="text-lg font-black">
               {ar ? 'إرسال الأغنية للمراجعة؟' : 'Send track for review?'}
             </h2>
             <p className="mt-3 text-sm leading-6 text-[#eeeeee]">
@@ -95,7 +96,7 @@ export function StudioTrackActions({
                 type="button"
                 disabled={pending}
                 onClick={() => void onClick()}
-                className="min-h-11 rounded-xl border border-[#484848] bg-[#262626] px-4 text-sm font-extrabold text-white disabled:opacity-50"
+                className="min-h-11 rounded-xl bg-cyan px-4 text-sm font-semibold text-background hover:bg-primary-strong disabled:opacity-50"
               >
                 {ar ? 'تأكيد الإرسال' : 'Confirm submission'}
               </button>

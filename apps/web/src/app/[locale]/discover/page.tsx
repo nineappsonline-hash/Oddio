@@ -156,96 +156,108 @@ export default async function DiscoverPage({
         </span>
       </div>
 
-      <details className="oddio-refine-panel" open={Boolean(query.genre || query.mood || query.language || query.q || (query.sort && query.sort !== 'relevant'))}>
-        <summary>{locale === 'ar' ? 'الفلاتر والترتيب' : 'Filters & sorting'}<span aria-hidden="true">+</span></summary>
-      <form
-        method="get"
-        className="oddio-explore-filter-card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5"
-        action={`/${locale}/discover`}
+      <details
+        className="oddio-refine-panel"
+        open={Boolean(
+          query.genre ||
+          query.mood ||
+          query.language ||
+          query.q ||
+          (query.sort && query.sort !== 'relevant'),
+        )}
       >
-        <label className="block text-xs font-semibold uppercase tracking-wide text-muted sm:col-span-2 lg:col-span-5">
-          {t('common.search')}
-          <input
-            type="search"
-            name="q"
-            defaultValue={query.q}
-            maxLength={120}
-            className="input mt-1.5 h-11"
-            placeholder={t('search.placeholder')}
-          />
-        </label>
-        <label className="block text-xs font-semibold uppercase tracking-wide text-muted">
-          {t('discover.genre')}
-          <select
-            name="genre"
-            defaultValue={query.genre ?? ''}
-            className="input mt-1.5 h-10"
-          >
-            <option value="">{t('common.all')}</option>
-            {home.genres.map((genre) => (
-              <option key={genre.id} value={genre.slug}>
-                {genreLabel(genre)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block text-xs font-semibold uppercase tracking-wide text-muted">
-          {t('discover.mood')}
-          <select
-            name="mood"
-            defaultValue={query.mood ?? ''}
-            className="input mt-1.5 h-10"
-          >
-            <option value="">{t('common.all')}</option>
-            {home.moods.map((mood) => (
-              <option key={mood.id} value={mood.slug}>
-                {genreLabel(mood)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block text-xs font-semibold uppercase tracking-wide text-muted">
-          {t('discover.language')}
-          <select
-            name="language"
-            defaultValue={query.language ?? ''}
-            className="input mt-1.5 h-10"
-          >
-            <option value="">{t('common.all')}</option>
-            <option value="ar">العربية</option>
-            {contentLanguage === 'all' ? (
-              <>
-                <option value="en">English</option>
-                <option value="fr">Français</option>
-              </>
-            ) : null}
-          </select>
-        </label>
-        <label className="block text-xs font-semibold uppercase tracking-wide text-muted">
-          {t('discover.sort')}
-          <select name="sort" defaultValue={query.sort} className="input mt-1.5 h-10">
-            <option value="relevant">{t('discover.sort.relevant')}</option>
-            <option value="newest">{t('discover.sort.newest')}</option>
-            <option value="popular">{t('discover.sort.popular')}</option>
-          </select>
-        </label>
-        <div className="flex items-end gap-2">
-          <button
-            type="submit"
-            className="oddio-v2-discover-submit h-10 flex-1 rounded-lg px-4 text-sm font-semibold transition"
-          >
+        <summary>
+          {locale === 'ar' ? 'الفلاتر والترتيب' : 'Filters & sorting'}
+          <span aria-hidden="true">+</span>
+        </summary>
+        <form
+          method="get"
+          className="oddio-explore-filter-card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5"
+          action={`/${locale}/discover`}
+        >
+          <label className="block text-xs font-semibold uppercase tracking-wide text-muted sm:col-span-2 lg:col-span-5">
             {t('common.search')}
-          </button>
-          {activeFilters.length > 0 ? (
-            <Link
-              href={`/${locale}/discover`}
-              className="flex h-10 items-center rounded-lg border border-white/15 px-3 text-xs text-muted hover:text-ink"
+            <input
+              type="search"
+              name="q"
+              defaultValue={query.q}
+              maxLength={120}
+              className="input mt-1.5 h-11"
+              placeholder={t('search.placeholder')}
+            />
+          </label>
+          <label className="block text-xs font-semibold uppercase tracking-wide text-muted">
+            {t('discover.genre')}
+            <select
+              name="genre"
+              defaultValue={query.genre ?? ''}
+              className="input mt-1.5 h-10"
             >
-              {t('discover.reset')}
-            </Link>
-          ) : null}
-        </div>
-      </form>
+              <option value="">{t('common.all')}</option>
+              {home.genres.map((genre) => (
+                <option key={genre.id} value={genre.slug}>
+                  {genreLabel(genre)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-xs font-semibold uppercase tracking-wide text-muted">
+            {t('discover.mood')}
+            <select
+              name="mood"
+              defaultValue={query.mood ?? ''}
+              className="input mt-1.5 h-10"
+            >
+              <option value="">{t('common.all')}</option>
+              {home.moods.map((mood) => (
+                <option key={mood.id} value={mood.slug}>
+                  {genreLabel(mood)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-xs font-semibold uppercase tracking-wide text-muted">
+            {t('discover.language')}
+            <select
+              name="language"
+              defaultValue={query.language ?? ''}
+              className="input mt-1.5 h-10"
+            >
+              <option value="">{t('common.all')}</option>
+              <option value="ar">العربية</option>
+              {contentLanguage === 'all' ? (
+                <>
+                  <option value="en">English</option>
+                  <option value="fr">Français</option>
+                </>
+              ) : null}
+            </select>
+          </label>
+          <label className="block text-xs font-semibold uppercase tracking-wide text-muted">
+            {t('discover.sort')}
+            <select name="sort" defaultValue={query.sort} className="input mt-1.5 h-10">
+              <option value="relevant">{t('discover.sort.relevant')}</option>
+              <option value="newest">{t('discover.sort.newest')}</option>
+              <option value="popular">{t('discover.sort.popular')}</option>
+            </select>
+          </label>
+          <div className="flex items-end gap-2">
+            <button
+              type="submit"
+              className="oddio-v2-discover-submit h-10 flex-1 rounded-lg px-4 text-sm font-semibold transition"
+            >
+              {t('common.search')}
+            </button>
+            {activeFilters.length > 0 ? (
+              <Link
+                href={`/${locale}/discover`}
+                className="flex h-10 items-center rounded-lg border border-white/15 px-3 text-xs text-muted hover:text-ink"
+              >
+                {t('discover.reset')}
+              </Link>
+            ) : null}
+          </div>
+        </form>
       </details>
 
       <div className="oddio-explore-results-label mb-4 flex flex-wrap items-center justify-between gap-2">

@@ -69,10 +69,10 @@ it as private model data.
 ## Release gates
 
 - independent artist-disjoint holdout and no repeated track IDs
-- >= 65% overall coverage (abstentions counted against coverage)
-- >= 80% genre precision and >= 70% macro recall
-- >= 50% recall **for each Genre**
-- >= 70% mood precision and >= 60% mood recall
+- > = 65% overall coverage (abstentions counted against coverage)
+- > = 80% genre precision and >= 70% macro recall
+- > = 50% recall **for each Genre**
+- > = 70% mood precision and >= 60% mood recall
 - nearest-neighbor consensus requires 3 separate artists; weak/out-of-domain
   matches return null
 

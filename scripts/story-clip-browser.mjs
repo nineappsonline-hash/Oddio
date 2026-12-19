@@ -187,7 +187,7 @@ try {
     .tap();
   const player = page.locator('.oddio-full-player');
   await player.getByRole('button', { name: /share/i }).first().tap();
-  await page.getByRole('menuitem', { name: /Instagram Story/ }).tap();
+  await page.getByRole('menuitem', { name: /Create Video/ }).tap();
   const dialog = page.getByRole('dialog', { name: /Instagram Story/i });
   await page.waitForFunction(
     () => Number(document.querySelector('#oddio-clip-start')?.max) === 39,

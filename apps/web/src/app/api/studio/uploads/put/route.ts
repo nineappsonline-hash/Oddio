@@ -16,7 +16,11 @@ export async function PUT(request: Request) {
   try {
     assertSameOrigin(request);
     if (demoMode || process.env.R2_NATIVE_BINDINGS !== 'true')
-      throw new AppError('storage_unavailable', 'Native R2 uploads are unavailable.', 503);
+      throw new AppError(
+        'storage_unavailable',
+        'Native R2 uploads are unavailable.',
+        503,
+      );
     const user = await getSessionUser();
     if (!user) throw Errors.unauthorized();
     if (!user.isArtistManager) throw Errors.forbidden();
@@ -29,7 +33,11 @@ export async function PUT(request: Request) {
     if (!['audio/mpeg', 'audio/mp3'].includes(type))
       throw Errors.invalid('Unsupported audio type');
     const declared = Number(request.headers.get('content-length'));
-    if (!Number.isSafeInteger(declared) || declared < 1 || declared > env.audioMaxUploadBytes)
+    if (
+      !Number.isSafeInteger(declared) ||
+      declared < 1 ||
+      declared > env.audioMaxUploadBytes
+    )
       throw Errors.invalid('Invalid audio size');
     if (!request.body) throw Errors.invalid('Missing audio body');
     // R2 binding uploads require a known-length body. Next/OpenNext may
@@ -44,12 +52,16 @@ export async function PUT(request: Request) {
     const bucket = getNativeOriginalBucket();
     if (!bucket) throw new AppError('storage_unavailable', 'Storage unavailable.', 503);
     // Upload grants are random UUIDs; never overwrite an existing object.
-    if (await bucket.head(key)) throw new AppError('upload_exists', 'Upload already exists.', 409);
+    if (await bucket.head(key))
+      throw new AppError('upload_exists', 'Upload already exists.', 409);
     await bucket.put(key, bytes, { httpMetadata: { contentType: type } });
     const stored = await bucket.head(key);
     if (!stored || stored.size !== declared)
       throw new AppError('upload_size_mismatch', 'Uploaded audio length mismatch.', 422);
-    return new Response(null, { status: 204, headers: { 'Cache-Control': 'private, no-store' } });
+    return new Response(null, {
+      status: 204,
+      headers: { 'Cache-Control': 'private, no-store' },
+    });
   } catch (error) {
     return jsonError(error);
   }

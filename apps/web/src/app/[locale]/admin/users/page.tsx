@@ -4,7 +4,10 @@ import type { Locale } from '@ai-music/contracts';
 import { getSessionUser } from '@/lib/auth/session';
 import { readDb } from '@/lib/data/db';
 import { loadDbFromSupabase } from '@/lib/data/supabase-store';
-import { getRegisteredUsers, type RegisteredUser } from '@/lib/data/admin-registered-users';
+import {
+  getRegisteredUsers,
+  type RegisteredUser,
+} from '@/lib/data/admin-registered-users';
 import { demoMode } from '@/lib/env';
 import { createTranslator } from '@/i18n/dictionaries';
 import { isLocale } from '@/i18n/config';
@@ -72,9 +75,16 @@ export default async function AdminUsersPage({
 
   registered.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const q = (filters.q ?? '').trim().toLocaleLowerCase().slice(0, 120);
-  const role = ['all', 'listener', 'artist', 'moderator', 'admin', 'super_admin'].includes(
-    filters.role ?? '',
-  ) ? filters.role! : 'all';
+  const role = [
+    'all',
+    'listener',
+    'artist',
+    'moderator',
+    'admin',
+    'super_admin',
+  ].includes(filters.role ?? '')
+    ? filters.role!
+    : 'all';
   const filtered = registered.filter((row) => {
     const matchesRole =
       role === 'all' ||
@@ -89,9 +99,7 @@ export default async function AdminUsersPage({
     return matchesRole && matchesText;
   });
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const requestedPage = /^\d{1,6}$/.test(filters.page ?? '')
-    ? Number(filters.page)
-    : 1;
+  const requestedPage = /^\d{1,6}$/.test(filters.page ?? '') ? Number(filters.page) : 1;
   const page = Math.min(totalPages, Math.max(1, requestedPage));
   const users = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const href = (number: number) => {
@@ -130,7 +138,10 @@ export default async function AdminUsersPage({
       </header>
 
       {authUnavailable && (
-        <div role="alert" className="rounded-xl border border-amber-700/70 bg-amber-950/30 px-3 py-2 text-xs text-amber-200">
+        <div
+          role="alert"
+          className="rounded-xl border border-amber-700/70 bg-amber-950/30 px-3 py-2 text-xs text-amber-200"
+        >
           {ar
             ? 'تعذر الوصول لقائمة Supabase Auth حاليًا؛ المعروض حسابات البروفايل فقط وقد تكون القائمة غير كاملة.'
             : 'Supabase Auth is temporarily unavailable. Showing profile records only; the list may be incomplete.'}
@@ -141,27 +152,49 @@ export default async function AdminUsersPage({
         {[
           { label: ar ? 'إجمالي الحسابات' : 'Total accounts', count: registered.length },
           { label: ar ? 'جديد آخر 30 يوم' : 'Joined in 30 days', count: recent },
-          { label: ar ? 'الفنانون' : 'Artists', count: registered.filter((row) => row.isArtist).length },
-          { label: ar ? 'الإدارة' : 'Staff', count: registered.filter((row) => row.roles.length > 0).length },
+          {
+            label: ar ? 'الفنانون' : 'Artists',
+            count: registered.filter((row) => row.isArtist).length,
+          },
+          {
+            label: ar ? 'الإدارة' : 'Staff',
+            count: registered.filter((row) => row.roles.length > 0).length,
+          },
         ].map((stat) => (
-          <div key={stat.label} className="rounded-xl border border-[#2a4650] bg-[#111f25] p-3">
-            <strong className="text-xl font-black text-white">{stat.count.toLocaleString(ar ? 'ar-EG' : 'en-US')}</strong>
+          <div
+            key={stat.label}
+            className="rounded-xl border border-[#2a4650] bg-[#111f25] p-3"
+          >
+            <strong className="text-xl font-black text-white">
+              {stat.count.toLocaleString(ar ? 'ar-EG' : 'en-US')}
+            </strong>
             <p className="mt-1 text-[11px] text-[#9db6bf]">{stat.label}</p>
           </div>
         ))}
       </div>
 
-      <form method="get" className="flex flex-wrap items-end gap-2 rounded-xl border border-[#294550] bg-[#0e1a20] p-2.5">
+      <form
+        method="get"
+        className="flex flex-wrap items-end gap-2 rounded-xl border border-[#294550] bg-[#0e1a20] p-2.5"
+      >
         <label className="min-w-[190px] flex-1 text-xs text-[#9db6bf]">
           {ar ? 'بحث بالاسم أو الإيميل أو اسم المستخدم' : 'Search name, email, or handle'}
-          <input name="q" type="search" maxLength={120} defaultValue={filters.q ?? ''}
+          <input
+            name="q"
+            type="search"
+            maxLength={120}
+            defaultValue={filters.q ?? ''}
             placeholder={ar ? 'ابحث عن مستخدم...' : 'Find an account...'}
-            className="mt-1 min-h-10 w-full rounded-lg border border-[#34545e] bg-[#091418] px-3 text-sm text-white outline-none focus:border-cyan-500" />
+            className="mt-1 min-h-10 w-full rounded-lg border border-[#34545e] bg-[#091418] px-3 text-sm text-white outline-none focus:border-cyan-500"
+          />
         </label>
         <label className="min-w-[155px] text-xs text-[#9db6bf]">
           {ar ? 'نوع الحساب' : 'Account type'}
-          <select name="role" defaultValue={role}
-            className="mt-1 min-h-10 w-full rounded-lg border border-[#34545e] bg-[#091418] px-3 text-sm text-white">
+          <select
+            name="role"
+            defaultValue={role}
+            className="mt-1 min-h-10 w-full rounded-lg border border-[#34545e] bg-[#091418] px-3 text-sm text-white"
+          >
             <option value="all">{ar ? 'الكل' : 'All accounts'}</option>
             <option value="listener">{ar ? 'مستمع' : 'Listeners'}</option>
             <option value="artist">{ar ? 'فنان' : 'Artists'}</option>
@@ -170,16 +203,26 @@ export default async function AdminUsersPage({
             <option value="super_admin">Super admin</option>
           </select>
         </label>
-        <button type="submit" className="min-h-10 rounded-lg border border-[#34889b] bg-[#135c70] px-5 text-xs font-bold text-white hover:bg-[#19788b]">
+        <button
+          type="submit"
+          className="min-h-10 rounded-lg border border-[#34889b] bg-[#135c70] px-5 text-xs font-bold text-white hover:bg-[#19788b]"
+        >
           {ar ? 'بحث' : 'Search'}
         </button>
-        <Link href={`/${locale}/admin/users`} className="inline-flex min-h-10 items-center rounded-lg border border-[#35505a] px-3 text-xs text-[#b4cad2]">
+        <Link
+          href={`/${locale}/admin/users`}
+          className="inline-flex min-h-10 items-center rounded-lg border border-[#35505a] px-3 text-xs text-[#b4cad2]"
+        >
           {ar ? 'مسح الفلاتر' : 'Reset'}
         </Link>
       </form>
 
       <div className="flex items-center justify-between gap-3 text-[11px] text-[#9fb7c0]">
-        <span>{ar ? 'عرض' : 'Showing'} {filtered.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1}–{Math.min(filtered.length, page * PAGE_SIZE)} / {filtered.length}</span>
+        <span>
+          {ar ? 'عرض' : 'Showing'}{' '}
+          {filtered.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1}–
+          {Math.min(filtered.length, page * PAGE_SIZE)} / {filtered.length}
+        </span>
         <span>{ar ? 'الأحدث تسجيلًا أولًا' : 'Newest signups first'}</span>
       </div>
 
@@ -193,9 +236,15 @@ export default async function AdminUsersPage({
             <thead className="bg-[#18303a] text-[10px] uppercase tracking-wider text-[#b6d4dd]">
               <tr>
                 <th className="px-3 py-3 text-start">{ar ? 'المستخدم' : 'User'}</th>
-                <th className="px-3 py-3 text-start">{ar ? 'نوع الحساب' : 'Account type'}</th>
-                <th className="px-3 py-3 text-start">{ar ? 'تاريخ التسجيل' : 'Joined'}</th>
-                <th className="px-3 py-3 text-start">{ar ? 'آخر دخول' : 'Last sign-in'}</th>
+                <th className="px-3 py-3 text-start">
+                  {ar ? 'نوع الحساب' : 'Account type'}
+                </th>
+                <th className="px-3 py-3 text-start">
+                  {ar ? 'تاريخ التسجيل' : 'Joined'}
+                </th>
+                <th className="px-3 py-3 text-start">
+                  {ar ? 'آخر دخول' : 'Last sign-in'}
+                </th>
                 <th className="px-3 py-3 text-start">{ar ? 'الإجراءات' : 'Actions'}</th>
               </tr>
             </thead>
@@ -203,16 +252,30 @@ export default async function AdminUsersPage({
               {users.map((row) => {
                 const quota = db.quotaLimits.find((limit) => limit.ownerId === row.id);
                 return (
-                  <tr key={row.id} className="border-t border-[#28414b] align-middle hover:bg-[#142a32]">
+                  <tr
+                    key={row.id}
+                    className="border-t border-[#28414b] align-middle hover:bg-[#142a32]"
+                  >
                     <td className="max-w-[275px] px-3 py-2">
                       <div className="flex items-center gap-2.5">
                         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#326172] bg-[#173945] font-bold text-[#a7dce9]">
                           {(row.displayName || '?').charAt(0).toUpperCase()}
                         </span>
                         <div className="min-w-0">
-                          <div dir="auto" className="truncate font-semibold text-white">{row.displayName}</div>
-                          <div dir="auto" className="truncate text-[11px] text-[#a4b9c1]">{row.email || (ar ? 'بدون إيميل' : 'No email')}</div>
-                          {row.handle && <div dir="auto" className="truncate text-[10px] text-[#779aa6]">@{row.handle}</div>}
+                          <div dir="auto" className="truncate font-semibold text-white">
+                            {row.displayName}
+                          </div>
+                          <div dir="auto" className="truncate text-[11px] text-[#a4b9c1]">
+                            {row.email || (ar ? 'بدون إيميل' : 'No email')}
+                          </div>
+                          {row.handle && (
+                            <div
+                              dir="auto"
+                              className="truncate text-[10px] text-[#779aa6]"
+                            >
+                              @{row.handle}
+                            </div>
+                          )}
                         </div>
                       </div>
                     </td>
@@ -221,8 +284,12 @@ export default async function AdminUsersPage({
                         {row.roles.length > 0
                           ? row.roles.join(', ')
                           : row.isArtist
-                            ? (ar ? 'فنان' : 'Artist')
-                            : (ar ? 'مستمع' : 'Listener')}
+                            ? ar
+                              ? 'فنان'
+                              : 'Artist'
+                            : ar
+                              ? 'مستمع'
+                              : 'Listener'}
                       </span>
                       {!row.hasProfile && (
                         <div className="mt-1 text-[10px] text-amber-300">
@@ -230,27 +297,47 @@ export default async function AdminUsersPage({
                         </div>
                       )}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-2 text-[#c0d2d9]">{dateLabel(row.createdAt, locale)}</td>
-                    <td className="whitespace-nowrap px-3 py-2 text-[#c0d2d9]">{dateLabel(row.lastSignInAt, locale)}</td>
+                    <td className="whitespace-nowrap px-3 py-2 text-[#c0d2d9]">
+                      {dateLabel(row.createdAt, locale)}
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-2 text-[#c0d2d9]">
+                      {dateLabel(row.lastSignInAt, locale)}
+                    </td>
                     <td className="px-3 py-2">
                       {row.hasProfile ? (
                         <details className="group relative">
                           <summary className="inline-flex min-h-9 cursor-pointer list-none items-center rounded-lg border border-[#365e6b] bg-[#173442] px-3 font-semibold text-[#bae4ee] [&::-webkit-details-marker]:hidden">
-                            {ar ? 'إدارة' : 'Manage'} <span aria-hidden="true" className="ms-1.5">⌄</span>
+                            {ar ? 'إدارة' : 'Manage'}{' '}
+                            <span aria-hidden="true" className="ms-1.5">
+                              ⌄
+                            </span>
                           </summary>
                           <div className="mt-2 min-w-[230px] space-y-3 rounded-lg border border-[#375e6b] bg-[#10242c] p-3">
                             <div className="text-[10px] text-[#98b4c0]">
-                              {ar ? 'معرّف الحساب' : 'Account ID'}: <span dir="ltr" className="break-all">{row.id}</span>
+                              {ar ? 'معرّف الحساب' : 'Account ID'}:{' '}
+                              <span dir="ltr" className="break-all">
+                                {row.id}
+                              </span>
                             </div>
                             {isSuperAdmin && (
                               <div>
-                                <p className="mb-1 text-[10px] text-[#a5c1cb]">{ar ? 'الصلاحيات' : 'Staff role'}</p>
-                                <AdminRoleForm userId={row.id} currentRole={row.roles[0] ?? null} />
+                                <p className="mb-1 text-[10px] text-[#a5c1cb]">
+                                  {ar ? 'الصلاحيات' : 'Staff role'}
+                                </p>
+                                <AdminRoleForm
+                                  userId={row.id}
+                                  currentRole={row.roles[0] ?? null}
+                                />
                               </div>
                             )}
                             <div>
-                              <p className="mb-1 text-[10px] text-[#a5c1cb]">{ar ? 'حد الرفع اليومي' : 'Daily upload quota'}</p>
-                              <AdminQuotaForm userId={row.id} currentLimit={quota?.dailyLimit ?? 5} />
+                              <p className="mb-1 text-[10px] text-[#a5c1cb]">
+                                {ar ? 'حد الرفع اليومي' : 'Daily upload quota'}
+                              </p>
+                              <AdminQuotaForm
+                                userId={row.id}
+                                currentLimit={quota?.dailyLimit ?? 5}
+                              />
                             </div>
                           </div>
                         </details>
@@ -269,10 +356,29 @@ export default async function AdminUsersPage({
       )}
 
       {totalPages > 1 && (
-        <nav aria-label={ar ? 'صفحات المستخدمين' : 'User pages'} className="flex flex-wrap items-center justify-center gap-3">
-          {page > 1 && <Link href={href(page - 1)} className="rounded-lg border border-[#366170] px-4 py-2 text-xs text-[#c0e6ee]">{ar ? 'السابق' : 'Previous'}</Link>}
-          <span className="text-xs text-[#a2b8c2]">{page} / {totalPages}</span>
-          {page < totalPages && <Link href={href(page + 1)} className="rounded-lg border border-[#366170] px-4 py-2 text-xs text-[#c0e6ee]">{ar ? 'التالي' : 'Next'}</Link>}
+        <nav
+          aria-label={ar ? 'صفحات المستخدمين' : 'User pages'}
+          className="flex flex-wrap items-center justify-center gap-3"
+        >
+          {page > 1 && (
+            <Link
+              href={href(page - 1)}
+              className="rounded-lg border border-[#366170] px-4 py-2 text-xs text-[#c0e6ee]"
+            >
+              {ar ? 'السابق' : 'Previous'}
+            </Link>
+          )}
+          <span className="text-xs text-[#a2b8c2]">
+            {page} / {totalPages}
+          </span>
+          {page < totalPages && (
+            <Link
+              href={href(page + 1)}
+              className="rounded-lg border border-[#366170] px-4 py-2 text-xs text-[#c0e6ee]"
+            >
+              {ar ? 'التالي' : 'Next'}
+            </Link>
+          )}
         </nav>
       )}
     </div>

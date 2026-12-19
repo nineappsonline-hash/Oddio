@@ -222,7 +222,10 @@ export const getPodcastCatalog = cache(async (): Promise<PodcastCatalog> => {
       }));
     const showCounts = new Map<string, number>();
     for (const episode of episodes) {
-      showCounts.set(episode.showId, (showCounts.get(episode.showId) ?? 0) + (episode.playCount ?? 0));
+      showCounts.set(
+        episode.showId,
+        (showCounts.get(episode.showId) ?? 0) + (episode.playCount ?? 0),
+      );
     }
     return {
       categories: categories.length ? categories : DEFAULT_PODCAST_CATEGORIES,

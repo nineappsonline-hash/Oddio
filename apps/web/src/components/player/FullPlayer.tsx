@@ -5,7 +5,11 @@ import dynamic from 'next/dynamic';
 import { createPortal } from 'react-dom';
 import { OddioPlayIcon } from '@/components/ui/OddioPlayIcon';
 import { isPodcastPlayback } from '@/lib/podcast-playback';
-import { activeLyricCueIndex, compactLyricCues, isCurrentLyricRequest } from '@/lib/lyrics-timing';
+import {
+  activeLyricCueIndex,
+  compactLyricCues,
+  isCurrentLyricRequest,
+} from '@/lib/lyrics-timing';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronDown,
@@ -52,6 +56,7 @@ import { Sparkles } from 'lucide-react';
 import { Equalizer } from '@/components/visuals/Equalizer';
 import { cn, formatDuration, formatNumber } from '@/lib/utils';
 import './full-player-reference.css';
+import { useDismissPlayerMenu } from './useDismissPlayerMenu';
 
 type LyricCue = { start: number; end: number; text: string };
 function parseSrt(source: string): LyricCue[] {
@@ -130,6 +135,11 @@ export function FullPlayer() {
   }, []);
   useEffect(() => {
     const showQueue = () => {
+      try {
+        window.sessionStorage.removeItem('oddio:pending-player-tab');
+      } catch {
+        // Storage may be unavailable in private browsing.
+      }
       setSideTab('queue');
       setDesktopPanelOpen(true);
     };
@@ -145,57 +155,15 @@ export function FullPlayer() {
     window.addEventListener('oddio:open-queue', showQueue);
     return () => window.removeEventListener('oddio:open-queue', showQueue);
   }, []);
-  useEffect(() => {
-    if (!audioSettingsOpen) return;
-    const handleOutside = (event: PointerEvent) => {
-      if (!audioSettingsRef.current?.contains(event.target as Node))
-        setAudioSettingsOpen(false);
-    };
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setAudioSettingsOpen(false);
-    };
-    document.addEventListener('pointerdown', handleOutside);
-    document.addEventListener('keydown', handleEscape);
-    return () => {
-      document.removeEventListener('pointerdown', handleOutside);
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, [audioSettingsOpen]);
+  useDismissPlayerMenu(audioSettingsOpen, setAudioSettingsOpen, audioSettingsRef);
+  useDismissPlayerMenu(sleepMenuOpen, setSleepMenuOpen, sleepMenuRef);
+  useDismissPlayerMenu(
+    mobileOptionsOpen,
+    setMobileOptionsOpen,
+    mobileOptionsRef,
+    mobileOptionsPanelRef,
+  );
   const rtl = useLocale() === 'ar';
-  useEffect(() => {
-    if (!sleepMenuOpen) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (!sleepMenuRef.current?.contains(event.target as Node)) setSleepMenuOpen(false);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setSleepMenuOpen(false);
-    };
-    document.addEventListener('pointerdown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [sleepMenuOpen]);
-  useEffect(() => {
-    if (!mobileOptionsOpen) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (
-        !mobileOptionsRef.current?.contains(event.target as Node) &&
-        !mobileOptionsPanelRef.current?.contains(event.target as Node)
-      )
-        setMobileOptionsOpen(false);
-    };
-    const onEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMobileOptionsOpen(false);
-    };
-    document.addEventListener('pointerdown', onPointerDown);
-    document.addEventListener('keydown', onEscape);
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown);
-      document.removeEventListener('keydown', onEscape);
-    };
-  }, [mobileOptionsOpen]);
 
   // A browser Back from the overlay's same-URL history entry should only
   // minimize the full player, leaving playback and the underlying page intact.
@@ -221,7 +189,9 @@ export function FullPlayer() {
   useEffect(() => {
     // Opening from the mini player's Queue button selects Queue on mount.
     // Reset the panel only on a real track change, not on that first render.
-    if (lastPanelTrack.current !== trackId && trackId) setSideTab('similar');
+    if (lastPanelTrack.current !== trackId && trackId) {
+      setSideTab((current) => (current === 'queue' ? 'queue' : 'similar'));
+    }
     lastPanelTrack.current = trackId;
   }, [trackId]);
   const hasTrack = Boolean(track);
@@ -424,10 +394,12 @@ export function FullPlayer() {
   const mobileActiveCue = mobileLyricsOpen
     ? activeLyricCueIndex(mobileCues, currentTime)
     : -1;
-  const mobilePhrase = mobileActiveCue >= 0 ? mobileCues[mobileActiveCue]?.text || '' : '';
+  const mobilePhrase =
+    mobileActiveCue >= 0 ? mobileCues[mobileActiveCue]?.text || '' : '';
   // Long phrases get one focused reading line; only short phrases have
   // enough spare vertical room for a faint next-line hint.
-  const showMobileNext = mobilePhrase.length < 35 &&
+  const showMobileNext =
+    mobilePhrase.length < 35 &&
     mobileActiveCue >= 0 &&
     Boolean(mobileCues[mobileActiveCue + 1]);
 
@@ -440,7 +412,7 @@ export function FullPlayer() {
     <div
       ref={dialogRef}
       tabIndex={-1}
-      className="oddio-full-player oddio-player-redesign oddio-reference-player fixed inset-0 z-[120] h-[100dvh] w-full max-w-full overflow-hidden overscroll-none bg-[#15151f] text-white"
+      className="oddio-full-player oddio-player-redesign oddio-reference-player fixed inset-0 z-[120] h-[100dvh] w-full max-w-full overflow-hidden overscroll-none bg-[#111416] text-white"
       role="dialog"
       aria-modal="true"
       aria-label={t('player.fullPlayer')}
@@ -457,7 +429,7 @@ export function FullPlayer() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-24 left-1/2 z-[90] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-full border border-white/20 bg-[#202035]/95 px-4 py-2 text-center text-sm font-bold text-white shadow-xl backdrop-blur-xl"
+          className="fixed bottom-24 left-1/2 z-[90] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-full border border-white/20 bg-[#1b2023]/95 px-4 py-2 text-center text-sm font-bold text-white shadow-xl backdrop-blur-xl"
         >
           {controlNotice}
         </div>
@@ -547,8 +519,18 @@ export function FullPlayer() {
                 <ChevronDown className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
-            <div className={cn('oddio-player-core flex min-h-0 min-w-0 flex-1 flex-col justify-start gap-2 sm:gap-3 lg:grid lg:flex-none lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] lg:items-center lg:gap-5', mobileLyricsOpen && !podcast && 'oddio-player-core-lyrics')}>
-              <div className={cn('oddio-player-cover oddio-mobile-artwork relative mx-auto w-full max-w-[min(78vw,40dvh,320px)] sm:max-w-md lg:max-w-[330px] xl:max-w-[360px]', mobileLyricsOpen && !podcast && 'oddio-lyrics-mode')}>
+            <div
+              className={cn(
+                'oddio-player-core flex min-h-0 min-w-0 flex-1 flex-col justify-start gap-2 sm:gap-3 lg:grid lg:flex-none lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] lg:items-center lg:gap-5',
+                mobileLyricsOpen && !podcast && 'oddio-player-core-lyrics',
+              )}
+            >
+              <div
+                className={cn(
+                  'oddio-player-cover oddio-mobile-artwork relative mx-auto w-full max-w-[min(78vw,40dvh,320px)] sm:max-w-md lg:max-w-[330px] xl:max-w-[360px]',
+                  mobileLyricsOpen && !podcast && 'oddio-lyrics-mode',
+                )}
+              >
                 <div
                   aria-hidden="true"
                   className="absolute -inset-2 rounded-[2.5rem] opacity-25 blur-2xl sm:-inset-4 sm:opacity-30 sm:blur-3xl"
@@ -580,26 +562,39 @@ export function FullPlayer() {
                   <section
                     id="oddio-mobile-lyrics"
                     aria-label={rtl ? 'كلمات الأغنية' : 'Song lyrics'}
-                    className="oddio-mobile-lyrics-stage relative flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-[28px] border border-[#41415d]/30 bg-[radial-gradient(ellipse_at_50%_30%,rgba(65,61,109,0.35),rgba(21,21,31,0.3)_70%)] px-5 py-5 shadow-[inset_0_1px_0_rgba(208,250,82,0.07)] lg:hidden"
+                    className="oddio-mobile-lyrics-stage relative flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-[28px] border border-[#39464a]/30 bg-[radial-gradient(ellipse_at_50%_30%,rgba(65,61,109,0.35),rgba(21,21,31,0.3)_70%)] px-5 py-5 shadow-[inset_0_1px_0_rgba(208,250,82,0.07)] lg:hidden"
                   >
-                    <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#d0fa52]/35 to-transparent" />
-                    <div className="relative z-10 flex items-center justify-between gap-3 text-[11px] font-bold uppercase tracking-[0.22em] text-[#c5c3df]">
+                    <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#78a8ad]/35 to-transparent" />
+                    <div className="relative z-10 flex items-center justify-between gap-3 text-[11px] font-bold uppercase tracking-[0.22em] text-[#b4c2c4]">
                       <span className="inline-flex items-center gap-2">
                         <Mic2 className="h-4 w-4" aria-hidden="true" />
                         {rtl ? 'كلمات الأغنية' : 'LIVE LYRICS'}
                       </span>
                       {cues.length > 0 && (
                         <span className="flex items-center gap-1.5 text-[10px] tracking-wider text-white/45">
-                          <span className={cn('h-1.5 w-1.5 rounded-full bg-[#d0fa52]', isPlaying && 'animate-pulse')} />
+                          <span
+                            className={cn(
+                              'h-1.5 w-1.5 rounded-full bg-[#78a8ad]',
+                              isPlaying && 'animate-pulse',
+                            )}
+                          />
                           {rtl ? 'متزامنة' : 'SYNCED'}
                         </span>
                       )}
                     </div>
                     {canEditLyrics && (
                       <div className="relative z-20 mt-2 flex shrink-0 justify-center">
-                        <LyricsAdminEditor trackId={track.id} srt={srt} plainText={plainLyrics}
-                          cues={cues} rtl={rtl}
-                          onSaved={(updatedSrt, updatedText) => { setSrt(updatedSrt); setPlainLyrics(updatedText); }} />
+                        <LyricsAdminEditor
+                          trackId={track.id}
+                          srt={srt}
+                          plainText={plainLyrics}
+                          cues={cues}
+                          rtl={rtl}
+                          onSaved={(updatedSrt, updatedText) => {
+                            setSrt(updatedSrt);
+                            setPlainLyrics(updatedText);
+                          }}
+                        />
                       </div>
                     )}
                     <div className="relative z-10 flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden py-5">
@@ -636,7 +631,9 @@ export function FullPlayer() {
                             data-plain-lyrics
                             className="oddio-lyrics-cue-stack max-w-full break-words text-center text-[clamp(19px,min(5.4vw,4dvh),30px)] font-bold leading-[1.4] text-white/90"
                           >
-                            {plainPages[Math.min(plainLyricsPage, plainPages.length - 1)] || '♪'}
+                            {plainPages[
+                              Math.min(plainLyricsPage, plainPages.length - 1)
+                            ] || '♪'}
                           </p>
                           {plainPages.length > 1 ? (
                             <div className="flex items-center justify-center gap-4">
@@ -644,7 +641,9 @@ export function FullPlayer() {
                                 type="button"
                                 aria-label={rtl ? 'الكلمات السابقة' : 'Previous lyrics'}
                                 disabled={plainLyricsPage === 0}
-                                onClick={() => setPlainLyricsPage((page) => Math.max(0, page - 1))}
+                                onClick={() =>
+                                  setPlainLyricsPage((page) => Math.max(0, page - 1))
+                                }
                                 className="rounded-full border border-white/20 px-3 py-2 text-xs font-semibold text-white disabled:opacity-30"
                               >
                                 {rtl ? 'السابق' : 'Previous'}
@@ -656,7 +655,11 @@ export function FullPlayer() {
                                 type="button"
                                 aria-label={rtl ? 'الكلمات التالية' : 'Next lyrics'}
                                 disabled={plainLyricsPage >= plainPages.length - 1}
-                                onClick={() => setPlainLyricsPage((page) => Math.min(plainPages.length - 1, page + 1))}
+                                onClick={() =>
+                                  setPlainLyricsPage((page) =>
+                                    Math.min(plainPages.length - 1, page + 1),
+                                  )
+                                }
                                 className="rounded-full border border-white/20 px-3 py-2 text-xs font-semibold text-white disabled:opacity-30"
                               >
                                 {rtl ? 'التالي' : 'Next'}
@@ -666,15 +669,20 @@ export function FullPlayer() {
                         </div>
                       ) : (
                         <div className="flex flex-col items-center justify-center gap-4 text-center">
-                          <Mic2 className="h-8 w-8 text-[#a5a5bb]/70" aria-hidden="true" />
+                          <Mic2
+                            className="h-8 w-8 text-[#a3afb2]/70"
+                            aria-hidden="true"
+                          />
                           <p className="text-base font-semibold text-white/75">
-                            {rtl ? 'مفيش كلمات محفوظة للأغنية' : 'No lyrics available yet'}
+                            {rtl
+                              ? 'مفيش كلمات محفوظة للأغنية'
+                              : 'No lyrics available yet'}
                           </p>
                           <button
                             type="button"
                             disabled={generatingLyrics}
                             onClick={generateLyrics}
-                            className="min-h-11 rounded-full border border-[#626e35]/40 bg-[#343353]/50 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#45456a]/60 disabled:opacity-50"
+                            className="min-h-11 rounded-full border border-[#35575b]/40 bg-[#252d30]/50 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#39464a]/60 disabled:opacity-50"
                           >
                             {generatingLyrics
                               ? rtl
@@ -682,9 +690,15 @@ export function FullPlayer() {
                                 : 'Generating…'
                               : rtl
                                 ? '✨ إنشاء الكلمات'
-                                : '✨ Generate Lyrics'}
+                                : rtl
+                                  ? 'توليد الكلمات'
+                                  : 'Generate lyrics'}
                           </button>
-                          {lyricsMessage && <p role="status" className="text-sm text-white/65">{lyricsMessage}</p>}
+                          {lyricsMessage && (
+                            <p role="status" className="text-sm text-white/65">
+                              {lyricsMessage}
+                            </p>
+                          )}
                         </div>
                       )}
                     </div>
@@ -807,11 +821,11 @@ export function FullPlayer() {
                                 ref={mobileOptionsPanelRef}
                                 role="menu"
                                 aria-label={rtl ? 'خيارات الأغنية' : 'Track options'}
-                                className="relative z-10 w-full max-w-[430px] overflow-hidden rounded-[26px] border border-[#41415d]/70 bg-[linear-gradient(155deg,#1a3039_0%,#131f25_48%,#0d171c_100%)] p-3 text-white shadow-[0_32px_90px_rgba(0,0,0,0.8)] ring-1 ring-white/[0.06] sm:p-4"
+                                className="relative z-10 w-full max-w-[430px] overflow-hidden rounded-[26px] border border-[#39464a]/70 bg-[linear-gradient(155deg,#1a3039_0%,#131f25_48%,#0d171c_100%)] p-3 text-white shadow-[0_32px_90px_rgba(0,0,0,0.8)] ring-1 ring-white/[0.06] sm:p-4"
                               >
                                 <div className="mb-3 flex items-center justify-between gap-3 border-b border-white/10 px-2 pb-3">
                                   <div className="min-w-0">
-                                    <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#d0fa52]">
+                                    <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#78a8ad]">
                                       {rtl ? 'خيارات التشغيل' : 'TRACK OPTIONS'}
                                     </p>
                                     <p
@@ -822,7 +836,7 @@ export function FullPlayer() {
                                     </p>
                                     <p
                                       dir="auto"
-                                      className="mt-0.5 truncate text-xs text-[#a5a5bb]"
+                                      className="mt-0.5 truncate text-xs text-[#a3afb2]"
                                     >
                                       {track.artist?.name}
                                     </p>
@@ -839,7 +853,7 @@ export function FullPlayer() {
                                 <div className="grid gap-1.5">
                                   <div
                                     role="none"
-                                    className="oddio-premium-menu-add [&_button]:min-h-12 [&_button]:w-full [&_button]:justify-start [&_button]:rounded-xl [&_button]:border-0 [&_button]:bg-white/[0.055] [&_button]:px-4 [&_button]:text-[13px] [&_button]:font-semibold [&_button]:text-white [&_button:hover]:bg-[#343353]"
+                                    className="oddio-premium-menu-add [&_button]:min-h-12 [&_button]:w-full [&_button]:justify-start [&_button]:rounded-xl [&_button]:border-0 [&_button]:bg-white/[0.055] [&_button]:px-4 [&_button]:text-[13px] [&_button]:font-semibold [&_button]:text-white [&_button:hover]:bg-[#252d30]"
                                   >
                                     <AddToPlaylistButton
                                       trackId={track.id}
@@ -864,9 +878,9 @@ export function FullPlayer() {
                                         rtl ? 'اتضاف لقائمة الانتظار' : 'Added to queue',
                                       );
                                     }}
-                                    className="flex min-h-12 items-center gap-3 rounded-xl bg-white/[0.055] px-4 text-start text-[13px] font-semibold text-white transition hover:bg-[#343353]"
+                                    className="flex min-h-12 items-center gap-3 rounded-xl bg-white/[0.055] px-4 text-start text-[13px] font-semibold text-white transition hover:bg-[#252d30]"
                                   >
-                                    <ListMusic className="h-[18px] w-[18px] shrink-0 text-[#d0fa52]" />
+                                    <ListMusic className="h-[18px] w-[18px] shrink-0 text-[#78a8ad]" />
                                     {rtl ? 'أضف لقائمة الانتظار' : 'Add to queue'}
                                   </button>
                                   <button
@@ -877,9 +891,9 @@ export function FullPlayer() {
                                       setSideTab('queue');
                                       setDesktopPanelOpen(true);
                                     }}
-                                    className="flex min-h-12 items-center gap-3 rounded-xl bg-white/[0.055] px-4 text-start text-[13px] font-semibold text-white transition hover:bg-[#343353]"
+                                    className="flex min-h-12 items-center gap-3 rounded-xl bg-white/[0.055] px-4 text-start text-[13px] font-semibold text-white transition hover:bg-[#252d30]"
                                   >
-                                    <ListMusic className="h-[18px] w-[18px] shrink-0 text-[#d0fa52]" />
+                                    <ListMusic className="h-[18px] w-[18px] shrink-0 text-[#78a8ad]" />
                                     {rtl ? 'عرض قائمة الانتظار' : 'View queue'}
                                   </button>
                                   <button
@@ -890,9 +904,9 @@ export function FullPlayer() {
                                       setSideTab('similar');
                                       setDesktopPanelOpen(true);
                                     }}
-                                    className="flex min-h-12 items-center gap-3 rounded-xl bg-white/[0.055] px-4 text-start text-[13px] font-semibold text-white transition hover:bg-[#343353]"
+                                    className="flex min-h-12 items-center gap-3 rounded-xl bg-white/[0.055] px-4 text-start text-[13px] font-semibold text-white transition hover:bg-[#252d30]"
                                   >
-                                    <Sparkles className="h-[18px] w-[18px] shrink-0 text-[#d0fa52]" />
+                                    <Sparkles className="h-[18px] w-[18px] shrink-0 text-[#78a8ad]" />
                                     {rtl ? 'محتوى مشابه' : 'Similar tracks'}
                                   </button>
                                 </div>
@@ -989,7 +1003,28 @@ export function FullPlayer() {
               </div>
             ) : null}
             <div className="oddio-player-transport mt-2 shrink-0 rounded-[20px] border border-white/[0.13] bg-white/[0.045] px-3 py-2.5 backdrop-blur-xl sm:mt-4 sm:rounded-[22px] sm:px-6 sm:py-4 lg:px-4 lg:py-2.5">
-              <div className="oddio-arc-progress" aria-hidden="true"><svg viewBox="0 0 240 64" preserveAspectRatio="none"><path d="M 8 58 Q 120 -48 232 58" pathLength="100" fill="none" stroke="#44445e" strokeWidth="2" strokeLinecap="round"/><path d="M 8 58 Q 120 -48 232 58" pathLength="100" fill="none" stroke="#d0fa52" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${progress} 100`} transform={rtl ? 'translate(240 0) scale(-1 1)' : undefined}/></svg></div>
+              <div className="oddio-arc-progress" aria-hidden="true">
+                <svg viewBox="0 0 240 64" preserveAspectRatio="none">
+                  <path
+                    d="M 8 58 Q 120 -48 232 58"
+                    pathLength="100"
+                    fill="none"
+                    stroke="#39464a"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M 8 58 Q 120 -48 232 58"
+                    pathLength="100"
+                    fill="none"
+                    stroke="#78a8ad"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeDasharray={`${progress} 100`}
+                    transform={rtl ? 'translate(240 0) scale(-1 1)' : undefined}
+                  />
+                </svg>
+              </div>
               <input
                 type="range"
                 min={0}
@@ -1001,7 +1036,7 @@ export function FullPlayer() {
                 aria-label={t('player.seek')}
                 title={t('player.seek')}
                 style={{
-                  background: `linear-gradient(to ${rtl ? 'left' : 'right'}, #d0fa52 ${progress}%, rgba(120,120,160,0.28) ${progress}%)`,
+                  background: `linear-gradient(to ${rtl ? 'left' : 'right'}, #78a8ad ${progress}%, rgba(120,120,160,0.28) ${progress}%)`,
                 }}
               />
               <div className="mt-0.5 flex justify-between text-[10px] tabular-nums text-muted sm:mt-1.5 sm:text-[11px]">
@@ -1071,7 +1106,7 @@ export function FullPlayer() {
                   onClick={toggle}
                   aria-label={isPlaying ? t('common.pause') : t('common.play')}
                   title={isPlaying ? t('common.pause') : t('common.play')}
-                  className="oddio-player-primary-play grid h-[62px] w-[62px] shrink-0 place-items-center rounded-full border border-[#d0fa52] bg-[#d0fa52] text-background shadow-[0_8px_24px_rgba(208,250,82,0.25)] transition hover:bg-[#e0ff85] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d0fa52] active:scale-[0.97] sm:h-[68px] sm:w-[68px]"
+                  className="oddio-player-primary-play grid h-[62px] w-[62px] shrink-0 place-items-center rounded-full border border-[#78a8ad] bg-[#78a8ad] text-background shadow-[0_8px_24px_rgba(208,250,82,0.25)] transition hover:bg-[#a0c4c8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#78a8ad] active:scale-[0.97] sm:h-[68px] sm:w-[68px]"
                 >
                   {isPlaying ? (
                     <Pause className="h-7 w-7" fill="currentColor" aria-hidden="true" />
@@ -1171,22 +1206,22 @@ export function FullPlayer() {
                       setSleepMenuOpen((open) => !open);
                     }}
                     className={cn(
-                      'relative grid h-9 w-9 place-items-center rounded-full border transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-[#d0fa52]',
+                      'relative grid h-9 w-9 place-items-center rounded-full border transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-[#78a8ad]',
                       sleepUntil
-                        ? 'border-[#626e35] bg-[#343353] text-[#d0fa52]'
+                        ? 'border-[#35575b] bg-[#252d30] text-[#78a8ad]'
                         : 'border-white/[0.14] bg-white/[0.035] text-white/65',
                     )}
                   >
                     <Moon className="h-[17px] w-[17px]" aria-hidden="true" />
                     {sleepUntil ? (
-                      <span className="absolute end-1 top-1 h-1.5 w-1.5 rounded-full bg-[#d0fa52]" />
+                      <span className="absolute end-1 top-1 h-1.5 w-1.5 rounded-full bg-[#78a8ad]" />
                     ) : null}
                   </button>
                   {sleepMenuOpen ? (
                     <div
                       role="menu"
                       aria-label={rtl ? 'مؤقت النوم' : 'Sleep timer'}
-                      className="absolute bottom-full start-0 z-[110] mb-2 w-48 rounded-2xl border border-[#41415d] bg-[#202035] p-2 text-white shadow-[0_22px_55px_rgba(0,0,0,.65)]"
+                      className="absolute bottom-full start-0 z-[110] mb-2 w-48 rounded-2xl border border-[#39464a] bg-[#1b2023] p-2 text-white shadow-[0_22px_55px_rgba(0,0,0,.65)]"
                     >
                       <div className="border-b border-white/10 px-3 py-2 text-sm font-bold">
                         {rtl ? 'مؤقت النوم' : 'Sleep timer'}
@@ -1222,10 +1257,10 @@ export function FullPlayer() {
                       value={playbackRate}
                       onChange={(event) => setPlaybackRate(Number(event.target.value))}
                       aria-label={rtl ? 'سرعة تشغيل البودكاست' : 'Podcast playback speed'}
-                      className="h-9 min-w-[57px] rounded-lg border border-white/15 bg-[#25253b] px-1 text-center text-xs font-bold text-white"
+                      className="h-9 min-w-[57px] rounded-lg border border-white/15 bg-[#252d30] px-1 text-center text-xs font-bold text-white"
                     >
                       {[0.75, 1, 1.25, 1.5, 2].map((rate) => (
-                        <option key={rate} value={rate} className="bg-[#202035]">
+                        <option key={rate} value={rate} className="bg-[#1b2023]">
                           {rate}x
                         </option>
                       ))}
@@ -1247,9 +1282,9 @@ export function FullPlayer() {
                         setAudioSettingsOpen((open) => !open);
                       }}
                       className={cn(
-                        'relative grid h-9 w-9 place-items-center rounded-full border transition-colors focus-visible:ring-2 focus-visible:ring-[#d0fa52]',
+                        'relative grid h-9 w-9 place-items-center rounded-full border transition-colors focus-visible:ring-2 focus-visible:ring-[#78a8ad]',
                         audioSettingsOpen
-                          ? 'border-[#626e35] bg-[#343353] text-[#d0fa52]'
+                          ? 'border-[#35575b] bg-[#252d30] text-[#78a8ad]'
                           : 'border-white/[0.14] bg-white/[0.035] text-white/70 hover:bg-white/10',
                       )}
                     >
@@ -1260,7 +1295,7 @@ export function FullPlayer() {
                       {autoplay ? (
                         <span
                           aria-hidden="true"
-                          className="absolute end-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-[#d0fa52]"
+                          className="absolute end-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-[#78a8ad]"
                         />
                       ) : null}
                     </button>
@@ -1268,9 +1303,9 @@ export function FullPlayer() {
                       <div
                         role="dialog"
                         aria-label={rtl ? 'إعدادات التشغيل' : 'Playback settings'}
-                        className="absolute bottom-full end-0 z-[120] mb-2 w-[min(270px,calc(100vw-78px))] rounded-[20px] border border-[#41415d] bg-[linear-gradient(145deg,#30304e,#202035)] p-4 text-white shadow-[0_20px_65px_rgba(0,0,0,.7)]"
+                        className="absolute bottom-full end-0 z-[120] mb-2 w-[min(270px,calc(100vw-78px))] rounded-[20px] border border-[#39464a] bg-[linear-gradient(145deg,#263438,#1b2023)] p-4 text-white shadow-[0_20px_65px_rgba(0,0,0,.7)]"
                       >
-                        <div className="mb-3 text-xs font-extrabold tracking-wide text-[#d0fa52]">
+                        <div className="mb-3 text-xs font-extrabold tracking-wide text-[#78a8ad]">
                           {rtl ? 'إعدادات التشغيل' : 'PLAYBACK SETTINGS'}
                         </div>
                         <button
@@ -1322,7 +1357,7 @@ export function FullPlayer() {
                         </button>
                         {!podcast ? (
                           <label className="mt-3 flex min-h-10 items-center justify-between gap-3 rounded-xl px-1">
-                            <span className="text-xs font-semibold text-[#c5c3df]">
+                            <span className="text-xs font-semibold text-[#b4c2c4]">
                               {rtl ? 'التداخل بين الأغاني' : 'Crossfade'}
                             </span>
                             <select
@@ -1333,7 +1368,7 @@ export function FullPlayer() {
                               onChange={(event) =>
                                 setCrossfadeSeconds(Number(event.target.value))
                               }
-                              className="h-9 min-w-[82px] rounded-lg border border-[#41415d] bg-[#15151f] px-2 text-xs text-white"
+                              className="h-9 min-w-[82px] rounded-lg border border-[#39464a] bg-[#111416] px-2 text-xs text-white"
                             >
                               <option value={0}>{rtl ? 'إيقاف' : 'Off'}</option>
                               <option value={3}>3s</option>
@@ -1372,7 +1407,7 @@ export function FullPlayer() {
             }
           >
             <div className="mb-3 hidden items-center justify-between lg:flex">
-              <span className="text-xs font-extrabold tracking-[0.16em] text-[#d0fa52]">
+              <span className="text-xs font-extrabold tracking-[0.16em] text-[#78a8ad]">
                 {rtl ? 'مكتبتك الصوتية' : 'YOUR LISTENING SPACE'}
               </span>
               <button
@@ -1541,9 +1576,17 @@ export function FullPlayer() {
               >
                 {canEditLyrics && (
                   <div className="relative mb-3 flex justify-center">
-                    <LyricsAdminEditor trackId={track.id} srt={srt} plainText={plainLyrics}
-                      cues={cues} rtl={rtl}
-                      onSaved={(updatedSrt, updatedText) => { setSrt(updatedSrt); setPlainLyrics(updatedText); }} />
+                    <LyricsAdminEditor
+                      trackId={track.id}
+                      srt={srt}
+                      plainText={plainLyrics}
+                      cues={cues}
+                      rtl={rtl}
+                      onSaved={(updatedSrt, updatedText) => {
+                        setSrt(updatedSrt);
+                        setPlainLyrics(updatedText);
+                      }}
+                    />
                   </div>
                 )}
                 {lyricsLoading ? (
@@ -1591,7 +1634,9 @@ export function FullPlayer() {
                         ? rtl
                           ? 'جاري التوليد…'
                           : 'Generating…'
-                        : '✨ Generate Lyrics'}
+                        : rtl
+                          ? 'توليد الكلمات'
+                          : 'Generate lyrics'}
                     </button>
                     {lyricsMessage ? (
                       <p role="status" className="text-xs text-neutral-200">

@@ -27,6 +27,7 @@ import { Logo } from '@/components/layout/BrandLogo';
 import { LogoutButton } from '@/components/layout/LogoutButton';
 import { ExperienceSwitcher } from '@/components/layout/ExperienceSwitcher';
 import type { ContentLanguagePreference } from '@/lib/content-language';
+import './account-chrome.css';
 
 const groups = [
   {
@@ -73,16 +74,21 @@ export function AccountSidebar({
     return () => document.removeEventListener('keydown', close);
   }, [open]);
 
+  useEffect(() => {
+    const workspace = document.querySelector<HTMLElement>('.ac-live-workspace');
+    if (!workspace) return;
+    workspace.style.setProperty('--account-sidebar-width', compact ? '82px' : '224px');
+    return () => {
+      workspace.style.removeProperty('--account-sidebar-width');
+    };
+  }, [compact, pathname]);
+
   const content = (
     <>
       <div className="flex min-h-[76px] items-center justify-between gap-2 border-b border-white/[.07] px-4">
-        <Link
-          href={`/${locale}`}
-          className="flex min-w-0 items-center"
-          aria-label="Oddio"
-        >
-          <Logo locale={locale} />
-        </Link>
+        <div className="flex min-w-0 items-center">
+          <Logo locale={locale} compact={compact && !open} />
+        </div>
         <button
           type="button"
           aria-label={ar ? 'إغلاق القائمة' : 'Close menu'}
@@ -111,13 +117,14 @@ export function AccountSidebar({
               {ar ? group.ar : group.en}
             </h2>
             <div className="space-y-1">
-              {group.items.map((item, index) => {
+              {group.items.map((item) => {
                 const Icon = item.icon;
                 return (
                   <Link
-                    key={item.en + index}
+                    key={item.href}
                     href={`/${locale}${item.href}`}
                     title={ar ? item.ar : item.en}
+                    aria-label={ar ? item.ar : item.en}
                     className="flex min-h-10 items-center gap-3 rounded-xl border border-transparent px-3 text-xs font-semibold text-[#a0adb4] transition hover:border-[#344146] hover:bg-[#1b2428] hover:text-white"
                   >
                     <Icon size={18} className="shrink-0 text-[#83969e]" />
@@ -193,13 +200,14 @@ export function AccountSidebar({
       <button
         type="button"
         onClick={() => setOpen(true)}
+        aria-expanded={open}
         aria-label={ar ? 'فتح القائمة' : 'Open navigation'}
         className="ac-mobile-menu fixed start-3 top-3 z-[65] grid h-10 w-10 place-items-center rounded-xl border border-[#344249] bg-[#161c20] text-white lg:hidden"
       >
         <Menu size={19} />
       </button>
       <aside
-        className={`ac-sidebar fixed inset-y-0 start-0 z-[52] hidden flex-col overflow-hidden border-e border-[#293136] bg-[#202035] lg:flex ${compact ? 'w-[82px]' : 'w-[224px]'}`}
+        className={`ac-sidebar fixed inset-y-0 start-0 z-[52] hidden flex-col overflow-hidden border-e border-[#293136] bg-surface lg:flex ${compact ? 'w-[82px]' : 'w-[224px]'}`}
       >
         {content}
       </aside>
@@ -214,19 +222,12 @@ export function AccountSidebar({
             role="dialog"
             aria-modal="true"
             aria-label={ar ? 'القائمة' : 'Navigation'}
-            className="absolute inset-y-0 start-0 flex w-[min(310px,88vw)] flex-col overflow-hidden border-e border-[#35454d] bg-[#202035]"
+            className="absolute inset-y-0 start-0 flex w-[min(310px,88vw)] flex-col overflow-hidden border-e border-[#35454d] bg-surface"
           >
             {content}
           </aside>
         </div>
       ) : null}
-      <style jsx global>{`
-        @media (min-width: 1024px) {
-          .ac-live-workspace {
-            padding-inline-start: ${compact ? '82px' : '224px'} !important;
-          }
-        }
-      `}</style>
     </>
   );
 }
