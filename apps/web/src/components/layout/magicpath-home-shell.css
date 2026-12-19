@@ -1458,9 +1458,6 @@
   body:has(.oddio-lime-dock) .mp2-player-volume-mobile {
     display: none !important;
   }
-  .mp2-header .mp2-header-actions > :first-child {
-    display: flex;
-  }
   .mp2-header-history {
     display: none;
   }
@@ -1526,5 +1523,17 @@
   .mp2-header .mp2-search input {
     width: 100%;
     min-width: 0;
+  }
+}
+
+@media (max-width: 1023px) {
+  .mp2-header .mp2-switcher-desktop {
+    display: none;
+  }
+  .mp2-header .mp2-switcher-mobile {
+    display: block;
+  }
+  .mp2-header .mp2-header-account {
+    flex-shrink: 0;
   }
 }
